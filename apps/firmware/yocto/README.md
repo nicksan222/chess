@@ -72,3 +72,14 @@ With ORAS installed and authenticated, run the same operations locally:
 just --justfile apps/firmware/justfile cache-restore ghcr.io/<owner>/<repo>/yocto-cache
 just --justfile apps/firmware/justfile cache-save ghcr.io/<owner>/<repo>/yocto-cache
 ```
+
+## Source downloads
+
+Source archives come from the [Yocto Project mirror](https://downloads.yoctoproject.org/mirror/sources/)
+first and from their own site second. BitBake checks both against the checksum
+in the recipe.
+
+A "checksum mismatch" is not proof that an archive changed. When a site answers
+with an error page, BitBake 2.18 keeps that page as a partial download, resumes
+the mirror's copy on top of it and reports the checksum of the mixture. Compare
+the site, the mirror and the recipe before touching a checksum.
