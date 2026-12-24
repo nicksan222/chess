@@ -1,6 +1,7 @@
 """Tests beside the component base classes and automatic registration."""
 
 import unittest
+from dataclasses import replace
 from enum import StrEnum
 from typing import cast
 
@@ -11,6 +12,7 @@ from pcb.harness.base.net import Net
 from pcb.harness.base.pcbnew.land_pattern import LandPattern
 from pcb.harness.base.pcbnew.pad import Pad
 from pcb.harness.base.pcbnew.point import Point
+from pcb.harness.base.pin_role import PinRole
 from pcb.harness.base.product import Product
 from pcb.harness.base.registry import BoardRegistry
 from pcb.harness.base.spice.model import SpiceModel
@@ -33,6 +35,32 @@ def definition() -> ComponentDefinition[Pin]:
         Pin,
         Courtyard(3.0, 2.0),
     )
+
+
+class PinRoleTest(unittest.TestCase):
+    """A pin map says where pins go; roles say what they do."""
+
+    def test_roles_are_optional_and_kept_by_pin(self) -> None:
+        self.assertEqual(dict(definition().pin_roles), {})
+        roles = {Pin.VCC: PinRole.POWER_INPUT, Pin.OUT: PinRole.OUTPUT}
+        self.assertEqual(replace(definition(), pin_roles=roles).pin_roles, roles)
+
+    def test_a_forgotten_pin_is_rejected(self) -> None:
+        """A half-declared part would look checked while one pin is not."""
+        with self.assertRaisesRegex(ValueError, "pin roles missing for \\['2'\\]"):
+            replace(definition(), pin_roles={Pin.VCC: PinRole.POWER_INPUT})
+
+    def test_a_pin_of_another_package_is_rejected(self) -> None:
+        class OtherPin(StrEnum):
+            VCC = "1"
+            OUT = "2"
+
+        roles = cast(
+            dict[Pin, PinRole],
+            {OtherPin.VCC: PinRole.POWER_INPUT, OtherPin.OUT: PinRole.OUTPUT},
+        )
+        with self.assertRaisesRegex(ValueError, "pin roles must use"):
+            replace(definition(), pin_roles=roles)
 
 
 class ComponentTest(unittest.TestCase):
@@ -78,10 +106,13 @@ class ComponentTest(unittest.TestCase):
                 definition(),
                 Placement(0.0, 0.0),
                 "driver",
-                {
-                    Pin.VCC: NetConnection(Nets.POWER),
-                    OtherPin.OUT: NetConnection(Nets.SIGNAL),
-                },
+                cast(
+                    dict[Pin, PinConnection | Net],
+                    {
+                        Pin.VCC: NetConnection(Nets.POWER),
+                        OtherPin.OUT: NetConnection(Nets.SIGNAL),
+                    },
+                ),
             )
 
     def test_model_terminals_must_be_this_kinds_pins(self) -> None:

@@ -22,6 +22,7 @@ from .net import Net
 from .pcbnew.escape import PackageRouting
 from .pcbnew.land_pattern import LandPattern
 from .pcbnew.point import Point
+from .pin_role import PinRole
 from .product import Product
 from .spice.measurement import SpiceRequirement
 from .spice.model import SpiceModel
@@ -44,6 +45,8 @@ class ComponentDefinition[Pin: StrEnum]:
     the package drawing. No field contains a native footprint or raw SPICE
     program. ``model_3d`` optionally supplies package-local geometry for KiCad;
     otherwise the STEP adapter uses the product’s declared body envelope.
+    ``pin_roles`` states what every terminal does electrically; a part without
+    roles is drawn with unspecified pins, which KiCad's rule check cannot judge.
     """
 
     product: Product
@@ -55,6 +58,9 @@ class ComponentDefinition[Pin: StrEnum]:
     model_3d: Model3D | None = None
     panel_passage: str | None = None
     mated_zones: tuple[MatedZone, ...] = ()
+    pin_roles: Mapping[Pin, PinRole] = field(
+        default_factory=dict[Pin, PinRole], hash=False
+    )
 
     def __post_init__(self) -> None:
         """Reject empty pinouts and simulation terminals from another kind."""
@@ -74,6 +80,7 @@ class ComponentDefinition[Pin: StrEnum]:
             for path in (*self.routing.paths, *self.routing.vias)
         ):
             raise ValueError("package paths must use component pins")
+        self._validate_pin_roles()
         if self.panel_passage is not None and (
             self.model_3d is None
             or self.panel_passage not in {solid.name for solid in self.model_3d.solids}
@@ -105,6 +112,14 @@ class ComponentDefinition[Pin: StrEnum]:
             for point in pad.polygon
         ):
             raise ValueError("custom pad copper must fit inside the courtyard")
+
+    def _validate_pin_roles(self) -> None:
+        """Accept roles for every pin or for none, so no pin is silently unjudged."""
+        if any(not isinstance(pin, self.pin_type) for pin in self.pin_roles):
+            raise ValueError("pin roles must use this component's pins")
+        missing = set(self.pin_type) - set(self.pin_roles)
+        if self.pin_roles and missing:
+            raise ValueError(f"pin roles missing for {sorted(map(str, missing))}")
 
 
 @dataclass(frozen=True, slots=True)
