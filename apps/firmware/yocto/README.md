@@ -46,7 +46,9 @@ download and unpack all three groups.
 CI behavior:
 
 - Only `main` updates the shared cache, and main builds run one at a time.
-- Cache failures never fail the build.
+- The job stops early when it cannot install ORAS or log in to the registry,
+  because a build without the cache does not finish in time. Failing to restore,
+  save or prune the cache does not fail the build.
 - The image step is limited to four hours. Any remaining build container is
   then stopped and the completed tasks are saved, even after a failure. A
   timed-out build still fails and publishes no image; the next main run reuses
@@ -58,7 +60,11 @@ CI behavior:
 - If the registry cache is missing or cannot be restored, the build compiles
   from scratch.
 
-CI image build times have not been measured yet.
+A build from scratch needs more than one run. On hosted runners, thirteen builds
+without a cache between 24 October and 14 December 2026 were all stopped at the
+four-hour limit, with 3,585 to 5,925 of 5,981 tasks started. The longest chain
+is `llvm-native` (over two hours), then `rust-native`, then the firmware. The
+time of a build that starts from the cache has not been measured yet.
 
 With ORAS installed and authenticated, run the same operations locally:
 
