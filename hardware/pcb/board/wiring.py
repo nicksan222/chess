@@ -5,7 +5,7 @@ from __future__ import annotations
 from itertools import pairwise
 from typing import TYPE_CHECKING
 
-from pcb.board.board import BoardNet
+from pcb.board.nets import BoardNet
 from pcb.harness import (
     Bend,
     CopperLayer,

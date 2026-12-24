@@ -11,7 +11,9 @@ release validation remain pending.
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from itertools import pairwise
 
+from pcb.board.nets import UNUSED, BoardNet, led_link, led_link_source, square_net
 from pcb.components.capacitors.capacitor_1_microfarad import Capacitor1Microfarad
 from pcb.components.capacitors.capacitor_1_nanofarad import Capacitor1Nanofarad
 from pcb.components.capacitors.capacitor_10_microfarad import Capacitor10Microfarad
@@ -70,305 +72,10 @@ from shared.electronics.raspberry_pi_header import RaspberryPiHeaderPin
 from shared.panel_buttons import PANEL_BUTTONS
 from shared.squares import BoardSquare
 
+CHAIN = tuple(square.position for square in dimensions.BOARD_SQUARES.led_chain)
 
-class BoardNet(Net):
-    THREE_VOLTS_THREE = "+3V3"
-    FIVE_VOLTS = "+5V"
-    BTN_DOWN = "BTN_DOWN"
-    BTN_F1 = "BTN_F1"
-    BTN_F2 = "BTN_F2"
-    BTN_F3 = "BTN_F3"
-    BTN_F4 = "BTN_F4"
-    BTN_F5 = "BTN_F5"
-    BTN_LEFT = "BTN_LEFT"
-    BTN_OK = "BTN_OK"
-    BTN_PASS = "BTN_PASS"
-    BTN_RESET = "BTN_RESET"
-    BTN_RIGHT = "BTN_RIGHT"
-    BTN_UP = "BTN_UP"
-    DC_FUSED = "DC_FUSED"
-    DC_IN = "DC_IN"
-    EFUSE_DVDT = "EFUSE_DVDT"
-    EFUSE_EN = "EFUSE_EN"
-    EFUSE_ILM = "EFUSE_ILM"
-    EFUSE_ITIMER = "EFUSE_ITIMER"
-    EFUSE_OVLO = "EFUSE_OVLO"
-    GROUND = "GND"
-    I2C_SCL = "I2C_SCL"
-    I2C_SDA = "I2C_SDA"
-    LED_5V = "LED_5V"
-    LED_CLK_5V = "LED_CLK_5V"
-    LED_DATA_5V = "LED_DATA_5V"
-    LED_DATA_BUF = "LED_DATA_BUF"
-    LED_EN = "LED_EN"
-    LED_EN_GATE = "LED_EN_GATE"
-    LED_EN_N = "LED_EN_N"
-    LED_OE_N = "LED_OE_N"
-    LED_SW_GATE = "LED_SW_GATE"
-    RUN = "RUN"
-    SPI_CLK_3V3 = "SPI_CLK_3V3"
-    SPI_DATA_3V3 = "SPI_DATA_3V3"
-    SQ_A1 = "SQ_A1"
-    SQ_A2 = "SQ_A2"
-    SQ_A3 = "SQ_A3"
-    SQ_A4 = "SQ_A4"
-    SQ_A5 = "SQ_A5"
-    SQ_A6 = "SQ_A6"
-    SQ_A7 = "SQ_A7"
-    SQ_A8 = "SQ_A8"
-    SQ_B1 = "SQ_B1"
-    SQ_B2 = "SQ_B2"
-    SQ_B3 = "SQ_B3"
-    SQ_B4 = "SQ_B4"
-    SQ_B5 = "SQ_B5"
-    SQ_B6 = "SQ_B6"
-    SQ_B7 = "SQ_B7"
-    SQ_B8 = "SQ_B8"
-    SQ_C1 = "SQ_C1"
-    SQ_C2 = "SQ_C2"
-    SQ_C3 = "SQ_C3"
-    SQ_C4 = "SQ_C4"
-    SQ_C5 = "SQ_C5"
-    SQ_C6 = "SQ_C6"
-    SQ_C7 = "SQ_C7"
-    SQ_C8 = "SQ_C8"
-    SQ_D1 = "SQ_D1"
-    SQ_D2 = "SQ_D2"
-    SQ_D3 = "SQ_D3"
-    SQ_D4 = "SQ_D4"
-    SQ_D5 = "SQ_D5"
-    SQ_D6 = "SQ_D6"
-    SQ_D7 = "SQ_D7"
-    SQ_D8 = "SQ_D8"
-    SQ_E1 = "SQ_E1"
-    SQ_E2 = "SQ_E2"
-    SQ_E3 = "SQ_E3"
-    SQ_E4 = "SQ_E4"
-    SQ_E5 = "SQ_E5"
-    SQ_E6 = "SQ_E6"
-    SQ_E7 = "SQ_E7"
-    SQ_E8 = "SQ_E8"
-    SQ_F1 = "SQ_F1"
-    SQ_F2 = "SQ_F2"
-    SQ_F3 = "SQ_F3"
-    SQ_F4 = "SQ_F4"
-    SQ_F5 = "SQ_F5"
-    SQ_F6 = "SQ_F6"
-    SQ_F7 = "SQ_F7"
-    SQ_F8 = "SQ_F8"
-    SQ_G1 = "SQ_G1"
-    SQ_G2 = "SQ_G2"
-    SQ_G3 = "SQ_G3"
-    SQ_G4 = "SQ_G4"
-    SQ_G5 = "SQ_G5"
-    SQ_G6 = "SQ_G6"
-    SQ_G7 = "SQ_G7"
-    SQ_G8 = "SQ_G8"
-    SQ_H1 = "SQ_H1"
-    SQ_H2 = "SQ_H2"
-    SQ_H3 = "SQ_H3"
-    SQ_H4 = "SQ_H4"
-    SQ_H5 = "SQ_H5"
-    SQ_H6 = "SQ_H6"
-    SQ_H7 = "SQ_H7"
-    SQ_H8 = "SQ_H8"
-    LED_DATA_A1_TO_B1 = "LED_DATA_A1_TO_B1"
-    LED_CLOCK_A1_TO_B1 = "LED_CLOCK_A1_TO_B1"
-    LED_DATA_B1_TO_C1 = "LED_DATA_B1_TO_C1"
-    LED_CLOCK_B1_TO_C1 = "LED_CLOCK_B1_TO_C1"
-    LED_DATA_C1_TO_D1 = "LED_DATA_C1_TO_D1"
-    LED_CLOCK_C1_TO_D1 = "LED_CLOCK_C1_TO_D1"
-    LED_DATA_D1_TO_E1 = "LED_DATA_D1_TO_E1"
-    LED_CLOCK_D1_TO_E1 = "LED_CLOCK_D1_TO_E1"
-    LED_DATA_E1_TO_F1 = "LED_DATA_E1_TO_F1"
-    LED_CLOCK_E1_TO_F1 = "LED_CLOCK_E1_TO_F1"
-    LED_DATA_F1_TO_G1 = "LED_DATA_F1_TO_G1"
-    LED_CLOCK_F1_TO_G1 = "LED_CLOCK_F1_TO_G1"
-    LED_DATA_G1_TO_H1 = "LED_DATA_G1_TO_H1"
-    LED_CLOCK_G1_TO_H1 = "LED_CLOCK_G1_TO_H1"
-    LED_DATA_H1_TO_H2 = "LED_DATA_H1_TO_H2"
-    LED_CLOCK_H1_TO_H2 = "LED_CLOCK_H1_TO_H2"
-    LED_DATA_H2_TO_G2 = "LED_DATA_H2_TO_G2"
-    LED_CLOCK_H2_TO_G2 = "LED_CLOCK_H2_TO_G2"
-    LED_DATA_G2_TO_F2 = "LED_DATA_G2_TO_F2"
-    LED_CLOCK_G2_TO_F2 = "LED_CLOCK_G2_TO_F2"
-    LED_DATA_F2_TO_E2 = "LED_DATA_F2_TO_E2"
-    LED_CLOCK_F2_TO_E2 = "LED_CLOCK_F2_TO_E2"
-    LED_DATA_E2_TO_D2 = "LED_DATA_E2_TO_D2"
-    LED_CLOCK_E2_TO_D2 = "LED_CLOCK_E2_TO_D2"
-    LED_DATA_D2_TO_C2 = "LED_DATA_D2_TO_C2"
-    LED_CLOCK_D2_TO_C2 = "LED_CLOCK_D2_TO_C2"
-    LED_DATA_C2_TO_B2 = "LED_DATA_C2_TO_B2"
-    LED_CLOCK_C2_TO_B2 = "LED_CLOCK_C2_TO_B2"
-    LED_DATA_B2_TO_A2 = "LED_DATA_B2_TO_A2"
-    LED_CLOCK_B2_TO_A2 = "LED_CLOCK_B2_TO_A2"
-    LED_DATA_A2_TO_A3 = "LED_DATA_A2_TO_A3"
-    LED_CLOCK_A2_TO_A3 = "LED_CLOCK_A2_TO_A3"
-    LED_DATA_A2_TO_A3_SRC = "LED_DATA_A2_TO_A3_SRC"
-    LED_DATA_A3_TO_B3 = "LED_DATA_A3_TO_B3"
-    LED_CLOCK_A3_TO_B3 = "LED_CLOCK_A3_TO_B3"
-    LED_DATA_B3_TO_C3 = "LED_DATA_B3_TO_C3"
-    LED_CLOCK_B3_TO_C3 = "LED_CLOCK_B3_TO_C3"
-    LED_DATA_C3_TO_D3 = "LED_DATA_C3_TO_D3"
-    LED_CLOCK_C3_TO_D3 = "LED_CLOCK_C3_TO_D3"
-    LED_DATA_D3_TO_E3 = "LED_DATA_D3_TO_E3"
-    LED_CLOCK_D3_TO_E3 = "LED_CLOCK_D3_TO_E3"
-    LED_DATA_E3_TO_F3 = "LED_DATA_E3_TO_F3"
-    LED_CLOCK_E3_TO_F3 = "LED_CLOCK_E3_TO_F3"
-    LED_DATA_F3_TO_G3 = "LED_DATA_F3_TO_G3"
-    LED_CLOCK_F3_TO_G3 = "LED_CLOCK_F3_TO_G3"
-    LED_DATA_G3_TO_H3 = "LED_DATA_G3_TO_H3"
-    LED_CLOCK_G3_TO_H3 = "LED_CLOCK_G3_TO_H3"
-    LED_DATA_H3_TO_H4 = "LED_DATA_H3_TO_H4"
-    LED_CLOCK_H3_TO_H4 = "LED_CLOCK_H3_TO_H4"
-    LED_DATA_H4_TO_G4 = "LED_DATA_H4_TO_G4"
-    LED_CLOCK_H4_TO_G4 = "LED_CLOCK_H4_TO_G4"
-    LED_DATA_G4_TO_F4 = "LED_DATA_G4_TO_F4"
-    LED_CLOCK_G4_TO_F4 = "LED_CLOCK_G4_TO_F4"
-    LED_DATA_F4_TO_E4 = "LED_DATA_F4_TO_E4"
-    LED_CLOCK_F4_TO_E4 = "LED_CLOCK_F4_TO_E4"
-    LED_DATA_E4_TO_D4 = "LED_DATA_E4_TO_D4"
-    LED_CLOCK_E4_TO_D4 = "LED_CLOCK_E4_TO_D4"
-    LED_DATA_D4_TO_C4 = "LED_DATA_D4_TO_C4"
-    LED_CLOCK_D4_TO_C4 = "LED_CLOCK_D4_TO_C4"
-    LED_DATA_C4_TO_B4 = "LED_DATA_C4_TO_B4"
-    LED_CLOCK_C4_TO_B4 = "LED_CLOCK_C4_TO_B4"
-    LED_DATA_B4_TO_A4 = "LED_DATA_B4_TO_A4"
-    LED_CLOCK_B4_TO_A4 = "LED_CLOCK_B4_TO_A4"
-    LED_DATA_A4_TO_A5 = "LED_DATA_A4_TO_A5"
-    LED_CLOCK_A4_TO_A5 = "LED_CLOCK_A4_TO_A5"
-    LED_DATA_A4_TO_A5_SRC = "LED_DATA_A4_TO_A5_SRC"
-    LED_DATA_A5_TO_B5 = "LED_DATA_A5_TO_B5"
-    LED_CLOCK_A5_TO_B5 = "LED_CLOCK_A5_TO_B5"
-    LED_DATA_B5_TO_C5 = "LED_DATA_B5_TO_C5"
-    LED_CLOCK_B5_TO_C5 = "LED_CLOCK_B5_TO_C5"
-    LED_DATA_C5_TO_D5 = "LED_DATA_C5_TO_D5"
-    LED_CLOCK_C5_TO_D5 = "LED_CLOCK_C5_TO_D5"
-    LED_DATA_D5_TO_E5 = "LED_DATA_D5_TO_E5"
-    LED_CLOCK_D5_TO_E5 = "LED_CLOCK_D5_TO_E5"
-    LED_DATA_E5_TO_F5 = "LED_DATA_E5_TO_F5"
-    LED_CLOCK_E5_TO_F5 = "LED_CLOCK_E5_TO_F5"
-    LED_DATA_F5_TO_G5 = "LED_DATA_F5_TO_G5"
-    LED_CLOCK_F5_TO_G5 = "LED_CLOCK_F5_TO_G5"
-    LED_DATA_G5_TO_H5 = "LED_DATA_G5_TO_H5"
-    LED_CLOCK_G5_TO_H5 = "LED_CLOCK_G5_TO_H5"
-    LED_DATA_H5_TO_H6 = "LED_DATA_H5_TO_H6"
-    LED_CLOCK_H5_TO_H6 = "LED_CLOCK_H5_TO_H6"
-    LED_DATA_H6_TO_G6 = "LED_DATA_H6_TO_G6"
-    LED_CLOCK_H6_TO_G6 = "LED_CLOCK_H6_TO_G6"
-    LED_DATA_G6_TO_F6 = "LED_DATA_G6_TO_F6"
-    LED_CLOCK_G6_TO_F6 = "LED_CLOCK_G6_TO_F6"
-    LED_DATA_F6_TO_E6 = "LED_DATA_F6_TO_E6"
-    LED_CLOCK_F6_TO_E6 = "LED_CLOCK_F6_TO_E6"
-    LED_DATA_E6_TO_D6 = "LED_DATA_E6_TO_D6"
-    LED_CLOCK_E6_TO_D6 = "LED_CLOCK_E6_TO_D6"
-    LED_DATA_D6_TO_C6 = "LED_DATA_D6_TO_C6"
-    LED_CLOCK_D6_TO_C6 = "LED_CLOCK_D6_TO_C6"
-    LED_DATA_C6_TO_B6 = "LED_DATA_C6_TO_B6"
-    LED_CLOCK_C6_TO_B6 = "LED_CLOCK_C6_TO_B6"
-    LED_DATA_B6_TO_A6 = "LED_DATA_B6_TO_A6"
-    LED_CLOCK_B6_TO_A6 = "LED_CLOCK_B6_TO_A6"
-    LED_DATA_A6_TO_A7 = "LED_DATA_A6_TO_A7"
-    LED_CLOCK_A6_TO_A7 = "LED_CLOCK_A6_TO_A7"
-    LED_DATA_A6_TO_A7_SRC = "LED_DATA_A6_TO_A7_SRC"
-    LED_DATA_A7_TO_B7 = "LED_DATA_A7_TO_B7"
-    LED_CLOCK_A7_TO_B7 = "LED_CLOCK_A7_TO_B7"
-    LED_DATA_B7_TO_C7 = "LED_DATA_B7_TO_C7"
-    LED_CLOCK_B7_TO_C7 = "LED_CLOCK_B7_TO_C7"
-    LED_DATA_C7_TO_D7 = "LED_DATA_C7_TO_D7"
-    LED_CLOCK_C7_TO_D7 = "LED_CLOCK_C7_TO_D7"
-    LED_DATA_D7_TO_E7 = "LED_DATA_D7_TO_E7"
-    LED_CLOCK_D7_TO_E7 = "LED_CLOCK_D7_TO_E7"
-    LED_DATA_E7_TO_F7 = "LED_DATA_E7_TO_F7"
-    LED_CLOCK_E7_TO_F7 = "LED_CLOCK_E7_TO_F7"
-    LED_DATA_F7_TO_G7 = "LED_DATA_F7_TO_G7"
-    LED_CLOCK_F7_TO_G7 = "LED_CLOCK_F7_TO_G7"
-    LED_DATA_G7_TO_H7 = "LED_DATA_G7_TO_H7"
-    LED_CLOCK_G7_TO_H7 = "LED_CLOCK_G7_TO_H7"
-    LED_DATA_H7_TO_H8 = "LED_DATA_H7_TO_H8"
-    LED_CLOCK_H7_TO_H8 = "LED_CLOCK_H7_TO_H8"
-    LED_DATA_H8_TO_G8 = "LED_DATA_H8_TO_G8"
-    LED_CLOCK_H8_TO_G8 = "LED_CLOCK_H8_TO_G8"
-    LED_DATA_G8_TO_F8 = "LED_DATA_G8_TO_F8"
-    LED_CLOCK_G8_TO_F8 = "LED_CLOCK_G8_TO_F8"
-    LED_DATA_F8_TO_E8 = "LED_DATA_F8_TO_E8"
-    LED_CLOCK_F8_TO_E8 = "LED_CLOCK_F8_TO_E8"
-    LED_DATA_E8_TO_D8 = "LED_DATA_E8_TO_D8"
-    LED_CLOCK_E8_TO_D8 = "LED_CLOCK_E8_TO_D8"
-    LED_DATA_D8_TO_C8 = "LED_DATA_D8_TO_C8"
-    LED_CLOCK_D8_TO_C8 = "LED_CLOCK_D8_TO_C8"
-    LED_DATA_C8_TO_B8 = "LED_DATA_C8_TO_B8"
-    LED_CLOCK_C8_TO_B8 = "LED_CLOCK_C8_TO_B8"
-    LED_DATA_B8_TO_A8 = "LED_DATA_B8_TO_A8"
-    LED_CLOCK_B8_TO_A8 = "LED_CLOCK_B8_TO_A8"
-
-
-# Endpoint-based data/clock networks, in serpentine chain order.
-LED_LINKS = (
-    (BoardNet.LED_DATA_A1_TO_B1, BoardNet.LED_CLOCK_A1_TO_B1),
-    (BoardNet.LED_DATA_B1_TO_C1, BoardNet.LED_CLOCK_B1_TO_C1),
-    (BoardNet.LED_DATA_C1_TO_D1, BoardNet.LED_CLOCK_C1_TO_D1),
-    (BoardNet.LED_DATA_D1_TO_E1, BoardNet.LED_CLOCK_D1_TO_E1),
-    (BoardNet.LED_DATA_E1_TO_F1, BoardNet.LED_CLOCK_E1_TO_F1),
-    (BoardNet.LED_DATA_F1_TO_G1, BoardNet.LED_CLOCK_F1_TO_G1),
-    (BoardNet.LED_DATA_G1_TO_H1, BoardNet.LED_CLOCK_G1_TO_H1),
-    (BoardNet.LED_DATA_H1_TO_H2, BoardNet.LED_CLOCK_H1_TO_H2),
-    (BoardNet.LED_DATA_H2_TO_G2, BoardNet.LED_CLOCK_H2_TO_G2),
-    (BoardNet.LED_DATA_G2_TO_F2, BoardNet.LED_CLOCK_G2_TO_F2),
-    (BoardNet.LED_DATA_F2_TO_E2, BoardNet.LED_CLOCK_F2_TO_E2),
-    (BoardNet.LED_DATA_E2_TO_D2, BoardNet.LED_CLOCK_E2_TO_D2),
-    (BoardNet.LED_DATA_D2_TO_C2, BoardNet.LED_CLOCK_D2_TO_C2),
-    (BoardNet.LED_DATA_C2_TO_B2, BoardNet.LED_CLOCK_C2_TO_B2),
-    (BoardNet.LED_DATA_B2_TO_A2, BoardNet.LED_CLOCK_B2_TO_A2),
-    (BoardNet.LED_DATA_A2_TO_A3, BoardNet.LED_CLOCK_A2_TO_A3),
-    (BoardNet.LED_DATA_A3_TO_B3, BoardNet.LED_CLOCK_A3_TO_B3),
-    (BoardNet.LED_DATA_B3_TO_C3, BoardNet.LED_CLOCK_B3_TO_C3),
-    (BoardNet.LED_DATA_C3_TO_D3, BoardNet.LED_CLOCK_C3_TO_D3),
-    (BoardNet.LED_DATA_D3_TO_E3, BoardNet.LED_CLOCK_D3_TO_E3),
-    (BoardNet.LED_DATA_E3_TO_F3, BoardNet.LED_CLOCK_E3_TO_F3),
-    (BoardNet.LED_DATA_F3_TO_G3, BoardNet.LED_CLOCK_F3_TO_G3),
-    (BoardNet.LED_DATA_G3_TO_H3, BoardNet.LED_CLOCK_G3_TO_H3),
-    (BoardNet.LED_DATA_H3_TO_H4, BoardNet.LED_CLOCK_H3_TO_H4),
-    (BoardNet.LED_DATA_H4_TO_G4, BoardNet.LED_CLOCK_H4_TO_G4),
-    (BoardNet.LED_DATA_G4_TO_F4, BoardNet.LED_CLOCK_G4_TO_F4),
-    (BoardNet.LED_DATA_F4_TO_E4, BoardNet.LED_CLOCK_F4_TO_E4),
-    (BoardNet.LED_DATA_E4_TO_D4, BoardNet.LED_CLOCK_E4_TO_D4),
-    (BoardNet.LED_DATA_D4_TO_C4, BoardNet.LED_CLOCK_D4_TO_C4),
-    (BoardNet.LED_DATA_C4_TO_B4, BoardNet.LED_CLOCK_C4_TO_B4),
-    (BoardNet.LED_DATA_B4_TO_A4, BoardNet.LED_CLOCK_B4_TO_A4),
-    (BoardNet.LED_DATA_A4_TO_A5, BoardNet.LED_CLOCK_A4_TO_A5),
-    (BoardNet.LED_DATA_A5_TO_B5, BoardNet.LED_CLOCK_A5_TO_B5),
-    (BoardNet.LED_DATA_B5_TO_C5, BoardNet.LED_CLOCK_B5_TO_C5),
-    (BoardNet.LED_DATA_C5_TO_D5, BoardNet.LED_CLOCK_C5_TO_D5),
-    (BoardNet.LED_DATA_D5_TO_E5, BoardNet.LED_CLOCK_D5_TO_E5),
-    (BoardNet.LED_DATA_E5_TO_F5, BoardNet.LED_CLOCK_E5_TO_F5),
-    (BoardNet.LED_DATA_F5_TO_G5, BoardNet.LED_CLOCK_F5_TO_G5),
-    (BoardNet.LED_DATA_G5_TO_H5, BoardNet.LED_CLOCK_G5_TO_H5),
-    (BoardNet.LED_DATA_H5_TO_H6, BoardNet.LED_CLOCK_H5_TO_H6),
-    (BoardNet.LED_DATA_H6_TO_G6, BoardNet.LED_CLOCK_H6_TO_G6),
-    (BoardNet.LED_DATA_G6_TO_F6, BoardNet.LED_CLOCK_G6_TO_F6),
-    (BoardNet.LED_DATA_F6_TO_E6, BoardNet.LED_CLOCK_F6_TO_E6),
-    (BoardNet.LED_DATA_E6_TO_D6, BoardNet.LED_CLOCK_E6_TO_D6),
-    (BoardNet.LED_DATA_D6_TO_C6, BoardNet.LED_CLOCK_D6_TO_C6),
-    (BoardNet.LED_DATA_C6_TO_B6, BoardNet.LED_CLOCK_C6_TO_B6),
-    (BoardNet.LED_DATA_B6_TO_A6, BoardNet.LED_CLOCK_B6_TO_A6),
-    (BoardNet.LED_DATA_A6_TO_A7, BoardNet.LED_CLOCK_A6_TO_A7),
-    (BoardNet.LED_DATA_A7_TO_B7, BoardNet.LED_CLOCK_A7_TO_B7),
-    (BoardNet.LED_DATA_B7_TO_C7, BoardNet.LED_CLOCK_B7_TO_C7),
-    (BoardNet.LED_DATA_C7_TO_D7, BoardNet.LED_CLOCK_C7_TO_D7),
-    (BoardNet.LED_DATA_D7_TO_E7, BoardNet.LED_CLOCK_D7_TO_E7),
-    (BoardNet.LED_DATA_E7_TO_F7, BoardNet.LED_CLOCK_E7_TO_F7),
-    (BoardNet.LED_DATA_F7_TO_G7, BoardNet.LED_CLOCK_F7_TO_G7),
-    (BoardNet.LED_DATA_G7_TO_H7, BoardNet.LED_CLOCK_G7_TO_H7),
-    (BoardNet.LED_DATA_H7_TO_H8, BoardNet.LED_CLOCK_H7_TO_H8),
-    (BoardNet.LED_DATA_H8_TO_G8, BoardNet.LED_CLOCK_H8_TO_G8),
-    (BoardNet.LED_DATA_G8_TO_F8, BoardNet.LED_CLOCK_G8_TO_F8),
-    (BoardNet.LED_DATA_F8_TO_E8, BoardNet.LED_CLOCK_F8_TO_E8),
-    (BoardNet.LED_DATA_E8_TO_D8, BoardNet.LED_CLOCK_E8_TO_D8),
-    (BoardNet.LED_DATA_D8_TO_C8, BoardNet.LED_CLOCK_D8_TO_C8),
-    (BoardNet.LED_DATA_C8_TO_B8, BoardNet.LED_CLOCK_C8_TO_B8),
-    (BoardNet.LED_DATA_B8_TO_A8, BoardNet.LED_CLOCK_B8_TO_A8),
-)
+# The data and clock nets of each LED link, in serpentine chain order.
+LED_LINKS = tuple(led_link(source, receiver) for source, receiver in pairwise(CHAIN))
 
 LED_TURN_TERMINATIONS = {"A2": "R10", "A4": "R11", "A6": "R12"}
 
@@ -392,9 +99,6 @@ def _placement(
     return Placement(
         x_mm, y_mm + (height - dimensions.PLAYING_SPAN_MM) / 2, rotation, side
     )
-
-
-UNUSED = NoConnect("Unused by the chessboard")
 
 
 # Header pins the chessboard uses; every other pin is explicitly unused.
@@ -964,7 +668,7 @@ def _led_chain_links(
         )
     data_out, clock_out = LED_LINKS[index]
     if square.name in LED_TURN_TERMINATIONS:
-        data_out = BoardNet(data_out.label + "_SRC")
+        data_out = led_link_source(CHAIN[index], CHAIN[index + 1])
     return inputs, (data_out, clock_out)
 
 
@@ -1003,7 +707,7 @@ def _place_sensor(board: Board, square: BoardSquare) -> None:
         placement=_placement(hx, hy),
         purpose="Omnipolar active-low Hall-effect square sensor",
         supply=BoardNet.THREE_VOLTS_THREE,
-        active_low_output=BoardNet(wiring.sense_net(square.name)),
+        active_low_output=square_net(square.position),
         ground=BoardNet.GROUND,
     )
 
@@ -1038,7 +742,7 @@ def _place_turn_termination(board: Board, square: BoardSquare, direction: int) -
     if reference is None:
         return
     lx, ly = square.led_position_mm
-    data_link = LED_LINKS[square.led_chain_index][0]
+    link = CHAIN[square.led_chain_index], CHAIN[square.led_chain_index + 1]
     board.led_turn_terminations[square.name] = board.place(
         Resistor56Ohm,
         reference=reference,
@@ -1047,8 +751,8 @@ def _place_turn_termination(board: Board, square: BoardSquare, direction: int) -
             ly - direction * TURN_TERMINATION_DOWN_MM,
         ),
         purpose="LED rank-turn data source termination",
-        terminal_a=data_link,
-        terminal_b=BoardNet(data_link.label + "_SRC"),
+        terminal_a=led_link(*link)[0],
+        terminal_b=led_link_source(*link),
     )
 
 
@@ -1056,9 +760,7 @@ def _add_sensor_banks(board: Board) -> None:
     for label, reference, bypass_reference in BANK_REFERENCES:
         bank = next(bank for bank in dimensions.HALL_BANKS if bank.label == label)
         x, y = dimensions.EXPANDER_POSITIONS_BY_BANK_MM[label]
-        channels = tuple(
-            BoardNet(wiring.sense_net(member.name)) for member in bank.members
-        )
+        channels = tuple(square_net(member) for member in bank.members)
         straps = tuple(
             BoardNet.THREE_VOLTS_THREE if high else BoardNet.GROUND
             for high in bank.straps

@@ -12,7 +12,8 @@ from pathlib import Path
 
 import pytest
 
-from pcb.board.board import Board, BoardNet
+from pcb.board.board import Board
+from pcb.board.nets import BoardNet
 from pcb.board.tests.golden import board_facts, component_facts, describe, digest
 from pcb.components.capacitors.capacitor_1_microfarad import Capacitor1Microfarad
 from pcb.components.capacitors.capacitor_100_nanofarad import Capacitor100Nanofarad
