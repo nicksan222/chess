@@ -34,6 +34,8 @@ from pcb.harness.base.pcbnew.render.report import write_report
 from pcb.harness.base.spice.render.suite import run_suite
 from pcb.harness.checks.pcbnew.netlist import apply_netlist
 from pcb.harness.checks.pcbnew.reports import (
+    ErcAllowance,
+    check_erc,
     check_routed_copper,
     check_schematic_parity,
 )
@@ -41,6 +43,9 @@ from shared import dimensions
 
 GENERATED = Path(__file__).resolve().parents[1] / "generated"
 NAME = "chess-board"
+# The electrical-rule report is judged as soon as this lists the explained
+# findings, if only as an empty tuple. That needs pin roles on every placed part.
+ERC_ALLOWANCES: tuple[ErcAllowance, ...] | None = None
 
 
 def run(directory: Path, *arguments: str) -> None:
@@ -99,6 +104,8 @@ def generate(destination: Path = GENERATED) -> Path:
             str(stage / "erc.json"),
             str(schematic_path),
         )
+        if ERC_ALLOWANCES is not None:
+            check_erc(stage / "erc.json", ERC_ALLOWANCES)
         run(
             stage,
             "kicad-cli",
