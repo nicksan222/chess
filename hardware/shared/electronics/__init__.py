@@ -1,7 +1,9 @@
 """Reusable electronic component definitions, independent of KiCad and CAD."""
 
-from .ahct125 import Ahct125Component, Ahct125Pin
-from .barrel_jack import BarrelJackComponent, BarrelJackPad, BarrelJackPin
+from .ahct125 import (
+    Ahct125Component,
+    Ahct125Pin,
+)
 from .base import (
     RETIRED_REFERENCES,
     BoundPin,
@@ -11,22 +13,25 @@ from .base import (
     Endpoint,
     EndpointResolver,
 )
-from .connectors import OledHeaderComponent, OledHeaderPin
-from .efuse import EfuseComponent, EfusePin
-from .hall_sensor import HallSensorComponent, HallSensorPin
-from .mosfet import (
-    LogicGateComponent,
-    LogicGatePin,
-    PowerMosfetComponent,
-    PowerMosfetPin,
-    SmallMosfetComponent,
-    SmallMosfetPin,
+from .display_connector import (
+    DisplayConnectorComponent,
+    DisplayConnectorPin,
+)
+from .efuse import (
+    EfuseComponent,
+    EfusePin,
+)
+from .hall_sensor import (
+    HallSensorComponent,
+    HallSensorPin,
+)
+from .led_current_switch import (
+    LedCurrentSwitchComponent,
+    LedCurrentSwitchPin,
 )
 from .passives import (
     CapacitorComponent,
     CapacitorPin,
-    FuseComponent,
-    FusePin,
     PowerSwitchComponent,
     PowerSwitchPin,
     ResistorComponent,
@@ -34,70 +39,73 @@ from .passives import (
     TvsDiodeComponent,
     TvsDiodePin,
 )
-from .power_header import PowerHeaderComponent, PowerHeaderPin
 from .raspberry_pi_header import (
     HeaderLegend,
     HeaderLegendEntry,
     RaspberryPiHeaderComponent,
     RaspberryPiHeaderPin,
 )
-from .sk9822 import Sk9822Component, Sk9822Pin
-from .tactile_switch import (
-    TactileSwitchComponent,
-    TactileSwitchPad,
-    TactileSwitchPin,
+from .sk9822 import (
+    Sk9822Component,
+    Sk9822Pin,
 )
-from .tca9554 import Tca9554Component, Tca9554Pin
-from .test_point import TestPointComponent, TestPointPin
+from .small_connectors import (
+    RockerHeaderComponent,
+    RockerHeaderPin,
+    UartPadPin,
+)
+from .tca9554 import (
+    Tca9554Component,
+    Tca9554Pin,
+)
+from .touch_esd_array import (
+    TouchEsdArrayComponent,
+    TouchEsdArrayPin,
+)
+from .usb_c_receptacle import (
+    UsbCReceptacleComponent,
+    UsbCReceptaclePin,
+)
 
 __all__ = (
     "RETIRED_REFERENCES",
     "Ahct125Component",
     "Ahct125Pin",
-    "BarrelJackComponent",
-    "BarrelJackPad",
-    "BarrelJackPin",
     "BoundPin",
     "CapacitorComponent",
     "CapacitorPin",
     "ComponentPin",
     "ComponentReference",
+    "DisplayConnectorComponent",
+    "DisplayConnectorPin",
     "EfuseComponent",
     "EfusePin",
     "ElectronicComponent",
     "Endpoint",
     "EndpointResolver",
-    "FuseComponent",
-    "FusePin",
     "HallSensorComponent",
     "HallSensorPin",
     "HeaderLegend",
     "HeaderLegendEntry",
-    "LogicGateComponent",
-    "LogicGatePin",
-    "OledHeaderComponent",
-    "OledHeaderPin",
-    "PowerHeaderComponent",
-    "PowerHeaderPin",
-    "PowerMosfetComponent",
-    "PowerMosfetPin",
+    "LedCurrentSwitchComponent",
+    "LedCurrentSwitchPin",
     "PowerSwitchComponent",
     "PowerSwitchPin",
     "RaspberryPiHeaderComponent",
     "RaspberryPiHeaderPin",
     "ResistorComponent",
     "ResistorPin",
+    "RockerHeaderComponent",
+    "RockerHeaderPin",
     "Sk9822Component",
     "Sk9822Pin",
-    "SmallMosfetComponent",
-    "SmallMosfetPin",
-    "TactileSwitchComponent",
-    "TactileSwitchPad",
-    "TactileSwitchPin",
     "Tca9554Component",
     "Tca9554Pin",
-    "TestPointComponent",
-    "TestPointPin",
+    "TouchEsdArrayComponent",
+    "TouchEsdArrayPin",
     "TvsDiodeComponent",
     "TvsDiodePin",
+    "UartPadPin",
+    "UsbCReceptacleComponent",
+    "UsbCReceptaclePin",
 )

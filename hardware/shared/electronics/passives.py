@@ -1,30 +1,35 @@
 """Shared semantics for passive and two-terminal components.
 
-Role: pin enums and typed models for capacitors, resistors, the fuse, TVS and rocker, so
-assemblies connect `part.pin(ResistorPin.TERMINAL_A)` rather than bare numbers. One model
-class covers every catalogue part of a kind (`specs`).
+Role: pin enums and typed models for capacitors, resistors, the surge clamp and the
+rocker, so assemblies connect `part.pin(ResistorPin.TERMINAL_A)` rather than bare
+numbers. One model class covers every catalogue part of a kind (`specs`).
 """
 
 from enum import StrEnum
 
 from shared.components import (
     CAP_1N,
-    CAP_1U,
+    CAP_4U7,
     CAP_10N,
     CAP_10U,
     CAP_100N,
-    CAP_560U,
-    FUSE_2A,
+    CAP_470U,
     POWER_SWITCH,
     RES_1K,
-    RES_1K65,
+    RES_1K3,
+    RES_1K_1206,
+    RES_5K1,
     RES_10K,
+    RES_13K_PRECISION,
+    RES_24K,
+    RES_33,
+    RES_43K,
+    RES_47K,
+    RES_47K_PRECISION,
     RES_56,
     RES_100K,
-    RES_169K_PRECISION,
-    RES_261K,
-    RES_604K_PRECISION,
-    TVS_12V0,
+    RES_220_0805,
+    TVS_20V,
 )
 from shared.electronics.base import ElectronicComponent
 
@@ -40,7 +45,7 @@ class CapacitorComponent(ElectronicComponent[CapacitorPin]):
     """Typed model of every capacitor in the catalogue."""
 
     pin_type = CapacitorPin
-    specs = (CAP_100N, CAP_10U, CAP_560U, CAP_10N, CAP_1N, CAP_1U)
+    specs = (CAP_1N, CAP_10N, CAP_100N, CAP_4U7, CAP_10U, CAP_470U)
 
 
 class ResistorPin(StrEnum):
@@ -55,54 +60,46 @@ class ResistorComponent(ElectronicComponent[ResistorPin]):
 
     pin_type = ResistorPin
     specs = (
-        RES_1K,
-        RES_10K,
-        RES_100K,
+        RES_33,
         RES_56,
-        RES_1K65,
-        RES_261K,
-        RES_604K_PRECISION,
-        RES_169K_PRECISION,
+        RES_220_0805,
+        RES_1K,
+        RES_1K_1206,
+        RES_1K3,
+        RES_5K1,
+        RES_10K,
+        RES_13K_PRECISION,
+        RES_24K,
+        RES_43K,
+        RES_47K,
+        RES_47K_PRECISION,
+        RES_100K,
     )
 
 
-class FusePin(StrEnum):
-    """Fuse terminals: unfused input and fused output."""
-
-    UNFUSED_INPUT = "1"
-    FUSED_OUTPUT = "2"
-
-
-class FuseComponent(ElectronicComponent[FusePin]):
-    """Typed model of the input fuse F1."""
-
-    pin_type = FusePin
-    specs = (FUSE_2A,)
-
-
 class TvsDiodePin(StrEnum):
-    """Bidirectional TVS: either terminal; pad 1 faces the protected input."""
+    """One-way surge clamp: turned around it would short the supply."""
 
-    PROTECTED_INPUT = "1"
-    GROUND = "2"
+    CATHODE = "1"  # To VBUS; the marked end.
+    ANODE = "2"  # To ground.
 
 
 class TvsDiodeComponent(ElectronicComponent[TvsDiodePin]):
-    """Typed model of the input TVS D1."""
+    """Typed model of the USB-C input clamp."""
 
     pin_type = TvsDiodePin
-    specs = (TVS_12V0,)
+    specs = (TVS_20V,)
 
 
 class PowerSwitchPin(StrEnum):
-    """SPST rocker: switches the fused input onto RUN (eFuse enable, S4b)."""
+    """SPST rocker: passes the USB supply on to the eFuse's enable network."""
 
-    FUSED_INPUT = "1"
-    RUN_OUTPUT = "2"
+    SUPPLY = "1"
+    ENABLE = "2"
 
 
 class PowerSwitchComponent(ElectronicComponent[PowerSwitchPin]):
-    """Typed model of the rocker (off-board, wired through the harness)."""
+    """Typed model of the rocker (off-board, on the rocker header's lead)."""
 
     pin_type = PowerSwitchPin
     specs = (POWER_SWITCH,)
