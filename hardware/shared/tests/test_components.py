@@ -7,31 +7,17 @@ produce a wrong footprint later.
 """
 
 import unittest
+from datetime import date
 
 from shared.components import (
     APPROVED_COMPONENTS,
+    BOARD_COMPONENTS,
     COMPONENTS,
-    OLED_MODULE,
     POWER_SUPPLY,
     SK9822,
+    TOUCHSCREEN,
     ComponentSpec,
 )
-from shared.components.button import BUTTON_ACTUATOR_DIAMETER_MM, BUTTON_HOUSING_MM
-from shared.components.oled_header import OLED_HEADER_MATED_ZONES
-from shared.components.oled_module import (
-    OLED_CONTROLLER,
-    OLED_FRAME_MM,
-    OLED_HEIGHT_PIXELS,
-    OLED_MOUNT_HOLES_MM,
-    OLED_PAD_POSITIONS_MM,
-    OLED_PCB_THICKNESS_MM,
-    OLED_REFERENCE_DOCUMENTS,
-    OLED_SCREEN_OFFSET_MM,
-    OLED_SCREEN_SIZE_MM,
-    OLED_UNDERSIDE_SIZE_MM,
-    OLED_WIDTH_PIXELS,
-)
-from shared.components.power_header import POWER_HEADER_MATED_ZONES
 from shared.components.power_switch import (
     ROCKER_BODY_MM,
     ROCKER_CUTOUT_MM,
@@ -42,16 +28,65 @@ from shared.components.power_switch import (
     ROCKER_TERMINAL_THICKNESS_MM,
     ROCKER_TERMINAL_WIDTH_MM,
 )
+from shared.sourcing import Lifecycle, Sourcing
+
+_SOURCING = Sourcing(date(2026, 12, 24), Lifecycle.STANDARD, ())
+
+# Data sheet section 1, "On the board": the exact part numbers to be placed.
+_BOARD_PART_NUMBERS = {
+    "HALL_SENSOR": "DRV5032FADBZR",
+    "TCA9554": "TCA9554PWR",
+    "SK9822": "SK9822-A",
+    "AHCT125": "SN74AHCT125DR",
+    "LED_CURRENT_SWITCH": "TPS2553DBVR",
+    "RES_43K": "0603WAF4302T5E",
+    "EFUSE": "TPS259470ARPWR",
+    "RES_1K3": "RC0603FR-071K3L",
+    "RES_47K_PRECISION": "RT0603BRD0747KL",
+    "RES_13K_PRECISION": "RT0603BRD0713KL",
+    "RES_220_0805": "0805W8F2200T5E",
+    "RES_1K_1206": "1206W4F1001T5E",
+    "RES_47K": "0603WAF4702T5E",
+    "RES_24K": "0603WAF2402T5E",
+    "USB_C_RECEPTACLE": "TYPE-C-31-M-12",
+    "RES_5K1": "0603WAF5101T5E",
+    "TVS_20V": "SMBJ20A",
+    "CAP_4U7": "CL21A475KAQNNNE",
+    "CAP_470U": "16ZLH470MEFC8X11.5",
+    "DISPLAY_CONNECTOR": "HC-FPC-05-09-18RLTAG",
+    "PI_SOCKET": "2.54-2*20",
+    "ROCKER_HEADER": "B2B-XH-A(LF)(SN)",
+    "CAP_100N": "CC0603KRX7R9BB104",
+    "CAP_10N": "0603B103K500NT",
+    "CAP_1N": "CL10B102KB8NNNC",
+    "CAP_10U": "CL21A106KAYNNNE",
+    "RES_1K": "0603WAF1001T5E",
+    "RES_10K": "0603WAF1002T5E",
+    "RES_100K": "0603WAF1003T5E",
+    "RES_33": "0603WAF330JT5E",
+    "RES_56": "0603WAF560JT5E",
+    "TOUCH_ESD_ARRAY": "SRV05-4",
+}
+
+
+def _component(**changes: tuple[float, float, float] | None) -> ComponentSpec:
+    """Return a valid part with selected sizes changed."""
+    return ComponentSpec(
+        "X",
+        "test",
+        "pkg",
+        "maker",
+        "mpn",
+        body_mm=changes.get("body_mm"),
+        envelope_mm=changes.get("envelope_mm"),
+        sourcing=_SOURCING,
+    )
 
 
 class ComponentsTest(unittest.TestCase):
     def test_component_keys_are_canonical(self) -> None:
         self.assertEqual(COMPONENTS[SK9822.key], SK9822)
         self.assertEqual(len(COMPONENTS), len(APPROVED_COMPONENTS))
-        self.assertEqual(
-            len(APPROVED_COMPONENTS),
-            len({spec.key for spec in APPROVED_COMPONENTS}),
-        )
 
     def test_every_approved_part_has_purchasing_identity(self) -> None:
         for key, spec in COMPONENTS.items():
@@ -60,45 +95,46 @@ class ComponentsTest(unittest.TestCase):
                 self.assertTrue(spec.mpn)
                 self.assertTrue(spec.package)
 
-    def test_selected_display_is_the_i2c_ssd1309_module(self) -> None:
-        self.assertEqual(OLED_MODULE.manufacturer, "Qdtech / LCDWIKI")
-        self.assertEqual(OLED_MODULE.mpn, "MC242GW")
-        self.assertEqual(OLED_MODULE.require_body_mm(), (72.0, 43.0, 6.25))
+    def test_board_parts_are_the_ones_in_the_data_sheet(self) -> None:
+        self.assertEqual(
+            {spec.key: spec.mpn for spec in BOARD_COMPONENTS}, _BOARD_PART_NUMBERS
+        )
 
-    def test_invalid_component_envelopes_fail_at_definition_time(self) -> None:
+    def test_every_board_part_has_a_datasheet_and_an_envelope_over_its_body(
+        self,
+    ) -> None:
+        for spec in BOARD_COMPONENTS:
+            with self.subTest(part=spec.key):
+                self.assertTrue(spec.datasheet.startswith("https://"))
+                body = sorted(spec.require_body_mm()[:2])
+                envelope = sorted(spec.require_envelope_mm()[:2])
+                self.assertGreaterEqual(envelope[0], body[0])
+                self.assertGreaterEqual(envelope[1], body[1])
+                self.assertGreaterEqual(
+                    spec.require_envelope_mm()[2], spec.require_body_mm()[2]
+                )
+
+    def test_empty_identity_fields_are_refused(self) -> None:
+        with self.assertRaisesRegex(ValueError, "mpn must not be empty"):
+            ComponentSpec("X", "test", "pkg", "maker", "", sourcing=_SOURCING)
+
+    def test_invalid_component_sizes_fail_at_definition_time(self) -> None:
         with self.assertRaisesRegex(ValueError, "body dimensions must be positive"):
-            ComponentSpec("X", "invalid", "pkg", "maker", "mpn", (1.0, 0.0, 1.0))
+            _component(body_mm=(1.0, 0.0, 1.0))
+        with self.assertRaisesRegex(ValueError, "envelope dimensions must be positive"):
+            _component(envelope_mm=(1.0, 1.0, -1.0))
 
-    def test_required_body_dimensions_fail_clearly_when_absent(self) -> None:
+    def test_required_dimensions_fail_clearly_when_absent(self) -> None:
         # The LED body size is a datasheet fact other domains depend on (courtyard, plate
         # pocket); pinned here so a catalogue edit is noticed.
         # Opsco SPC/SK9822-A Rev 01 p3 §4: 5.4 over leads x 5.0 x 1.6 mm.
         self.assertEqual(SK9822.require_body_mm(), (5.4, 5.0, 1.6))
         with self.assertRaisesRegex(ValueError, "POWER_SUPPLY has no body dimensions"):
             POWER_SUPPLY.require_body_mm()
+        with self.assertRaisesRegex(ValueError, "TOUCHSCREEN has no envelope"):
+            TOUCHSCREEN.require_envelope_mm()
 
-    def test_supplier_geometry_lives_beside_its_approved_product(self) -> None:
-        self.assertEqual(BUTTON_HOUSING_MM, (6.0, 6.0, 3.6))
-        self.assertEqual(BUTTON_ACTUATOR_DIAMETER_MM, 3.5)
-        self.assertEqual(OLED_SCREEN_SIZE_MM, (55.01, 27.49))
-        self.assertEqual(OLED_SCREEN_OFFSET_MM, (0.005, 2.685))
-        self.assertEqual(
-            OLED_MOUNT_HOLES_MM,
-            ((-34.0, 19.5), (34.0, 19.5), (-34.0, -19.1), (34.0, -19.1)),
-        )
-        self.assertEqual(OLED_PAD_POSITIONS_MM[0], (-33.5, -3.81))
-        self.assertEqual(OLED_UNDERSIDE_SIZE_MM, (60.0, 35.0, 2.2))
-        self.assertEqual(OLED_PCB_THICKNESS_MM, 1.2)
-        self.assertEqual(OLED_FRAME_MM, (62.1, 38.8, 2.85))
-        self.assertEqual((OLED_WIDTH_PIXELS, OLED_HEIGHT_PIXELS), (128, 64))
-        self.assertEqual(OLED_CONTROLLER, "ssd1309")
-        self.assertEqual(
-            OLED_REFERENCE_DOCUMENTS,
-            (
-                "https://www.lcdwiki.com/res/MC242GX/2.42inch_IIC_Module_MC242GX_Schematic.pdf",
-                "https://www.lcdwiki.com/res/MC242GX/2.42inch_SSD1309_Init.txt",
-            ),
-        )
+    def test_rocker_geometry_lives_beside_its_approved_product(self) -> None:
         self.assertEqual(ROCKER_BODY_MM, (18.9, 11.6, 12.9))
         self.assertEqual(ROCKER_CUTOUT_MM, (19.4, 13.0))
         self.assertEqual(ROCKER_PANEL_RANGE_MM, (1.25, 2.0))
@@ -107,49 +143,6 @@ class ComponentsTest(unittest.TestCase):
         self.assertEqual(ROCKER_TERMINAL_PITCH_MM, 7.0)
         self.assertEqual(ROCKER_TERMINAL_WIDTH_MM, 4.8)
         self.assertEqual(ROCKER_TERMINAL_THICKNESS_MM, 0.8)
-
-    def test_connector_mating_geometry_lives_beside_the_headers(self) -> None:
-        self.assertEqual(
-            OLED_HEADER_MATED_ZONES,
-            ((3.24, 5.25, 6.0, 2.95, "housing"), (5.25, 7.25, 6.0, 1.95, "wire_exit")),
-        )
-        self.assertEqual(
-            POWER_HEADER_MATED_ZONES,
-            (
-                (-5.45, 16.05, 15.8, 10.5, "housing"),
-                (16.05, 19.55, 15.8, 10.5, "wire_exit"),
-            ),
-        )
-
-    def test_discrete_harness_products_have_plain_shared_modules(self) -> None:
-        from shared.components.oled_harness_contact import OLED_HARNESS_CONTACT
-        from shared.components.oled_harness_housing import OLED_HARNESS_HOUSING
-        from shared.components.pi_male_header import PI_MALE_HEADER
-        from shared.components.power_harness_contact import POWER_HARNESS_CONTACT
-        from shared.components.power_harness_housing import POWER_HARNESS_HOUSING
-        from shared.components.rocker_receptacle import ROCKER_RECEPTACLE
-
-        self.assertEqual(
-            tuple(
-                product.mpn
-                for product in (
-                    PI_MALE_HEADER,
-                    POWER_HARNESS_HOUSING,
-                    POWER_HARNESS_CONTACT,
-                    ROCKER_RECEPTACLE,
-                    OLED_HARNESS_HOUSING,
-                    OLED_HARNESS_CONTACT,
-                )
-            ),
-            (
-                "PRPC020DAAN-RC",
-                "VHR-4N",
-                "SVH-21T-P1.1",
-                "2-520275-2",
-                "SHR-04V-S-B",
-                "SSH-003T-P0.2-H",
-            ),
-        )
 
 
 if __name__ == "__main__":

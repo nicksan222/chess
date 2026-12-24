@@ -1,13 +1,33 @@
-"""Approved product: TCA9554DWR I2C GPIO expander (one per Hall bank)."""
+"""Approved product: TCA9554PWR I2C GPIO expander (one per Hall bank).
+
+TSSOP-16 (PW): 5.0 mm body, 6.6 mm over the leads at most, 0.65 mm pitch (TI SCPS233E).
+"""
+
+from datetime import date
+
+from shared.sourcing import Distributor, Lifecycle, Source, Sourcing
 
 from .spec import part
 
 TCA9554 = part(
     "TCA9554",
     "8-bit I2C GPIO expander with input pull-ups",
-    "SOIC-16W 1.27 mm",
+    "TSSOP-16 0.65 mm",
     "Texas Instruments",
-    "TCA9554DWR",
-    (10.3, 7.5, 2.65),
+    "TCA9554PWR",
+    (5.0, 4.4, 1.2),
     "https://www.ti.com/lit/ds/symlink/tca9554.pdf",
+    envelope_mm=(6.6, 5.1, 1.2),
+    sourcing=Sourcing(
+        date(2026, 12, 24),
+        Lifecycle.ACTIVE,
+        (
+            Source(Distributor.LCSC, "C477924", 4_063),
+            Source(Distributor.DIGIKEY, "296-30135-1-ND", 10_051),
+        ),
+        (
+            "NXP PCA9554PW,118 (C17230)",
+            'never an "A" version: it answers at 0x38 to 0x3F, not 0x20 to 0x27',
+        ),
+    ),
 )

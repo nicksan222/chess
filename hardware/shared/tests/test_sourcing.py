@@ -1,0 +1,106 @@
+"""Every approved part can be bought, and every claim about it says when it was read."""
+
+import unittest
+from datetime import date
+
+from shared.components import APPROVED_COMPONENTS, COMPONENTS
+from shared.sourcing import Distributor, Lifecycle, Source, Sourcing
+
+_DAY = date(2026, 12, 24)
+
+
+class CatalogueSourcingTest(unittest.TestCase):
+    def test_every_part_names_a_distributor_or_a_public_standard(self) -> None:
+        for spec in APPROVED_COMPONENTS:
+            with self.subTest(part=spec.key):
+                standard = spec.sourcing.lifecycle is Lifecycle.STANDARD
+                self.assertTrue(spec.sourcing.sources or standard)
+
+    def test_order_codes_and_stock_match_the_data_sheet(self) -> None:
+        # Data sheet section 1, column "Stock at JLCPCB or LCSC", one line per part.
+        expected = {
+            "HALL_SENSOR": ("C140921", 139_686),
+            "TCA9554": ("C477924", 4_063),
+            "SK9822": ("C5378730", 22_887),
+            "AHCT125": ("C155176", 6_976),
+            "LED_CURRENT_SWITCH": ("C55266", 24_579),
+            "RES_43K": ("C23172", 169_391),
+            "EFUSE": ("C3662799", 5_824),
+            "RES_1K3": ("C125319", 174_123),
+            "RES_47K_PRECISION": ("C326725", 30_488),
+            "RES_13K_PRECISION": ("C861121", 12_123),
+            "RES_220_0805": ("C17557", 666_506),
+            "RES_1K_1206": ("C4410", 1_389_481),
+            "RES_47K": ("C25819", 3_928_686),
+            "RES_24K": ("C23352", 529_134),
+            "USB_C_RECEPTACLE": ("C165948", 167_562),
+            "RES_5K1": ("C23186", 10_500_000),
+            "TVS_20V": ("C364296", 148_566),
+            "CAP_4U7": ("C1779", 1_084_029),
+            "CAP_470U": ("C109066", 88_719),
+            "DISPLAY_CONNECTOR": ("C5213754", 15_047),
+            "PI_SOCKET": ("C2977589", 25_040),
+            "ROCKER_HEADER": ("C158012", 240_644),
+            "CAP_100N": ("C14663", 13_601_159),
+            "CAP_10N": ("C57112", 2_779_419),
+            "CAP_1N": ("C1588", 1_512_556),
+            "CAP_10U": ("C15850", 7_082_322),
+            "RES_1K": ("C21190", 23_300_000),
+            "RES_10K": ("C25804", 34_700_000),
+            "RES_100K": ("C25803", 13_900_000),
+            "RES_33": ("C23140", 3_200_000),
+            "RES_56": ("C25196", 380_856),
+            "TOUCH_ESD_ARRAY": ("C7420376", 480_888),
+            "DISPLAY_CABLE": ("C2857498", 2_140),
+        }
+        actual = {
+            spec.key: (source.order_code, source.stock)
+            for spec in APPROVED_COMPONENTS
+            for source in spec.sourcing.sources
+            if source.distributor is Distributor.LCSC
+        }
+        self.assertEqual(actual, expected)
+
+    def test_parts_with_a_known_trap_say_so_in_their_substitutes(self) -> None:
+        for key, warning in {
+            "TCA9554": 'never an "A" version',
+            "LED_CURRENT_SWITCH": "never TPS2552, TPS2553-1 or AP22653A",
+            "EFUSE": "stays off after an overload",
+            "USB_C_RECEPTACLE": "not the -060 version",
+            "HALL_SENSOR": "only after a magnet test",
+        }.items():
+            with self.subTest(part=key):
+                self.assertIn(warning, " ".join(COMPONENTS[key].sourcing.substitutes))
+
+
+class SourcingRulesTest(unittest.TestCase):
+    def test_a_code_of_the_wrong_shop_is_refused(self) -> None:
+        for distributor, code in (
+            (Distributor.LCSC, "296-47765-1-ND"),
+            (Distributor.LCSC, "C"),
+            (Distributor.DIGIKEY, "C140921"),
+            (Distributor.ADAFRUIT, ""),
+        ):
+            with (
+                self.subTest(code=code),
+                self.assertRaisesRegex(ValueError, "is not an? .* order code"),
+            ):
+                Source(distributor, code, 1)
+
+    def test_negative_stock_is_refused(self) -> None:
+        with self.assertRaisesRegex(ValueError, "stock must not be negative"):
+            Source(Distributor.LCSC, "C1", -1)
+
+    def test_a_part_without_a_shop_must_be_standard_hardware(self) -> None:
+        with self.assertRaisesRegex(ValueError, "needs a distributor"):
+            Sourcing(_DAY, Lifecycle.ACTIVE, ())
+        self.assertEqual(Sourcing(_DAY, Lifecycle.STANDARD, ()).sources, ())
+
+    def test_one_shop_listed_twice_is_refused(self) -> None:
+        source = Source(Distributor.LCSC, "C1", 1)
+        with self.assertRaisesRegex(ValueError, "listed twice"):
+            Sourcing(_DAY, Lifecycle.ACTIVE, (source, source))
+
+
+if __name__ == "__main__":
+    unittest.main()

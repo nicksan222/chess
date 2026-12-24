@@ -1,147 +1,180 @@
 """Approved physical products shared by PCB, CAD, and purchasing."""
 
 from .ahct125 import AHCT125
-from .barrel_jack import BARREL_JACK
-from .button import BUTTON
+from .cap_1n import CAP_1N
+from .cap_4u7 import CAP_4U7
+from .cap_10n import CAP_10N
 from .cap_10u import CAP_10U
 from .cap_100n import CAP_100N
-from .cap_560u import CAP_560U
+from .cap_470u import CAP_470U
+from .display_cable import DISPLAY_CABLE
+from .display_connector import DISPLAY_CONNECTOR
 from .efuse import EFUSE
-from .efuse_passives import (
-    CAP_1N,
-    CAP_1U,
-    CAP_10N,
-    RES_1K,
-    RES_1K65,
-    RES_10K,
-    RES_100K,
-    RES_169K_PRECISION,
-    RES_261K,
-    RES_604K_PRECISION,
-)
-from .fuse_2a import FUSE_2A
 from .hall_sensor import HALL_SENSOR
-from .harness import OLED_HARNESS_WIRES, POWER_HARNESS_WIRES
-from .led_switch import LED_ENABLE_GATE, LED_SWITCH, LED_SWITCH_DRIVER
+from .led_current_switch import LED_CURRENT_SWITCH
+from .led_diffuser import LED_DIFFUSER
 from .micro_sd import MICRO_SD
-from .oled_harness_contact import OLED_HARNESS_CONTACT
-from .oled_harness_housing import OLED_HARNESS_HOUSING
-from .oled_header import OLED_HEADER
-from .oled_module import OLED_MODULE
-from .pi_male_header import PI_MALE_HEADER
-from .pi_zero_2_w import PI_ZERO_2_W
-from .pi_zero_header import PI_ZERO_HEADER
-from .power_harness_contact import POWER_HARNESS_CONTACT
-from .power_harness_housing import POWER_HARNESS_HOUSING
-from .power_header import POWER_HEADER
+from .pcb_screw import PCB_SCREW
+from .pcb_washer import PCB_WASHER
+from .pi_socket import PI_SOCKET
+from .pi_spacer import PI_SPACER
+from .pi_spacer_screw import PI_SPACER_SCREW
+from .piece_magnet import PIECE_MAGNET
+from .plate_screw import PLATE_SCREW
 from .power_supply import POWER_SUPPLY
+from .power_supply_27w import POWER_SUPPLY_27W
 from .power_switch import POWER_SWITCH
+from .raspberry_pi import RASPBERRY_PI
+from .res_1k import RES_1K
+from .res_1k3 import RES_1K3
+from .res_1k_1206 import RES_1K_1206
+from .res_5k1 import RES_5K1
+from .res_10k import RES_10K
+from .res_13k_precision import RES_13K_PRECISION
+from .res_24k import RES_24K
+from .res_33 import RES_33
+from .res_43k import RES_43K
+from .res_47k import RES_47K
+from .res_47k_precision import RES_47K_PRECISION
 from .res_56 import RES_56
-from .rocker_receptacle import ROCKER_RECEPTACLE
+from .res_100k import RES_100K
+from .res_220_0805 import RES_220_0805
+from .rocker_header import ROCKER_HEADER
+from .rocker_lead import ROCKER_LEAD
+from .rubber_foot import RUBBER_FOOT
+from .screen_screw import SCREEN_SCREW
+from .screen_shim import SCREEN_SHIM
+from .screen_washer import SCREEN_WASHER
 from .sk9822 import SK9822
 from .spec import ComponentSpec, part
 from .tca9554 import TCA9554
-from .test_point import TEST_POINT
-from .tvs_12v0 import TVS_12V0
+from .threaded_insert import THREADED_INSERT
+from .touch_esd_array import TOUCH_ESD_ARRAY
+from .touchscreen import TOUCHSCREEN
+from .tvs_20v import TVS_20V
+from .usb_c_receptacle import USB_C_RECEPTACLE
 
-APPROVED_COMPONENTS = (
+# Placed on the circuit board, so they need a footprint and a reference.
+BOARD_COMPONENTS = (
     SK9822,
     HALL_SENSOR,
     TCA9554,
     AHCT125,
-    CAP_100N,
-    CAP_10U,
-    CAP_560U,
-    RES_1K,
-    RES_56,
-    BUTTON,
-    PI_ZERO_HEADER,
-    OLED_HEADER,
-    FUSE_2A,
-    BARREL_JACK,
-    TVS_12V0,
+    LED_CURRENT_SWITCH,
     EFUSE,
-    LED_SWITCH,
-    LED_SWITCH_DRIVER,
-    LED_ENABLE_GATE,
-    RES_10K,
-    RES_100K,
-    RES_1K65,
-    RES_261K,
-    RES_604K_PRECISION,
-    RES_169K_PRECISION,
-    CAP_10N,
+    TVS_20V,
+    TOUCH_ESD_ARRAY,
+    USB_C_RECEPTACLE,
+    DISPLAY_CONNECTOR,
+    PI_SOCKET,
+    ROCKER_HEADER,
     CAP_1N,
-    CAP_1U,
-    POWER_SWITCH,
-    POWER_HEADER,
-    TEST_POINT,
-    PI_ZERO_2_W,
-    OLED_MODULE,
-    POWER_SUPPLY,
-    MICRO_SD,
-    PI_MALE_HEADER,
-    POWER_HARNESS_HOUSING,
-    POWER_HARNESS_CONTACT,
-    *POWER_HARNESS_WIRES.values(),
-    ROCKER_RECEPTACLE,
-    OLED_HARNESS_HOUSING,
-    OLED_HARNESS_CONTACT,
-    *OLED_HARNESS_WIRES.values(),
+    CAP_10N,
+    CAP_100N,
+    CAP_4U7,
+    CAP_10U,
+    CAP_470U,
+    RES_33,
+    RES_56,
+    RES_220_0805,
+    RES_1K,
+    RES_1K_1206,
+    RES_1K3,
+    RES_5K1,
+    RES_10K,
+    RES_13K_PRECISION,
+    RES_24K,
+    RES_43K,
+    RES_47K,
+    RES_47K_PRECISION,
+    RES_100K,
 )
-
-_component_keys = [spec.key for spec in APPROVED_COMPONENTS]
-if len(_component_keys) != len(set(_component_keys)):
-    raise ValueError("Approved component keys must be unique")
+# Bought for the kit; `shared/kit.py` says how many of each one board takes.
+OFF_BOARD_COMPONENTS = (
+    RASPBERRY_PI,
+    MICRO_SD,
+    POWER_SUPPLY,
+    POWER_SUPPLY_27W,
+    TOUCHSCREEN,
+    DISPLAY_CABLE,
+    POWER_SWITCH,
+    ROCKER_LEAD,
+    PCB_SCREW,
+    PCB_WASHER,
+    PLATE_SCREW,
+    THREADED_INSERT,
+    SCREEN_SCREW,
+    SCREEN_WASHER,
+    SCREEN_SHIM,
+    PI_SPACER,
+    PI_SPACER_SCREW,
+    RUBBER_FOOT,
+    LED_DIFFUSER,
+    PIECE_MAGNET,
+)
+APPROVED_COMPONENTS = BOARD_COMPONENTS + OFF_BOARD_COMPONENTS
 
 COMPONENTS = {spec.key: spec for spec in APPROVED_COMPONENTS}
+if len(COMPONENTS) != len(APPROVED_COMPONENTS):
+    raise ValueError("Approved component keys must be unique")
 
 __all__ = (
     "AHCT125",
     "APPROVED_COMPONENTS",
-    "BARREL_JACK",
-    "BUTTON",
+    "BOARD_COMPONENTS",
     "CAP_1N",
-    "CAP_1U",
+    "CAP_4U7",
     "CAP_10N",
     "CAP_10U",
     "CAP_100N",
-    "CAP_560U",
+    "CAP_470U",
     "COMPONENTS",
+    "DISPLAY_CABLE",
+    "DISPLAY_CONNECTOR",
     "EFUSE",
-    "FUSE_2A",
     "HALL_SENSOR",
-    "LED_ENABLE_GATE",
-    "LED_SWITCH",
-    "LED_SWITCH_DRIVER",
+    "LED_CURRENT_SWITCH",
+    "LED_DIFFUSER",
     "MICRO_SD",
-    "OLED_HARNESS_CONTACT",
-    "OLED_HARNESS_HOUSING",
-    "OLED_HARNESS_WIRES",
-    "OLED_HEADER",
-    "OLED_MODULE",
-    "PI_MALE_HEADER",
-    "PI_ZERO_2_W",
-    "PI_ZERO_HEADER",
-    "POWER_HARNESS_CONTACT",
-    "POWER_HARNESS_HOUSING",
-    "POWER_HARNESS_WIRES",
-    "POWER_HEADER",
+    "OFF_BOARD_COMPONENTS",
+    "PCB_SCREW",
+    "PCB_WASHER",
+    "PIECE_MAGNET",
+    "PI_SOCKET",
+    "PI_SPACER",
+    "PI_SPACER_SCREW",
+    "PLATE_SCREW",
     "POWER_SUPPLY",
+    "POWER_SUPPLY_27W",
     "POWER_SWITCH",
+    "RASPBERRY_PI",
     "RES_1K",
-    "RES_1K65",
+    "RES_1K3",
+    "RES_1K_1206",
+    "RES_5K1",
     "RES_10K",
+    "RES_13K_PRECISION",
+    "RES_24K",
+    "RES_33",
+    "RES_43K",
+    "RES_47K",
+    "RES_47K_PRECISION",
     "RES_56",
     "RES_100K",
-    "RES_169K_PRECISION",
-    "RES_261K",
-    "RES_604K_PRECISION",
-    "ROCKER_RECEPTACLE",
+    "RES_220_0805",
+    "ROCKER_HEADER",
+    "ROCKER_LEAD",
+    "RUBBER_FOOT",
+    "SCREEN_SCREW",
+    "SCREEN_SHIM",
+    "SCREEN_WASHER",
     "SK9822",
     "TCA9554",
-    "TEST_POINT",
-    "TVS_12V0",
+    "THREADED_INSERT",
+    "TOUCHSCREEN",
+    "TOUCH_ESD_ARRAY",
+    "TVS_20V",
+    "USB_C_RECEPTACLE",
     "ComponentSpec",
     "part",
 )

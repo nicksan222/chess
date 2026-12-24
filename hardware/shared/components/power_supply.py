@@ -1,19 +1,38 @@
-"""Approved product: Mean Well GST18A05-P1J 5 V 3 A supply (off-board, human BOM only).
+"""Approved product: Raspberry Pi 15 W USB-C supply.
 
-This external supply feeds the board's DC input. The board retains its 2 A
-fuse and operating budget; the adapter rating does not raise either limit.
+5.1 V at the plug leaves room for the cable, the eFuse and the LED switch above the
+LED buffer's 4.5 V minimum.
 """
+
+from datetime import date
+
+from shared.sourcing import Distributor, Lifecycle, Source, Sourcing
 
 from .spec import part
 
 POWER_SUPPLY = part(
     "POWER_SUPPLY",
-    "5 V 3 A regulated desktop supply with 5.5x2.1 mm plug",
+    "5.1 V 3 A USB-C power supply",
     "external PSU",
-    "MEAN WELL",
-    "GST18A05-P1J",
-    datasheet="https://www.meanwell.com/Upload/PDF/GST18A/GST18A-SPEC.PDF",
+    "Raspberry Pi Ltd",
+    "SC0218",
+    datasheet="https://datasheets.raspberrypi.com/power-supply/15w-usb-c-power-supply-product-brief.pdf",
+    sourcing=Sourcing(
+        date(2026, 12, 24),
+        Lifecycle.NOT_STATED,
+        (
+            Source(Distributor.PISHOP_US, "1663", 1_740),
+            Source(Distributor.ADAFRUIT, "4298", None),
+        ),
+        (
+            "Raspberry Pi 27 W supply, see `POWER_SUPPLY_27W`",
+            "the same supply with another mains plug has another number",
+        ),
+    ),
 )
 
-POWER_SUPPLY_OUTPUT_VOLTS = 5.0
+POWER_SUPPLY_OUTPUT_VOLTS = 5.1
 POWER_SUPPLY_RATED_AMPERES = 3.0
+# Plug body behind the metal shell, width x height x length (assumed, see
+# `UNVERIFIED_DIMENSIONS`).
+USB_C_PLUG_BODY_MM = (12.0, 7.0, 19.0)
