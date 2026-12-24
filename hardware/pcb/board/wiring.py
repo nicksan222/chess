@@ -43,7 +43,7 @@ INNER_SIGNALS = (CopperLayer.INNER_4, CopperLayer.INNER_5)
 SIGNALS = (TOP, BOTTOM, *INNER_SIGNALS)
 
 
-def wiring(board: Board) -> tuple[NetRoute, ...]:
+def signal_routes(board: Board) -> tuple[NetRoute, ...]:
     controls = tuple(
         NetRoute(
             net,
