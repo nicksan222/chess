@@ -21,6 +21,7 @@ from .engine import (
     apply_paths,
     context,
     fanout_power,
+    meet_pads,
     prune_unused_signal_vias,
     route_between,
     route_plan,
@@ -87,13 +88,15 @@ def _apply(
                 deferred.append(link)
         route_plan(ctx, stage.nets)
     for link in deferred:
+        start, end = ctx.pads_by_endpoint[link.start], ctx.pads_by_endpoint[link.end]
         route_between(
             ctx,
             ctx.nets_by_name[link.net.label],
-            ctx.pads_by_endpoint[link.start].GetPosition(),
-            ctx.pads_by_endpoint[link.end].GetPosition(),
-            preferred_layer_index=0,
-            required_end_layer_index=0,
+            start.GetPosition(),
+            end.GetPosition(),
+            **meet_pads(
+                {"preferred_layer_index": 0, "required_end_layer_index": 0}, start, end
+            ),
         )
     prune_unused_signal_vias(ctx)
     for placed in circuit.components():
@@ -149,6 +152,7 @@ def _route_package_paths(
 
 
 def _direct_link(ctx: RoutingContext, link: DirectLink) -> bool:
+    """Join two aligned pads on the face they share, unless a part is in the way."""
     if type(link.net) is not ctx.net_type:
         raise ValueError("direct link must use circuit's net enum")
     pads = (ctx.pads_by_endpoint[link.start], ctx.pads_by_endpoint[link.end])
@@ -157,6 +161,9 @@ def _direct_link(ctx: RoutingContext, link: DirectLink) -> bool:
     start, end = (pad.GetPosition() for pad in pads)
     if start.y != end.y:
         raise ValueError("direct links require aligned pads")
+    faces = {face for pad in pads if (face := copper.pad_face(pad)) is not None}
+    if len(faces) > 1:
+        return False
     x0, x1 = sorted((start.x, end.x))
     for footprint in ctx.board.GetFootprints():
         if footprint.GetReference() in (link.start.reference, link.end.reference):
@@ -173,6 +180,7 @@ def _direct_link(ctx: RoutingContext, link: DirectLink) -> bool:
         ctx.nets_by_name[link.net.label],
         start,
         end,
+        layer=next(iter(faces), pcbnew.F_Cu),
         width=ctx.settings.track_width_mm,
     )
     return True

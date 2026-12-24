@@ -9,7 +9,15 @@ from ..render.route import LAYER_IDS
 from . import copper as native
 from . import paths as grid_router
 from .definition import NetRoute
-from .engine import RoutingContext, find_route, footprint, route_between, route_options
+from .engine import (
+    RoutingContext,
+    find_route,
+    footprint,
+    meet_pads,
+    route_between,
+    route_options,
+)
+from .paths import RoutingOptions
 
 
 def launch_keepouts(
@@ -79,13 +87,15 @@ def route_launched_nets(
         receiver_pads = {pad.GetNumber(): pad for pad in module.Pads()}
         primary = receiver_pads[numbers[0]]
         net = net_by_name[name]
+        options = route_options(ctx, declaration)
         for number in numbers[1:]:
+            twin = receiver_pads[number]
             route_between(
                 ctx,
                 net,
                 primary.GetPosition(),
-                receiver_pads[number].GetPosition(),
-                **route_options(ctx, declaration),
+                twin.GetPosition(),
+                **meet_pads(options, primary, twin),
             )
         try:
             route = find_route(
@@ -93,7 +103,7 @@ def route_launched_nets(
                 net,
                 pads[pi].GetPosition(),
                 primary.GetPosition(),
-                **route_options(ctx, declaration),
+                **meet_pads(options, pads[pi], primary),
             )
         except RuntimeError:
             candidates = tuple(
@@ -107,16 +117,19 @@ def route_launched_nets(
                 start.y + direction * pcbnew.FromMM(launch_choice.length_mm),
             )
             for layer in candidates:
+                fallback: RoutingOptions = {
+                    "preferred_layer_index": 0,
+                    "allow_vias": False,
+                    "layers": (layer,),
+                    "diagonals": True,
+                }
                 try:
                     route = find_route(
                         ctx,
                         net,
                         launch,
                         primary.GetPosition(),
-                        preferred_layer_index=0,
-                        allow_vias=False,
-                        layers=(layer,),
-                        diagonals=True,
+                        **meet_pads(fallback, None, primary),
                     )
                     break
                 except RuntimeError:

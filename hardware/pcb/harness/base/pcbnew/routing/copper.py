@@ -12,6 +12,13 @@ class TraceStyle(TypedDict, total=False):
     width: float
 
 
+def pad_face(pad: pcbnew.PAD) -> int | None:
+    """The one outer layer a surface pad touches, or None for a drilled pad."""
+    if pad.GetAttribute() != pcbnew.PAD_ATTRIB_SMD:
+        return None
+    return pcbnew.B_Cu if pad.IsOnLayer(pcbnew.B_Cu) else pcbnew.F_Cu
+
+
 def add_trace(
     board: pcbnew.BOARD,
     net: pcbnew.NETINFO_ITEM,

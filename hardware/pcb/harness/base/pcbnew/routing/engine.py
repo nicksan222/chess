@@ -131,12 +131,13 @@ def signal_escape(
     *,
     add_via: bool = False,
 ) -> pcbnew.VECTOR2I:
-    """Fan an SMD signal pad straight away from its package before routing.
+    """Fan an SMD signal pad straight away from its package, on the pad's own face.
 
     The grid router treats adjacent pads as obstacles. SOIC and SOT-23 pitches
     therefore need a short exact-geometry escape before entering its routing grid.
     """
-    if pad.GetAttribute() != pcbnew.PAD_ATTRIB_SMD:
+    face = native.pad_face(pad)
+    if face is None:
         return pad.GetPosition()
     board = ctx.board
     at = pad.GetPosition()
@@ -156,7 +157,9 @@ def signal_escape(
         escaped = pcbnew.VECTOR2I(at.x + (distance if dx >= 0 else -distance), at.y)
     else:
         escaped = pcbnew.VECTOR2I(at.x, at.y + (distance if dy >= 0 else -distance))
-    native.add_trace(board, net, at, escaped, width=ctx.settings.track_width_mm)
+    native.add_trace(
+        board, net, at, escaped, layer=face, width=ctx.settings.track_width_mm
+    )
     if add_via:
         native.add_via(
             board, net, escaped, ctx.settings.via_diameter_mm, ctx.settings.via_drill_mm
@@ -311,6 +314,34 @@ def route_options(ctx: RoutingContext, declaration: NetRoute) -> RoutingOptions:
     return options
 
 
+def meet_pads(
+    options: RoutingOptions, start: pcbnew.PAD | None, end: pcbnew.PAD
+) -> RoutingOptions:
+    """Make a route begin and finish on layers that really reach its pads.
+
+    A drilled pad accepts any layer, so it leaves the declared choice alone.
+    """
+    layers = options.get("layers", grid_router.LAYERS)
+
+    def index(pad: pcbnew.PAD | None) -> int | None:
+        face = None if pad is None else native.pad_face(pad)
+        if pad is None or face is None:
+            return None
+        if face not in layers:
+            raise RuntimeError(
+                f"no route layer reaches {pad.GetParentFootprint().GetReference()}/"
+                f"{pad.GetNumber()} on its face of the board"
+            )
+        return layers.index(face)
+
+    met: RoutingOptions = {**options}
+    if (first := index(start)) is not None:
+        met["preferred_layer_index"] = first
+    if (last := index(end)) is not None:
+        met["required_end_layer_index"] = last
+    return met
+
+
 def reserve_routes(
     ctx: RoutingContext, declarations: Sequence[NetRoute]
 ) -> dict[str, dict[Endpoint, pcbnew.VECTOR2I]]:
@@ -382,6 +413,11 @@ def apply_paths(ctx: RoutingContext, paths: Sequence[CopperPath]) -> None:
                     raise ValueError(
                         f"{anchor.reference}/{anchor.pin}: path would change the pin's net"
                     )
+                if native.pad_face(pad) not in (None, LAYER_IDS[path.layer]):
+                    raise ValueError(
+                        f"{anchor.reference}/{anchor.pin}: path on {path.layer} "
+                        f"cannot touch a pad on the other face"
+                    )
                 points.append(pad.GetPosition())
         if path.bend is not None:
             start, end = points
@@ -414,7 +450,6 @@ def fanout_power(
             name = pad.GetNetname()
             if pad.GetAttribute() != pcbnew.PAD_ATTRIB_SMD or name not in rail_names:
                 continue
-            at = pad.GetPosition()
             package = ctx.packages[module.GetReference()].routing
             pattern = ctx.packages[module.GetReference()].land_pattern
             assert pattern is not None
@@ -427,10 +462,17 @@ def fanout_power(
                 continue
             escaped = _power_escape_position(ctx, module, pad)
             net = net_by_name[name]
-            if ctx.packages[module.GetReference()].routing.power_via_count > 1:
-                _fault_fanout(ctx, module.GetReference(), net, at, escaped)
+            if package.power_via_count > 1:
+                _fault_fanout(ctx, pad, net, escaped)
                 continue
-            native.add_trace(board, net, at, escaped, width=package.power_width_mm)
+            native.add_trace(
+                board,
+                net,
+                pad.GetPosition(),
+                escaped,
+                layer=native.pad_face(pad) or pcbnew.F_Cu,
+                width=package.power_width_mm,
+            )
             native.add_via(
                 board,
                 net,
@@ -442,14 +484,14 @@ def fanout_power(
 
 def _fault_fanout(
     ctx: RoutingContext,
-    reference: str,
+    pad: pcbnew.PAD,
     net: pcbnew.NETINFO_ITEM,
-    at: pcbnew.VECTOR2I,
     escaped: pcbnew.VECTOR2I,
 ) -> None:
     """A wide stub into a row of vias across the escape direction."""
-    board = ctx.board
-    package = ctx.packages[reference].routing
+    board, at = ctx.board, pad.GetPosition()
+    face = native.pad_face(pad) or pcbnew.F_Cu
+    package = ctx.packages[pad.GetParentFootprint().GetReference()].routing
     width = package.power_width_mm
     pitch = pcbnew.FromMM(package.power_via_pitch_mm)
     across_x = escaped.y != at.y
@@ -461,8 +503,8 @@ def _fault_fanout(
         )
         for step in range(-span, span + 1)
     ]
-    native.add_trace(board, net, at, escaped, width=width)
-    native.add_trace(board, net, row[0], row[-1], width=width)
+    native.add_trace(board, net, at, escaped, layer=face, width=width)
+    native.add_trace(board, net, row[0], row[-1], layer=face, width=width)
     for point in row:
         native.add_via(
             board, net, point, ctx.settings.via_diameter_mm, ctx.settings.via_drill_mm
