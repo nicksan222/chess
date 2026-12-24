@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 from pcb.board.markings import grid_lines, labels
 from pcb.board.placement import board_point
 from pcb.board.stackup import COPPER_LAYERS, PLANES
-from pcb.harness import BoardOutline
+from pcb.harness import BoardOutline, Net, Point, Via
 from pcb.harness.base.pcbnew.design_rules import DesignRules
 from pcb.harness.base.pcbnew.layout import BoardLayout, MountingHole, Plane
 from pcb.harness.base.pcbnew.routing.settings import RoutingSettings
@@ -27,6 +27,12 @@ DESIGN_RULES = DesignRules(
         edge_clearance_mm=0.5,
     )
 )
+
+
+def standard_via(net: Net, center: Point) -> Via[Net]:
+    """A via of the size that the router uses as well."""
+    routing = DESIGN_RULES.routing
+    return Via(net, center, routing.via_diameter_mm, routing.via_drill_mm)
 
 
 def board_layout(board: Board) -> BoardLayout[BoardNet]:
