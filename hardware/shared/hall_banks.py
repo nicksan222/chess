@@ -1,29 +1,31 @@
-"""Compact Hall-bank ownership, channel order, address straps, and labels.
+"""Chess names of the physical squares, and which expander reads each of them.
 
-Role: the single source of truth for which squares each Hall-sensor GPIO expander
-("bank") reads, which expander channel (P0-P7) each square uses, and each bank's
-I2C address. `dimensions/board.py` builds `HALL_BANKS` from `banks()`; `wiring.py`,
-the PCB assemblies must agree with it, as must the host acquisition contract in
-`docs/host.md` and the firmware's hand-maintained table in
-`apps/firmware/src/hardware/hall/bank.rs` (checked by
-`tests/test_firmware_hall_banks.py`).
+Role: the single source of truth for two mappings. `square_at` names the square at a
+physical place on the board; `banks` says which squares each Hall-sensor GPIO expander
+reads, on which channel (P0-P7), and at which I2C address. `dimensions/board.py` builds
+`HALL_BANKS` from it; `wiring.py` and the PCB assemblies must agree with it, as must the
+host acquisition contract in `docs/host.md` and the firmware's hand-maintained table in
+`apps/firmware/src/hardware/hall/bank.rs` (checked by `tests/test_firmware_hall_banks.py`).
 
-Compact 4x2 banks: each bank serves a 4-file x 2-rank block (8 squares = the 8
-expander channels). Design rationale (not stated in the repo docs): keeping a
-bank's sensors adjacent should keep its sense nets short. Changing the block
-shape changes the channel order and the PCB routing together.
+White sits at -X and Black at +X, so ranks run along X and files along Y; the h-file is
+beside the control strip. Expanders and LEDs are wired by physical place, and only
+`square_at` knows the chess names, so turning the board again would change one function.
+
+A bank is a block of 4 x 2 squares, eight for the eight expander channels. Keeping a
+bank's sensors adjacent keeps its sense nets short. Changing the block shape changes the
+channel order and the PCB routing together.
 """
 
 from dataclasses import dataclass
 
 # Chess file letters, a-file first. Also fixes the 8x8 grid size used for validation.
 FILES = "ABCDEFGH"
-# A bank is a 4-file x 2-rank block of squares (8 squares = the 8 expander pins).
-BANK_FILES = 4
-BANK_RANKS = 2
+# A bank is a block of 4 columns x 2 rows (8 squares = the 8 expander pins).
+BANK_COLUMNS = 4
+BANK_ROWS = 2
 # The expander package has one pin bank per side, so a bank splits into a left and
-# a right half of this many files each (see HallBank.members).
-_BANK_HALF_FILES = BANK_FILES // 2
+# a right half of this many columns each (see HallBank.members).
+_BANK_HALF_COLUMNS = BANK_COLUMNS // 2
 
 
 @dataclass(frozen=True, order=True, slots=True)
@@ -67,42 +69,50 @@ class SquarePosition:
         return f"{FILES[self.file_index]}{self.rank + 1}"
 
 
+def square_at(column: int, row: int) -> SquarePosition:
+    """The square at a physical place: column 0 is the lowest X, row 0 the lowest Y.
+
+    Seen by White, who sits at -X, the a-file is on the left: at +Y.
+    """
+    return SquarePosition(file_index=len(FILES) - 1 - row, rank=column)
+
+
 @dataclass(frozen=True)
 class HallBank:
     """One GPIO expander and the 4x2 block of squares whose Hall sensors it reads.
 
-    `first_file`/`first_rank` locate the block's lower-left square; `index` orders
-    banks (rank-major, see `banks()`) and also selects the I2C address straps.
+    `first_column`/`first_row` locate the block's lower-left square on the board;
+    `index` orders the banks (see `banks()`) and also selects the I2C address straps.
     """
 
     index: int
-    first_file: int
-    first_rank: int
+    first_column: int
+    first_row: int
 
     @property
     def members(self) -> tuple[SquarePosition, ...]:
-        """P0–P3 serve the left half; P4–P7 the right, matching SOIC sides.
+        """P0–P3 serve the left half; P4–P7 the right, matching the package sides.
 
         The tuple position is the expander channel number (P-port index), so this
         order is a contract with the PCB wiring and the host contract in `docs/host.md`.
         """
         return tuple(
-            SquarePosition(
-                self.first_file + half * _BANK_HALF_FILES + column,
-                self.first_rank + row,
+            square_at(
+                self.first_column + half * _BANK_HALF_COLUMNS + column,
+                self.first_row + row,
             )
             for half in range(2)
-            for row in range(BANK_RANKS)
-            for column in range(_BANK_HALF_FILES)
+            for row in range(BANK_ROWS)
+            for column in range(_BANK_HALF_COLUMNS)
         )
 
     @property
     def label(self) -> str:
-        """Diagonal-corner name such as "A1-D2"; used in sheet and file names."""
-        first = SquarePosition(self.first_file, self.first_rank)
-        last = SquarePosition(
-            self.first_file + BANK_FILES - 1,
-            self.first_rank + BANK_RANKS - 1,
+        """Lower-left and upper-right square, "H1-G4"; used in sheet and file names."""
+        first = square_at(self.first_column, self.first_row)
+        last = square_at(
+            self.first_column + BANK_COLUMNS - 1,
+            self.first_row + BANK_ROWS - 1,
         )
         return f"{first.name}-{last.name}"
 
@@ -134,8 +144,8 @@ class HallBank:
         this module stays free of the dimensions package (no import cycle).
         """
         return (
-            (self.first_file + BANK_FILES / 2) * pitch - span / 2,
-            (self.first_rank + BANK_RANKS / 2) * pitch - span / 2,
+            (self.first_column + BANK_COLUMNS / 2) * pitch - span / 2,
+            (self.first_row + BANK_ROWS / 2) * pitch - span / 2,
         )
 
 
@@ -146,10 +156,10 @@ def banks(grid_count: int) -> tuple[HallBank, ...]:
     expanders on the real board.
     """
     return tuple(
-        HallBank(index, file_index, rank)
-        for index, (file_index, rank) in enumerate(
-            (file_index, rank)
-            for rank in range(0, grid_count, BANK_RANKS)
-            for file_index in range(0, grid_count, BANK_FILES)
+        HallBank(index, column, row)
+        for index, (column, row) in enumerate(
+            (column, row)
+            for row in range(0, grid_count, BANK_ROWS)
+            for column in range(0, grid_count, BANK_COLUMNS)
         )
     )

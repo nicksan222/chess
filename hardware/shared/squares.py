@@ -3,7 +3,10 @@
 Role: builds the 8x8 `SquareLayout` that dimensions, PCB assemblies and CAD all
 consume, so a square's centre, LED/Hall offsets, LED chain position and published
 sensor number are computed in exactly one place. Coordinates are board millimetres,
-origin at the playing-area centre, Y up (rank 8 at the top).
+origin at the playing-area centre, Y up.
+
+Every electrical identity follows the physical column (0 at the lowest X) and row (0 at the
+lowest Y), never the chess rank or file: the copper does not turn when the names do.
 """
 
 from __future__ import annotations
@@ -11,7 +14,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 from dataclasses import dataclass
 
-from .hall_banks import FILES, SquarePosition
+from .hall_banks import FILES, SquarePosition, square_at
 
 # (x, y) in millimetres.
 Point = tuple[float, float]
@@ -37,17 +40,28 @@ class BoardSquare:
         return self.position.name
 
     @property
-    def row(self) -> int:
-        """Row counted from the top of the board (rank 8 is row 0), as drawn.
+    def physical_column(self) -> int:
+        """Column along X, 0 at White's edge (the inverse of `square_at`)."""
+        return self.position.rank
 
-        Beware: firmware's `BoardPosition.row` uses the opposite convention
+    @property
+    def physical_row(self) -> int:
+        """Row along Y, 0 beside the control strip (the inverse of `square_at`)."""
+        return self.grid_count - 1 - self.position.file_index
+
+    @property
+    def row(self) -> int:
+        """Row counted from the top of a drawing of the board (highest Y is row 0).
+
+        Beware: firmware's `BoardPosition.row` counts ranks instead
         (row 0 = rank 1; see `apps/firmware/src/hardware/events/piece.rs`).
         """
-        return self.grid_count - 1 - self.position.rank
+        return self.grid_count - 1 - self.physical_row
 
     @property
     def column(self) -> int:
-        return self.position.file_index
+        """Column of a drawing of the board, counted from the left."""
+        return self.physical_column
 
     @property
     def led_position_mm(self) -> Point:
@@ -68,38 +82,31 @@ class BoardSquare:
     @property
     def is_dark(self) -> bool:
         """True for dark squares (A1 is dark, as on a real board)."""
-        return (self.row + self.column) % 2 == 1
+        return (self.position.file_index + self.position.rank) % 2 == 0
 
     @property
     def led_chain_index(self) -> int:
-        """Zero-based serpentine LED index, beginning at A1.
+        """Zero-based serpentine LED index, beginning in the corner at -X, -Y.
 
-        Zero-based ranks 0, 2, ... (chess ranks 1, 3, ...) run A->H and the others
-        H->A, so consecutive LEDs are always
-        neighbours and each data/clock hop is a short link instead of a long
-        return trace at the end of every rank.
+        Even physical rows run towards +X and odd ones back, so consecutive LEDs are
+        always neighbours and each data/clock hop is a short link instead of a long
+        return trace at the end of every row.
         """
-        file_index = self.position.file_index
-        rank = self.position.rank
-        offset = file_index if rank % 2 == 0 else self.grid_count - 1 - file_index
-        return rank * self.grid_count + offset
+        column = self.physical_column
+        row = self.physical_row
+        offset = column if row % 2 == 0 else self.grid_count - 1 - column
+        return row * self.grid_count + offset
 
     @property
     def sensor_number(self) -> int:
-        """Published one-based Hall reference, row-major within each 4x4 quadrant.
+        """Published one-based Hall reference, row by row within each 4x4 quadrant.
 
-        Quadrants are numbered rank-half first (ranks 1-4 then 5-8), then file-half.
+        Quadrants are numbered from -X, -Y: first along X, then along Y.
         This is the user-facing sensor label, independent of expander channels.
         """
-        file_index = self.position.file_index
-        rank = self.position.rank
-        return (
-            (rank // 4) * 32
-            + (file_index // 4) * 16
-            + (rank % 4) * 4
-            + file_index % 4
-            + 1
-        )
+        column = self.physical_column
+        row = self.physical_row
+        return (row // 4) * 32 + (column // 4) * 16 + (row % 4) * 4 + column % 4 + 1
 
 
 @dataclass(frozen=True, slots=True)
@@ -125,24 +132,23 @@ class SquareLayout:
     ) -> SquareLayout:
         """Create the layout from shared dimensions.
 
-        `square_size` is the pitch, `playing_span` the full playing width. Rows
-        run top to bottom (y decreases) while ranks run bottom to top, hence the
-        `grid_count - 1 - row` rank flip.
+        `square_size` is the pitch, `playing_span` the full playing width. Squares
+        are listed as a drawing is read, from the top row down.
         """
         if grid_count != len(FILES) or grid_count != 8:
             raise ValueError("Square layout must be exactly 8x8")
         squares = tuple(
             BoardSquare(
-                position=SquarePosition(column, grid_count - 1 - row),
+                position=square_at(column, row),
                 centre_mm=(
                     -playing_span / 2.0 + (column + 0.5) * square_size,
-                    playing_span / 2.0 - (row + 0.5) * square_size,
+                    -playing_span / 2.0 + (row + 0.5) * square_size,
                 ),
                 led_offset_mm=led_offset_mm,
                 hall_offset_mm=hall_offset_mm,
                 grid_count=grid_count,
             )
-            for row in range(grid_count)
+            for row in reversed(range(grid_count))
             for column in range(grid_count)
         )
         layout = cls(squares, grid_count)
@@ -169,7 +175,7 @@ class SquareLayout:
 
     @property
     def led_chain(self) -> tuple[BoardSquare, ...]:
-        """Squares in electrical LED order (the daisy-chain order, A1 first)."""
+        """Squares in electrical LED order (the daisy-chain order, H1 first)."""
         return tuple(sorted(self.squares, key=lambda square: square.led_chain_index))
 
     @property

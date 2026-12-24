@@ -1,24 +1,75 @@
-"""Tests for the cohesive physical-square layout."""
+"""Chess names on the physical board: White sits at -X, so ranks run along X.
+
+The golden tables are the board as built. A changed name here means firmware, labels and
+schematic disagree about which square a sensor or LED belongs to.
+"""
 
 import unittest
+from dataclasses import replace
+from itertools import pairwise
 
 from shared import dimensions
-from shared.hall_banks import SquarePosition
+from shared.hall_banks import SquarePosition, square_at
+
+
+class OrientationTest(unittest.TestCase):
+    def test_corners_are_where_the_players_sit(self) -> None:
+        # Column 0 is the lowest X (White), row 0 the lowest Y (the control strip).
+        corners = {(0, 0): "H1", (7, 0): "H8", (7, 7): "A8", (0, 7): "A1"}
+        for (column, row), name in corners.items():
+            with self.subTest(corner=name):
+                self.assertEqual(square_at(column, row).name, name)
+
+    def test_corner_squares_sit_at_the_matching_board_positions(self) -> None:
+        for name, centre in {
+            "H1": (-140.0, -140.0),
+            "H8": (140.0, -140.0),
+            "A8": (140.0, 140.0),
+            "A1": (-140.0, 140.0),
+        }.items():
+            with self.subTest(square=name):
+                self.assertEqual(
+                    dimensions.BOARD_SQUARES.by_name(name).centre_mm, centre
+                )
+
+    def test_every_physical_place_has_its_own_name_and_back(self) -> None:
+        for column in range(8):
+            for row in range(8):
+                position = square_at(column, row)
+                square = dimensions.BOARD_SQUARES.by_position(position)
+                with self.subTest(square=position.name):
+                    self.assertEqual(
+                        (square.physical_column, square.physical_row), (column, row)
+                    )
+
+    def test_places_off_the_board_are_rejected(self) -> None:
+        for column, row in ((-1, 0), (8, 0), (0, -1), (0, 8)):
+            with (
+                self.subTest(column=column, row=row),
+                self.assertRaisesRegex(ValueError, "invalid square"),
+            ):
+                square_at(column, row)
+
+    def test_drawn_rows_and_columns_follow_the_physical_ones(self) -> None:
+        square = dimensions.BOARD_SQUARES.by_name("A1")
+        self.assertEqual((square.row, square.column), (0, 0))
+        square = dimensions.BOARD_SQUARES.by_name("H8")
+        self.assertEqual((square.row, square.column), (7, 7))
 
 
 class SquareLayoutTest(unittest.TestCase):
     def test_all_published_electrical_identities_are_stable(self) -> None:
         expected_led_order = """
-            A1 B1 C1 D1 E1 F1 G1 H1 H2 G2 F2 E2 D2 C2 B2 A2
-            A3 B3 C3 D3 E3 F3 G3 H3 H4 G4 F4 E4 D4 C4 B4 A4
-            A5 B5 C5 D5 E5 F5 G5 H5 H6 G6 F6 E6 D6 C6 B6 A6
-            A7 B7 C7 D7 E7 F7 G7 H7 H8 G8 F8 E8 D8 C8 B8 A8
+            H1 H2 H3 H4 H5 H6 H7 H8 G8 G7 G6 G5 G4 G3 G2 G1
+            F1 F2 F3 F4 F5 F6 F7 F8 E8 E7 E6 E5 E4 E3 E2 E1
+            D1 D2 D3 D4 D5 D6 D7 D8 C8 C7 C6 C5 C4 C3 C2 C1
+            B1 B2 B3 B4 B5 B6 B7 B8 A8 A7 A6 A5 A4 A3 A2 A1
         """.split()  # noqa: SIM905 - compact, reviewable golden data
         expected_sensor_order = """
-            A1 B1 C1 D1 A2 B2 C2 D2 A3 B3 C3 D3 A4 B4 C4 D4
-            E1 F1 G1 H1 E2 F2 G2 H2 E3 F3 G3 H3 E4 F4 G4 H4
-            A5 B5 C5 D5 A6 B6 C6 D6 A7 B7 C7 D7 A8 B8 C8 D8
-            E5 F5 G5 H5 E6 F6 G6 H6 E7 F7 G7 H7 E8 F8 G8 H8
+            H1 H2 H3 H4 G1 G2 G3 G4 F1 F2 F3 F4 E1 E2 E3 E4
+            H5 H6 H7 H8 G5 G6 G7 G8 F5 F6 F7 F8 E5 E6 E7 E8
+            D1 D2 D3 D4 C1 C2 C3 C4 B1 B2 B3 B4 A1 A2 A3 A4
+            D5 D6 D7 D8 C5 C6 C7 C8 B5 B6 B7 B8 A5 A6 A7 A8
         """.split()  # noqa: SIM905 - compact, reviewable golden data
 
         self.assertEqual(
@@ -35,6 +86,15 @@ class SquareLayoutTest(unittest.TestCase):
             list(range(1, 65)),
         )
 
+    def test_consecutive_leds_are_neighbours_on_the_board(self) -> None:
+        chain = dimensions.BOARD_SQUARES.led_chain
+        for sender, receiver in pairwise(chain):
+            distance = abs(sender.centre_mm[0] - receiver.centre_mm[0]) + abs(
+                sender.centre_mm[1] - receiver.centre_mm[1]
+            )
+            with self.subTest(link=f"{sender.name}-{receiver.name}"):
+                self.assertEqual(distance, dimensions.SQUARE_SIZE_MM)
+
     def test_checkerboard_phase_is_stable(self) -> None:
         expected_dark_names = """
             A1 C1 E1 G1 B2 D2 F2 H2 A3 C3 E3 G3 B4 D4 F4 H4
@@ -48,3 +108,28 @@ class SquareLayoutTest(unittest.TestCase):
         self.assertTrue(dimensions.BOARD_SQUARES.by_name("A1").is_dark)
         self.assertFalse(dimensions.BOARD_SQUARES.by_name("A2").is_dark)
         self.assertFalse(dimensions.BOARD_SQUARES.by_name("B1").is_dark)
+
+
+class TopologyCheckTest(unittest.TestCase):
+    """A layout that would wire two features to one place is refused."""
+
+    def test_a_missing_square_is_refused(self) -> None:
+        layout = dimensions.BOARD_SQUARES
+        with self.assertRaisesRegex(ValueError, "one entry per board square"):
+            replace(layout, squares=layout.squares[1:]).validate_topology()
+
+    def test_a_square_named_twice_is_refused(self) -> None:
+        layout = dimensions.BOARD_SQUARES
+        twice = replace(layout.squares[0], position=layout.squares[1].position)
+        with self.assertRaisesRegex(ValueError, "positions must be unique"):
+            replace(layout, squares=(twice, *layout.squares[1:])).validate_topology()
+
+    def test_two_squares_in_one_place_are_refused(self) -> None:
+        layout = dimensions.BOARD_SQUARES
+        stacked = replace(layout.squares[0], centre_mm=layout.squares[1].centre_mm)
+        with self.assertRaisesRegex(ValueError, "centres must be unique"):
+            replace(layout, squares=(stacked, *layout.squares[1:])).validate_topology()
+
+
+if __name__ == "__main__":
+    unittest.main()
