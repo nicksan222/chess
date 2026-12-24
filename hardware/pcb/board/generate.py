@@ -25,7 +25,10 @@ from pcb.harness.base.pcbnew.render.fabrication import (
 )
 from pcb.harness.base.pcbnew.render.fill import fill_planes
 from pcb.harness.base.pcbnew.render.models import attach_models, record_export
-from pcb.harness.base.pcbnew.render.preview import prepare_svg
+from pcb.harness.base.pcbnew.render.preview import (
+    prepare_svg,
+    routing_picture_layers,
+)
 from pcb.harness.base.pcbnew.render.project import write_schematic_project
 from pcb.harness.base.pcbnew.render.report import write_report
 from pcb.harness.base.spice.render.suite import run_suite
@@ -178,7 +181,7 @@ def generate(destination: Path = GENERATED) -> Path:
             "--fit-page-to-board",
             "--exclude-drawing-sheet",
             "--layers",
-            "F.Cu,B.Cu,In4.Cu,In5.Cu,F.SilkS,Edge.Cuts",
+            routing_picture_layers(declaration.layout),
             "-o",
             str(stage / "board-routing.svg"),
             str(board_path),
