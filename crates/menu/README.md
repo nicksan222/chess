@@ -37,8 +37,10 @@ static ROOT: Menu<'static, Action> = Menu::new(
 ## Interaction boundary
 
 An application maps physical controls to `Input`, passes them to `MenuState`,
-and renders its read-only `MenuSnapshot`. The result is an `Event` describing a
-selection change, navigation change, or externally defined action.
+and renders its read-only `MenuSnapshot`. On a touch screen it passes the index
+of the touched entry to `MenuState::activate_index` instead, which selects and
+activates that entry in one step. Either way the result is an `Event` describing
+a selection change, navigation change, or externally defined action.
 
 `MenuControls` makes every input binding part of the external definition. The
 conventional list configuration uses up/down to select, right/OK to activate,

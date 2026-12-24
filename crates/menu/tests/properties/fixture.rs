@@ -8,16 +8,20 @@ pub(crate) struct Act(pub &'static str);
 #[derive(Clone, Copy, Debug)]
 pub(crate) enum Op {
     Press(Input),
+    Tap(usize),
     Unblock,
 }
 
-pub(crate) const OPS: [Op; 7] = [
+/// The two taps reach every entry kind, and miss in the shorter menus.
+pub(crate) const OPS: [Op; 9] = [
     Op::Press(Input::Up),
     Op::Press(Input::Down),
     Op::Press(Input::Left),
     Op::Press(Input::Right),
     Op::Press(Input::Ok),
     Op::Press(Input::Escape),
+    Op::Tap(1),
+    Op::Tap(4),
     Op::Unblock,
 ];
 

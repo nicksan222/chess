@@ -200,6 +200,13 @@ fn long_random_sessions_through_every_entry_point_match_the_reference() {
             let context = format!("seed {seed}, step {step}");
             let input = match OPS[random.below(OPS.len())] {
                 Op::Press(input) => input,
+                Op::Tap(index) => {
+                    let event = state.activate_index(index);
+                    assert_eq!(event, reference.tap(index), "{context}");
+                    reference.assert_matches(&state, &context);
+                    reached.insert(kind(&event));
+                    continue;
+                }
                 Op::Unblock => {
                     assert_eq!(state.unblock(), reference.unblock(), "{context}");
                     reference.assert_matches(&state, &context);

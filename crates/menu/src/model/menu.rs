@@ -8,7 +8,7 @@ pub trait MenuDefinition<'a, A> {
     /// Returns entries in display order.
     fn items(&self) -> &[MenuItem<'a, A>];
 
-    /// Returns this menu's button behavior.
+    /// Returns this menu's input behavior.
     fn controls(&self) -> &MenuControls<A>;
 }
 
@@ -26,7 +26,7 @@ impl<'a, A> Menu<'a, A> {
         Self::with_controls(title, items, MenuControls::list())
     }
 
-    /// Creates a menu with explicit behavior for every menu button.
+    /// Creates a menu with explicit behavior for every menu input.
     pub const fn with_controls(
         title: &'a str,
         items: &'a [MenuItem<'a, A>],
@@ -49,7 +49,7 @@ impl<'a, A> Menu<'a, A> {
         self.items
     }
 
-    /// Returns this menu's button behavior.
+    /// Returns this menu's input behavior.
     pub const fn controls(&self) -> &MenuControls<A> {
         &self.controls
     }

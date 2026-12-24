@@ -12,7 +12,7 @@ pub struct MenuControls<A> {
 }
 
 impl<A> MenuControls<A> {
-    /// Creates a complete set of explicit button bindings.
+    /// Creates a complete set of explicit input bindings.
     #[expect(
         clippy::too_many_arguments,
         reason = "one command per semantic input is the complete binding; a parameter struct would duplicate `MenuControls` itself"

@@ -1,4 +1,4 @@
-/// A headless operation assigned to a menu button.
+/// A headless operation assigned to a menu input.
 #[must_use = "a command must be applied or deliberately discarded"]
 #[derive(Debug, Eq, PartialEq)]
 pub enum Command<A> {
