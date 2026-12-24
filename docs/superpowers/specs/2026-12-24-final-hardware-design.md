@@ -70,7 +70,8 @@ confirmed. It is the first thing to check when approving.
 - White and Black now sit at the two ends **without** the strip. The strip is on
   White's right. This turns the chessboard by 90 degrees on the same copper:
   only square names, square colours and the LED rotation rule change.
-- The cover plate is one flat level. The screen glass sits 0.1 mm below it.
+- The cover has no step between the squares and the strip. Only the dark squares sit 0.4 mm
+  lower. The screen glass sits 0.1 mm below the cover.
 - The USB-C socket and the on/off switch are in the strip's outer wall. The two walls
   facing the players stay plain.
 - The picture faces White. A menu item turns it to face Black.
@@ -86,8 +87,9 @@ confirmed. It is the first thing to check when approving.
 - It plugs into the underside of the PCB in the strip. Its USB and network
   sockets are 16 mm tall and pass through an opening in the PCB. The cover plate
   is 1 mm thinner above them.
-- The microSD card goes in and out through a small screwed hatch in the case floor. It must be
-  out whenever the board is lowered into the case or lifted out, or it breaks.
+- The microSD card goes in and out through a small screwed hatch in the case floor. Take it out
+  before the board is lowered into the case or lifted out, because it can snap. The case is
+  also cut away there as a second safeguard.
 - The Zero 2's antenna sits elsewhere than on the big boards, so the PCB leaves out copper in two places.
 
 ### Screen and touch
@@ -95,8 +97,9 @@ confirmed. It is the first thing to check when approving.
 - Waveshare 3.5" capacitive touchscreen (SKU 29318), 320 × 480, on a short
   ready-made flat cable. It runs from 3.3 V only.
 - The substitute is DFRobot DFR0669. It uses the same connector and the same signals
-  except touch reset, which it leaves unconnected. It needs a printed adapter frame, a longer
-  cable and its own driver, and its fit has not been checked by script.
+  except touch reset, which it leaves unconnected. It needs a printed adapter frame, a
+  printed ring to fill the larger gap around its glass, a longer cable and its own driver, and its
+  fit has not been checked by script.
 - The screen stands on four posts from the case floor, so finger pressure never
   reaches the PCB. It comes out after removing the cover plate and four screws.
 - Used upright, it shows a status bar and six rows, each about 10 mm tall.
@@ -150,7 +153,8 @@ not damage the system or the saved data**. That is a requirement on the image.
   layers. In a trial, the repo's own router connected all 223 signals, but only with the
   display connector on the other side of the screen opening. With it where this design
   needs it, every automatic run left 5 to 12 signals open. Six layers therefore
-  depends on the declared tracks below.
+  depends on the declared tracks below, and on moving 20 tracks that pass too close to the
+  screws under the squares.
   Fallback: eight layers, if six fails any of the four conditions in the data sheet
   after one placement revision.
 - Built and assembled by JLCPCB (Standard service, parts on both sides), because
@@ -211,7 +215,7 @@ Each check below must also be shown to **fail** on a deliberately broken input.
 |---|---|
 | Agreement | Firmware pins, header map and boot settings match |
 | Electrical | Voltages at every supply limit, over-voltage window, start-up current, LED switch and LED start-up, copper current, bus and clock timing |
-| Layout | No collisions between parts, openings, case and any of the five Pi models. KiCad rule, connection and electrical-role checks are clean |
+| Layout | No collisions between parts, openings, case and any of the five Pi models. No copper on top within 5.5 mm of a screw, none in the two antenna areas, and a ground via within 2 mm of every layer change on the two clocks. KiCad rule, connection and electrical-role checks are clean |
 | Case | STL files exist, are closed and have the right size. The parts can be assembled, not only fit in place |
 | Parts | Every part is active, has two sources or a named substitute, and at least ten boards' worth of stock on a recent date |
 | Freshness | Committed board files match the source. **They do not today: nobody should order from the current ZIP** |
@@ -239,8 +243,8 @@ Each step is reviewed on its own.
 ## Before and after ordering
 
 **Bench checks before ordering boards**, with a few cheap parts (one screen, one Pi 3B, one
-supply, a few loose LEDs and sensors, magnets). They need a multimeter and an adjustable bench
-supply, and will come as a written step-by-step list:
+supply, a few loose LEDs and sensors, magnets). They need a multimeter, an adjustable bench
+supply and a 1.9 A load (a 2.7 Ω, 25 W resistor), and will come as a written step-by-step list:
 
 1. LEDs stay dark at power-up with no data.
 2. Screen: which end is pin 1, which side the cable contacts face, screw thread, current at 3.3 V.

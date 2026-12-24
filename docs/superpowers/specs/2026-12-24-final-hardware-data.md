@@ -140,7 +140,7 @@ screen, sensors and expanders comes from the Pi.
 | Same, 27 W supply | 4.571 / 4.535 | 4.620 / 4.576 | 4.488 / 4.467 | 4.501 / 4.477 |
 
 Floors: 4.63 V Pi warning, 4.5 V LED buffer. Starting processor limits, to be confirmed on
-the bench: `[pi3] arm_freq=800`, `[pi4] arm_freq=1000`. When the Pi reports low voltage,
+the prototype: `[pi3] arm_freq=800`, `[pi4] arm_freq=1000`. When the Pi reports low voltage,
 drop the LEDs to 0.175 A and show "weak supply".
 
 **Open high-side risk.** An official supply at +5 % gives about 5.33 V at dark LEDs. Their
@@ -226,24 +226,28 @@ sensor bus above y −160, ground vias, power copper and plane gaps.
   z 26.36, so 1.64 mm stays free.
 - Screen posts: x −39.615 and 34.225, y −222.785 and −177.215; 8.5 mm outside, top z 18.6, 1.0 mm
   of shims, M2.5 × 20 from below. Through hole 3.4 mm, widened from below to 6.6 mm for 3.2 mm, which
-  gives 3.1 mm of thread. The module's 18-pin slot faces +X.
+  gives 3.1 mm of thread. Keep x 32..52, y −204.8..−195.2, z 7..21 empty: the slack of the display
+  cable hangs there. The module's 18-pin slot faces +X.
 - PCB bosses 7.6 mm outside; insert holes 4.0 × 8.0 mm. The PCB screw heads end at z 26.8, 0.2 mm
   under the plate, and support its middle.
 - 12 plate screws: x 0 and ±164.4 with y −244.4, −40, 164.4 (none at (0, −40)), plus x ±164.4 with
   y −142 and 62. Slot 3.4 × 5.0, recess
-  6.2 × 7.8 × 1.5 mm.
+  6.2 × 7.8 × 1.7 mm, so the 1.65 mm heads sit just below the surface. 1.3 mm of plate stays
+  under each head.
 - USB-C opening 15 × 9.5 mm at x −82.5..−67.5, z 14.95..24.45. Rocker at x −110, z 11, opening
   19.6 × 13.2 mm. Both in the −Y wall. The rocker snaps into a 1.6 mm panel: inside pocket
   x −122.3..−97.7, z 3.0..18.9.
-- Card hatch in the floor: opening x 141..170.5, y −229.5..−200.5; cover x 138..171.5,
+- Card hatch in the floor: opening x 141..170.5, y −229.5..−200.5; flat cover 2.0 mm thick outside the floor, x 138..171.5,
   y −237..−193; screws (165.2, −234) and (165.2, −196). Card pocket in the +X wall to x 170.5,
-  z 3.0..13.5. Ledge cut away at x 157.5..160.7, y −230..−200, so a card tip cannot catch.
+  y −229.5..−200.5, z 3.0..13.5. Ledge cut away at x 157.5..160.7, y −230..−200, z 13.5..21.4, so a
+  card tip cannot catch.
 - Six floor vents 40 × 3 mm, x 96..136, from y −230 every 8 mm. Outlet slots in the −Y wall at
-  x 100..150, z 6..18.
+  x 48..66 and x 150..157, z 6..18. None at x 97.4..148.7: the 40-pin socket stands 3 mm inside
+  the wall there and blocks the air. Whether this cools enough is a prototype measurement.
 - 14 feet: x 0 and ±161 with y −244, −40, 164 (none at (0, −40)), (±40, ±40), and (±20, −200) under
   the screen.
 - Two finger notches in the rim, 15 mm wide, x ±40 on the −Y side, y −253..−248, down to z 25.
-- LED pockets 1.0 mm deep. Grooves 1.0 × 1.0 mm. Thinnest skin 1.6 mm.
+- LED pockets 1.0 mm deep. Grooves 1.0 × 1.0 mm. Thinnest skin under the squares 1.6 mm.
 - Large parts get their own clearance setting. `FDM_MAX_FIT_CLEARANCE_MM` stays for small parts.
   The print volume guard becomes 600 × 500 × 500 mm.
 - Service tolerance assumed: ±0.2 % (PCBWay). A ±0.4 % service needs larger gaps and holes.
@@ -346,13 +350,16 @@ gpio=23,24=pu
 **Checked by script or calculation**
 
 - Collisions: 1,451 to 1,466 checks for each of the five Pi models, none failed. An earlier version
-  of the script caught 11 of 11 deliberate faults. It does not check the card while the board is
-  being lowered, the wall slots or the finger notches.
+  of the script caught 11 of 11 deliberate faults. It does not check the card against the case, in
+  place or while the board is lowered, nor the card pocket, ledge cut, wall slots or finger notches.
+  A reviewer checked those separately and found them clear.
 - Strip tracks: 19,087 clearance checks against each other and 38,606 against parts, none failed. Each
   of the 23 planned nets is one unbroken path.
 - Six layers: 223 of 223 signals connected in a trial with the repo's router and a stand-in for
-  KiCad, using the old power parts. Only 2 of 11 runs managed it, both with the display connector left
-  of the screen opening. With it on the right, 5 to 12 signals stayed open, always in the strip.
+  KiCad, using the old power parts. Only 2 of 20 runs managed it, both with the display connector left
+  of the screen opening. All ten runs with it on the right left 5 to 12 signals open, always in the
+  strip. The trial came before the 5.5 mm screw clearance: at the 16 screws under the squares, 20 of
+  its tracks pass 3.85 to 5.25 mm from the hole centre and must move.
 - `+5V` drop with both antenna areas: 32.5 mV at 2.82 A in a simplified copper calculation.
 - Voltages: recalculated for five supply cases and two Pi models.
 - Stock: a second reviewer re-read most lines on 2026-12-24.
@@ -363,4 +370,5 @@ gpio=23,24=pu
   not in the workspace where this was written.
 - Any measurement on a real part.
 - A price from JLCPCB. PCBWay's calculator showed $498 for five bare six-layer
-  boards of this size with ENIG, and $630 with eight layers.
+  boards of this size with ENIG, and $630 with eight layers. No copy
+  of the page was kept, so read both again before an order.
