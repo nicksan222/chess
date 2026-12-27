@@ -28,3 +28,5 @@ Rsource = "Rsource"
 iy = "iy"
 # Plural of PNG.
 PNGs = "PNGs"
+# A Samsung capacitor, named to find its data sheet.
+CL31Y226MOK6PN = "CL31Y226MOK6PN"
