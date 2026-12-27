@@ -112,6 +112,16 @@ class PlanesTest(unittest.TestCase):
         ):
             check_planes(self.board(cut(0)))
 
+    def test_the_smallest_piece_is_named_first(self) -> None:
+        from .planes import check_planes
+
+        for x, first in ((10, r"\(1\d\."), (-10, r"\(-1\d\.")):
+            with (
+                self.subTest(x=x),
+                self.assertRaisesRegex(ValueError, f"1 declared: {first}"),
+            ):
+                check_planes(self.board(cut(x)))
+
     def test_a_declared_split_must_match(self) -> None:
         from .planes import SplitPlane, check_planes
 

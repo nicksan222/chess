@@ -2,6 +2,7 @@
 
 import importlib.util
 import unittest
+from dataclasses import replace
 from enum import StrEnum
 
 from pcb.harness import (
@@ -113,6 +114,13 @@ class ClockGroundTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "is cut"):
             self.check(clock(-20, 20), short, reach_mm=1.35)
 
+    def test_other_ground_within_reach_does_not_count_as_a_cut(self) -> None:
+        """The fenced ground begins 1.85 mm beside the track and is not under it."""
+        # A ground pin stands inside; KiCad leaves a part without a pin bare.
+        self.check(
+            clock(-20, 20), slot((-28.5, 1.2), (-12, 1.2)), slot((-12, 1.2), (-12, 14))
+        )
+
     def test_a_slot_along_the_track_is_found(self) -> None:
         with self.assertRaisesRegex(ValueError, r"11\.\d mm of track without ground"):
             self.check(clock(-20, 20), slot((-5, 0), (5, 0)))
@@ -131,7 +139,12 @@ class ClockGroundTest(unittest.TestCase):
             Plane(Rail.GROUND, CopperLayer.TOP),
             Plane(Rail.SUPPLY, CopperLayer.INNER_2),
         )
-        self.check(clock(-20, 20, CopperLayer.INNER_1), planes=planes)
+        track = clock(-20, 20, CopperLayer.INNER_1)
+        self.check(track, planes=planes)
+        cut = replace(slot((-5, 0), (5, 0)), layer=CopperLayer.TOP)
+        # Of the two neighbours the message names the better one.
+        with self.assertRaisesRegex(ValueError, r"11\.\d mm of track without ground"):
+            self.check(track, cut, planes=planes)
 
     def test_a_layer_change_needs_a_ground_via_beside_it(self) -> None:
         planes = (GROUND_PLANE, Plane(Rail.GROUND, CopperLayer.INNER_2))

@@ -153,7 +153,11 @@ class _Contact:
 
 
 def _pads(board: pcbnew.BOARD, net: Net, end: Endpoint) -> list[pcbnew.PAD]:
-    """The lands of one pin, which must be on the net."""
+    """The land with the pin's number, which must be on the net.
+
+    A further land of the pin has a number of its own, such as ``1b``. It feeds
+    nothing here, so the drop errs towards too large.
+    """
     pads = [
         pad
         for pad in net_pads(board, net.label)
