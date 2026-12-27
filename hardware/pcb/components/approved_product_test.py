@@ -1,4 +1,4 @@
-"""A part's purchasing identity must come from the shared record, turned as it is drawn."""
+"""A part's identity must come from the shared record, its body turned as drawn."""
 
 import unittest
 from dataclasses import replace

@@ -1,4 +1,4 @@
-"""The solder lands of two-terminal chips: a pad under each end, with a gap between them.
+"""The solder lands of two-terminal chips: a pad under each end, a gap between them.
 
 Makers give three sizes for such a land. Everything else about it, the pad positions and
 the room it reserves, follows from those sizes, so it is worked out here once.
@@ -48,7 +48,7 @@ class ChipLand:
         )
 
     def courtyard(self, body_mm: tuple[float, float, float]) -> Courtyard:
-        """The room of a chip: its pads or its body, whichever reach further, and a margin."""
+        """Room for the pads or the body, whichever reach further, and a margin."""
         length, width, _ = body_mm
         copper_mm = self.gap_mm + 2 * self.pad_length_mm
         return Courtyard(

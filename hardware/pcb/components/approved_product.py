@@ -1,4 +1,4 @@
-"""Turn the shared record of an approved part into the product of a component definition."""
+"""Turn the shared record of an approved part into a component's product."""
 
 from pcb.harness import Product
 from shared.components import ComponentSpec

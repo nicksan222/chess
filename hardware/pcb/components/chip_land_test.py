@@ -1,4 +1,4 @@
-"""The shape shared by every two-terminal chip: two pads along X and room around them."""
+"""The shape of every two-terminal chip: two pads along X and room around them."""
 
 import unittest
 from enum import StrEnum

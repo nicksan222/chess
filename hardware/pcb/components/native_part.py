@@ -1,7 +1,7 @@
 """Read a part back from the native board, for the tests beside the component files.
 
-The tests compare what KiCad holds with the numbers of the maker's drawing, so a slip in a
-land pattern, in the order of the pins or in the renderer shows up as a difference.
+The tests compare what KiCad holds with the numbers of the maker's drawing, so a slip in
+a land pattern, in the order of the pins or in the renderer shows up as a difference.
 """
 
 from dataclasses import dataclass
