@@ -38,7 +38,7 @@ KNOCK_SECONDS = 0.2e-3
 WRONG_SUPPLY_VOLTS = 20.0
 # The most that USB allows on VBUS of a supply that was not asked for more than 5 V.
 USB_VOLTS_MAX = 5.5
-# What the maker's sheet of the UNI-ROYAL resistors allows up to 70 C.
+# What the maker's sheet of the Yageo RC resistors allows up to 70 C.
 RATED_WATTS = {RESISTOR_0603.package: 0.1, RESISTOR_1206.package: 0.25}
 WATTS_OF_AN_0805 = 0.125
 

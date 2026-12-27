@@ -65,9 +65,19 @@ class TouchEsdArrayTest(unittest.TestCase):
         self.assertAlmostEqual(pads["1"].y_mm - pads["2"].y_mm - 0.6, 0.35)
         self.assertAlmostEqual(pads["1"].y_mm - pads["3"].y_mm + 0.6, 2.5)
 
+    def test_every_lead_of_the_approved_part_rests_on_its_pad(self) -> None:
+        """ProTek 05150.R16, p6: leads at most 0.40 wide (D), 2.60 to 3.00 over their
+        tips (K), with a foot of at most 0.60 (M), on the same pitch as the pads.
+        """
+        pad = native_pads(board())["6"]
+        inner, outer = pad.x_mm - pad.width_mm / 2, pad.x_mm + pad.width_mm / 2
+        self.assertLessEqual(round(inner, 4), round(2.6 / 2 - 0.6, 4))
+        self.assertGreaterEqual(round(outer, 4), 3.0 / 2)
+        self.assertGreaterEqual(pad.height_mm, 0.4)
+
     def test_product_and_roles(self) -> None:
         definition = TOUCH_ESD_ARRAY_DEFINITION
-        self.assertEqual(definition.product.part_number, "SRV05-4")
+        self.assertEqual(definition.product.part_number, "SRV05-4-P-T7")
         # Diodes only: nothing in it drives a net or needs a driven supply.
         self.assertEqual(
             definition.pin_roles, dict.fromkeys(TouchEsdArrayPin, PinRole.PASSIVE)

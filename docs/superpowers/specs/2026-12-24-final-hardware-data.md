@@ -24,33 +24,33 @@ KiCad, Blender or SPICE; *bench* = still to be measured.
 | LED | 64 | SK9822-A | C5378730 | 21,235 | 27 Dec | no | Single maker at LCSC. APA102C-5050 (SparkFun COM-24838) as substitute, pinout to be checked |
 | LED buffer | 1 | SN74AHCT125DR | C155176 | 6,976 | 24 Dec | yes | DigiKey 4,998; Diodes 74AHCT125S14-13 |
 | LED power switch | 1 | TPS2553DBVR | C55266 | 24,579 | 24 Dec | yes | Diodes AP22653W6-7 (DigiKey 109,634), only after a start-up test into 470 µF; its recommended input maximum is 5.5 V, below the highest over-voltage trip. Never TPS2552, TPS2553-1 or AP22653A |
-| LED switch limit | 1 | 43 k 1 % 0603, 0603WAF4302T5E | C23172 | 116,600 | 27 Dec | no | Yageo RC0603FR-0743KL (C137719, 409,800; DigiKey 85,938, active); any 43 k 1 % |
+| LED switch limit | 1 | 43 k 1 % 0603, RC0603FR-0743KL | C137719 | 409,800 | 27 Dec | DigiKey | DigiKey 85,938; UNI-ROYAL 0603WAF4302T5E (C23172, 116,600); any 43 k 1 % |
 | Input eFuse | 1 | TPS259470ARPWR | C3662799 | 13,751 | 27 Dec | TI, DigiKey, both sold out | TPS259474LRPWR, same land (C2864845, 6,118; DigiKey 40,786, active); it stays off after an overload until power is cycled |
 | eFuse limit | 1 | 1.30 k 1 % 0603, RC0603FR-071K3L | C125319 | 169,100 | 27 Dec | DigiKey | DigiKey 177,356; C22767 |
 | Over-voltage divider, 47 k | 1 | 0.1 % 0603, RT0603BRD0747KL | C326725 | 30,488 | 24 Dec | yes | DigiKey 8,599; any 0.1 % thin film of the same value |
 | Over-voltage divider, 13 k | 1 | 0.1 % 0603, RT0603BRD0713KL | C861121 | 20,920 | 27 Dec | DigiKey, sold out | any 0.1 % thin film of the same value |
-| Rocker, 220 Ω 1206 | 1 | 1206W4F2200T5E | C17957 | 60,100 | 27 Dec | no | Yageo RC1206FR-07220RL (DigiKey 140,865, active); any 1 % of 0.25 W. Not 0805: a grounded lead puts 0.14 W on it |
-| Rocker, 1 k 1206 | 1 | 1206W4F1001T5E | C4410 | 497,800 | 27 Dec | no | Yageo RC1206FR-071KL (C131398, 2,617,000; DigiKey 442,748, active); any 1 % |
-| Enable, 47 k 0603 | 1 | 0603WAF4702T5E | C25819 | 1,887,600 | 27 Dec | no | Panasonic ERJ-3EKF4702V (C278626, 22,600; DigiKey 466,288, active); any 1 % |
-| Enable, 24 k 0603 | 1 | 0603WAF2402T5E | C23352 | 221,800 | 27 Dec | no | Yageo AC0603FR-0724KL (C144677, 16,500; DigiKey 58,956, active); any 1 % |
+| Rocker, 220 Ω 1206 | 1 | RC1206FR-07220RL | C137353 | 282,000 | 27 Dec | DigiKey | DigiKey 140,865; UNI-ROYAL 1206W4F2200T5E (C17957, 60,100); any 1 % of 0.25 W. Not 0805: a grounded lead puts 0.14 W on it |
+| Rocker, 1 k 1206 | 1 | RC1206FR-071KL | C131398 | 2,617,000 | 27 Dec | DigiKey | DigiKey 442,748; UNI-ROYAL 1206W4F1001T5E (C4410, 497,800); any 1 % |
+| Enable, 47 k 0603 | 1 | RC0603FR-0747KL | C105579 | 9,995,200 | 27 Dec | DigiKey, sold out | UNI-ROYAL 0603WAF4702T5E (C25819, 1,887,600); Panasonic ERJ-3EKF4702V (C278626, 22,600; DigiKey 466,288, active); any 1 % |
+| Enable, 24 k 0603 | 1 | RC0603FR-0724KL | C137760 | 844,100 | 27 Dec | DigiKey | DigiKey 285,489; UNI-ROYAL 0603WAF2402T5E (C23352, 221,800); Yageo AC0603FR-0724KL (C144677, 16,500; DigiKey 58,956, active); any 1 % |
 | USB-C socket | 1 | TYPE-C-31-M-12 | C165948 | 153,415 | 27 Dec | HQonline | HQonline 21,569. GCT USB4105-GF-A on the same land (DigiKey 275,480, active). Not the -060 version |
-| CC resistors | 2 | 5.1 k 1 % 0603, 0603WAF5101T5E | C23186 | 6,327,100 | 27 Dec | no | Yageo RC0603FR-075K1L (C105580, 4,257,600; DigiKey 1,104,801, active); any |
+| CC resistors | 2 | 5.1 k 1 % 0603, RC0603FR-075K1L | C105580 | 4,257,600 | 27 Dec | DigiKey | DigiKey 1,104,801; UNI-ROYAL 0603WAF5101T5E (C23186, 6,327,100); any |
 | Surge clamp | 1 | SMBJ20A, one-way: cathode to VBUS | C364296 | 146,010 | 27 Dec | DigiKey | DigiKey 9,000, by the reel from another seller; many makers |
 | Input capacitor | 1 | 4.7 µF 25 V 0805, CL21A475KAQNNNE | C1779 | 979,820 | 27 Dec | DigiKey, sold out | TDK C2012X5R1E475K125AB (DigiKey 1,057,880, active), up to 1.45 mm high, not found at LCSC; any |
 | Bulk capacitors | 2 | Rubycon 16ZLH470MEFC8X11.5, 470 µF 16 V, through-hole, underside | C109066 | 88,719 | 24 Dec | yes | DigiKey 19,539 |
 | Display connector | 1 | HCTL HC-FPC-05-09-18RLTAG, 18-pin 0.5 mm, contacts both sides | C5213754 | 14,820 | 27 Dec | no | Hirose FH34SRJ-18S-0.5SH(50) (DigiKey 13,794, active). Makers number pin 1 from opposite ends: name pins by net |
 | Pi socket | 1 | 2.54-2*20 female, 8.5 mm high | C2977589 | 23,970 | 27 Dec | no | Megastar C7499354 (14,374); Sullins PPPC202LFBN-RC (C3322233, 50; DigiKey 47,349, active) |
 | Rocker header | 1 | JST B2B-XH-A | C158012 | 240,644 | 24 Dec | yes | DigiKey 149,127, same part |
-| 100 nF 0603 | about 138 | CC0603KRX7R9BB104 | C14663 | 4,100, down from 13,601,159 on 24 Dec | 27 Dec | DigiKey | DigiKey 9,470,714; any X7R 50 V |
-| 10 nF 0603 | 2 | Fenghua 0603B103K500NT | C57112 | 1,049,200 | 27 Dec | no | Yageo CC0603KRX7R9BB103 (C100042, 3,552,400; DigiKey 3,020,652, active); any X7R 50 V. DigiKey sells another maker's part under the approved number |
-| 1 nF 0603 | 1 | CL10B102KB8NNNC | C1588 | 1,512,556; only 50 on 27 Dec | 24 Dec | DigiKey | DigiKey 1,060,541; Yageo CC0603KRX7R9BB102 (C100040, 747,900; DigiKey 506,623, active); any X7R 50 V |
+| 100 nF 0603 | about 138 | CC0603KRX7R9BB104 | C14663 | 4,000, down from 13,601,159 on 24 Dec | 27 Dec | DigiKey | DigiKey 9,470,714; Walsin 0603B104K500CT (C314282, 1,344,000; DigiKey 4,767,218, active); any X7R 50 V. LCSC has none of Samsung CL10B104KB8NNNC (C1591) |
+| 10 nF 0603 | 2 | CC0603KRX7R9BB103 | C100042 | 3,552,400 | 27 Dec | DigiKey | DigiKey 3,020,652; Fenghua 0603B103K500NT (C57112, 1,049,200), not from DigiKey, which sells another maker's part under that number; any X7R 50 V |
+| 1 nF 0603 | 1 | CC0603KRX7R9BB102 | C100040 | 747,900 | 27 Dec | DigiKey | DigiKey 506,623; Samsung CL10B102KB8NNNC (C1588, only 50; DigiKey 1,060,541, active); any X7R 50 V |
 | 10 µF 0805 | 6 | CL21A106KAYNNNE | C15850 | 1,999,980 | 27 Dec | DigiKey | DigiKey 61,786; any X5R 25 V |
-| 1 k 0603 | recount | 0603WAF1001T5E | C21190 | 5,571,000 | 27 Dec | no | HQonline 452,221; Panasonic ERJ-3EKF1001V (C118155, 1,217,100; DigiKey 3,293,585, active); any |
-| 10 k 0603 | recount | 0603WAF1002T5E | C25804 | 12,653,300 | 27 Dec | no | HQonline 802,898; Yageo RC0603FR-0710KL (C98220, 6,606,400; DigiKey 429,881, active); any |
-| 100 k 0603 | recount | 0603WAF1003T5E | C25803 | 6,841,800 | 27 Dec | no | HQonline 248,415; Panasonic ERJ-3EKF1003V (C189597, 234,900; DigiKey 121,344, active); any |
-| 33 Ω 0603 | recount | 0603WAF330JT5E | C23140 | 1,337,400 | 27 Dec | no | Yageo RC0603FR-0733RL (C108661, 2,102,800), active at DigiKey but sold out there; any |
-| 56 Ω 0603 | recount | 0603WAF560JT5E | C25196 | 332,200 | 27 Dec | no | Yageo RC0603FR-0756RL (C126360, 90,900; DigiKey 96,013, active); any |
-| Touch ESD array | 0 or 1 | SRV05-4, footprint placed, fitting optional | C7420376 | 480,020 | 27 Dec | no | ProTek SRV05-4-P-T7 (C85364, 174,870; HQonline 45,480, active) |
+| 1 k 0603 | recount | RC0603FR-071KL | C22548 | 7,911,900 | 27 Dec | DigiKey, sold out | UNI-ROYAL 0603WAF1001T5E (C21190, 5,571,000); Panasonic ERJ-3EKF1001V (C118155, 1,217,100; DigiKey 3,293,585, active); any |
+| 10 k 0603 | recount | RC0603FR-0710KL | C98220 | 6,606,400 | 27 Dec | DigiKey | DigiKey 429,881; UNI-ROYAL 0603WAF1002T5E (C25804, 12,653,300); any |
+| 100 k 0603 | recount | RC0603FR-07100KL | C14675 | 8,491,200 | 27 Dec | DigiKey, sold out | UNI-ROYAL 0603WAF1003T5E (C25803, 6,841,800); Panasonic ERJ-3EKF1003V (C189597, 234,900; DigiKey 121,344, active); any |
+| 33 Ω 0603 | recount | RC0603FR-0733RL | C108661 | 2,102,800 | 27 Dec | DigiKey, sold out | UNI-ROYAL 0603WAF330JT5E (C23140, 1,337,400); any |
+| 56 Ω 0603 | recount | RC0603FR-0756RL | C126360 | 90,900 | 27 Dec | DigiKey | DigiKey 96,013; UNI-ROYAL 0603WAF560JT5E (C25196, 332,200); any |
+| Touch ESD array | 0 or 1 | ProTek SRV05-4-P-T7, footprint placed, fitting optional | C85364 | 174,870 | 27 Dec | HQonline | HQonline 45,480; R+O SRV05-4 on the same land (C7420376, 480,000) |
 
 Removed: 12 switches, OLED and its connector, barrel jack, fuse, Q1, Q2, U75 and
 their parts, the VH and SH wire harness, bought test points.

@@ -39,28 +39,26 @@ class Nets(Net):
     GROUND = "GND"
 
 
-# UNI-ROYAL chip resistor sheet V.9, p8 section 11.3, sizes A, B, C and D.
-UNIROYAL_0603 = DrawnLand((0.85, 0.95), (0.6, 0.7), (0.75, 0.85), (2.05, 2.15))
-UNIROYAL_1206 = DrawnLand((1.9, 2.1), (1.0, 1.2), (1.5, 1.7), (4.1, 4.3))
-# Yageo chip resistor mounting V.10 (2018-02-13), p4 Table 1; no tolerance is given, and
-# the overall length is two pads and the gap.
+# Yageo "Chip resistors mounting" V.10 (2018-02-13), p4 Table 1, sizes B, C, D and A; no
+# tolerance is given.
 YAGEO_0603 = DrawnLand((0.8, 0.8), (0.9, 0.9), (0.8, 0.8), (2.6, 2.6))
+YAGEO_1206 = DrawnLand((2.2, 2.2), (1.0, 1.0), (1.5, 1.5), (4.2, 4.2))
 
 RESISTORS: tuple[tuple[type[ChipResistor], str, float, float, DrawnLand], ...] = (
-    (Resistor33Ohm, "0603WAF330JT5E", 33, 1, UNIROYAL_0603),
-    (Resistor56Ohm, "0603WAF560JT5E", 56, 1, UNIROYAL_0603),
-    (Resistor220Ohm, "1206W4F2200T5E", 220, 1, UNIROYAL_1206),
-    (Resistor1Kilohm, "0603WAF1001T5E", 1_000, 1, UNIROYAL_0603),
-    (Resistor1Kilohm1206, "1206W4F1001T5E", 1_000, 1, UNIROYAL_1206),
+    (Resistor33Ohm, "RC0603FR-0733RL", 33, 1, YAGEO_0603),
+    (Resistor56Ohm, "RC0603FR-0756RL", 56, 1, YAGEO_0603),
+    (Resistor220Ohm, "RC1206FR-07220RL", 220, 1, YAGEO_1206),
+    (Resistor1Kilohm, "RC0603FR-071KL", 1_000, 1, YAGEO_0603),
+    (Resistor1Kilohm1206, "RC1206FR-071KL", 1_000, 1, YAGEO_1206),
     (Resistor1Point3Kilohm, "RC0603FR-071K3L", 1_300, 1, YAGEO_0603),
-    (Resistor5Point1Kilohm, "0603WAF5101T5E", 5_100, 1, UNIROYAL_0603),
-    (Resistor10Kilohm, "0603WAF1002T5E", 10_000, 1, UNIROYAL_0603),
+    (Resistor5Point1Kilohm, "RC0603FR-075K1L", 5_100, 1, YAGEO_0603),
+    (Resistor10Kilohm, "RC0603FR-0710KL", 10_000, 1, YAGEO_0603),
     (PrecisionResistor13Kilohm, "RT0603BRD0713KL", 13_000, 0.1, YAGEO_0603),
-    (Resistor24Kilohm, "0603WAF2402T5E", 24_000, 1, UNIROYAL_0603),
-    (Resistor43Kilohm, "0603WAF4302T5E", 43_000, 1, UNIROYAL_0603),
-    (Resistor47Kilohm, "0603WAF4702T5E", 47_000, 1, UNIROYAL_0603),
+    (Resistor24Kilohm, "RC0603FR-0724KL", 24_000, 1, YAGEO_0603),
+    (Resistor43Kilohm, "RC0603FR-0743KL", 43_000, 1, YAGEO_0603),
+    (Resistor47Kilohm, "RC0603FR-0747KL", 47_000, 1, YAGEO_0603),
     (PrecisionResistor47Kilohm, "RT0603BRD0747KL", 47_000, 0.1, YAGEO_0603),
-    (Resistor100Kilohm, "0603WAF1003T5E", 100_000, 1, UNIROYAL_0603),
+    (Resistor100Kilohm, "RC0603FR-07100KL", 100_000, 1, YAGEO_0603),
 )
 
 
@@ -79,15 +77,12 @@ def place(kind: type[ChipResistor]) -> tuple[Circuit[Nets], ChipResistor]:
 def ohms_in_part_number(part_number: str) -> float:
     """The value that the maker writes into the order code.
 
-    UNI-ROYAL: three digits and a power of ten, where J stands for a tenth. Yageo: the
-    letter K takes the place of the decimal point, as in 1K3.
+    The letter takes the place of the decimal point: 33R is 33 ohm and 1K3 is 1.3 kohm.
     """
-    if code := re.fullmatch(r"\d{4}W[A-Z0-9]F(\d{3})([0-9J])T5E", part_number):
-        digits, power = code.groups()
-        return int(digits) * 10.0 ** (-1 if power == "J" else int(power))
-    code = re.fullmatch(r"R[CT]0603[BF]R[-D]07(\d+)K(\d*)L", part_number)
+    code = re.fullmatch(r"R[CT](?:0603|1206)[BF]R[-D]07(\d+)([RK])(\d*)L", part_number)
     assert code is not None, part_number
-    return round(float(f"{code[1]}.{code[2] or 0}") * 1000, 6)
+    unit = {"R": 1, "K": 1000}[code[2]]
+    return round(float(f"{code[1]}.{code[3] or 0}") * unit, 6)
 
 
 class ChipResistorTest(unittest.TestCase):

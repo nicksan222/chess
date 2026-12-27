@@ -90,7 +90,7 @@ class ReleaseCommandTest(SmallExportCase):
             ("KiCad rule check", "drc.json", '"violations": []', '"violations": [1]'),
             ("Board checks", "electrical-checks/results.json", "passed", "failed"),
             ("Declared work", "manifest.json", "[]", '["Fit the TVS."]'),
-            ("Order files", "assembly-bom.csv", "C21190,3", "C21190,2"),
+            ("Order files", "assembly-bom.csv", "C22548,3", "C22548,2"),
         ):
             self.edit(file, old, new)
             with self.subTest(name):

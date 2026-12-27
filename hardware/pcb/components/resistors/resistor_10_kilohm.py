@@ -1,4 +1,4 @@
-"""UNI-ROYAL 0603WAF1002T5E: 10 kohm 1 % in 0603, pulls the slow signals."""
+"""Yageo RC0603FR-0710KL: 10 kohm 1 % in 0603, pulls the slow signals."""
 
 from pcb.components.resistors.chip_resistor import (
     ChipResistor,

@@ -1,4 +1,4 @@
-"""UNI-ROYAL 1206W4F2200T5E: 220 ohm 1 % in 1206, in series with the power rocker."""
+"""Yageo RC1206FR-07220RL: 220 ohm 1 % in 1206, in series with the power rocker."""
 
 from pcb.components.resistors.chip_resistor import (
     ChipResistor,

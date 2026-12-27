@@ -1,4 +1,4 @@
-"""R+O SRV05-4: four low-capacitance clamps for the lines of the touch panel.
+"""ProTek SRV05-4-P-T7: four low-capacitance clamps for the lines of the touch panel.
 
 Each line has one diode to the supply pin and one from ground, with a clamp between the
 two. The land is always on the board; fitting the part is decided on the prototype.
@@ -21,8 +21,11 @@ from pcb.harness import (
 from shared.components import TOUCH_ESD_ARRAY
 from shared.electronics.touch_esd_array import TouchEsdArrayPin
 
-# R+O SRV05-4 Rev 2.2, p3 "Suggested Pad Layout": J 0.60, K 0.90, X 0.95 and Y 2.30. The
-# drawing has pin 1 at the lower left; here the package is turned a quarter clockwise.
+# One land for the approved part and its substitute. R+O SRV05-4 Rev 2.2, p3 "Suggested Pad
+# Layout": J 0.60, K 0.90, X 0.95 and Y 2.30. The pads that ProTek draws (05150.R16, p6: A
+# 0.70, E 1.00, C 0.95 and D 2.40) are 0.10 mm wider and reach 0.10 mm further out, but the
+# leads of both parts are 2.60 to 3.00 mm over their tips and end inside the smaller pads.
+# Both drawings have pin 1 at the lower left; here it is turned a quarter clockwise.
 _LAND = DualRowLand(
     pad_length_mm=0.9, pad_width_mm=0.6, row_distance_mm=2.3, pin_pitch_mm=0.95
 )

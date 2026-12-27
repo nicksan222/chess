@@ -1,4 +1,4 @@
-"""UNI-ROYAL 0603WAF5101T5E: 5.1 kohm 1 % in 0603, USB-C sink resistor per CC pin."""
+"""Yageo RC0603FR-075K1L: 5.1 kohm 1 % in 0603, USB-C sink resistor per CC pin."""
 
 from pcb.components.resistors.chip_resistor import (
     ChipResistor,

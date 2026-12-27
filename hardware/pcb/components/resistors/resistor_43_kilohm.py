@@ -1,4 +1,4 @@
-"""UNI-ROYAL 0603WAF4302T5E: 43 kohm 1 % in 0603, sets the LED switch limit."""
+"""Yageo RC0603FR-0743KL: 43 kohm 1 % in 0603, sets the LED switch limit."""
 
 from pcb.components.resistors.chip_resistor import (
     ChipResistor,

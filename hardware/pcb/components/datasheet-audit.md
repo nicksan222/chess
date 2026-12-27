@@ -11,9 +11,9 @@ belongs to the part, that its revision is the latest or that a delivered part ma
 |---|---|
 | AHCT125 | [www.ti.com](https://www.ti.com/lit/ds/symlink/sn74ahct125.pdf) |
 | CAP_100N | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663) |
-| CAP_10N | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/09fe2daf22580a99fa7fea93ccb20fb7.pdf?productCode=C57112) |
+| CAP_10N | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C100042) |
 | CAP_10U | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C15850) |
-| CAP_1N | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C1588) |
+| CAP_1N | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C100040) |
 | CAP_470U | [www.rubycon.co.jp](https://www.rubycon.co.jp/wp-content/uploads/catalog-aluminum/ZLH.pdf) |
 | CAP_4U7 | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C1779) |
 | DISPLAY_CABLE | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/217a3ce8f6390f83d52468294f1f922a.pdf?productCode=C2857498) |
@@ -29,20 +29,20 @@ belongs to the part, that its revision is the latest or that a delivered part ma
 | POWER_SUPPLY_27W | [datasheets.raspberrypi.com](https://datasheets.raspberrypi.com/power-supply/27w-usb-c-power-supply-product-brief.pdf) |
 | POWER_SWITCH | [configured-product-images.s3.amazonaws.com](https://configured-product-images.s3.amazonaws.com/2D/specs/RA11131121.pdf) |
 | RASPBERRY_PI | [mm.digikey.com](https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/1026/Raspberrypi_PI_3_Model_B_Web.pdf) |
-| RES_100K | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C25803) |
-| RES_10K | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C25804) |
+| RES_100K | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C14675) |
+| RES_10K | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C98220) |
 | RES_13K_PRECISION | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/46d7760c582640714d605308a25a220a.pdf?productCode=C861121) |
-| RES_1K | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C21190) |
+| RES_1K | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C22548) |
 | RES_1K3 | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C125319) |
-| RES_1K_1206 | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C4410) |
-| RES_220_1206 | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C17957) |
-| RES_24K | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C23352) |
-| RES_33 | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C23140) |
-| RES_43K | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C23172) |
-| RES_47K | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C25819) |
+| RES_1K_1206 | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C131398) |
+| RES_220_1206 | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C137353) |
+| RES_24K | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C137760) |
+| RES_33 | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C108661) |
+| RES_43K | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C137719) |
+| RES_47K | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C105579) |
 | RES_47K_PRECISION | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/46d7760c582640714d605308a25a220a.pdf?productCode=C326725) |
-| RES_56 | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C25196) |
-| RES_5K1 | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C23186) |
+| RES_56 | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C126360) |
+| RES_5K1 | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C105580) |
 | ROCKER_HEADER | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/51bbcb0476af7caf7f697437212da775.pdf?productCode=C158012) |
 | ROCKER_LEAD | [www.adafruit.com](https://www.adafruit.com/product/3835) |
 | RUBBER_FOOT | [static.rapidonline.com](https://static.rapidonline.com/pdf/49-4707.pdf) |
@@ -50,7 +50,7 @@ belongs to the part, that its revision is the latest or that a delivered part ma
 | TCA9554 | [www.ti.com](https://www.ti.com/lit/ds/symlink/tca9554.pdf) |
 | THREADED_INSERT | [www.3djake.com](https://www.3djake.com/ruthex/threaded-insert-m3-100-pieces) |
 | TOUCHSCREEN | [www.waveshare.com](https://www.waveshare.com/3.5inch-capacitive-touch-lcd.htm) |
-| TOUCH_ESD_ARRAY | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/1c8725e4ffeaa7a7e8f53faf60864635.pdf?productCode=C7420376) |
+| TOUCH_ESD_ARRAY | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/0b2cf2fdd2f14e66be3175076b23ed3e.pdf?productCode=C85364) |
 | TVS_20V | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/2fdb55289569ebfc0bc21eab3853afe6.pdf?productCode=C364296) |
 | USB_C_RECEPTACLE | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/9e56b777c022540fcce7c7f67825f55e.pdf?productCode=C165948) |
 

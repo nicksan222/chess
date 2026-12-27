@@ -158,7 +158,7 @@ class BoughtPartsTest(unittest.TestCase):
 
 class LcscCodeTest(unittest.TestCase):
     def test_every_board_part_has_the_code_its_contract_names(self) -> None:
-        self.assertEqual(lcsc_code(RES_1K), "C21190")
+        self.assertEqual(lcsc_code(RES_1K), "C22548")
         for spec in BOARD_COMPONENTS:
             with self.subTest(part=spec.key):
                 self.assertRegex(lcsc_code(spec), r"^C\d+$")
