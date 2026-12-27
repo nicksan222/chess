@@ -58,6 +58,7 @@ PI_SOCKET_DEFINITION = ComponentDefinition(
         package=PI_SOCKET.package,
         body_mm=(WIDTH_MM, LENGTH_MM, HEIGHT_MM),
         datasheet=PI_SOCKET.datasheet,
+        description=PI_SOCKET.description,
     ),
     pin_type=RaspberryPiHeaderPin,
     courtyard=Courtyard(5.5, 51.5),

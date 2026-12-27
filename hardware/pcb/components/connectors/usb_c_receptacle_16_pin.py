@@ -143,6 +143,7 @@ USB_C_RECEPTACLE_DEFINITION = ComponentDefinition(
         package=USB_C_RECEPTACLE.package,
         body_mm=BODY_MM,
         datasheet=USB_C_RECEPTACLE.datasheet,
+        description=USB_C_RECEPTACLE.description,
     ),
     pin_type=UsbCReceptaclePin,
     courtyard=COURTYARD,

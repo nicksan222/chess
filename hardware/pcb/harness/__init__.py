@@ -43,6 +43,7 @@ from .base.pcbnew.routing.definition import (
 from .base.pin_role import PinRole
 from .base.product import Product
 from .base.registry import BoardRegistry
+from .base.schematic_sheet import SchematicSheet
 from .base.spice import (
     AcSweep,
     CurrentSource,
@@ -109,6 +110,7 @@ __all__ = (
     "PulseVoltage",
     "RouteStage",
     "RoutingPlan",
+    "SchematicSheet",
     "Side",
     "Solid3D",
     "SpiceModel",

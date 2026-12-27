@@ -14,6 +14,7 @@ from .pcbnew.layout import BoardLayout
 from .pcbnew.outline import BoardOutline
 from .pcbnew.route import Trace, Via
 from .registry import BoardRegistry
+from .schematic_sheet import SchematicSheet
 
 
 class Circuit[BoardNet: Net](BoardRegistry):
@@ -27,7 +28,8 @@ class Circuit[BoardNet: Net](BoardRegistry):
     readable block. An outline, land patterns on placed parts, traces and vias
     provide the physical facts needed by ``write_board``. ``power_flags`` names
     the rails that enter through a connector or a passive part, so the electrical
-    rule check knows they are driven although no regulator output says so.
+    rule check knows they are driven although no regulator output says so. ``sheets``
+    groups the parts on the pages of the schematic; without it they go by reference.
     """
 
     def __init__(
@@ -48,6 +50,7 @@ class Circuit[BoardNet: Net](BoardRegistry):
         self.net_type = net_type
         self.layout: BoardLayout[BoardNet] = BoardLayout()
         self.power_flags: tuple[BoardNet, ...] = ()
+        self.sheets: tuple[SchematicSheet, ...] = ()
         self._traces: list[Trace[BoardNet]] = []
         self._vias: list[Via[BoardNet]] = []
 

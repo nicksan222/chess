@@ -59,6 +59,7 @@ ROCKER_HEADER_DEFINITION = ComponentDefinition(
         package=ROCKER_HEADER.package,
         body_mm=BODY_MM,
         datasheet=ROCKER_HEADER.datasheet,
+        description=ROCKER_HEADER.description,
     ),
     pin_type=RockerHeaderPin,
     courtyard=Courtyard(7.9, 6.25),

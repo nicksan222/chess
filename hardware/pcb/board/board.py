@@ -22,14 +22,16 @@ from pcb.board.led_rail import add_led_rail
 from pcb.board.nets import BoardNet
 from pcb.board.power_entry import add_power_entry
 from pcb.board.probe_pads import add_probe_pads
+from pcb.board.schematic_sheets import led_sheets, sensor_sheets
 from pcb.board.sensing import add_sensing
 from pcb.board.wiring import routing_plan
-from pcb.harness import Circuit
+from pcb.harness import Circuit, SchematicSheet
 from shared import wiring
 from shared.electronics import Tca9554Pin
 from shared.electronics.base import ComponentReference
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from enum import StrEnum
 
     from pcb.components.capacitors.capacitor_100_nanofarad import Capacitor100Nanofarad
@@ -73,16 +75,31 @@ class Board(Circuit[BoardNet]):
     def __init__(self) -> None:
         super().__init__(BoardNet, outline=OUTLINE)
         self.power_flags = SUPPLIED_FROM_OUTSIDE
-        add_power_entry(self)
-        add_host(self)
-        add_display(self)
-        add_led_rail(self)
+        power = self._sheet("USB-C input, eFuse and rocker switch", add_power_entry)
+        host = self._sheet("Raspberry Pi and its serial console", add_host)
+        screen = self._sheet("Screen and touch", add_display)
+        led_rail = self._sheet("LED supply switch and LED data buffer", add_led_rail)
         add_led_chain(self)
         add_sensing(self)
-        add_probe_pads(self)
+        test_pads = self._sheet("Test pads", add_probe_pads)
+        self.sheets = (
+            power,
+            host,
+            screen,
+            led_rail,
+            *led_sheets(self),
+            *sensor_sheets(self),
+            test_pads,
+        )
         self.design_rules = design_rules(self)
         self.layout = board_layout(self)
         self.validate()
+
+    def _sheet(self, title: str, add: Callable[[Board], None]) -> SchematicSheet:
+        """Give the parts that one module places a page, in the order of the module."""
+        first = len(self._components)
+        add(self)
+        return SchematicSheet(title, tuple(self._components)[first:])
 
     def route(self) -> None:
         """Lay out copper from the components' declared pin maps."""

@@ -1,6 +1,7 @@
 """Schematic conversion must retain declared nets and explained unused pins."""
 
 import json
+import re
 import shutil
 import subprocess
 import tempfile
@@ -23,9 +24,37 @@ from pcb.harness import (
     Placement,
     Point,
     Product,
+    SchematicSheet,
 )
+from pcb.harness.base.pcbnew.layout import BoardLayout
 from pcb.harness.base.pcbnew.render.board_test import Nets, Pin, sample_board
 from pcb.harness.base.pcbnew.render.schematic import pin_types, write_schematic
+from pcb.harness.base.pcbnew.stackup import BoardIdentity
+
+
+def three_parts() -> Circuit[Nets]:
+    """Three equal parts whose jobs differ."""
+    definition = ComponentDefinition(
+        Product(
+            "TEST", "Maker", "PN-7", "Pkg", (1, 1, 1), "drawing", description="1 kohm"
+        ),
+        Pin,
+        Courtyard(4, 3),
+        land_pattern=LandPattern(
+            Pin, (Pad(Pin.A, Point(-1, 0), 1, 1), Pad(Pin.B, Point(1, 0), 1, 1))
+        ),
+    )
+    circuit = Circuit(Nets, outline=BoardOutline(40, 10))
+    for number, purpose in enumerate(("sets a limit", "pulls up", "keeps off"), 1):
+        circuit.place(
+            BoardComponent,
+            reference=f"R{number}",
+            definition=definition,
+            placement=Placement(10 * number - 20, 0),
+            purpose=purpose,
+            pins={Pin.A: Nets.POWER, Pin.B: Nets.GROUND},
+        )
+    return circuit
 
 
 class SchematicTest(unittest.TestCase):
@@ -101,6 +130,76 @@ class SchematicTest(unittest.TestCase):
             {"1": "power_in", "2": "output", "tab": "passive"},
         )
 
+    def test_every_part_shows_what_it_is_and_what_it_is_for(self) -> None:
+        """A bare part number would send a repairer to a data sheet for each part."""
+        with tempfile.TemporaryDirectory() as directory:
+            files = write_schematic(three_parts(), Path(directory), "tiny")
+            page = files.sheets[0].read_text()
+        self.assertEqual(page.count('(text "1 kohm"'), 3)
+        shown = re.search(r'\(property "Description" "pulls up"[^\n]*', page)
+        assert shown is not None
+        self.assertNotIn("hide", shown[0].split("(property", 2)[1])
+
+    def test_a_page_holds_the_parts_of_one_subject(self) -> None:
+        circuit = three_parts()
+        circuit.sheets = (
+            SchematicSheet("Enable and pull-up", ("R3", "R2")),
+            SchematicSheet("Limit", ("R1",)),
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            files = write_schematic(circuit, Path(directory), "tiny")
+            index = files.root.read_text()
+            pages = [path.read_text() for path in files.sheets]
+        placed = [re.findall(r'\(reference "(R\d)"\)', page) for page in pages]
+        self.assertEqual(placed, [["R3", "R2"], ["R1"]])
+        self.assertIn('(title "Enable and pull-up")', pages[0])
+        self.assertIn('(property "Sheetname" "Enable and pull-up"', index)
+        self.assertIn('(text "R3, R2"', index)
+
+    def test_every_part_needs_exactly_one_page(self) -> None:
+        for pages in (
+            (("R1", "R2"),),
+            (("R1", "R2"), ("R2", "R3")),
+            (("R1", "R2", "R3", "R4"),),
+        ):
+            circuit = three_parts()
+            circuit.sheets = tuple(
+                SchematicSheet(f"Page {number}", references)
+                for number, references in enumerate(pages)
+            )
+            with (
+                self.subTest(pages=pages),
+                tempfile.TemporaryDirectory() as directory,
+                self.assertRaisesRegex(ValueError, "each part needs one page"),
+            ):
+                write_schematic(circuit, Path(directory), "tiny")
+
+    def test_a_page_needs_a_title_of_its_own_and_parts(self) -> None:
+        for title, references in ((" ", ("R1",)), ("Empty", ())):
+            with self.subTest(title=title), self.assertRaises(ValueError):
+                SchematicSheet(title, references)
+        circuit = three_parts()
+        circuit.sheets = (
+            SchematicSheet("A", ("R1", "R2")),
+            SchematicSheet("A", ("R3",)),
+        )
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            self.assertRaisesRegex(ValueError, "titles"),
+        ):
+            write_schematic(circuit, Path(directory), "tiny")
+
+    def test_every_page_names_the_revision_of_the_board(self) -> None:
+        circuit = three_parts()
+        circuit.layout = BoardLayout(identity=BoardIdentity("TINY", "B", "2026-01-02"))
+        circuit.power_flags = (Nets.POWER,)
+        with tempfile.TemporaryDirectory() as directory:
+            files = write_schematic(circuit, Path(directory), "tiny")
+            for path in (files.root, *files.sheets):
+                with self.subTest(path=path.name):
+                    text = path.read_text()
+                    self.assertIn('(date "2026-01-02") (rev "B")', text)
+
     def test_parts_without_roles_stay_unspecified(self) -> None:
         part = cast(BoardComponent[StrEnum], sample_board().components()[0])
         self.assertEqual(pin_types(part), {"1": "unspecified", "2": "unspecified"})
@@ -148,9 +247,14 @@ class SchematicTest(unittest.TestCase):
 
         plain, flagged = sample_board(), sample_board()
         flagged.power_flags = (Nets.POWER, Nets.GROUND)
-        for circuit in (plain, flagged):
+        paged = three_parts()
+        paged.sheets = (
+            SchematicSheet("One: pull-ups", ("R3", "R2")),
+            SchematicSheet("Another", ("R1",)),
+        )
+        for circuit in (plain, flagged, paged):
             with (
-                self.subTest(power_flags=circuit.power_flags),
+                self.subTest(flags=circuit.power_flags, pages=circuit.sheets),
                 tempfile.TemporaryDirectory() as directory,
             ):
                 root = Path(directory)
