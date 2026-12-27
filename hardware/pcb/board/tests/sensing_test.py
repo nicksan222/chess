@@ -1,10 +1,15 @@
 """Every sensor is read by the expander input of data sheet section 6."""
 
+from math import dist
+
 import pytest
 
 from pcb.board.board import Board
 from pcb.board.nets import BoardNet
 from pcb.board.tests.reading import OPEN, nets_of, pins_on, square_under
+from pcb.harness.components.capacitor import CapacitorPin
+from shared.electronics import Tca9554Pin
+from shared.electronics.hall_sensor import HallSensorPin
 
 BOARD = Board()
 
@@ -84,3 +89,21 @@ def test_every_sensor_and_expander_has_its_capacitor() -> None:
     assert len({capacitor.reference for capacitor in capacitors}) == 64 + 8
     for capacitor in capacitors:
         assert nets_of(BOARD, capacitor.reference) == {"1": "+3V3", "2": "GND"}
+
+
+def test_every_capacitor_is_near_the_supply_pin_that_it_serves() -> None:
+    # A part that is turned round has its supply pin at the far corner.
+    pairs = [
+        *(
+            (BOARD.sensors[square].pin_position(HallSensorPin.SUPPLY), capacitor)
+            for square, capacitor in BOARD.sensor_bypasses.items()
+        ),
+        *(
+            (BOARD.sensor_banks[bank].pin_position(Tca9554Pin.SUPPLY), capacitor)
+            for bank, capacitor in BOARD.bank_bypasses.items()
+        ),
+    ]
+    for supply, capacitor in pairs:
+        terminal = capacitor.pin_position(CapacitorPin.TERMINAL_A)
+        gap_mm = dist((supply.x_mm, supply.y_mm), (terminal.x_mm, terminal.y_mm))
+        assert gap_mm < 4.5, f"{capacitor.reference} is too far from its part"
