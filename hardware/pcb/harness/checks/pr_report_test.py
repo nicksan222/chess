@@ -23,6 +23,9 @@ NAME = "chess-board"
 WEST = RuleArea("West", (-29, -19, -2, 19), 0.2, 0.2, 0.6, 0.3)
 EAST = replace(WEST, name="East", area=(2, -19, 29, 19))
 RULES = DesignRules(RoutingSettings(), areas=(WEST, EAST))
+FINER_RULES = replace(
+    RULES, process_clearance_mm=0.15, areas=(WEST, replace(EAST, clearance_mm=0.15))
+)
 NO_FINDINGS: dict[str, object] = {"violations": [], "sheets": []}
 
 
@@ -122,14 +125,13 @@ class ReportTest(unittest.TestCase):
 
     def test_a_changed_rule_alone_is_a_design_change(self) -> None:
         """The rule file alone, or the limits in the project file as well."""
-        finer = replace(EAST, clearance_mm=0.15)
         for rules, changes in (
             (
                 replace(RULES, areas=(WEST, replace(EAST, clearance_mm=0.25))),
                 ("`East clearance`: `(condition ", "(min 0.25mm)"),
             ),
             (
-                replace(RULES, process_clearance_mm=0.15, areas=(WEST, finer)),
+                FINER_RULES,
                 ("`min_clearance`: `0.2` → `0.15`", "(min 0.15mm)"),
             ),
             (
@@ -143,6 +145,13 @@ class ReportTest(unittest.TestCase):
                 self.assertIn("<!-- pcb-design-changed: true -->", report)
                 for change in changes:
                     self.assertIn(change, report)
+
+    def test_a_changed_limit_comes_before_the_named_rules(self) -> None:
+        """A long list is cut at its end, and a limit counts for the whole board."""
+        self.export(FINER_RULES)
+        report = self.report()
+        limit, rule = report.index("`min_clearance`"), report.index("`East clearance`")
+        self.assertLess(limit, rule)
 
 
 if __name__ == "__main__":

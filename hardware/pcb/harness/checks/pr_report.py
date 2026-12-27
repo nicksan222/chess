@@ -480,8 +480,13 @@ def _placement_changes(
 def _rule_changes(
     before: Mapping[str, object], after: Mapping[str, object]
 ) -> tuple[str, list[str]]:
-    """Changed limits and named rules, as `design_rules` reads them."""
-    changed = _differing_keys(before, after)
+    """Changed limits and named rules, in the order of `design_rules`.
+
+    `_limited` cuts a long list. The limits of the whole board must not fall off its end.
+    """
+    changed = [
+        name for name in {**after, **before} if before.get(name) != after.get(name)
+    ]
     details = [
         f"`{key}`: `{before.get(key, 'not set')}` → `{after.get(key, 'not set')}`"
         for key in changed
