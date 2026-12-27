@@ -3,18 +3,39 @@
 import unittest
 from datetime import date
 
-from shared.components import APPROVED_COMPONENTS, COMPONENTS
+from shared.components import APPROVED_COMPONENTS, BOARD_COMPONENTS, COMPONENTS
+from shared.kit import OFF_BOARD_QUANTITIES
 from shared.sourcing import Distributor, Lifecycle, Source, Sourcing
 
 _DAY = date(2026, 12, 24)
+# The design asks for ten boards' worth of stock. No board part is used more often than
+# the 100 nF capacitor, about 138 times.
+_BOARDS = 10
+_MOST_USED_ON_ONE_BOARD = 138
 
 
 class CatalogueSourcingTest(unittest.TestCase):
-    def test_every_part_names_a_distributor_or_a_public_standard(self) -> None:
+    def test_every_part_has_two_shops_or_a_named_substitute(self) -> None:
         for spec in APPROVED_COMPONENTS:
             with self.subTest(part=spec.key):
-                standard = spec.sourcing.lifecycle is Lifecycle.STANDARD
-                self.assertTrue(spec.sourcing.sources or standard)
+                sourcing = spec.sourcing
+                self.assertTrue(
+                    len(sourcing.sources) >= 2
+                    or sourcing.substitutes
+                    or sourcing.lifecycle is Lifecycle.STANDARD
+                )
+
+    def test_every_stock_number_lasts_for_ten_boards(self) -> None:
+        per_board = dict(OFF_BOARD_QUANTITIES) | {
+            spec.key: _MOST_USED_ON_ONE_BOARD for spec in BOARD_COMPONENTS
+        }
+        for spec in APPROVED_COMPONENTS:
+            for source in spec.sourcing.sources:
+                if source.stock is not None:
+                    with self.subTest(part=spec.key, shop=source.distributor):
+                        # An alternative replaces one part of the kit.
+                        needed = _BOARDS * per_board.get(spec.key, 1)
+                        self.assertGreaterEqual(source.stock, needed)
 
     def test_order_codes_and_stock_match_the_data_sheet(self) -> None:
         # Data sheet section 1, column "Stock at JLCPCB or LCSC", one line per part.
@@ -60,6 +81,43 @@ class CatalogueSourcingTest(unittest.TestCase):
             if source.distributor is Distributor.LCSC
         }
         self.assertEqual(actual, expected)
+
+    def test_the_other_shops_match_the_data_sheet(self) -> None:
+        # Data sheet section 1: the columns "Second source" and "Seen in stock". The order
+        # codes come from the shops' own pages; None stands for stock without a number.
+        expected = {
+            ("HALL_SENSOR", "DigiKey"): ("296-47765-1-ND", 15_384),
+            ("TCA9554", "DigiKey"): ("296-30135-1-ND", 10_051),
+            ("AHCT125", "DigiKey"): ("296-4652-1-ND", 4_998),
+            ("CAP_470U", "DigiKey"): ("1189-1859-ND", 19_539),
+            ("RES_47K_PRECISION", "DigiKey"): ("YAG1667CT-ND", 8_599),
+            ("RASPBERRY_PI", "DigiKey"): ("2648-SC0022-ND", 9_004),
+            ("RASPBERRY_PI", "PiShop.us"): ("Pi3B", 533),
+            ("POWER_SUPPLY", "PiShop.us"): ("1663", 1_740),
+            ("POWER_SUPPLY", "Adafruit"): ("4298", None),
+            ("POWER_SUPPLY_27W", "DigiKey"): ("2648-SC1158-ND", 7_683),
+            ("POWER_SUPPLY_27W", "PiShop.us"): ("1795-1", 1_867),
+            ("TOUCHSCREEN", "PiShop.us"): ("1850-1", 40),
+            ("TOUCHSCREEN", "PiShop.ca"): ("1850-1", 14),
+            ("POWER_SWITCH", "DigiKey"): ("EG5617-ND", 32_080),
+            ("ROCKER_LEAD", "Adafruit"): ("3835", None),
+            ("THREADED_INSERT", "3DJake"): ("RUT-GE-M3x57-001", 415),
+            ("PI_SPACER", "DigiKey"): ("R25-1001102-ND", 4_249),
+            ("RUBBER_FOOT", "DigiKey"): ("SJ5003-0-ND", 139_440),
+            ("PIECE_MAGNET", "supermagnete"): ("S-10-02-N", 507_170),
+        }
+        actual = {
+            (spec.key, source.distributor.value): (source.order_code, source.stock)
+            for spec in APPROVED_COMPONENTS
+            for source in spec.sourcing.sources
+            if source.distributor is not Distributor.LCSC
+        }
+        self.assertEqual(actual, expected)
+
+    def test_every_page_was_read_on_the_day_of_the_data_sheet(self) -> None:
+        self.assertEqual(
+            {spec.sourcing.checked for spec in APPROVED_COMPONENTS}, {_DAY}
+        )
 
     def test_parts_with_a_known_trap_say_so_in_their_substitutes(self) -> None:
         for key, warning in {
