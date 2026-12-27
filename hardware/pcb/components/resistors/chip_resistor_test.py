@@ -2,9 +2,10 @@
 
 import re
 import unittest
-from dataclasses import dataclass, replace
+from dataclasses import replace
 from pathlib import Path
 
+from pcb.components.drawn_land import DrawnLand
 from pcb.components.native_part import native_pads
 from pcb.components.resistors.chip_resistor import (
     ChipResistor,
@@ -32,22 +33,10 @@ from pcb.harness import BoardOutline, Circuit, Net, PadShape, PinRole, Placement
 from pcb.harness.components.resistor import ResistorPin
 from shared.components import RES_1K
 
-type Span = tuple[float, float]
-
 
 class Nets(Net):
     SIGNAL = "SIGNAL"
     GROUND = "GND"
-
-
-@dataclass(frozen=True)
-class DrawnLand:
-    """A land as its drawing gives it, each size from smallest to largest, in mm."""
-
-    gap: Span
-    pad_length: Span
-    pad_width: Span
-    overall: Span
 
 
 # UNI-ROYAL chip resistor sheet V.9, p8 section 11.3, sizes A, B, C and D.
@@ -148,26 +137,11 @@ class ChipResistorTest(unittest.TestCase):
         for kind, part_number, _, _, drawn in RESISTORS:
             with self.subTest(part=part_number):
                 pads = native_pads(place(kind)[0])
-                self.assertEqual(set(pads), {"1", "2"})
-                left, right = pads["1"], pads["2"]
-                self.assertEqual((left.net, right.net), ("SIGNAL", "GND"))
-                self.assertEqual((left.y_mm, right.y_mm), (0, 0))
-                self.assertEqual(left.x_mm, -right.x_mm)
+                self.assertEqual(drawn.misfits(pads), [])
                 self.assertEqual(
-                    {left.shape, right.shape},
-                    {PadShape.RECTANGLE},
+                    [(pads[pin].net, pads[pin].shape) for pin in ("1", "2")],
+                    [("SIGNAL", PadShape.RECTANGLE), ("GND", PadShape.RECTANGLE)],
                 )
-                length, width = left.width_mm, left.height_mm
-                self.assertEqual((right.width_mm, right.height_mm), (length, width))
-                pitch = right.x_mm - left.x_mm
-                for size, (smallest, largest) in (
-                    (pitch - length, drawn.gap),
-                    (length, drawn.pad_length),
-                    (width, drawn.pad_width),
-                    (pitch + length, drawn.overall),
-                ):
-                    self.assertGreaterEqual(round(size, 4), smallest)
-                    self.assertLessEqual(round(size, 4), largest)
 
     def test_a_part_without_a_reviewed_land_is_rejected(self) -> None:
         for change in ({"manufacturer": "Another maker"}, {"package": "2512"}):
