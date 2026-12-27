@@ -3,13 +3,21 @@ LICENSE = "MIT"
 
 require recipes-core/images/core-image-minimal.bb
 
+# The board loses its power without a shutdown, so the system is never written.
+# firmware.wks adds a partition for what has to be saved.
+IMAGE_FEATURES += "read-only-rootfs"
+WKS_FILE = "firmware.wks"
+
 # The machine only recommends its drivers and Wi-Fi firmware, and the build goes
 # on without a missing recommendation. Named here, a missing package stops it.
 
-# The firmware service and the trust store its HTTPS client verifies TLS against.
+# The firmware service, the trust store its HTTPS client verifies TLS against,
+# the system settings, and the repair of the data partition after a power cut.
 IMAGE_INSTALL:append = " \
     ca-certificates \
+    e2fsprogs-e2fsck \
     firmware \
+    firmware-system \
 "
 
 # Buses of the screen, LEDs, sensors and touch, the backlight, and the Pi's

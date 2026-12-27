@@ -11,6 +11,8 @@ const PACKAGE: &str = env!("CARGO_MANIFEST_DIR");
 const CONFIGURATION: &str = "yocto/kas/firmware.yml";
 const IMAGE: &str = "yocto/meta-firmware/recipes-core/images/firmware-image.bb";
 const KERNEL: &str = "yocto/meta-firmware/recipes-kernel/linux/linux-raspberrypi_%.bbappend";
+const PARTITIONS: &str = "yocto/meta-firmware/files/wic/firmware.wks";
+const SYSTEM_SETTINGS: &str = "yocto/meta-firmware/recipes-core/firmware-system/files";
 
 /// Modules behind the devices the firmware opens: installed, and loaded at boot.
 const DRIVERS: [&str; 7] = [
@@ -27,10 +29,12 @@ const DRIVERS: [&str; 7] = [
 const BUILT_IN_DRIVERS: [&str; 3] = ["CONFIG_BCM2835_WDT", "CONFIG_EXT4_FS", "CONFIG_I2C_BCM2835"];
 
 /// Installed besides the drivers.
-const PACKAGES: [&str; 19] = [
+const PACKAGES: [&str; 21] = [
     "ca-certificates",
     "dnsmasq",
+    "e2fsprogs-e2fsck",
     "firmware",
+    "firmware-system",
     "kernel-module-brcmfmac",
     "kernel-module-brcmfmac-cyw",
     "kernel-module-brcmfmac-wcc",
@@ -103,6 +107,15 @@ fn boot_lines(configuration: &str) -> Vec<String> {
         .collect()
 }
 
+/// The settings of one `[section]` in a systemd or `NetworkManager` file.
+fn section<'a>(file: &'a str, name: &str) -> Vec<&'a str> {
+    file.lines()
+        .skip_while(|line| *line != name)
+        .skip(1)
+        .take_while(|line| !line.starts_with('['))
+        .collect()
+}
+
 /// The names of `required` that `present`, a list separated by spaces, lacks.
 fn missing<'a>(required: &[&'a str], present: &str) -> Vec<&'a str> {
     let present: Vec<_> = present.split_whitespace().collect();
@@ -133,6 +146,15 @@ fn assert_lists(path: &str, variable: &str, required: &[&str]) {
     for name in required {
         let mutated = without(&file, &format!("{name} \\"));
         assert_eq!(missing(required, &assigned(&mutated, variable)), [*name]);
+    }
+}
+
+#[track_caller]
+fn assert_settings(path: &str, name: &str, required: &[&str]) {
+    let file = read(path);
+    let settings = section(&file, name);
+    for setting in required {
+        assert!(settings.contains(setting), "{path}: {name} lacks {setting}");
     }
 }
 
@@ -221,11 +243,65 @@ fn network_manager_is_the_only_network_service() {
 }
 
 #[test]
-fn text_outside_the_named_variable_does_not_count() {
+fn a_power_cut_finds_only_the_data_partition_open() {
+    let image = read(IMAGE);
+    assert_eq!(assigned(&image, "IMAGE_FEATURES"), "read-only-rootfs");
+    assert_eq!(assigned(&image, "WKS_FILE"), "firmware.wks");
+
+    let partitions = read(PARTITIONS);
+    let partition = |mount: &str| {
+        partitions
+            .lines()
+            .find_map(|line| line.strip_prefix(&format!("part {mount} ")))
+            .unwrap_or_else(|| panic!("{PARTITIONS} has no {mount}"))
+    };
+    assert_eq!(
+        missing(&["--fstype=vfat", "\"ro,nofail\""], partition("/boot")),
+        [""; 0]
+    );
+    assert_eq!(missing(&["--fstype=ext4"], partition("/")), [""; 0]);
+    let data = [
+        "--fstype=ext4",
+        "\"noatime,nodev,noexec,nosuid,nofail\"",
+        "--fspassno",
+    ];
+    assert_eq!(missing(&data, partition("/var/lib")), [""; 0]);
+    let kernel = read("yocto/meta-firmware/recipes-bsp/bootfiles/rpi-cmdline.bbappend");
+    assert_eq!(assigned(&kernel, "CMDLINE:append"), " fsck.repair=yes");
+}
+
+#[test]
+fn saved_state_is_on_the_data_partition_and_logs_are_in_memory() {
+    let settings = |name: &str| format!("{SYSTEM_SETTINGS}/{name}");
+    assert_settings(
+        &settings("networkmanager.conf"),
+        "[keyfile]",
+        &["path=/var/lib/NetworkManager/system-connections"],
+    );
+    assert_settings(
+        &settings("data-partition.conf"),
+        "[Unit]",
+        &["After=var-lib.mount"],
+    );
+    assert_settings(
+        &settings("journald.conf"),
+        "[Journal]",
+        &["Storage=volatile"],
+    );
+    let directories =
+        read("yocto/meta-firmware/recipes-firmware/firmware/files/state-directory.conf");
+    assert!(directories.contains("\nd /var/lib/firmware 0700 root root -\n"));
+}
+
+#[test]
+fn text_outside_the_named_variable_or_section_does_not_count() {
     let file =
         "# NAMES = \"a\"\nNAMES = \"b \\\n    c \\\n\"\nNAMES:append = \" d\"\nNAMES += \"e\"\n";
     assert_eq!(
         missing(&["a", "b", "c", "d", "e"], &assigned(file, "NAMES")),
         ["a", "d"]
     );
+    let file = "Early=1\n[Unit]\n#Off=1\nOn=1\n[Service]\nLate=1\n";
+    assert_eq!(section(file, "[Unit]"), ["#Off=1", "On=1"]);
+    assert_eq!(section(file, "[Install]"), [""; 0]);
 }

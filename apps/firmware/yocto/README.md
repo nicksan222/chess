@@ -21,6 +21,20 @@ recipes and plans the same build without running it.
 One 64-bit image is built for the Raspberry Pi 3B (the reference), 3B+, 3A+, 4B
 and Zero 2 W.
 
+| Partition | Mounted at | Holds |
+| --- | --- | --- |
+| `boot` | `/boot`, read-only | Boot firmware, `config.txt`, kernel, overlays |
+| `root` | `/`, read-only | The system |
+| `data`, 256 MB | `/var/lib` | Settings in `firmware/`, Wi-Fi connections in `NetworkManager/` |
+
+The board's switch cuts the power without a shutdown, so only `data` is ever
+written. It has a journal, and is checked and repaired at every start. If it
+cannot be repaired the board still starts, with its settings in memory. Logs are
+always in memory.
+
+To change `/etc/default/firmware` on a finished card, mount its `root` partition
+on another Linux computer. The image has no login.
+
 ### Adding hardware support
 
 - Name kernel modules and Wi-Fi firmware in `firmware-image.bb`. The image build
