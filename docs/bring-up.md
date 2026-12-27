@@ -509,7 +509,8 @@ lists them as a reminder.
 5. Take the bench supply off. With the Pi off, connect the same cable to its header, each wire to
    the [pin of its signal](host.md#header-pins) and VCC to pin 1. Leave the wire that selects the
    card socket open. Start the Pi with the project's card: the menu does not wait for the sensors.
-   Note at which end of the module the status bar is.
+   The card must be freshly written, because it remembers Turn Screen. Note at which end of the
+   module the status bar is.
 
 - **Limits:** contact 1 is VCC at the end that the board expects. M2.5 goes in at least 3.1 mm.
   The current is at most 0.10 A, the value in
