@@ -5,7 +5,9 @@ import tempfile
 import unittest
 from pathlib import Path
 from typing import cast
+from unittest.mock import patch
 
+from . import suite
 from .suite import run_suite
 
 
@@ -40,6 +42,26 @@ class SuiteTest(unittest.TestCase):
             )
             self.assertFalse(result["complete"])
             self.assertEqual(result["failed"], 1)
+
+    def test_a_suite_that_takes_too_long_names_the_test_it_stopped_in(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            tests = root / "tests"
+            tests.mkdir()
+            (tests / "example_test.py").write_text(
+                "import time\ndef test_quick():\n    pass\n"
+                "def test_endless():\n    time.sleep(600)\n"
+            )
+            with (
+                patch.object(suite, "LIMIT_SECONDS", 10),
+                self.assertRaisesRegex(
+                    TimeoutError,
+                    r"longer than 10 s; .*tests\.log ends(?s:.*)test_endless",
+                ),
+            ):
+                run_suite(tests, root / "report")
+            log = (root / "report/tests.log").read_text()
+        self.assertRegex(log, "test_quick PASSED")
 
     def test_skip_and_empty_suite_are_incomplete(self) -> None:
         for content in (
