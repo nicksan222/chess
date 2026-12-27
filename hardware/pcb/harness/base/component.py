@@ -308,7 +308,7 @@ class BoardComponent[Pin: StrEnum]:
         Concrete generic kinds override this for nominal electrical ratings.
         The registry compares these values across placements that name the
         same manufacturer and part number. Temporary operating state, such as
-        whether a button is pressed in a static test, does not belong here.
+        whether the rocker is on in a simulation, does not belong here.
         The shared definition itself is also compared by the registry.
         """
         return ()
