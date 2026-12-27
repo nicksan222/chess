@@ -16,56 +16,66 @@ KiCad, Blender or SPICE; *bench* = still to be measured.
 
 ### On the board
 
-| Part | Qty | Choice | LCSC | Stock at JLCPCB or LCSC | Second source or substitute |
-|---|---|---|---|---|---|
-| Hall sensor | 64 | DRV5032FADBZR | C140921 | 139,686 | DigiKey 15,384. Toshiba TCS40DPR only after a magnet test |
-| I²C expander | 8 | TCA9554PWR (TSSOP-16) | C477924 | 4,063 | NXP PCA9554PW,118 (C17230, 14,124). Never an "A" version: it answers at 0x38 to 0x3F, not 0x20 to 0x27 |
-| LED | 64 | SK9822-A | C5378730 | 22,887 | Single maker at LCSC. APA102C-5050 (SparkFun) as substitute, pinout to be checked |
-| LED buffer | 1 | SN74AHCT125DR | C155176 | 6,976 | DigiKey 4,998; Diodes 74AHCT125S14-13 |
-| LED power switch | 1 | TPS2553DBVR | C55266 | 24,579 | Diodes AP22653W6-7 (DigiKey 109,634), only after a start-up test into 470 µF; its recommended input maximum is 5.5 V, below the highest over-voltage trip. Never TPS2552, TPS2553-1 or AP22653A |
-| LED switch limit | 1 | 43 k 1 % 0603, 0603WAF4302T5E | C23172 | 169,391 (mirror) | any 43 k 1 % |
-| Input eFuse | 1 | TPS259470ARPWR | C3662799 | 5,824 | TPS259474LRPWR, same land (DigiKey 40,906); it stays off after an overload until power is cycled |
-| eFuse limit | 1 | 1.30 k 1 % 0603, RC0603FR-071K3L | C125319 | 174,123 | C22767 |
-| Over-voltage divider | 1 + 1 | 47 k and 13 k, 0.1 % 0603, RT0603BRD0747KL / RT0603BRD0713KL | C326725 / C861121 | 30,488 / 12,123 | any 0.1 % thin film of the same value |
-| Rocker and enable | 1 each | 220 Ω 0805, 1 k 1206, 47 k 0603, 24 k 0603 | C17557, C4410, C25819, C23352 | over 500,000 each | any 1 % |
-| USB-C socket | 1 | TYPE-C-31-M-12 | C165948 | 167,562 | GCT USB4105-GF-A on the same land (DigiKey 282,933). Not the -060 version |
-| CC resistors | 2 | 5.1 k 1 % 0603 | C23186 | over 10 million | any |
-| Surge clamp | 1 | SMBJ20A, one-way: cathode to VBUS | C364296 | 148,566 | many makers |
-| Input capacitor | 1 | 4.7 µF 25 V 0805, CL21A475KAQNNNE | C1779 | over 1 million | any |
-| Bulk capacitors | 2 | Rubycon 16ZLH470MEFC8X11.5, 470 µF 16 V, through-hole, underside | C109066 | 88,719 | DigiKey 19,539 |
-| Display connector | 1 | HCTL HC-FPC-05-09-18RLTAG, 18-pin 0.5 mm, contacts both sides | C5213754 | 15,047 | Hirose FH34SRJ-18S-0.5SH(50) (DigiKey 13,794). Makers number pin 1 from opposite ends: name pins by net |
-| Pi socket | 1 | 2.54-2*20 female, 8.5 mm high | C2977589 | 25,040 | Megastar C7499354 (14,081); Sullins PPPC202LFBN-RC |
-| Rocker header | 1 | JST B2B-XH-A | C158012 | 240,644 | DigiKey 149,127, same part |
-| 100 nF 0603 | about 138 | CC0603KRX7R9BB104 | C14663 | over 13 million | any X7R 50 V |
-| 10 nF / 1 nF / 10 µF 0805 | 2 / 1 / 6 | C57112 / C1588 / C15850 | | over 1 million each | any |
-| Resistors 0603 | recount | 1 k C21190, 10 k C25804, 100 k C25803, 33 Ω C23140, 56 Ω C25196 | | over 380,000 each | any |
-| Touch ESD array | 0 or 1 | SRV05-4, footprint placed, fitting optional | C7420376 | 480,888 | C85364 |
+| Part | Qty | Choice | LCSC | Stock: LCSC on 27 Dec, JLCPCB or LCSC on 24 Dec | Read | Marked active | Second source or substitute |
+|---|---|---|---|---|---|---|---|
+| Hall sensor | 64 | DRV5032FADBZR | C140921 | 139,686 | 24 Dec | yes | DigiKey 15,384. Toshiba TCS40DPR only after a magnet test |
+| I²C expander | 8 | TCA9554PWR (TSSOP-16) | C477924 | 4,063 | 24 Dec | yes | DigiKey 10,051; NXP PCA9554PW,118 (C17230, 14,124). Never an "A" version: it answers at 0x38 to 0x3F, not 0x20 to 0x27 |
+| LED | 64 | SK9822-A | C5378730 | 21,235 | 27 Dec | no | Single maker at LCSC. APA102C-5050 (SparkFun COM-24838) as substitute, pinout to be checked |
+| LED buffer | 1 | SN74AHCT125DR | C155176 | 6,976 | 24 Dec | yes | DigiKey 4,998; Diodes 74AHCT125S14-13 |
+| LED power switch | 1 | TPS2553DBVR | C55266 | 24,579 | 24 Dec | yes | Diodes AP22653W6-7 (DigiKey 109,634), only after a start-up test into 470 µF; its recommended input maximum is 5.5 V, below the highest over-voltage trip. Never TPS2552, TPS2553-1 or AP22653A |
+| LED switch limit | 1 | 43 k 1 % 0603, 0603WAF4302T5E | C23172 | 116,600 | 27 Dec | no | Yageo RC0603FR-0743KL (C137719, 409,800; DigiKey 85,938, active); any 43 k 1 % |
+| Input eFuse | 1 | TPS259470ARPWR | C3662799 | 13,751 | 27 Dec | TI, DigiKey, both sold out | TPS259474LRPWR, same land (C2864845, 6,118; DigiKey 40,786, active); it stays off after an overload until power is cycled |
+| eFuse limit | 1 | 1.30 k 1 % 0603, RC0603FR-071K3L | C125319 | 169,100 | 27 Dec | DigiKey | DigiKey 177,356; C22767 |
+| Over-voltage divider, 47 k | 1 | 0.1 % 0603, RT0603BRD0747KL | C326725 | 30,488 | 24 Dec | yes | DigiKey 8,599; any 0.1 % thin film of the same value |
+| Over-voltage divider, 13 k | 1 | 0.1 % 0603, RT0603BRD0713KL | C861121 | 20,920 | 27 Dec | DigiKey, sold out | any 0.1 % thin film of the same value |
+| Rocker, 220 Ω 0805 | 1 | 0805W8F2200T5E | C17557 | 380,300 | 27 Dec | no | Yageo RC0805FR-07220RL (C114519, 204,600; DigiKey 190,405, active); any 1 % |
+| Rocker, 1 k 1206 | 1 | 1206W4F1001T5E | C4410 | 497,800 | 27 Dec | no | Yageo RC1206FR-071KL (C131398, 2,617,000; DigiKey 442,748, active); any 1 % |
+| Enable, 47 k 0603 | 1 | 0603WAF4702T5E | C25819 | 1,887,600 | 27 Dec | no | Panasonic ERJ-3EKF4702V (C278626, 22,600; DigiKey 466,288, active); any 1 % |
+| Enable, 24 k 0603 | 1 | 0603WAF2402T5E | C23352 | 221,800 | 27 Dec | no | Yageo AC0603FR-0724KL (C144677, 16,500; DigiKey 58,956, active); any 1 % |
+| USB-C socket | 1 | TYPE-C-31-M-12 | C165948 | 153,415 | 27 Dec | HQonline | HQonline 21,569. GCT USB4105-GF-A on the same land (DigiKey 275,480, active). Not the -060 version |
+| CC resistors | 2 | 5.1 k 1 % 0603, 0603WAF5101T5E | C23186 | 6,327,100 | 27 Dec | no | Yageo RC0603FR-075K1L (C105580, 4,257,600; DigiKey 1,104,801, active); any |
+| Surge clamp | 1 | SMBJ20A, one-way: cathode to VBUS | C364296 | 146,010 | 27 Dec | DigiKey | DigiKey 9,000, by the reel from another seller; many makers |
+| Input capacitor | 1 | 4.7 µF 25 V 0805, CL21A475KAQNNNE | C1779 | 979,820 | 27 Dec | DigiKey, sold out | TDK C2012X5R1E475K125AB (DigiKey 1,057,880, active), up to 1.45 mm high, not found at LCSC; any |
+| Bulk capacitors | 2 | Rubycon 16ZLH470MEFC8X11.5, 470 µF 16 V, through-hole, underside | C109066 | 88,719 | 24 Dec | yes | DigiKey 19,539 |
+| Display connector | 1 | HCTL HC-FPC-05-09-18RLTAG, 18-pin 0.5 mm, contacts both sides | C5213754 | 14,820 | 27 Dec | no | Hirose FH34SRJ-18S-0.5SH(50) (DigiKey 13,794, active). Makers number pin 1 from opposite ends: name pins by net |
+| Pi socket | 1 | 2.54-2*20 female, 8.5 mm high | C2977589 | 23,970 | 27 Dec | no | Megastar C7499354 (14,374); Sullins PPPC202LFBN-RC (C3322233, 50; DigiKey 47,349, active) |
+| Rocker header | 1 | JST B2B-XH-A | C158012 | 240,644 | 24 Dec | yes | DigiKey 149,127, same part |
+| 100 nF 0603 | about 138 | CC0603KRX7R9BB104 | C14663 | 4,100, down from 13,601,159 on 24 Dec | 27 Dec | DigiKey | DigiKey 9,470,714; any X7R 50 V |
+| 10 nF 0603 | 2 | Fenghua 0603B103K500NT | C57112 | 1,049,200 | 27 Dec | no | Yageo CC0603KRX7R9BB103 (C100042, 3,552,400; DigiKey 3,020,652, active); any X7R 50 V. DigiKey sells another maker's part under the approved number |
+| 1 nF 0603 | 1 | CL10B102KB8NNNC | C1588 | 1,512,556; only 50 on 27 Dec | 24 Dec | DigiKey | DigiKey 1,060,541; Yageo CC0603KRX7R9BB102 (C100040, 747,900; DigiKey 506,623, active); any X7R 50 V |
+| 10 µF 0805 | 6 | CL21A106KAYNNNE | C15850 | 1,999,980 | 27 Dec | DigiKey | DigiKey 61,786; any X5R 25 V |
+| 1 k 0603 | recount | 0603WAF1001T5E | C21190 | 5,571,000 | 27 Dec | no | HQonline 452,221; Panasonic ERJ-3EKF1001V (C118155, 1,217,100; DigiKey 3,293,585, active); any |
+| 10 k 0603 | recount | 0603WAF1002T5E | C25804 | 12,653,300 | 27 Dec | no | HQonline 802,898; Yageo RC0603FR-0710KL (C98220, 6,606,400; DigiKey 429,881, active); any |
+| 100 k 0603 | recount | 0603WAF1003T5E | C25803 | 6,841,800 | 27 Dec | no | HQonline 248,415; Panasonic ERJ-3EKF1003V (C189597, 234,900; DigiKey 121,344, active); any |
+| 33 Ω 0603 | recount | 0603WAF330JT5E | C23140 | 1,337,400 | 27 Dec | no | Yageo RC0603FR-0733RL (C108661, 2,102,800), active at DigiKey but sold out there; any |
+| 56 Ω 0603 | recount | 0603WAF560JT5E | C25196 | 332,200 | 27 Dec | no | Yageo RC0603FR-0756RL (C126360, 90,900; DigiKey 96,013, active); any |
+| Touch ESD array | 0 or 1 | SRV05-4, footprint placed, fitting optional | C7420376 | 480,020 | 27 Dec | no | ProTek SRV05-4-P-T7 (C85364, 174,870; HQonline 45,480, active) |
 
 Removed: 12 switches, OLED and its connector, barrel jack, fuse, Q1, Q2, U75 and
 their parts, the VH and SH wire harness, bought test points.
 
 ### Off the board
 
-| Part | Qty | Choice | Seen in stock |
-|---|---|---|---|
-| Computer | 1 | Raspberry Pi 3 Model B (SC0022), $35 | DigiKey 9,004; PiShop.us 533; Adafruit; The Pi Hut; BerryBase; Welectron; Kubii; Vilros |
-| Computer, substitutes | | 4B 1 to 4 GB, 3B+, Zero 2 WH, 3A+ | 4B 2 GB: DigiKey 9,778. 3A+: none found |
-| Touchscreen | 1 + spare | Waveshare SKU 29318, $18.99 to $24.95 | Waveshare; PiShop.us 40; PiShop.ca 14 |
-| Touchscreen, substitute | | DFRobot DFR0669, $25.90, with a 120 mm cable JS05A-18P-120-4-8 (C5371216). Its pin 12 (touch reset) is not connected | DigiKey 34 |
-| Display cable | 1 | 18-pin 0.5 mm, 50 mm, same-side contacts, JS05A-18P-050-4-8 (C2857498) | LCSC 2,140. Würth 687618050002. Molex 0151660185 (number from a search result, confirm). JS05A contacts are tin plated and Hirose recommends gold: check the sample |
-| Supply | 1 | Raspberry Pi 15 W USB-C, $8.80 | PiShop.us 1,740; Adafruit |
-| Supply, also approved | | Raspberry Pi 27 W (SC1158), $12 | DigiKey 7,683; PiShop.us 1,867 |
-| Rocker | 1 | E-Switch RA11131121 | DigiKey 32,080, marked active. Two parts-search sites call it obsolete |
-| Rocker lead | 1 | Adafruit 3835, ready made, 212 mm | Adafruit, bag of 10 pairs |
-| Pi spacers | 4 | M2.5 × 11 mm, Harwin R25-1001102, plus 8 screws M2.5 × 6 | DigiKey 4,249 |
-| PCB screws | 20 | M3 × 8 socket head ISO 4762 A2, with 9 mm washers DIN 9021 | not checked, standard hardware |
-| Plate and hatch screws | 14 | M3 × 8 button head ISO 7380-1 A2 | not checked, standard hardware |
-| Inserts | 34 | brass M3 × 5.7, 4.0 mm hole | 3DJake, two brands |
-| Screen screws | 4 | M2.5 × 20 ISO 4762, washers, DIN 988 3 × 6 shims | not checked, standard hardware |
-| Feet | 14 | 3M SJ-5003 | DigiKey 139,440 |
-| Diffusers | 64 | self-adhesive thin white diffusion film, 6 × 6 mm squares | the named brand was hard to buy, so specify by type |
-| microSD | 1 | genuine 32 GB or larger, Class 10, endurance grade | specify by type |
-| Magnets | 32 + spares | 10 × 2 mm neodymium disc, N35 to N42 | supermagnete |
+| Part | Qty | Choice | Seen in stock | Read | Marked active |
+|---|---|---|---|---|---|
+| Computer | 1 | Raspberry Pi 3 Model B (SC0022), $35 | DigiKey 9,004; PiShop.us 533; Adafruit; The Pi Hut; BerryBase; Welectron; Kubii; Vilros | 24 Dec | yes |
+| Computer, substitutes | | 4B 1 to 4 GB, 3B+, Zero 2 WH, 3A+ | 4B 2 GB: DigiKey 9,778. 3A+: none found | 24 Dec | |
+| Touchscreen | 1 + spare | Waveshare SKU 29318, $18.99 to $24.95 | Waveshare, no number; PiShop.us 40; Little Bird 24 at its supplier. PiShop.ca is down to 2 | 27 Dec | no |
+| Touchscreen, substitute | | DFRobot DFR0669, $25.90, with a 120 mm cable JS05A-18P-120-4-8 (C5371216, 1,250). Its pin 12 (touch reset) is not connected | DigiKey 34 | 27 Dec | DigiKey |
+| Display cable | 1 | 18-pin 0.5 mm, 50 mm, same-side contacts, JS05A-18P-050-4-8 (C2857498) | LCSC 2,130. Würth 687618050002 (DigiKey 20, active). Molex 0151660185, 51 mm (DigiKey 1,022, active; confirm 18 same-side contacts). JS05A contacts are tin plated and Hirose recommends gold: check the sample | 27 Dec | no |
+| Supply | 1 | Raspberry Pi 15 W USB-C (SC0218), $8.80 | PiShop.us 1,710; Adafruit, no number | 27 Dec | DigiKey, which does not stock it |
+| Supply, also approved | | Raspberry Pi 27 W (SC1158), $12 | DigiKey 7,683; PiShop.us 1,867 | 24 Dec | yes |
+| Rocker | 1 | E-Switch RA11131121 | DigiKey 32,080, marked active. Two parts-search sites call it obsolete | 24 Dec | DigiKey |
+| Rocker lead | 1 | Adafruit 3835, ready made, 212 mm | Adafruit, bag of 10 pairs, no number; Little Bird 96 at its supplier; DigiKey 1 | 27 Dec | DigiKey |
+| Pi spacers | 4 | M2.5 × 11 mm, Harwin R25-1001102, plus 8 screws M2.5 × 6 | DigiKey 4,249 | 24 Dec | yes |
+| PCB screws | 20 | M3 × 8 socket head ISO 4762 A2, with 9 mm washers DIN 9021 | not checked, standard hardware | | |
+| Plate and hatch screws | 14 | M3 × 8 button head ISO 7380-1 A2 | not checked, standard hardware | | |
+| Inserts | 34 | brass M3 × 5.7, 4.0 mm hole | 3DJake 402; ruthex, the maker, no number; CNC Kitchen, second brand | 27 Dec | no |
+| Screen screws | 4 | M2.5 × 20 ISO 4762, washers, DIN 988 3 × 6 shims | not checked, standard hardware | | |
+| Feet | 14 | 3M SJ-5003 | DigiKey 139,440 | 24 Dec | yes |
+| Diffusers | 64 | self-adhesive thin white diffusion film, 6 × 6 mm squares | the named brand was hard to buy, so specify by type | | |
+| microSD | 1 | genuine 32 GB or larger, Class 10, endurance grade | specify by type | | |
+| Magnets | 32 + spares | 10 × 2 mm neodymium disc, N35 to N42 | supermagnete 506,750; first4magnets F670, N42, no number | 27 Dec | no |
 
 ## 2. Header pins
 
