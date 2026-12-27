@@ -8,7 +8,8 @@ between the two: pins, buses, devices and boot settings.
 - How the memory card image is built: [Yocto README](../apps/firmware/yocto/README.md).
 
 **Nothing here has been tried on a real board.** Tests cover the firmware against
-simulated devices, and the image recipes.
+simulated devices, and the image recipes. What the firmware cannot do yet is in
+[architecture](architecture.md#what-is-missing).
 
 ## Supported Raspberry Pi models
 
@@ -165,6 +166,8 @@ sheet has another one, a GT911, and needs its own driver first.
 
 ## LEDs
 
+Nothing in the firmware lights them yet; the driver is ready.
+
 The LEDs are one chain of 64. It starts at H1, runs along the file to H8, comes back from
 G8 to G1, and so on. It ends at A1.
 
@@ -217,9 +220,3 @@ opens it on a phone, picks a network and types the password there, so the board 
 keyboard. One radio cannot be a hotspot and a client at the same time, so the two steps
 follow each other. The hotspot start, the page and the menu entries for it are not
 written yet.
-
-## Not written yet
-
-- Game play. Nothing lights the LEDs yet.
-- Pairing, and the web page for joining a network.
-- Installing an update. The menu can only check for one.
