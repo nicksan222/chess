@@ -106,9 +106,20 @@ class Region:
 
     def overlaps(self, corners: tuple[Point, ...]) -> bool:
         """Whether a polygon shares area with the region; a shared edge does not count."""
+        if self._is_beside(corners):
+            return False
         edges = tuple(pairwise((*corners, corners[0])))
         return _encloses(edges, self.center) or any(
             self.segment_distance(start, end) < -_RESOLUTION_MM for start, end in edges
+        )
+
+    def _is_beside(self, corners: tuple[Point, ...]) -> bool:
+        """Whether a polygon lies wholly past one side, which most of them do."""
+        across = [corner.x_mm - self.center.x_mm for corner in corners]
+        along = [corner.y_mm - self.center.y_mm for corner in corners]
+        return any(
+            min(offsets) >= span / 2 or max(offsets) <= -span / 2
+            for offsets, span in ((across, self.width_mm), (along, self.height_mm))
         )
 
 

@@ -39,7 +39,8 @@ class CopperLimits:
         """Reject a track that comes too close to an edge or crosses a clear area."""
         start, end, reach = track.start, track.end, track.width_mm / 2
         name = f"{track.net.label} track at {_place(start)}"
-        self._require_margin(name, self.outline.track_margin(start, end) - reach)
+        if self._is_near_edge(start, end, reach):
+            self._require_margin(name, self.outline.track_margin(start, end) - reach)
         for area in self._near(start, end, reach):
             if (
                 area.covers(track.layer)
@@ -63,28 +64,29 @@ class CopperLimits:
         self, name: str, corners: tuple[Point, ...], layers: tuple[CopperLayer, ...]
     ) -> None:
         """Reject a solder land that breaks the same limits, given as a polygon."""
-        edges = tuple(zip(corners, (*corners[1:], corners[0]), strict=True))
-        self._require_margin(
-            name, min(self.outline.track_margin(start, end) for start, end in edges)
-        )
         first = corners[0]
         reach = max(_length(first, corner) for corner in corners)
+        if self._is_near_edge(first, first, reach):
+            edges = zip(corners, (*corners[1:], corners[0]), strict=True)
+            self._require_margin(
+                name, min(self.outline.track_margin(start, end) for start, end in edges)
+            )
         for area in self._near(first, first, reach):
             if any(area.covers(layer) for layer in layers) and area.region.overlaps(
                 corners
             ):
                 _reject(name, area)
 
-    def _near(self, start: Point, end: Point, reach_mm: float) -> tuple[ClearArea, ...]:
-        """The areas that something this far around a line could touch.
+    def _is_near_edge(self, start: Point, end: Point, reach_mm: float) -> bool:
+        """Whether something this far around a line could break the edge clearance."""
+        middle, radius = _circle_around(start, end, reach_mm)
+        return self.outline.copper_margin(middle) - radius < self.edge_clearance_mm
 
-        Most copper is far from every area. No point of the line is closer than
-        its middle less half its length, which is much quicker to work out.
-        """
-        middle = Point((start.x_mm + end.x_mm) / 2, (start.y_mm + end.y_mm) / 2)
-        reach = _length(start, end) / 2 + reach_mm
+    def _near(self, start: Point, end: Point, reach_mm: float) -> tuple[ClearArea, ...]:
+        """The areas that something this far around a line could touch."""
+        middle, radius = _circle_around(start, end, reach_mm)
         return tuple(
-            area for area in self.areas if area.region.distance(middle) < reach
+            area for area in self.areas if area.region.distance(middle) < radius
         )
 
     def _require_margin(self, name: str, margin_mm: float) -> None:
@@ -108,6 +110,16 @@ def check_copper_limits[BoardNet: Net](
 
 def _reject(name: str, area: ClearArea) -> None:
     raise ValueError(f"{name}: copper is not allowed in {area.name}")
+
+
+def _circle_around(start: Point, end: Point, reach_mm: float) -> tuple[Point, float]:
+    """Centre and radius of a circle that holds everything this far around a line.
+
+    Most copper is far from every limit, and one distance from the middle of this
+    circle shows that much sooner than the closest approach of the line itself.
+    """
+    middle = Point((start.x_mm + end.x_mm) / 2, (start.y_mm + end.y_mm) / 2)
+    return middle, _length(start, end) / 2 + reach_mm
 
 
 def _length(start: Point, end: Point) -> float:

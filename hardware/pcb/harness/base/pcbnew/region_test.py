@@ -55,7 +55,8 @@ class RegionTest(unittest.TestCase):
                 Point(x - half, y + half),
             )
 
-        self.assertTrue(region.overlaps(box(2, 0, 1)))
+        for x, y in ((2, 0), (-2, 0), (0, 2), (0, -2)):
+            self.assertTrue(region.overlaps(box(x, y, 1)), (x, y))
         self.assertTrue(region.overlaps(box(0, 0, 0.5)))
         self.assertTrue(region.overlaps(box(0, 0, 9)))
         self.assertFalse(region.overlaps(box(3, 0, 1)))
