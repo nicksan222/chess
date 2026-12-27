@@ -16,6 +16,8 @@ WatchdogSec=15
 # Tuning overrides; the leading "-" keeps the service working without it.
 EnvironmentFile=-/etc/default/firmware
 ExecStart=/usr/bin/firmware
+# The image has no login, so the log also goes to the board's console holes.
+StandardError=journal+console
 Restart=always
 RestartSec=1
 

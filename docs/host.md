@@ -193,8 +193,8 @@ it is right.
 ## Serial console
 
 Three plated holes beside the opening of the Pi sockets carry the console of the Pi: GND,
-TX, RX. TX is what the Pi sends. The kernel writes its messages there at 115200 baud. The
-image has no login.
+TX, RX. TX is what the Pi sends. The kernel writes its messages there at 115200 baud, and
+the firmware its log. The image has no login, so this is the only place to read them.
 
 **The pads carry 3.3 V and lead straight to the Pi.** Use a 3.3 V serial adapter. A 5 V
 adapter can destroy the Pi. Do not connect the supply wire of the adapter.
@@ -203,12 +203,20 @@ adapter can destroy the Pi. Do not connect the supply wire of the adapter.
 
 | What | What the firmware does |
 |---|---|
-| One expander | Keeps the other squares working and tries it again in every scan |
-| Screen, touch or LEDs | Sets the device up again after growing waits. The rest keeps running |
 | Low voltage | Lowers the LED limit and shows "Weak supply" |
+| Touch | Resets the controller after growing waits and shows "Touch not working" |
+| One expander | Keeps the other squares working, tries it again in every scan and shows "Sensors not working" |
+| Screen or LEDs | Sets the device up again after growing waits. The rest keeps running |
 | Settings cannot be stored | Keeps them in memory |
 | The firmware ends or hangs | systemd starts it again |
+| A setting has a value that is not allowed | Ends at its start, again and again. The screen stays dark |
 | Linux itself hangs | The Pi's hardware watchdog resets the Pi |
+
+The screen shows one warning at a time, the one that stands higher in this table, until the
+part works again. A weak supply comes first because it can cause the other two. The warning
+about the sensors gives way to news of the open menu, such as the result of an update check.
+
+The log of the firmware names the cause. Read it at the [serial console](#serial-console).
 
 ## Wi-Fi
 

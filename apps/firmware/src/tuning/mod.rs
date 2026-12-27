@@ -21,8 +21,9 @@ tuning! {
     hall: HallTuning {
         /// Target period of one complete eight-bank scan.
         scan_interval: 25 ms in 5..=1000 from "FIRMWARE_HALL_SCAN_INTERVAL_MS";
-        /// Consecutive complete scans that must agree before a piece change is
-        /// reported. The sensors themselves only sample every 27-75 ms.
+        /// Consecutive complete scans that must agree before a piece change or a
+        /// failure of the sensors is reported. The sensors themselves only sample
+        /// every 27-75 ms.
         stable_scans: 2 scans in 1..=20 from "FIRMWARE_HALL_STABLE_SCANS";
     }
     /// The touch controller.

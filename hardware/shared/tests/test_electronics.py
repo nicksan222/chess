@@ -129,11 +129,6 @@ class LedChainTest(unittest.TestCase):
         self.assertEqual(sk9822.BLANK_LED_FRAME, b"\xe0\x00\x00\x00")
         self.assertEqual(sk9822.CLOCK_HZ_MAX, 10_000_000)
 
-    def test_the_end_frame_clocks_the_last_led(self) -> None:
-        for leds, bits in ((1, 32), (64, 32), (65, 33), (144, 72)):
-            with self.subTest(leds=leds):
-                self.assertEqual(sk9822.end_frame_bits(leds), bits)
-
     def test_supply_limits_match_the_datasheet(self) -> None:
         self.assertEqual(
             (

@@ -2,6 +2,7 @@ mod board;
 
 use std::time::Duration;
 
+use crate::shows;
 use board::{Board, square};
 use firmware::{
     hardware::{HardwareEvent, HardwareEventBus, PieceEvent, hall::HallSensors},
@@ -9,6 +10,7 @@ use firmware::{
     runtime::Firmware,
     system::Supervisor,
     tuning::HallTuning,
+    ui::Notice,
 };
 
 fn start_firmware() -> Firmware {
@@ -55,6 +57,21 @@ async fn hall_banks_drive_piece_events_into_the_runtime() {
     board.remove("E4");
     tokio::time::sleep(Duration::from_millis(200)).await;
     assert_eq!(firmware.snapshot().processed_events, 3);
+    firmware.shutdown().await.unwrap();
+}
+
+#[tokio::test]
+async fn an_expander_that_does_not_answer_is_shown_until_it_does() {
+    let board = Board::empty();
+    board.set_answering(3, false);
+    let mut firmware = start_firmware();
+    let _sensors =
+        HallSensors::start(board.clone(), &firmware.events(), HallTuning::DEFAULT).unwrap();
+    let warning = Notice::Warning("Sensors not working".to_owned());
+    shows(&mut firmware, Some(warning)).await;
+
+    board.set_answering(3, true);
+    shows(&mut firmware, None).await;
     firmware.shutdown().await.unwrap();
 }
 

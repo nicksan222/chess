@@ -136,13 +136,13 @@ async fn a_shutdown_that_fails_says_so_and_leaves_the_device_usable() {
 async fn a_weak_supply_is_shown_for_as_long_as_it_lasts() {
     let mut firmware = FirmwareHarness::start().unwrap();
     let weak = firmware.trigger(Supply::Weak).await.unwrap();
-    assert_eq!(weak.supply, Supply::Weak);
+    assert_eq!(weak.health.supply, Supply::Weak);
     assert_eq!(
         weak.view.notice,
         Some(Notice::Warning("Weak supply".to_owned()))
     );
     let good = firmware.trigger(Supply::Good).await.unwrap();
-    assert_eq!(good.supply, Supply::Good);
+    assert_eq!(good.health.supply, Supply::Good);
     assert_eq!(good.view.notice, None);
     firmware.shutdown().await.unwrap();
 }

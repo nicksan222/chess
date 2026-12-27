@@ -274,9 +274,11 @@ The bench card has no program for the screen. Use the project's own card for thi
 1. Build it with `just firmware`, or take a finished one. Write
    `dist/firmware/firmware-rpi.img.xz` to another memory card with Raspberry Pi Imager.
 2. Supply off. Put the card in, connect the screen as above, switch on.
-3. The screen shows a status bar and the main menu. Touch every row: the row under the finger must
-   react, and no other.
-4. Open and close menus for some minutes, and use Settings, Turn Screen. Watch for single wrong
+3. Read the log of the firmware at the console holes, with the adapter connected as in step 5. If
+   the screen stays dark or does not react, the log names the part that does not answer.
+4. The screen shows a status bar and the main menu. The status bar holds no warning, such as
+   "Sensors not working". Touch every row: the row under the finger must react, and no other.
+5. Open and close menus for some minutes, and use Settings, Turn Screen. Watch for single wrong
    pixels and shifted lines.
 
 The picture is sent at 15 MHz through a level shifter on the module. Nobody has tested whether the
@@ -395,7 +397,7 @@ lit = bytes([0xE0 | level, *(colours[name] for name in FRAME_COLOUR_ORDER)])
 
 def frame(lit_leds: int) -> bytes:
     leds = lit * lit_leds + BLANK_LED_FRAME * (CHAIN - lit_leds)
-    return bytes(4) + leds + b"\xff" * (end_frame_bits(CHAIN) // 8)
+    return bytes(4) + leds + bytes(end_frame_bits(CHAIN) // 8)
 
 
 spi = spidev.SpiDev()

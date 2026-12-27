@@ -5,7 +5,8 @@
 //! agree (both set by [`HallTuning`]), and emits [`PieceEvent`](super::PieceEvent)s on the
 //! hardware bus. The first stable scan reports every occupied square as placed,
 //! so subscribers learn the starting position from the same stream. A failed
-//! bank reports nothing until it is reconfigured and its squares reconciled.
+//! bank reports no pieces until it is reconfigured and its squares reconciled.
+//! A bank that keeps failing is reported as a failure of the sensors.
 
 mod bank;
 mod change;
@@ -27,7 +28,7 @@ use std::{
 use embedded_hal::i2c::I2c;
 use tokio::{runtime::Handle, task::JoinHandle};
 
-use super::HardwareEventBus;
+use super::{HardwareEvent, HardwareEventBus};
 use crate::tuning::HallTuning;
 use scanner::Scanner;
 
@@ -115,6 +116,9 @@ impl HallSensors {
                         break;
                     }
                 };
+                if let Some(health) = scanner.health_change() {
+                    let _ = events.emit(HardwareEvent::Sensors(health));
+                }
                 publish(&events, changes).await;
             }
         });
@@ -140,7 +144,7 @@ async fn publish(events: &HardwareEventBus, changes: Vec<super::PieceEvent>) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::hardware::{HardwareEvent, PieceEvent, touch::Touch};
+    use crate::hardware::{PieceEvent, touch::Touch};
     use chess::Square;
 
     #[tokio::test]

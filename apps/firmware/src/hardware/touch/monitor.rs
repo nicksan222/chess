@@ -8,10 +8,6 @@ use crate::{
     tuning::RecoveryTuning,
 };
 
-/// What a touched screen reports while the controller cannot be read: nothing
-/// that may count as a tap, or as the end of one.
-const UNREADABLE: Option<Touch> = Some(Touch::Unclear);
-
 /// Watches one controller. Each [`Self::poll`] blocks for as long as the reader
 /// does, which is about 300 ms when it restarts the controller.
 pub(super) struct Monitor<R, O> {
@@ -59,7 +55,7 @@ where
         };
         let touch = touch.unwrap_or_else(|error| {
             self.fail(&error, now);
-            UNREADABLE
+            Some(Touch::Unreadable)
         });
         if touch == self.published {
             return None;
@@ -118,6 +114,7 @@ mod tests {
     use super::*;
 
     const FINGER: Option<Touch> = Some(Touch::Finger(Point::new(10, 100)));
+    const UNREADABLE: Option<Touch> = Some(Touch::Unreadable);
     const TUNING: RecoveryTuning = RecoveryTuning {
         check_interval: Duration::from_secs(2),
         retry_delay: Duration::from_secs(1),

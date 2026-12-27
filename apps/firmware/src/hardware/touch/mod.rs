@@ -34,9 +34,12 @@ pub use ft6336::Ft6336;
 pub enum Touch {
     /// One finger, at this point of the picture as White sees it.
     Finger(Point),
-    /// Something that must not count as a tap: a second finger, a position off
-    /// the screen, or a controller that stopped answering.
+    /// Something that must not count as a tap: a second finger, or a position off
+    /// the screen.
     Unclear,
+    /// Unknown, because the controller does not answer. It must count neither as
+    /// a tap nor as the end of one.
+    Unreadable,
 }
 
 impl Touch {
@@ -225,13 +228,13 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn a_controller_that_cannot_be_read_is_published_as_unclear() {
+    async fn a_controller_that_cannot_be_read_is_published_as_unreadable() {
         let down = TouchError::Bus("down".to_owned());
         let reader = FakeReader(Arc::new(Mutex::new(Err(down))));
         let events = HardwareEventBus::new();
         let mut published = events.subscribe();
         let _panel = start(&reader, &events);
-        assert_eq!(next(&mut published).await, Some(Touch::Unclear));
+        assert_eq!(next(&mut published).await, Some(Touch::Unreadable));
     }
 
     #[test]
@@ -255,9 +258,8 @@ mod tests {
             inside.seen_from(Orientation::FacingBlack),
             Touch::Finger(Point::new(219, 429))
         );
-        assert_eq!(
-            Touch::Unclear.seen_from(Orientation::FacingBlack),
-            Touch::Unclear
-        );
+        for elsewhere in [Touch::Unclear, Touch::Unreadable] {
+            assert_eq!(elsewhere.seen_from(Orientation::FacingBlack), elsewhere);
+        }
     }
 }

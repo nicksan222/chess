@@ -115,8 +115,8 @@ tag is compared with the version of this program.
 ## The menu and the screen
 
 - `src/menu/definition.rs` decides which menus the product shows, and in which order.
-- `src/menu/view.rs` turns the state into a `View`: a title, one line of news,
-  and rows or a message.
+- `src/menu/view.rs` turns the state into a `View`: a title, one line of news or a
+  warning, and rows or a message. It decides which warning comes first.
 - `src/ui/` draws a `View` and finds out what a finger touches. Both use the same layout,
   so a tap lands on what is drawn there.
 
@@ -177,8 +177,10 @@ card into another computer.
 
 - A changed value is written to the log.
 - An unknown name gives a warning.
-- A value that is not a number, or out of range, stops the program at its start. The error
-  names the variable and its range.
+- A value that is not a number, or out of range, stops the program at its start, and the
+  screen stays dark. The error in the log names the variable and its range.
+
+The log comes out of the [serial console](../../docs/host.md#serial-console).
 
 **To add one**, add its line above. A test then prints the text that
 [`firmware.env`](yocto/meta-firmware/recipes-firmware/firmware/files/firmware.env) needs.

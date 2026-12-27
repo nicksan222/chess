@@ -6,9 +6,12 @@ use super::{Brightness, LED_COUNT, LedFrame, MAX_FRAME_CURRENT_MA, current::Fitt
 
 /// Zeros that tell the chain a new frame starts.
 const START: [u8; 4] = [0x00; 4];
-/// Each LED passes the data on half a clock late, so the last one needs half a
-/// clock for every LED before it: 32 clocks for 64 LEDs.
-const END: [u8; LED_COUNT / 2 / 8] = [0xFF; LED_COUNT / 2 / 8];
+/// Clocks until the last LED shows its colours. An SK9822 does so in the first
+/// clock after 32 zeros, an APA102 at once. Each LED passes the data on half a
+/// clock late, so the last one is 31.5 clocks behind.
+const END_CLOCKS: usize = 32 + 1 + LED_COUNT / 2;
+/// Zeros for these clocks, in whole 32-bit words like the rest of the frame.
+const END: [u8; END_CLOCKS.div_ceil(32) * 4] = [0x00; END_CLOCKS.div_ceil(32) * 4];
 /// The three bits in front of the global level.
 const LED_MARK: u8 = 0b1110_0000;
 
@@ -95,7 +98,10 @@ mod tests {
     use chess::Square;
 
     use super::*;
-    use crate::hardware::leds::{WEAK_SUPPLY_FRAME_CURRENT_MA, frame_current_ma};
+    use crate::hardware::leds::{
+        WEAK_SUPPLY_FRAME_CURRENT_MA, frame_current_ma,
+        model::{Latch, ModelChain},
+    };
 
     const ORDERS: [ColourOrder; 6] = [
         ColourOrder::GreenRedBlue,
@@ -124,15 +130,20 @@ mod tests {
             .sum()
     }
 
+    /// Another colour for every LED.
+    fn mixed() -> LedFrame {
+        let mut mixed = LedFrame::DARK;
+        for (index, square) in (0_u8..64).zip(Square::all()) {
+            mixed.set(square, Rgb888::new(index * 4, 255 - index, 7));
+        }
+        mixed
+    }
+
     /// Frames that stress rounding: full white, dim white, single colours, a lone
     /// LED and a mix.
     fn frames() -> Vec<LedFrame> {
         let mut lone = LedFrame::DARK;
         lone.set(Square::D4, Rgb888::WHITE);
-        let mut mixed = LedFrame::DARK;
-        for (index, square) in (0_u8..64).zip(Square::all()) {
-            mixed.set(square, Rgb888::new(index * 4, 255 - index, 7));
-        }
         let mut frames: Vec<_> = [
             Rgb888::WHITE,
             Rgb888::new(254, 253, 251),
@@ -142,25 +153,52 @@ mod tests {
         ]
         .map(LedFrame::filled)
         .into();
-        frames.extend([lone, mixed, LedFrame::DARK]);
+        frames.extend([lone, mixed(), LedFrame::DARK]);
         frames
     }
 
     #[test]
-    fn a_frame_starts_with_zeros_and_ends_with_a_clock_for_every_second_led() {
-        let bytes = encode(&LedFrame::DARK, Brightness::MAX, ColourOrder::default());
-        assert_eq!(bytes.len(), 264);
+    fn a_frame_starts_and_ends_with_zeros() {
+        let bytes = encode(&mixed(), Brightness::MAX, ColourOrder::default());
+        assert_eq!(bytes.len(), 272);
         assert_eq!(bytes[..4], [0x00; 4]);
-        assert_eq!(bytes[260..], [0xFF; 4]);
+        assert_eq!(bytes[260..], [0x00; 12]);
     }
 
     #[test]
     fn a_blank_frame_is_level_zero_and_no_colour() {
         let bytes = encode_blank();
-        assert_eq!(bytes.len(), 264);
+        assert_eq!(bytes.len(), 272);
         assert_eq!(bytes[..4], [0x00; 4]);
         assert_eq!(bytes[4..260], [0xE0, 0, 0, 0].repeat(64));
-        assert_eq!(bytes[260..], [0xFF; 4]);
+        assert_eq!(bytes[260..], [0x00; 12]);
+    }
+
+    #[test]
+    fn a_frame_sent_once_is_shown_by_every_led() {
+        let encoded = |frame| encode(&frame, Brightness::MAX, ColourOrder::default());
+        let mut wire: Vec<_> = frames().into_iter().map(encoded).collect();
+        wire.push(encode_blank());
+        // Zeros at the end of its own colours would help the last LED to show them.
+        assert!(wire.iter().any(|bytes| bytes[259] & 1 == 1));
+        for latch in [Latch::AtOnce, Latch::AfterZeros] {
+            let mut chain = ModelChain::new(latch);
+            for bytes in &wire {
+                chain.send(bytes);
+                assert_eq!(chain.shown(), bytes[4..260], "{latch:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn the_end_frame_of_the_data_sheet_would_show_each_frame_too_late() {
+        let lit = encode(&mixed(), Brightness::MAX, ColourOrder::default());
+        let drawn = [&lit[..260], &[0xFF; 4]].concat();
+        let mut chain = ModelChain::new(Latch::AfterZeros);
+        chain.send(&drawn);
+        assert_eq!(chain.shown(), [0xE0, 0, 0, 0].repeat(64));
+        chain.send(&drawn);
+        assert_eq!(chain.shown(), lit[4..260]);
     }
 
     #[test]

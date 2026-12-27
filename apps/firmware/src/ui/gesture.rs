@@ -37,7 +37,7 @@ impl Gestures {
         };
         let touched = match touch {
             Touch::Finger(point) => target_at(point).and_then(event_of),
-            Touch::Unclear => None,
+            Touch::Unclear | Touch::Unreadable => None,
         };
         self.state = match (self.state, touched) {
             (State::Untouched, Some((target, event))) => State::Pressed { target, event },
@@ -142,10 +142,11 @@ mod tests {
 
     #[test]
     fn a_second_finger_or_an_unreadable_panel_cancels() {
-        let unclear = Touch::Unclear;
-        assert_eq!(tap(&[finger(IN_ROW_1), unclear]), None);
-        assert_eq!(tap(&[finger(IN_ROW_1), unclear, finger(IN_ROW_1)]), None);
-        assert_eq!(tap(&[unclear, finger(IN_ROW_1)]), None);
+        for other in [Touch::Unclear, Touch::Unreadable] {
+            assert_eq!(tap(&[finger(IN_ROW_1), other]), None);
+            assert_eq!(tap(&[finger(IN_ROW_1), other, finger(IN_ROW_1)]), None);
+            assert_eq!(tap(&[other, finger(IN_ROW_1)]), None);
+        }
     }
 
     #[test]

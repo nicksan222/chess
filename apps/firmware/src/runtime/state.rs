@@ -1,7 +1,7 @@
 use ::menu::{Input, MenuState};
 
 use crate::{
-    hardware::{HardwareEvent, supply::Supply, touch::Touch},
+    hardware::{HardwareEvent, health::BoardHealth, touch::Touch},
     menu::{MAIN_MENU, view},
     modules::{self, ModuleEvent, ModuleStatus, Modules, Request},
     ui::{Gestures, Presentation, UiEvent, View},
@@ -22,8 +22,8 @@ pub struct Snapshot {
     pub reported_events: u64,
     /// What every module last reported or observed.
     pub modules: ModuleStatus,
-    /// Whether the board gets enough power.
-    pub supply: Supply,
+    /// What the board last reported about its parts.
+    pub health: BoardHealth,
 }
 
 impl Snapshot {
@@ -57,28 +57,25 @@ impl State {
 
     pub(super) fn initial_snapshot(&self) -> Snapshot {
         let modules = ModuleStatus::default();
-        let supply = Supply::default();
+        let health = BoardHealth::default();
         Snapshot {
             processed_events: 0,
             last_event: None,
-            view: view(&self.menu, &modules, supply, None),
+            view: view(&self.menu, &modules, health, None),
             blocking: None,
             requested_action: None,
             reported_events: 0,
             modules,
-            supply,
+            health,
         }
     }
 
     pub(super) fn handle(&mut self, event: HardwareEvent, snapshot: &mut Snapshot) {
         self.modules.event(event, &mut snapshot.modules);
+        snapshot.health.observe(event);
         snapshot.requested_action = match event {
             HardwareEvent::Touch(touch) => self.touch(touch, snapshot),
-            HardwareEvent::Supply(supply) => {
-                snapshot.supply = supply;
-                None
-            }
-            HardwareEvent::Piece(_) => None,
+            HardwareEvent::Piece(_) | HardwareEvent::Sensors(_) | HardwareEvent::Supply(_) => None,
         };
         if let Some(request) = snapshot.requested_action {
             self.modules.request(request);
@@ -118,7 +115,7 @@ impl State {
         snapshot.view = view(
             &self.menu,
             &snapshot.modules,
-            snapshot.supply,
+            snapshot.health,
             self.gestures.pressed(),
         );
     }
