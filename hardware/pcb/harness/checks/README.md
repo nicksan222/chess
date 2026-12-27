@@ -18,15 +18,17 @@ There are three distinct suites:
 |---|---|---|
 | Catalog completeness and uniqueness | `test_catalog.py` | All PCB definitions and assembly products against the authoritative shared catalog |
 | Datasheet coverage and availability | `test_datasheets.py` | Every purchasing product, including wire spools, and every PCB product reference |
-| Native pad coverage, net assignments, closed courtyards, copper containment and save/reload preservation | `pcbnew/test_components.py` | Every PCB definition rendered and reopened on both sides at 0°, 90°, 180° and 270° |
+| Native pad coverage, net assignments, copper, mask and paste layers, unplated holes, closed courtyards, copper containment and save/reload preservation | `pcbnew/test_components.py` | Every PCB definition rendered and reopened on both sides at 0°, 90°, 180° and 270° |
 
 `catalog.py` is the board-specific adapter. Reusable checks take explicit inputs:
 `datasheets.check_all(references)` checks each unique URL for all its consumers;
 `pcbnew.board.validate_board(registry, native_board)` compares a rendered board
 with its actual component registry. The native renderer calls the latter before
-returning or saving a board. Registry validation also checks declared courtyard
-overlap, board-edge containment, complete pin assignments and explicit peer
-connections. An intentional unused pin must have an explained `NoConnect`.
+returning or saving a board. It also checks alignment marks, keeps every solder
+land out of board openings and no-copper areas, and rejects a printed reference
+that crosses a pad. Registry validation also checks declared courtyard overlap,
+containment by the board edge and its openings, complete pin assignments and
+explicit peer connections. An intentional unused pin must have an explained `NoConnect`.
 
 During generation, `pcbnew.netlist.apply_netlist` compares KiCad’s exported
 physical terminal map with the circuit, including repeated pads and intentional
@@ -47,7 +49,10 @@ and copper clearances. The previous-implementation parity test was removed with 
 
 Harness negative controls deliberately remove or duplicate footprints, corrupt pad
 numbers and nets, connect an intentional no-connect, erase pad copper, move pads
-outside the courtyard, and break courtyard closure, size, side or edge order.
+outside the courtyard, break courtyard closure, size, side or edge order, add
+paste to a bare test pad, move or resize a peg hole, and print over a pad.
+`harness/base/pcbnew/render/feature_board_test.py` holds one small board that uses
+every board feature; its tests read the file back and run KiCad's own rule check.
 Local HTTP fixtures exercise redirect loops, missing redirect targets, invalid
 schemes, PDF-to-HTML redirects and error responses without external requests.
 
