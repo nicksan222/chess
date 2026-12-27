@@ -245,6 +245,28 @@ fn a_flush_cut_short_sends_the_whole_picture_next_time() {
 }
 
 #[test]
+fn a_start_that_fails_at_any_step_works_the_next_time() {
+    // Eight messages set the panel up, five open the window, pixels follow.
+    for messages in 0..=14 {
+        let panel = FakePanel::new();
+        let mut display = panel.display();
+        draw_scene(&mut display);
+        panel.fail_after(messages);
+        display
+            .initialize()
+            .and_then(|()| display.flush())
+            .unwrap_err();
+
+        panel.repair();
+        display.initialize().unwrap();
+        display.flush().unwrap();
+        let picture = panel.picture(Orientation::FacingWhite);
+        assert_eq!(picture.diff(&reference()), None, "{messages} messages");
+        assert_eq!(display.is_healthy(), Ok(true), "{messages} messages");
+    }
+}
+
+#[test]
 fn a_flush_cut_short_leaves_no_row_that_is_taken_for_the_old_picture() {
     let panel = FakePanel::new();
     let mut display = running(&panel);
