@@ -6,15 +6,11 @@ placing one instance with ``Circuit.place``. These generic kinds deliberately
 contain no board-specific part number or location.
 """
 
-from .button import Button, ButtonPin, ButtonState
 from .capacitor import Capacitor, CapacitorPin
 from .diode import Diode, DiodePin
 from .resistor import Resistor, ResistorPin
 
 __all__ = (
-    "Button",
-    "ButtonPin",
-    "ButtonState",
     "Capacitor",
     "CapacitorPin",
     "Diode",

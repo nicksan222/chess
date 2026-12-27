@@ -20,6 +20,7 @@ from pcb.harness import (
     Point,
     Trace,
 )
+from pcb.harness.base.pcbnew.design_rules import RuleArea
 from pcb.harness.base.pcbnew.layout import BoardLayout, Plane
 from pcb.harness.base.pcbnew.render.board_test import Nets, Pin, sample_board
 
@@ -151,6 +152,47 @@ class PlanesTest(unittest.TestCase):
         board = self.board(cut(x, (-9, -end)), cut(x, (end, 9)))
         ground = next(zone for zone in board.Zones() if zone.GetNetname() == "GND")
         self.assertEqual(ground.GetFilledPolysList(ground.GetLayer()).OutlineCount(), 2)
+        check_planes(board)
+
+    def test_copper_that_the_fill_does_not_reach_is_no_piece(self) -> None:
+        """The track runs between the plane's edge and the board's."""
+        from .planes import check_planes
+
+        aside = Trace(
+            Nets.GROUND, Point(-5, 9.6), Point(5, 9.6), CopperLayer.INNER_1, 0.31
+        )
+        check_planes(self.board(aside))
+
+    def test_overlapping_planes_draw_one_shape(self) -> None:
+        from .planes import check_planes
+
+        circuit = self.circuit()
+        inner = replace(PLANES[0], inset_mm=3)
+        circuit.layout = replace(circuit.layout, planes=(*PLANES, inner))
+        check_planes(saved_board(circuit))
+
+    def test_a_rule_area_is_no_plane(self) -> None:
+        """Generation draws the areas before it fills and judges the planes."""
+        import pcbnew
+
+        from pcb.harness.base.pcbnew.render.board import render_board
+        from pcb.harness.base.pcbnew.render.fill import fill_planes
+        from pcb.harness.base.pcbnew.render.rule_area import draw_rule_areas
+
+        from .planes import check_planes
+
+        circuit = self.circuit()
+        areas = tuple(
+            RuleArea(name, (left, -5, left + 6, 5), 0.2, 0.2, 0.6, 0.3)
+            for name, left in (("Left", -8), ("Right", 2))
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "fixture.kicad_pcb"
+            pcbnew.SaveBoard(str(path), render_board(circuit))
+            draw_rule_areas(circuit, areas, path)
+            fill_planes(path)
+            board = pcbnew.LoadBoard(str(path))
+        self.assertEqual(sum(zone.GetIsRuleArea() for zone in board.Zones()), 2)
         check_planes(board)
 
     def test_an_empty_plane_is_not_a_plane(self) -> None:

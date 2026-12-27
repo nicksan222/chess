@@ -142,7 +142,7 @@ STRIP_PLACEMENTS = MappingProxyType(
         _Ref.LED_SWITCH_OUTPUT: BoardPlacement(CAP_10U, (-99.5, -172.0), 270.0),
         _Ref.LED_SWITCH_LIMIT: BoardPlacement(RES_43K, (-104.0, -176.0), 180.0),
         _Ref.LED_ENABLE_SERIES: BoardPlacement(RES_1K, (-113.5, -169.5)),
-        _Ref.LED_ENABLE_PULL_DOWN: BoardPlacement(RES_100K, (-113.5, -172.0), 180.0),
+        _Ref.LED_ENABLE_PULL_DOWN: BoardPlacement(RES_47K, (-113.5, -172.0), 180.0),
         _Ref.LED_FAULT_PULL_UP: BoardPlacement(RES_10K, (-113.5, -174.5)),
         _Ref.LED_BULK: BoardPlacement(CAP_470U, (-104.0, -182.0), bottom=True),
         # LED data and clock: the buffer drives the first LED through 56 ohms.
@@ -155,8 +155,8 @@ STRIP_PLACEMENTS = MappingProxyType(
         # Series resistors stand at the Pi pins that drive the four fast lines.
         _Ref.LED_CLOCK_HOST_SERIES: BoardPlacement(RES_33, (98.87, -236.35), 270.0),
         _Ref.LED_DATA_HOST_SERIES: BoardPlacement(RES_33, (101.41, -236.35), 270.0),
-        _Ref.DISPLAY_CLOCK_SERIES: BoardPlacement(RES_33, (119.19, -226.0), 90.0),
-        _Ref.DISPLAY_DATA_SERIES: BoardPlacement(RES_33, (124.27, -226.0), 90.0),
+        _Ref.DISPLAY_CLOCK_SERIES: BoardPlacement(RES_56, (119.19, -226.0), 90.0),
+        _Ref.DISPLAY_DATA_SERIES: BoardPlacement(RES_56, (124.27, -226.0), 90.0),
         # Screen and touch, beside the display connector.
         _Ref.DISPLAY_SUPPLY: BoardPlacement(CAP_10U, (51.5, -209.5), 270.0),
         _Ref.DISPLAY_BYPASS: BoardPlacement(CAP_100N, (49.0, -209.5), 270.0),

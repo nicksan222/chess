@@ -8,7 +8,7 @@ again within ``reach_mm`` of the track.
 """
 
 import math
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 
 import pcbnew
@@ -89,36 +89,52 @@ def _gaps(
     if not tracks:
         return
     copper = pcbnew.SHAPE_POLY_SET()
+    by_width: dict[float, pcbnew.SHAPE_POLY_SET] = {}
     for track in tracks:
-        track.TransformShapeToPolygon(
-            copper, track.GetLayer(), 0, ARC_ERROR_NM, pcbnew.ERROR_INSIDE
-        )
-    copper.Simplify()
-    width_mm = min(pcbnew.ToMM(track.GetWidth()) for track in tracks)
+        width_mm = pcbnew.ToMM(track.GetWidth())
+        for drawn in (copper, by_width.setdefault(width_mm, pcbnew.SHAPE_POLY_SET())):
+            track.TransformShapeToPolygon(
+                drawn, track.GetLayer(), 0, ARC_ERROR_NM, pcbnew.ERROR_INSIDE
+            )
+    for drawn in (copper, *by_width.values()):
+        drawn.Simplify()
     for index in range(copper.OutlineCount()):
         stretch = copper.UnitSet(index)
-        gaps = [_gap(stretch, width_mm, plane, reach_mm) for plane in planes]
+        gaps = [_gap(stretch, by_width, plane, reach_mm) for plane in planes]
         found = [gap for gap in gaps if gap is not None]
         if len(found) == len(planes):
             yield min(found, key=lambda gap: gap.bare_mm)
 
 
+def _length_mm(
+    piece: pcbnew.SHAPE_POLY_SET, by_width: Mapping[float, pcbnew.SHAPE_POLY_SET]
+) -> float:
+    """The length of a piece of track, which is area over width round any bend."""
+    length_mm = 0.0
+    for width_mm, drawn in by_width.items():
+        part = pcbnew.SHAPE_POLY_SET(piece)
+        part.BooleanIntersection(drawn)
+        length_mm += part.Area() / 1e12 / width_mm
+    return length_mm
+
+
 def _gap(
     stretch: pcbnew.SHAPE_POLY_SET,
-    width_mm: float,
+    by_width: Mapping[float, pcbnew.SHAPE_POLY_SET],
     plane: pcbnew.SHAPE_POLY_SET,
     reach_mm: float,
 ) -> _Gap | None:
-    """Judge connected track copper against one ground layer."""
+    """Judge connected track copper against one ground layer.
+
+    ``by_width`` holds the clock's tracks on the layer, grouped by their width.
+    """
     bare = pcbnew.SHAPE_POLY_SET(stretch)
     bare.BooleanSubtract(plane)
     at, bare_mm = pcbnew.VECTOR2I(stretch.Outline(0).CPoint(0)), 0.0
     for index in range(bare.OutlineCount()):
-        outline = bare.Outline(index)
-        # Area over width is the length along the track, round any bend.
-        length_mm = outline.Area() / 1e12 / width_mm
+        length_mm = _length_mm(bare.UnitSet(index), by_width)
         if length_mm > bare_mm:
-            at, bare_mm = outline.BBox().GetCenter(), length_mm
+            at, bare_mm = bare.Outline(index).BBox().GetCenter(), length_mm
     if bare_mm > reach_mm:
         return _Gap(bare_mm, f"{bare_mm:.1f} mm of track without ground", at)
     near = pcbnew.SHAPE_POLY_SET(stretch)

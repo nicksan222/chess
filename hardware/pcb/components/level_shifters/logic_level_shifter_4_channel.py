@@ -1,171 +1,65 @@
-"""Quad 3.3 V to 5 V logic buffer (SN74AHCT125DR).
+"""TI SN74AHCT125DR: lifts the LED data and clock from 3.3 V to 5 V."""
 
-Package geometry follows the reviewed production definition for AHCT125.
-Electrical simulation is unavailable unless a model is explicitly declared.
-"""
-
+from pcb.components.approved_product import approved_product
+from pcb.components.dual_row_land import DualRowLand
 from pcb.harness import (
     BoardComponent,
     BoardRegistry,
     ComponentDefinition,
-    Courtyard,
     EscapeAxis,
-    LandPattern,
     Net,
     NoConnect,
+    PackageMarkings,
     PackageRouting,
-    Pad,
-    PadShape,
+    PinRole,
     Placement,
     Point,
-    Product,
 )
 from shared.components import AHCT125
 from shared.electronics.ahct125 import Ahct125Pin
 
+# TI SCLS264 p21, "Example board layout" D0014A, 4220718/A.
+_LAND = DualRowLand(
+    pad_length_mm=1.55, pad_width_mm=0.6, row_distance_mm=5.4, pin_pitch_mm=1.27
+)
+
 AHCT125_DEFINITION = ComponentDefinition(
-    product=Product(
-        key=AHCT125.key,
-        manufacturer=AHCT125.manufacturer,
-        part_number=AHCT125.mpn,
-        package=AHCT125.package,
-        body_mm=(
-            AHCT125.require_body_mm()[1],
-            AHCT125.require_body_mm()[0],
-            AHCT125.require_body_mm()[2],
-        ),
-        datasheet=AHCT125.datasheet,
-    ),
+    product=approved_product(AHCT125, length_along_y=True),
     pin_type=Ahct125Pin,
-    courtyard=Courtyard(7.45, 9.2),
+    courtyard=_LAND.courtyard(AHCT125.require_envelope_mm(), pins=14),
+    # Stubs of four lengths keep the vias of a row apart and leave room for tracks.
     routing=PackageRouting(
         signal_axis=EscapeAxis.HORIZONTAL,
         signal_by_pin=tuple((str(pin), 2.0 + (int(pin) - 1) % 4) for pin in Ahct125Pin),
         power_mm=1.2,
         power_axis=EscapeAxis.HORIZONTAL,
     ),
-    land_pattern=LandPattern(
-        Ahct125Pin,
-        (
-            Pad(
-                Ahct125Pin.BUFFER_3_OUTPUT,
-                Point(2.7, -3.81),
-                1.55,
-                0.6,
-                shape=PadShape.OVAL,
-                solder_mask_margin_mm=0.05,
-            ),
-            Pad(
-                Ahct125Pin.BUFFER_3_INPUT,
-                Point(2.7, -2.539999),
-                1.55,
-                0.6,
-                shape=PadShape.OVAL,
-                solder_mask_margin_mm=0.05,
-            ),
-            Pad(
-                Ahct125Pin.BUFFER_3_OUTPUT_ENABLE,
-                Point(2.7, -1.27),
-                1.55,
-                0.6,
-                shape=PadShape.OVAL,
-                solder_mask_margin_mm=0.05,
-            ),
-            Pad(
-                Ahct125Pin.BUFFER_4_OUTPUT,
-                Point(2.7, -0.0),
-                1.55,
-                0.6,
-                shape=PadShape.OVAL,
-                solder_mask_margin_mm=0.05,
-            ),
-            Pad(
-                Ahct125Pin.BUFFER_4_INPUT,
-                Point(2.7, 1.27),
-                1.55,
-                0.6,
-                shape=PadShape.OVAL,
-                solder_mask_margin_mm=0.05,
-            ),
-            Pad(
-                Ahct125Pin.BUFFER_4_OUTPUT_ENABLE,
-                Point(2.7, 2.54),
-                1.55,
-                0.6,
-                shape=PadShape.OVAL,
-                solder_mask_margin_mm=0.05,
-            ),
-            Pad(
-                Ahct125Pin.SUPPLY,
-                Point(2.7, 3.81),
-                1.55,
-                0.6,
-                shape=PadShape.OVAL,
-                solder_mask_margin_mm=0.05,
-            ),
-            Pad(
-                Ahct125Pin.GROUND,
-                Point(-2.7, -3.81),
-                1.55,
-                0.6,
-                shape=PadShape.OVAL,
-                solder_mask_margin_mm=0.05,
-            ),
-            Pad(
-                Ahct125Pin.BUFFER_2_OUTPUT,
-                Point(-2.7, -2.539999),
-                1.55,
-                0.6,
-                shape=PadShape.OVAL,
-                solder_mask_margin_mm=0.05,
-            ),
-            Pad(
-                Ahct125Pin.BUFFER_2_INPUT,
-                Point(-2.7, -1.27),
-                1.55,
-                0.6,
-                shape=PadShape.OVAL,
-                solder_mask_margin_mm=0.05,
-            ),
-            Pad(
-                Ahct125Pin.BUFFER_2_OUTPUT_ENABLE,
-                Point(-2.7, -0.0),
-                1.55,
-                0.6,
-                shape=PadShape.OVAL,
-                solder_mask_margin_mm=0.05,
-            ),
-            Pad(
-                Ahct125Pin.BUFFER_1_OUTPUT,
-                Point(-2.7, 1.27),
-                1.55,
-                0.6,
-                shape=PadShape.OVAL,
-                solder_mask_margin_mm=0.05,
-            ),
-            Pad(
-                Ahct125Pin.BUFFER_1_INPUT,
-                Point(-2.7, 2.54),
-                1.55,
-                0.6,
-                shape=PadShape.OVAL,
-                solder_mask_margin_mm=0.05,
-            ),
-            Pad(
-                Ahct125Pin.BUFFER_1_OUTPUT_ENABLE,
-                Point(-2.7, 3.81),
-                1.55,
-                0.6,
-                shape=PadShape.RECTANGLE,
-                solder_mask_margin_mm=0.05,
-            ),
-        ),
-    ),
+    land_pattern=_LAND.pattern(Ahct125Pin),
+    markings=PackageMarkings(pin_one=Point(-2.7, 4.7), reference_at=Point(0.5, 5.1)),
+    pin_roles={
+        Ahct125Pin.BUFFER_1_OUTPUT_ENABLE: PinRole.INPUT,
+        Ahct125Pin.BUFFER_1_INPUT: PinRole.INPUT,
+        Ahct125Pin.BUFFER_1_OUTPUT: PinRole.TRI_STATE,
+        Ahct125Pin.BUFFER_2_OUTPUT_ENABLE: PinRole.INPUT,
+        Ahct125Pin.BUFFER_2_INPUT: PinRole.INPUT,
+        Ahct125Pin.BUFFER_2_OUTPUT: PinRole.TRI_STATE,
+        Ahct125Pin.GROUND: PinRole.POWER_INPUT,
+        Ahct125Pin.BUFFER_3_OUTPUT: PinRole.TRI_STATE,
+        Ahct125Pin.BUFFER_3_INPUT: PinRole.INPUT,
+        Ahct125Pin.BUFFER_3_OUTPUT_ENABLE: PinRole.INPUT,
+        Ahct125Pin.BUFFER_4_OUTPUT: PinRole.TRI_STATE,
+        Ahct125Pin.BUFFER_4_INPUT: PinRole.INPUT,
+        Ahct125Pin.BUFFER_4_OUTPUT_ENABLE: PinRole.INPUT,
+        Ahct125Pin.SUPPLY: PinRole.POWER_INPUT,
+    },
 )
 
 
 class LogicLevelShifter4Channel(BoardComponent[Ahct125Pin]):
-    """Place the approved SN74AHCT125DR with explicitly named terminals."""
+    """Place the buffer; a channel drives its output while its enable is low.
+
+    An unused output may stay open. An unused input may not: it would float.
+    """
 
     def __init__(
         self,
@@ -174,20 +68,20 @@ class LogicLevelShifter4Channel(BoardComponent[Ahct125Pin]):
         reference: str,
         placement: Placement,
         purpose: str,
-        buffer_1_output_enable: Net | NoConnect,
-        buffer_1_input: Net | NoConnect,
+        buffer_1_output_enable: Net,
+        buffer_1_input: Net,
         buffer_1_output: Net | NoConnect,
-        buffer_2_output_enable: Net | NoConnect,
-        buffer_2_input: Net | NoConnect,
+        buffer_2_output_enable: Net,
+        buffer_2_input: Net,
         buffer_2_output: Net | NoConnect,
-        ground: Net | NoConnect,
+        ground: Net,
         buffer_3_output: Net | NoConnect,
-        buffer_3_input: Net | NoConnect,
-        buffer_3_output_enable: Net | NoConnect,
+        buffer_3_input: Net,
+        buffer_3_output_enable: Net,
         buffer_4_output: Net | NoConnect,
-        buffer_4_input: Net | NoConnect,
-        buffer_4_output_enable: Net | NoConnect,
-        supply: Net | NoConnect,
+        buffer_4_input: Net,
+        buffer_4_output_enable: Net,
+        supply: Net,
     ) -> None:
         super().__init__(
             registry=registry,

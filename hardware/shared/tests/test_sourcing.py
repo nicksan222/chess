@@ -90,6 +90,7 @@ class CatalogueSourcingTest(unittest.TestCase):
             ("TCA9554", "DigiKey"): ("296-30135-1-ND", 10_051),
             ("AHCT125", "DigiKey"): ("296-4652-1-ND", 4_998),
             ("CAP_470U", "DigiKey"): ("1189-1859-ND", 19_539),
+            ("ROCKER_HEADER", "DigiKey"): ("455-B2B-XH-A-ND", 149_127),
             ("RES_47K_PRECISION", "DigiKey"): ("YAG1667CT-ND", 8_599),
             ("RASPBERRY_PI", "DigiKey"): ("2648-SC0022-ND", 9_004),
             ("RASPBERRY_PI", "PiShop.us"): ("Pi3B", 533),

@@ -35,7 +35,7 @@ KiCad, Blender or SPICE; *bench* = still to be measured.
 | Bulk capacitors | 2 | Rubycon 16ZLH470MEFC8X11.5, 470 µF 16 V, through-hole, underside | C109066 | 88,719 | DigiKey 19,539 |
 | Display connector | 1 | HCTL HC-FPC-05-09-18RLTAG, 18-pin 0.5 mm, contacts both sides | C5213754 | 15,047 | Hirose FH34SRJ-18S-0.5SH(50) (DigiKey 13,794). Makers number pin 1 from opposite ends: name pins by net |
 | Pi socket | 1 | 2.54-2*20 female, 8.5 mm high | C2977589 | 25,040 | Megastar C7499354 (14,081); Sullins PPPC202LFBN-RC |
-| Rocker header | 1 | JST B2B-XH-A | C158012 | 240,644 | S2B-XH-A |
+| Rocker header | 1 | JST B2B-XH-A | C158012 | 240,644 | DigiKey 149,127, same part |
 | 100 nF 0603 | about 138 | CC0603KRX7R9BB104 | C14663 | over 13 million | any X7R 50 V |
 | 10 nF / 1 nF / 10 µF 0805 | 2 / 1 / 6 | C57112 / C1588 / C15850 | | over 1 million each | any |
 | Resistors 0603 | recount | 1 k C21190, 10 k C25804, 100 k C25803, 33 Ω C23140, 56 Ω C25196 | | over 380,000 each | any |
@@ -81,14 +81,14 @@ their parts, the VH and SH wire harness, bought test points.
 | 12 | 18 | no net, taken by SPI1 | |
 | 13 | 27 | LCD_RST_N | none, the module has 4.7 k up |
 | 16, 18 | 23, 24 | TOUCH_SDA, TOUCH_SCL | 10 k to 3V3 each |
-| 19, 23 | 10, 11 | LCD_MOSI, LCD_SCLK | 33 Ω at the Pi |
+| 19, 23 | 10, 11 | LCD_MOSI, LCD_SCLK | 56 Ω at the Pi |
 | 21 | 9 | LCD_MISO | |
 | 22 | 25 | LCD_DC | |
 | 24 | 8 | LCD_CS_N | |
 | 33 | 13 | LCD_BL_PWM | 1 k to GND |
 | 35 | 19 | no net, taken by SPI1 | |
 | 36 | 16 | LED_FAULT_N | 10 k to 3V3 |
-| 37 | 26 | LED_EN | 1 k in series, 100 k to GND |
+| 37 | 26 | LED_EN | 1 k in series, 47 k to GND |
 | 38, 40 | 20, 21 | LED data, LED clock | 33 Ω at the Pi |
 | 27, 28 | 0, 1 | never connect | |
 | 15, 26, 29, 31, 32 | 22, 7, 5, 6, 12 | spare | |
@@ -127,7 +127,7 @@ screen, sensors and expanders comes from the Pi.
 | Shorted LEDs plus a 3B at peak | 2.17 A, below the eFuse minimum |
 | Over-voltage trip / restart | 5.445 to 5.660 V / 4.952 to 5.166 V |
 | Rocker on / off threshold | 4.20 to 4.51 V / 3.82 to 4.11 V |
-| Start-up current into `+5V` | 0.12 A typical, 0.22 A maximum |
+| Start-up current into `+5V` | 0.03 to 0.23 A, 0.10 A typical |
 
 **Voltages at the Pi / farthest LED** with 0.398 A of LEDs (calculated)
 
@@ -200,12 +200,12 @@ Measure a real supply first.
 | CC resistors | (−84, −229), (−66, −229) |
 | Rocker 220 Ω, 1 k | (−124, −218), (−124, −214.8) |
 | LED switch, its capacitors, limit | (−104, −172), (−108.5, −172) and (−99.5, −172), (−104, −176) |
-| LED enable 1 k, 100 k, FAULT 10 k | x −113.5, y −169.5, −172, −174.5 |
+| LED enable 1 k, 47 k, FAULT 10 k | x −113.5, y −169.5, −172, −174.5 |
 | LED buffer, capacitor | (−127, −172), (−120.5, −172) |
 | 56 Ω data, clock; 10 k data, clock | (−133.5, −170.5), (−133.5, −173.5); (−133.5, −167.5), (−133.5, −176.5) |
 | Display 10 µF, 100 nF, backlight 1 k | (51.5, −209.5), (49, −209.5), (53, −191.5) |
 | Touch 10 k | (53, −189), (53, −186.5) |
-| 33 Ω display clock, data, both upright | (119.19, −226), (124.27, −226) |
+| 56 Ω display clock, data, both upright | (119.19, −226), (124.27, −226) |
 | 33 Ω LED clock, data, both upright | (98.87, −236.35), (101.41, −236.35) |
 | UART pads, plated holes: GND, TX, RX | x 70, 72.54, 75.08 at y −167 |
 | Alignment marks, both sides | (−155, −233), (155, −170), (−155, 155) |

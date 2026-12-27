@@ -47,7 +47,7 @@ C149 CAP_10U           -108.5  -172.0    270 top
 C150 CAP_10U           -99.5   -172.0    270 top
 R22 RES_43K            -104.0  -176.0    180 top
 R13 RES_1K             -113.5  -169.5    0   top
-R14 RES_100K           -113.5  -172.0    180 top
+R14 RES_47K            -113.5  -172.0    180 top
 R23 RES_10K            -113.5  -174.5    0   top
 C140 CAP_470U          -104.0  -182.0    0   bottom
 U5  AHCT125            -127.0  -172.0    270 top
@@ -58,8 +58,8 @@ R17 RES_10K            -133.5  -167.5    0   top
 R18 RES_10K            -133.5  -176.5    0   top
 R28 RES_33             98.87   -236.35   270 top
 R29 RES_33             101.41  -236.35   270 top
-R26 RES_33             119.19  -226.0    90  top
-R27 RES_33             124.27  -226.0    90  top
+R26 RES_56             119.19  -226.0    90  top
+R27 RES_56             124.27  -226.0    90  top
 C151 CAP_10U           51.5    -209.5    270 top
 C152 CAP_100N          49.0    -209.5    270 top
 R30 RES_1K             53.0    -191.5    180 top
@@ -102,8 +102,8 @@ class StripPlacementTest(unittest.TestCase):
             "CAP_4U7": 1,
             "CAP_470U": 2,
             "RES_5K1": 2,
-            "RES_33": 4,
-            "RES_56": 2,
+            "RES_33": 2,
+            "RES_56": 4,
         }.items():
             with self.subTest(part=key):
                 self.assertEqual(counts[key], quantity)

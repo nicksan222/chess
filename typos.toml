@@ -11,6 +11,10 @@ extend-exclude = [
     "crates/chess/tests/lichess/fixtures/**",
 ]
 
+[default]
+# DigiKey ends every order code with "-ND", as in "296-24272-1-ND".
+extend-ignore-re = ['\b[0-9A-Za-z][0-9A-Za-z.+-]*-ND\b']
+
 [default.extend-words]
 # Through-hole technology, the component mounting style.
 THT = "THT"
@@ -24,3 +28,5 @@ Rsource = "Rsource"
 iy = "iy"
 # Plural of PNG.
 PNGs = "PNGs"
+# A Samsung capacitor, named to find its data sheet.
+CL31Y226MOK6PN = "CL31Y226MOK6PN"

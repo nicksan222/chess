@@ -1,62 +1,91 @@
-# Datasheet availability audit
+# Datasheet audit
 
-Checked on 2026-10-06 from the development container.
+Checked on 2026-12-27 from the development container with the code behind
+`just --justfile hardware/pcb/justfile datasheets`: 44 addresses answered with a
+document, none failed, none was missing.
 
-**All 49 approved purchasing products have URLs: 33 unique URLs passed; zero failed; zero missing.**
-This includes 29 PCB definitions, 12 off-board products and eight wire spools.
-Availability does not establish part identity, revision parity or physical correctness.
+An answer means that the address holds a document. It does not show that the document
+belongs to the part, that its revision is the latest or that a delivered part matches it.
 
-| Components | Document |
+| Part | Document |
 |---|---|
-| FUSE_2A | [document](https://atta.szlcsc.com/upload/public/pdf/source/20171109/C48467_15102201734031103760.pdf) |
-| OLED_MODULE | [document](https://cdn.shopify.com/s/files/1/1509/1638/files/0_96_Zoll_Display_Datenblatt_AZ-Delivery_Vertriebs_GmbH_241c4223-c03f-4530-a8c0-f9ef2575872f.pdf?v=1622442722) |
-| POWER_SWITCH | [document](https://configured-product-images.s3.amazonaws.com/2D/specs/RA11131100.pdf) |
-| TEST_POINT | [document](https://content.harwin.com/asset/e4e6a5e1-de35-4a2b-8b49-ff06562cba9d/DRG-02202-Technical-Drawing-Datasheet-S1751R-pdf.pdf) |
-| PI_ZERO_2_W | [document](https://datasheets.raspberrypi.com/rpizero2/raspberry-pi-zero-2-w-product-brief.pdf) |
-| BARREL_JACK | [document](https://docs.rs-online.com/33bc/0900766b8141ad6e.pdf) |
-| TVS_12V0 | [document](https://docs.rs-online.com/72ea/0900766b814f6468.pdf) |
-| MICRO_SD | [document](https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/sandisk/product/memory-cards/high-endurance-uhs-i-microsd/data-sheet-high-endurance-uhs-i-microsd.pdf) |
-| ROCKER_RECEPTACLE | [document](https://media.distrelec.com/Web/Downloads/_t/ds/2-520275-2_eng_tds.pdf) |
-| OLED_HARNESS_WIRE_BLACK, OLED_HARNESS_WIRE_BLUE, OLED_HARNESS_WIRE_RED, OLED_HARNESS_WIRE_YELLOW | [document](https://www.alphawire.com/disteAPI/SpecPDF/DownloadProductSpecPdf?productPartNumber=2842%2F7) |
-| POWER_HARNESS_WIRE_BLACK, POWER_HARNESS_WIRE_ORANGE, POWER_HARNESS_WIRE_RED, POWER_HARNESS_WIRE_WHITE | [document](https://www.alphawire.com/disteAPI/SpecPDF/DownloadProductSpecPdf?productPartNumber=3055) |
-| BUTTON | [document](https://www.e-switch.com/wp-content/uploads/2022/06/TL1105.pdf) |
-| LED_SWITCH_DRIVER | [document](https://www.farnell.com/datasheets/1596366.pdf) |
-| OLED_HARNESS_CONTACT, OLED_HARNESS_HOUSING, OLED_HEADER | [document](https://www.jst-mfg.com/product/pdf/eng/eSH.pdf) |
-| POWER_HARNESS_CONTACT, POWER_HARNESS_HOUSING, POWER_HEADER | [document](https://www.jst-mfg.com/product/pdf/eng/eVH.pdf) |
-| POWER_SUPPLY | [document](https://www.meanwell.com/Upload/PDF/GST18A/GST18A-SPEC.PDF) |
-| SK9822 | [document](https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf) |
-| CAP_560U | [document](https://www.rubycon.co.jp/wp-content/uploads/catalog-aluminum/ZLJ.pdf) |
-| PI_MALE_HEADER | [document](https://www.sullinscorp.com/catalogs/77_PAGE108-109_.100_MALE_HDR.pdf) |
-| PI_ZERO_HEADER | [document](https://www.sullinscorp.com/pdfs/catalog.pdf) |
-| HALL_SENSOR | [document](https://www.ti.com/lit/ds/symlink/drv5032.pdf) |
-| AHCT125 | [document](https://www.ti.com/lit/ds/symlink/sn74ahct125.pdf) |
-| LED_ENABLE_GATE | [document](https://www.ti.com/lit/ds/symlink/sn74lvc1g97.pdf) |
-| TCA9554 | [document](https://www.ti.com/lit/ds/symlink/tca9554.pdf) |
-| EFUSE | [document](https://www.ti.com/lit/ds/symlink/tps25947.pdf) |
-| LED_SWITCH | [document](https://www.vishay.com/docs/70094/si4403ddy.pdf) |
-| RES_100K, RES_10K, RES_1K, RES_1K65, RES_261K, RES_56 | [document](https://www.yageogroup.com/content/datasheet/asset/file/PYU-RC_GROUP_51_ROHS_L) |
-| RES_169K_PRECISION, RES_604K_PRECISION | [document](https://www.yageogroup.com/content/datasheet/asset/file/PYU-RT_1-TO-0-01_ROHS_L) |
-| CAP_1U | [document](https://www.yageogroup.com/download/specsheet/CC0603KRX7R8BB105) |
-| CAP_1N | [document](https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB102) |
-| CAP_10N | [document](https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB103) |
-| CAP_100N | [document](https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104) |
-| CAP_10U | [document](https://www.yageogroup.com/download/specsheet/CC0805KKX5R6BB106) |
+| AHCT125 | [www.ti.com](https://www.ti.com/lit/ds/symlink/sn74ahct125.pdf) |
+| CAP_100N | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663) |
+| CAP_10N | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/09fe2daf22580a99fa7fea93ccb20fb7.pdf?productCode=C57112) |
+| CAP_10U | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C15850) |
+| CAP_1N | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C1588) |
+| CAP_470U | [www.rubycon.co.jp](https://www.rubycon.co.jp/wp-content/uploads/catalog-aluminum/ZLH.pdf) |
+| CAP_4U7 | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C1779) |
+| DISPLAY_CABLE | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/217a3ce8f6390f83d52468294f1f922a.pdf?productCode=C2857498) |
+| DISPLAY_CONNECTOR | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/94239c3bf870fbd9168a2953a20da7e1.pdf?productCode=C5213754) |
+| EFUSE | [www.ti.com](https://www.ti.com/lit/ds/symlink/tps25947.pdf) |
+| HALL_SENSOR | [www.ti.com](https://www.ti.com/lit/ds/symlink/drv5032.pdf) |
+| LED_CURRENT_SWITCH | [www.ti.com](https://www.ti.com/lit/ds/symlink/tps2553.pdf) |
+| MICRO_SD | [documents.sandisk.com](https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/sandisk/product/memory-cards/high-endurance-uhs-i-microsd/data-sheet-high-endurance-uhs-i-microsd.pdf) |
+| PIECE_MAGNET | [www.supermagnete.de](https://www.supermagnete.de/eng/disc-magnets-neodymium/disc-magnet-10mm-2mm_S-10-02-N) |
+| PI_SOCKET | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/3b14debf07a36a1891d4e7bca44d0f5d.pdf?productCode=C2977589) |
+| PI_SPACER | [content.harwin.com](https://content.harwin.com/m/59ea9f8d8b59e3a8/original/DRG-01991-Technical-Drawing-Datasheet-R25-100-pdf.pdf) |
+| POWER_SUPPLY | [datasheets.raspberrypi.com](https://datasheets.raspberrypi.com/power-supply/15w-usb-c-power-supply-product-brief.pdf) |
+| POWER_SUPPLY_27W | [datasheets.raspberrypi.com](https://datasheets.raspberrypi.com/power-supply/27w-usb-c-power-supply-product-brief.pdf) |
+| POWER_SWITCH | [configured-product-images.s3.amazonaws.com](https://configured-product-images.s3.amazonaws.com/2D/specs/RA11131121.pdf) |
+| RASPBERRY_PI | [mm.digikey.com](https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/1026/Raspberrypi_PI_3_Model_B_Web.pdf) |
+| RES_100K | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C25803) |
+| RES_10K | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C25804) |
+| RES_13K_PRECISION | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/46d7760c582640714d605308a25a220a.pdf?productCode=C861121) |
+| RES_1K | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C21190) |
+| RES_1K3 | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C125319) |
+| RES_1K_1206 | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C4410) |
+| RES_220_0805 | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C17557) |
+| RES_24K | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C23352) |
+| RES_33 | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C23140) |
+| RES_43K | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C23172) |
+| RES_47K | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C25819) |
+| RES_47K_PRECISION | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/46d7760c582640714d605308a25a220a.pdf?productCode=C326725) |
+| RES_56 | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C25196) |
+| RES_5K1 | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C23186) |
+| ROCKER_HEADER | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/51bbcb0476af7caf7f697437212da775.pdf?productCode=C158012) |
+| ROCKER_LEAD | [www.adafruit.com](https://www.adafruit.com/product/3835) |
+| RUBBER_FOOT | [static.rapidonline.com](https://static.rapidonline.com/pdf/49-4707.pdf) |
+| SK9822 | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730) |
+| TCA9554 | [www.ti.com](https://www.ti.com/lit/ds/symlink/tca9554.pdf) |
+| THREADED_INSERT | [www.3djake.com](https://www.3djake.com/ruthex/threaded-insert-m3-100-pieces) |
+| TOUCHSCREEN | [www.waveshare.com](https://www.waveshare.com/3.5inch-capacitive-touch-lcd.htm) |
+| TOUCH_ESD_ARRAY | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/1c8725e4ffeaa7a7e8f53faf60864635.pdf?productCode=C7420376) |
+| TVS_20V | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/2fdb55289569ebfc0bc21eab3853afe6.pdf?productCode=C364296) |
+| USB_C_RECEPTACLE | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/9e56b777c022540fcce7c7f67825f55e.pdf?productCode=C165948) |
 
-Manufacturer-authored documents are preferred. The fuse, TVS, MOSFET, barrel
-jack and FASTON receptacle use distributor-hosted copies because the original
-vendor endpoints block automated access or are unavailable. The accessible onsemi
-copy is Rev. 6 and the TVS copy is dated 2016; existing engineering notes reference
-newer revisions. Link availability does not resolve that revision review.
+Screws, washers, shims and the diffuser film are made to a public standard or bought by
+a written specification. They have no maker and no document; `hardware/shared/components`
+says what to ask for. The magnet, the threaded insert, the rocker lead and the
+touchscreen link to product pages, not to data sheets.
 
-The approved supply was corrected, with user authorization, to GST18A05-P1J
-(5 V, 3 A). Its documented voltage, ripple and cord corners now feed SPICE; the
-board operating budget and fuse remain 2 A.
+## Drawings behind the connector footprints
 
-The OLED PDF describes 28x33 mm while the catalog records 27x27 mm; resolve
-the module revision before changing geometry. E-Switch lists RA11131100 as
-obsolete; its exact drawing remains linked, and purchasing needs a replacement
-review before ordering. Capacitor lands still use the documented Murata land
-assumption; adding exact Yageo product URLs does not close that assumption.
+| Part | Drawing | Second source on the same lands |
+|---|---|---|
+| USB_C_RECEPTACLE | Korean Hroparts TYPE-C-31-M-12, revision A, sheet 1 | GCT USB4105, revision B, sheet 1: every number within 0.05 mm |
+| DISPLAY_CONNECTOR | HCTL HC-FPC-05-09-NRLTAG, revision A, sheet 1 | Hirose FH34 catalogue, pages 8 and 9: the same lands |
+| ROCKER_HEADER | JST XH catalogue, pages 1 and 3 | None needed: two shops sell the same part |
+| PI_SOCKET | ZHOURI 2.54-2*N, revision A/1, sheet 1 | Megastar ZX-PM2.54-2-20PY, revision A, and Sullins PPPC202LFBN-RC, catalogue pages 114 and 115: the same holes and height |
 
-Re-run `just --justfile hardware/pcb/justfile datasheets`. The automatic gate
-in [`harness/checks`](../harness/checks/README.md) rejects missing and failed URLs.
+The component files explain where a land differs from its drawing. These points need a
+look before a substitute is fitted or an order is placed:
+
+- The closed lever of the Hirose connector reaches about 0.3 mm further back than that of
+  the HCTL one. It ends at the edge of the footprint's courtyard, about 0.25 mm behind the
+  shared envelope, so no part may stand directly behind it.
+- JST S2B-XH-A has the same holes but does not replace the rocker header. It lies on its
+  side, 11.5 mm deep, and would reach far past the space of the upright one.
+- The Megastar socket is 51.3 +-0.3 mm long. The longest one passes the courtyard of the
+  Pi socket by 0.05 mm at each end.
+- HCTL and Hirose ask for solder paste openings of 0.25 x 0.65 mm under the contacts and a
+  stencil of 0.1 mm. The generated paste layer opens the whole land, so the assembler has
+  to reduce it.
+- The drawings of the rocker header and the Pi socket give holes only. The copper around
+  them is a choice of this project.
+
+## Repeat the check
+
+Run the command above. Missing addresses fail the automatic gate in
+[harness/checks/](../harness/checks/README.md); an address that does not answer is
+reported as a warning, because shops and makers block or move pages.

@@ -83,9 +83,9 @@ cad:
 pcb:
     just --justfile hardware/pcb/justfile review
 
-# Enforce physical release evidence and export PCB fabrication output.
-pcb-release:
-    just --justfile hardware/pcb/justfile release
+# List what is open before the PCB is ordered (`prototype`) or relied on (`proven`).
+pcb-release stage:
+    just --justfile hardware/pcb/justfile release "{{ stage }}"
 
 # Compile and link the complete firmware crate graph for AArch64.
 firmware-binary:
