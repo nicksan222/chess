@@ -1,3926 +1,4058 @@
 {
   "placements": {
     "C1": [
-      -66.0,
-      162.0,
+      -88.0,
+      -172.0,
       0.0
     ],
     "C10": [
       -47.0,
-      -101.0,
+      -91.0,
       180
     ],
     "C100": [
       20.0,
-      7.600000000000001,
+      17.6,
       0
     ],
     "C101": [
       60.0,
-      7.600000000000001,
+      17.6,
       0
     ],
     "C102": [
       100.0,
-      7.600000000000001,
+      17.6,
       0
     ],
     "C103": [
       140.0,
-      7.600000000000001,
+      17.6,
       0
     ],
     "C104": [
       -140.0,
-      47.6,
+      57.6,
       0
     ],
     "C105": [
       -100.0,
-      47.6,
+      57.6,
       0
     ],
     "C106": [
       -60.0,
-      47.6,
+      57.6,
       0
     ],
     "C107": [
       -20.0,
-      47.6,
+      57.6,
       0
     ],
     "C108": [
       -140.0,
-      87.6,
+      97.6,
       0
     ],
     "C109": [
       -100.0,
-      87.6,
+      97.6,
       0
     ],
     "C11": [
       -7.0,
-      -101.0,
+      -91.0,
       180
     ],
     "C110": [
       -60.0,
-      87.6,
+      97.6,
       0
     ],
     "C111": [
       -20.0,
-      87.6,
+      97.6,
       0
     ],
     "C112": [
       -140.0,
-      127.6,
+      137.6,
       0
     ],
     "C113": [
       -100.0,
-      127.6,
+      137.6,
       0
     ],
     "C114": [
       -60.0,
-      127.6,
+      137.6,
       0
     ],
     "C115": [
       -20.0,
-      127.6,
+      137.6,
       0
     ],
     "C116": [
       -140.0,
-      167.6,
+      177.6,
       0
     ],
     "C117": [
       -100.0,
-      167.6,
+      177.6,
       0
     ],
     "C118": [
       -60.0,
-      167.6,
+      177.6,
       0
     ],
     "C119": [
       -20.0,
-      167.6,
+      177.6,
       0
     ],
     "C12": [
       33.0,
-      -101.0,
+      -91.0,
       180
     ],
     "C120": [
       20.0,
-      47.6,
+      57.6,
       0
     ],
     "C121": [
       60.0,
-      47.6,
+      57.6,
       0
     ],
     "C122": [
       100.0,
-      47.6,
+      57.6,
       0
     ],
     "C123": [
       140.0,
-      47.6,
+      57.6,
       0
     ],
     "C124": [
       20.0,
-      87.6,
+      97.6,
       0
     ],
     "C125": [
       60.0,
-      87.6,
+      97.6,
       0
     ],
     "C126": [
       100.0,
-      87.6,
+      97.6,
       0
     ],
     "C127": [
       140.0,
-      87.6,
+      97.6,
       0
     ],
     "C128": [
       20.0,
-      127.6,
+      137.6,
       0
     ],
     "C129": [
       60.0,
-      127.6,
+      137.6,
       0
     ],
     "C13": [
       73.0,
-      -101.0,
+      -91.0,
       180
     ],
     "C130": [
       100.0,
-      127.6,
+      137.6,
       0
     ],
     "C131": [
       140.0,
-      127.6,
+      137.6,
       0
     ],
     "C132": [
       20.0,
-      167.6,
+      177.6,
       0
     ],
     "C133": [
       60.0,
-      167.6,
+      177.6,
       0
     ],
     "C134": [
       100.0,
-      167.6,
+      177.6,
       0
     ],
     "C135": [
       140.0,
-      167.6,
+      177.6,
       0
     ],
     "C136": [
       -76.5,
-      78.3,
+      88.3,
       180
     ],
     "C137": [
       83.5,
-      78.3,
+      88.3,
       180
     ],
     "C138": [
       -76.5,
-      158.3,
+      168.3,
       180
     ],
     "C139": [
       83.5,
-      158.3,
+      168.3,
       180
     ],
     "C14": [
       113.0,
-      -101.0,
+      -91.0,
       180
     ],
     "C140": [
-      -56.0,
-      162.0,
+      -104.0,
+      -142.0,
       0.0
     ],
     "C141": [
-      -94.4,
-      166.9,
-      90.0
+      -80.0,
+      -181.0,
+      270.0
     ],
     "C142": [
-      -89.3,
-      160.1,
-      0.0
+      -69.0,
+      -176.0,
+      90.0
     ],
     "C143": [
-      -88.4,
-      165.0,
-      0.0
+      -73.8,
+      -176.0,
+      90.0
     ],
     "C144": [
-      -85.9,
-      160.6,
-      180.0
+      -76.2,
+      -176.0,
+      90.0
     ],
-    "C145": [
-      -55.0,
-      -162.8,
-      0.0
+    "C147": [
+      -67.5,
+      -181.0,
+      270.0
     ],
-    "C146": [
-      -70.0,
-      -163.0,
-      0.0
+    "C148": [
+      -65.0,
+      -181.0,
+      270.0
+    ],
+    "C149": [
+      -108.5,
+      -132.0,
+      270.0
     ],
     "C15": [
       153.0,
-      -101.0,
+      -91.0,
       180
+    ],
+    "C150": [
+      -99.5,
+      -132.0,
+      270.0
+    ],
+    "C151": [
+      51.5,
+      -169.5,
+      270.0
+    ],
+    "C152": [
+      49.0,
+      -169.5,
+      270.0
+    ],
+    "C153": [
+      -82.5,
+      -181.0,
+      270.0
+    ],
+    "C154": [
+      -76.2,
+      -172.5,
+      90.0
     ],
     "C16": [
       153.0,
-      -53.0,
+      -43.0,
       0
     ],
     "C17": [
       113.0,
-      -53.0,
+      -43.0,
       0
     ],
     "C18": [
       73.0,
-      -53.0,
+      -43.0,
       0
     ],
     "C19": [
       33.0,
-      -53.0,
+      -43.0,
       0
     ],
     "C2": [
-      -87.6,
-      169.0,
-      0.0
+      -70.0,
+      -181.0,
+      270.0
     ],
     "C20": [
       -7.0,
-      -53.0,
+      -43.0,
       0
     ],
     "C21": [
       -47.0,
-      -53.0,
+      -43.0,
       0
     ],
     "C22": [
       -87.0,
-      -53.0,
+      -43.0,
       0
     ],
     "C23": [
       -127.0,
-      -53.0,
+      -43.0,
       0
     ],
     "C24": [
       -127.0,
-      -21.0,
+      -11.0,
       180
     ],
     "C25": [
       -87.0,
-      -21.0,
+      -11.0,
       180
     ],
     "C26": [
       -47.0,
-      -21.0,
+      -11.0,
       180
     ],
     "C27": [
       -7.0,
-      -21.0,
+      -11.0,
       180
     ],
     "C28": [
       33.0,
-      -21.0,
+      -11.0,
       180
     ],
     "C29": [
       73.0,
-      -21.0,
+      -11.0,
       180
     ],
     "C3": [
       -76.5,
-      -81.7,
+      -71.7,
       180
     ],
     "C30": [
       113.0,
-      -21.0,
+      -11.0,
       180
     ],
     "C31": [
       153.0,
-      -21.0,
+      -11.0,
       180
     ],
     "C32": [
       153.0,
-      27.0,
+      37.0,
       0
     ],
     "C33": [
       113.0,
-      27.0,
+      37.0,
       0
     ],
     "C34": [
       73.0,
-      27.0,
+      37.0,
       0
     ],
     "C35": [
       33.0,
-      27.0,
+      37.0,
       0
     ],
     "C36": [
       -7.0,
-      27.0,
+      37.0,
       0
     ],
     "C37": [
       -47.0,
-      27.0,
+      37.0,
       0
     ],
     "C38": [
       -87.0,
-      27.0,
+      37.0,
       0
     ],
     "C39": [
       -127.0,
-      27.0,
+      37.0,
       0
     ],
     "C4": [
       83.5,
-      -81.7,
+      -71.7,
       180
     ],
     "C40": [
       -127.0,
-      59.0,
+      69.0,
       180
     ],
     "C41": [
       -87.0,
-      59.0,
+      69.0,
       180
     ],
     "C42": [
       -47.0,
-      59.0,
+      69.0,
       180
     ],
     "C43": [
       -7.0,
-      59.0,
+      69.0,
       180
     ],
     "C44": [
       33.0,
-      59.0,
+      69.0,
       180
     ],
     "C45": [
       73.0,
-      59.0,
+      69.0,
       180
     ],
     "C46": [
       113.0,
-      59.0,
+      69.0,
       180
     ],
     "C47": [
       153.0,
-      59.0,
+      69.0,
       180
     ],
     "C48": [
       153.0,
-      107.0,
+      117.0,
       0
     ],
     "C49": [
       113.0,
-      107.0,
+      117.0,
       0
     ],
     "C5": [
       -76.5,
-      -1.6999999999999993,
+      8.3,
       180
     ],
     "C50": [
       73.0,
-      107.0,
+      117.0,
       0
     ],
     "C51": [
       33.0,
-      107.0,
+      117.0,
       0
     ],
     "C52": [
       -7.0,
-      107.0,
+      117.0,
       0
     ],
     "C53": [
       -47.0,
-      107.0,
+      117.0,
       0
     ],
     "C54": [
       -87.0,
-      107.0,
+      117.0,
       0
     ],
     "C55": [
       -127.0,
-      107.0,
+      117.0,
       0
     ],
     "C56": [
       -127.0,
-      139.0,
+      149.0,
       180
     ],
     "C57": [
       -87.0,
-      139.0,
+      149.0,
       180
     ],
     "C58": [
       -47.0,
-      139.0,
+      149.0,
       180
     ],
     "C59": [
       -7.0,
-      139.0,
+      149.0,
       180
     ],
     "C6": [
       83.5,
-      -1.6999999999999993,
+      8.3,
       180
     ],
     "C60": [
       33.0,
-      139.0,
+      149.0,
       180
     ],
     "C61": [
       73.0,
-      139.0,
+      149.0,
       180
     ],
     "C62": [
       113.0,
-      139.0,
+      149.0,
       180
     ],
     "C63": [
       153.0,
-      139.0,
+      149.0,
       180
     ],
     "C64": [
       153.0,
-      187.0,
+      197.0,
       0
     ],
     "C65": [
       113.0,
-      187.0,
+      197.0,
       0
     ],
     "C66": [
       73.0,
-      187.0,
+      197.0,
       0
     ],
     "C67": [
       33.0,
-      187.0,
+      197.0,
       0
     ],
     "C68": [
       -7.0,
-      187.0,
+      197.0,
       0
     ],
     "C69": [
       -47.0,
-      187.0,
+      197.0,
       0
     ],
     "C7": [
-      -66.5,
-      -144.2,
-      0.0
+      -120.5,
+      -132.0,
+      90.0
     ],
     "C70": [
       -87.0,
-      187.0,
+      197.0,
       0
     ],
     "C71": [
       -127.0,
-      187.0,
+      197.0,
       0
     ],
     "C72": [
       -140.0,
-      -112.4,
+      -102.4,
       0
     ],
     "C73": [
       -100.0,
-      -112.4,
+      -102.4,
       0
     ],
     "C74": [
       -60.0,
-      -112.4,
+      -102.4,
       0
     ],
     "C75": [
       -20.0,
-      -112.4,
+      -102.4,
       0
     ],
     "C76": [
       -140.0,
-      -72.4,
+      -62.400000000000006,
       0
     ],
     "C77": [
       -100.0,
-      -72.4,
+      -62.400000000000006,
       0
     ],
     "C78": [
       -60.0,
-      -72.4,
+      -62.400000000000006,
       0
     ],
     "C79": [
       -20.0,
-      -72.4,
+      -62.400000000000006,
       0
     ],
     "C8": [
       -127.0,
-      -101.0,
+      -91.0,
       180
     ],
     "C80": [
       -140.0,
-      -32.4,
+      -22.4,
       0
     ],
     "C81": [
       -100.0,
-      -32.4,
+      -22.4,
       0
     ],
     "C82": [
       -60.0,
-      -32.4,
+      -22.4,
       0
     ],
     "C83": [
       -20.0,
-      -32.4,
+      -22.4,
       0
     ],
     "C84": [
       -140.0,
-      7.600000000000001,
+      17.6,
       0
     ],
     "C85": [
       -100.0,
-      7.600000000000001,
+      17.6,
       0
     ],
     "C86": [
       -60.0,
-      7.600000000000001,
+      17.6,
       0
     ],
     "C87": [
       -20.0,
-      7.600000000000001,
+      17.6,
       0
     ],
     "C88": [
       20.0,
-      -112.4,
+      -102.4,
       0
     ],
     "C89": [
       60.0,
-      -112.4,
+      -102.4,
       0
     ],
     "C9": [
       -87.0,
-      -101.0,
+      -91.0,
       180
     ],
     "C90": [
       100.0,
-      -112.4,
+      -102.4,
       0
     ],
     "C91": [
       140.0,
-      -112.4,
+      -102.4,
       0
     ],
     "C92": [
       20.0,
-      -72.4,
+      -62.400000000000006,
       0
     ],
     "C93": [
       60.0,
-      -72.4,
+      -62.400000000000006,
       0
     ],
     "C94": [
       100.0,
-      -72.4,
+      -62.400000000000006,
       0
     ],
     "C95": [
       140.0,
-      -72.4,
+      -62.400000000000006,
       0
     ],
     "C96": [
       20.0,
-      -32.4,
+      -22.4,
       0
     ],
     "C97": [
       60.0,
-      -32.4,
+      -22.4,
       0
     ],
     "C98": [
       100.0,
-      -32.4,
+      -22.4,
       0
     ],
     "C99": [
       140.0,
-      -32.4,
+      -22.4,
       0
     ],
     "D1": [
-      -106.5,
-      165.4,
-      180.0
-    ],
-    "F1": [
-      -108.0,
-      151.0,
+      -75.0,
+      -187.5,
       0.0
     ],
     "HS1": [
       -140.0,
-      -110.0,
+      -100.0,
       0
     ],
     "HS10": [
       -100.0,
-      -30.0,
+      -20.0,
       0
     ],
     "HS11": [
       -60.0,
-      -30.0,
+      -20.0,
       0
     ],
     "HS12": [
       -20.0,
-      -30.0,
+      -20.0,
       0
     ],
     "HS13": [
       -140.0,
-      10.0,
+      20.0,
       0
     ],
     "HS14": [
       -100.0,
-      10.0,
+      20.0,
       0
     ],
     "HS15": [
       -60.0,
-      10.0,
+      20.0,
       0
     ],
     "HS16": [
       -20.0,
-      10.0,
+      20.0,
       0
     ],
     "HS17": [
       20.0,
-      -110.0,
+      -100.0,
       0
     ],
     "HS18": [
       60.0,
-      -110.0,
+      -100.0,
       0
     ],
     "HS19": [
       100.0,
-      -110.0,
+      -100.0,
       0
     ],
     "HS2": [
       -100.0,
-      -110.0,
+      -100.0,
       0
     ],
     "HS20": [
       140.0,
-      -110.0,
+      -100.0,
       0
     ],
     "HS21": [
       20.0,
-      -70.0,
+      -60.0,
       0
     ],
     "HS22": [
       60.0,
-      -70.0,
+      -60.0,
       0
     ],
     "HS23": [
       100.0,
-      -70.0,
+      -60.0,
       0
     ],
     "HS24": [
       140.0,
-      -70.0,
+      -60.0,
       0
     ],
     "HS25": [
       20.0,
-      -30.0,
+      -20.0,
       0
     ],
     "HS26": [
       60.0,
-      -30.0,
+      -20.0,
       0
     ],
     "HS27": [
       100.0,
-      -30.0,
+      -20.0,
       0
     ],
     "HS28": [
       140.0,
-      -30.0,
+      -20.0,
       0
     ],
     "HS29": [
       20.0,
-      10.0,
+      20.0,
       0
     ],
     "HS3": [
       -60.0,
-      -110.0,
+      -100.0,
       0
     ],
     "HS30": [
       60.0,
-      10.0,
+      20.0,
       0
     ],
     "HS31": [
       100.0,
-      10.0,
+      20.0,
       0
     ],
     "HS32": [
       140.0,
-      10.0,
+      20.0,
       0
     ],
     "HS33": [
       -140.0,
-      50.0,
+      60.0,
       0
     ],
     "HS34": [
       -100.0,
-      50.0,
+      60.0,
       0
     ],
     "HS35": [
       -60.0,
-      50.0,
+      60.0,
       0
     ],
     "HS36": [
       -20.0,
-      50.0,
+      60.0,
       0
     ],
     "HS37": [
       -140.0,
-      90.0,
+      100.0,
       0
     ],
     "HS38": [
       -100.0,
-      90.0,
+      100.0,
       0
     ],
     "HS39": [
       -60.0,
-      90.0,
+      100.0,
       0
     ],
     "HS4": [
       -20.0,
-      -110.0,
+      -100.0,
       0
     ],
     "HS40": [
       -20.0,
-      90.0,
+      100.0,
       0
     ],
     "HS41": [
       -140.0,
-      130.0,
+      140.0,
       0
     ],
     "HS42": [
       -100.0,
-      130.0,
+      140.0,
       0
     ],
     "HS43": [
       -60.0,
-      130.0,
+      140.0,
       0
     ],
     "HS44": [
       -20.0,
-      130.0,
+      140.0,
       0
     ],
     "HS45": [
       -140.0,
-      170.0,
+      180.0,
       0
     ],
     "HS46": [
       -100.0,
-      170.0,
+      180.0,
       0
     ],
     "HS47": [
       -60.0,
-      170.0,
+      180.0,
       0
     ],
     "HS48": [
       -20.0,
-      170.0,
+      180.0,
       0
     ],
     "HS49": [
       20.0,
-      50.0,
+      60.0,
       0
     ],
     "HS5": [
       -140.0,
-      -70.0,
+      -60.0,
       0
     ],
     "HS50": [
       60.0,
-      50.0,
+      60.0,
       0
     ],
     "HS51": [
       100.0,
-      50.0,
+      60.0,
       0
     ],
     "HS52": [
       140.0,
-      50.0,
+      60.0,
       0
     ],
     "HS53": [
       20.0,
-      90.0,
+      100.0,
       0
     ],
     "HS54": [
       60.0,
-      90.0,
+      100.0,
       0
     ],
     "HS55": [
       100.0,
-      90.0,
+      100.0,
       0
     ],
     "HS56": [
       140.0,
-      90.0,
+      100.0,
       0
     ],
     "HS57": [
       20.0,
-      130.0,
+      140.0,
       0
     ],
     "HS58": [
       60.0,
-      130.0,
+      140.0,
       0
     ],
     "HS59": [
       100.0,
-      130.0,
+      140.0,
       0
     ],
     "HS6": [
       -100.0,
-      -70.0,
+      -60.0,
       0
     ],
     "HS60": [
       140.0,
-      130.0,
+      140.0,
       0
     ],
     "HS61": [
       20.0,
-      170.0,
+      180.0,
       0
     ],
     "HS62": [
       60.0,
-      170.0,
+      180.0,
       0
     ],
     "HS63": [
       100.0,
-      170.0,
+      180.0,
       0
     ],
     "HS64": [
       140.0,
-      170.0,
+      180.0,
       0
     ],
     "HS7": [
       -60.0,
-      -70.0,
+      -60.0,
       0
     ],
     "HS8": [
       -20.0,
-      -70.0,
+      -60.0,
       0
     ],
     "HS9": [
       -140.0,
-      -30.0,
+      -20.0,
       0
     ],
     "J1": [
       123.0,
-      -45.0,
+      -192.0,
       270.0
     ],
-    "J2": [
-      -110.0,
-      -128.5,
+    "J5": [
+      54.5,
+      -160.0,
+      90.0
+    ],
+    "J6": [
+      -75.0,
+      -196.625,
       0.0
     ],
-    "J4": [
-      -105.0,
-      162.45,
-      180.0
-    ],
-    "Q1": [
-      -55.0,
-      -158.0,
+    "J7": [
+      -131.0,
+      -175.0,
       0.0
     ],
-    "Q2": [
-      -55.0,
-      -149.5,
+    "J8": [
+      72.54,
+      -127.0,
       0.0
     ],
     "R10": [
       -132.65,
-      -58.599999999999994,
+      -48.599999999999994,
       0
     ],
     "R11": [
       -132.65,
-      21.4,
+      31.4,
       0
     ],
     "R12": [
       -132.65,
-      101.4,
+      111.4,
       0
     ],
     "R13": [
-      -50.0,
-      -153.0,
-      180.0
+      -113.5,
+      -129.5,
+      0.0
     ],
     "R14": [
-      -50.0,
-      -149.0,
-      0.0
-    ],
-    "R15": [
-      -59.5,
-      -146.0,
-      0.0
-    ],
-    "R16": [
-      -60.0,
-      -162.8,
-      0.0
+      -113.5,
+      -132.0,
+      180.0
     ],
     "R17": [
-      -87.5,
-      -152.5,
+      -133.5,
+      -136.5,
       0.0
     ],
     "R18": [
-      -83.0,
-      -155.5,
+      -133.5,
+      -127.5,
       0.0
     ],
-    "R3": [
-      -88.9,
-      162.5,
-      270.0
-    ],
-    "R4": [
-      -97.4,
-      163.0,
+    "R19": [
+      -124.0,
+      -178.0,
       180.0
     ],
-    "R5": [
-      -83.0,
-      160.6,
+    "R20": [
+      -66.0,
+      -189.0,
       0.0
+    ],
+    "R21": [
+      -84.0,
+      -189.0,
+      180.0
+    ],
+    "R22": [
+      -104.0,
+      -136.0,
+      180.0
+    ],
+    "R23": [
+      -113.5,
+      -134.5,
+      0.0
+    ],
+    "R24": [
+      -73.8,
+      -172.5,
+      270.0
+    ],
+    "R25": [
+      -133.5,
+      -130.5,
+      180.0
+    ],
+    "R26": [
+      119.19,
+      -186.0,
+      90.0
+    ],
+    "R27": [
+      124.27,
+      -186.0,
+      90.0
+    ],
+    "R28": [
+      98.87,
+      -196.35,
+      270.0
+    ],
+    "R29": [
+      101.41,
+      -196.35,
+      270.0
+    ],
+    "R3": [
+      -71.4,
+      -176.0,
+      90.0
+    ],
+    "R30": [
+      53.0,
+      -151.5,
+      180.0
+    ],
+    "R31": [
+      53.0,
+      -149.0,
+      0.0
+    ],
+    "R32": [
+      53.0,
+      -146.5,
+      0.0
+    ],
+    "R4": [
+      -81.0,
+      -176.0,
+      270.0
+    ],
+    "R5": [
+      -78.6,
+      -176.0,
+      90.0
     ],
     "R6": [
-      -83.0,
-      163.2,
-      0.0
+      -81.0,
+      -172.5,
+      270.0
     ],
     "R7": [
-      -75.5,
-      163.2,
-      0.0
+      -78.6,
+      -172.5,
+      90.0
     ],
     "R8": [
-      -83.0,
-      165.8,
+      -124.0,
+      -174.8,
       0.0
     ],
     "R9": [
-      -79.0,
-      -148.73,
-      0.0
+      -133.5,
+      -133.5,
+      180.0
     ],
-    "SW1": [
-      -116.0,
-      -148.0,
+    "TP10": [
+      -142.0,
+      -188.0,
       0
     ],
-    "SW10": [
-      120.0,
-      -148.0,
+    "TP11": [
+      -137.0,
+      -188.0,
       0
     ],
-    "SW11": [
-      68.0,
+    "TP12": [
+      -132.0,
+      -188.0,
+      0
+    ],
+    "TP13": [
+      -127.0,
+      -188.0,
+      0
+    ],
+    "TP14": [
+      -91.0,
+      -132.0,
+      0
+    ],
+    "TP15": [
+      -91.0,
+      -136.0,
+      0
+    ],
+    "TP16": [
+      -91.0,
+      -140.0,
+      0
+    ],
+    "TP17": [
+      -62.0,
       -172.0,
       0
     ],
-    "SW12": [
-      94.0,
-      -172.0,
+    "TP18": [
+      -62.0,
+      -176.0,
       0
     ],
-    "SW2": [
-      -116.0,
-      -172.0,
+    "TP19": [
+      80.0,
+      -127.0,
       0
     ],
-    "SW3": [
-      -130.0,
-      -160.0,
+    "TP8": [
+      -152.0,
+      -188.0,
       0
     ],
-    "SW4": [
-      -102.0,
-      -160.0,
+    "TP9": [
+      -147.0,
+      -188.0,
       0
-    ],
-    "SW5": [
-      -84.0,
-      -172.0,
-      0
-    ],
-    "SW6": [
-      148.0,
-      -174.0,
-      0
-    ],
-    "SW7": [
-      120.0,
-      -172.0,
-      0
-    ],
-    "SW8": [
-      68.0,
-      -148.0,
-      0
-    ],
-    "SW9": [
-      94.0,
-      -148.0,
-      0
-    ],
-    "TP1": [
-      -47.0,
-      -135.0,
-      0.0
-    ],
-    "TP2": [
-      -40.0,
-      -135.0,
-      0.0
-    ],
-    "TP3": [
-      -87.5,
-      -148.73,
-      0.0
-    ],
-    "TP4": [
-      -83.0,
-      -152.5,
-      0.0
-    ],
-    "TP5": [
-      -19.0,
-      -135.0,
-      0.0
-    ],
-    "TP6": [
-      -12.0,
-      -135.0,
-      0.0
-    ],
-    "TP7": [
-      -47.0,
-      -166.0,
-      0.0
     ],
     "U1": [
       -80.0,
-      -88.0,
+      -78.0,
       0
     ],
     "U10": [
       33.0,
-      -97.0,
+      -87.0,
       180
     ],
     "U11": [
       73.0,
-      -97.0,
+      -87.0,
       180
     ],
     "U12": [
       113.0,
-      -97.0,
+      -87.0,
       180
     ],
     "U13": [
       153.0,
-      -97.0,
+      -87.0,
       180
     ],
     "U14": [
       153.0,
-      -57.0,
+      -47.0,
       0
     ],
     "U15": [
       113.0,
-      -57.0,
+      -47.0,
       0
     ],
     "U16": [
       73.0,
-      -57.0,
+      -47.0,
       0
     ],
     "U17": [
       33.0,
-      -57.0,
+      -47.0,
       0
     ],
     "U18": [
       -7.0,
-      -57.0,
+      -47.0,
       0
     ],
     "U19": [
       -47.0,
-      -57.0,
+      -47.0,
       0
     ],
     "U2": [
       80.0,
-      -88.0,
+      -78.0,
       0
     ],
     "U20": [
       -87.0,
-      -57.0,
+      -47.0,
       0
     ],
     "U21": [
       -127.0,
-      -57.0,
+      -47.0,
       0
     ],
     "U22": [
       -127.0,
-      -17.0,
+      -7.0,
       180
     ],
     "U23": [
       -87.0,
-      -17.0,
+      -7.0,
       180
     ],
     "U24": [
       -47.0,
-      -17.0,
+      -7.0,
       180
     ],
     "U25": [
       -7.0,
-      -17.0,
+      -7.0,
       180
     ],
     "U26": [
       33.0,
-      -17.0,
+      -7.0,
       180
     ],
     "U27": [
       73.0,
-      -17.0,
+      -7.0,
       180
     ],
     "U28": [
       113.0,
-      -17.0,
+      -7.0,
       180
     ],
     "U29": [
       153.0,
-      -17.0,
+      -7.0,
       180
     ],
     "U3": [
       -80.0,
-      -8.0,
+      2.0,
       0
     ],
     "U30": [
       153.0,
-      23.0,
+      33.0,
       0
     ],
     "U31": [
       113.0,
-      23.0,
+      33.0,
       0
     ],
     "U32": [
       73.0,
-      23.0,
+      33.0,
       0
     ],
     "U33": [
       33.0,
-      23.0,
+      33.0,
       0
     ],
     "U34": [
       -7.0,
-      23.0,
+      33.0,
       0
     ],
     "U35": [
       -47.0,
-      23.0,
+      33.0,
       0
     ],
     "U36": [
       -87.0,
-      23.0,
+      33.0,
       0
     ],
     "U37": [
       -127.0,
-      23.0,
+      33.0,
       0
     ],
     "U38": [
       -127.0,
-      63.0,
+      73.0,
       180
     ],
     "U39": [
       -87.0,
-      63.0,
+      73.0,
       180
     ],
     "U4": [
       80.0,
-      -8.0,
+      2.0,
       0
     ],
     "U40": [
       -47.0,
-      63.0,
+      73.0,
       180
     ],
     "U41": [
       -7.0,
-      63.0,
+      73.0,
       180
     ],
     "U42": [
       33.0,
-      63.0,
+      73.0,
       180
     ],
     "U43": [
       73.0,
-      63.0,
+      73.0,
       180
     ],
     "U44": [
       113.0,
-      63.0,
+      73.0,
       180
     ],
     "U45": [
       153.0,
-      63.0,
+      73.0,
       180
     ],
     "U46": [
       153.0,
-      103.0,
+      113.0,
       0
     ],
     "U47": [
       113.0,
-      103.0,
+      113.0,
       0
     ],
     "U48": [
       73.0,
-      103.0,
+      113.0,
       0
     ],
     "U49": [
       33.0,
-      103.0,
+      113.0,
       0
     ],
     "U5": [
-      -70.0,
-      -150.0,
-      0.0
+      -127.0,
+      -132.0,
+      270.0
     ],
     "U50": [
       -7.0,
-      103.0,
+      113.0,
       0
     ],
     "U51": [
       -47.0,
-      103.0,
+      113.0,
       0
     ],
     "U52": [
       -87.0,
-      103.0,
+      113.0,
       0
     ],
     "U53": [
       -127.0,
-      103.0,
+      113.0,
       0
     ],
     "U54": [
       -127.0,
-      143.0,
+      153.0,
       180
     ],
     "U55": [
       -87.0,
-      143.0,
+      153.0,
       180
     ],
     "U56": [
       -47.0,
-      143.0,
+      153.0,
       180
     ],
     "U57": [
       -7.0,
-      143.0,
+      153.0,
       180
     ],
     "U58": [
       33.0,
-      143.0,
+      153.0,
       180
     ],
     "U59": [
       73.0,
-      143.0,
+      153.0,
       180
     ],
     "U6": [
       -127.0,
-      -97.0,
+      -87.0,
       180
     ],
     "U60": [
       113.0,
-      143.0,
+      153.0,
       180
     ],
     "U61": [
       153.0,
-      143.0,
+      153.0,
       180
     ],
     "U62": [
       153.0,
-      183.0,
+      193.0,
       0
     ],
     "U63": [
       113.0,
-      183.0,
+      193.0,
       0
     ],
     "U64": [
       73.0,
-      183.0,
+      193.0,
       0
     ],
     "U65": [
       33.0,
-      183.0,
+      193.0,
       0
     ],
     "U66": [
       -7.0,
-      183.0,
+      193.0,
       0
     ],
     "U67": [
       -47.0,
-      183.0,
+      193.0,
       0
     ],
     "U68": [
       -87.0,
-      183.0,
+      193.0,
       0
     ],
     "U69": [
       -127.0,
-      183.0,
+      193.0,
       0
     ],
     "U7": [
       -87.0,
-      -97.0,
+      -87.0,
       180
     ],
     "U70": [
       -80.0,
-      72.0,
+      82.0,
       0
     ],
     "U71": [
       80.0,
-      72.0,
+      82.0,
       0
     ],
     "U72": [
       -80.0,
-      152.0,
+      162.0,
       0
     ],
     "U73": [
       80.0,
-      152.0,
+      162.0,
       0
     ],
     "U74": [
-      -92.0,
-      162.5,
+      -75.0,
+      -180.0,
       0.0
     ],
-    "U75": [
-      -70.0,
-      -160.0,
-      180.0
+    "U76": [
+      -104.0,
+      -132.0,
+      0.0
+    ],
+    "U77": [
+      53.0,
+      -142.5,
+      0.0
     ],
     "U8": [
       -47.0,
-      -97.0,
+      -87.0,
       180
     ],
     "U9": [
       -7.0,
-      -97.0,
+      -87.0,
       180
     ]
   },
   "components": {
     "C1": {
-      "description": "LED rail bulk capacitor",
-      "value": "10ZLJ560M8X11.5",
-      "package": "radial 8 mm",
+      "description": "Bulk capacitor of +5V",
+      "value": "16ZLH470MEFC8X11.5",
+      "package": "radial 8 x 11.5 mm P3.5",
       "manufacturer": "Rubycon",
       "side": "bottom"
     },
     "C10": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of H3",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C100": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of E5",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C101": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of E6",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C102": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of E7",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C103": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of E8",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C104": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of D1",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C105": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of D2",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C106": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of D3",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C107": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of D4",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C108": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of C1",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C109": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of C2",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C11": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of H4",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C110": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of C3",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C111": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of C4",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C112": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of B1",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C113": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of B2",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C114": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of B3",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C115": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of B4",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C116": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of A1",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C117": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of A2",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C118": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of A3",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C119": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of A4",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C12": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of H5",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C120": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of D5",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C121": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of D6",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C122": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of D7",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C123": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of D8",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C124": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of C5",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C125": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of C6",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C126": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of C7",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C127": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of C8",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C128": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of B5",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C129": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of B6",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C13": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of H6",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C130": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of B7",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C131": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of B8",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C132": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of A5",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C133": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of A6",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C134": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of A7",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C135": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of A8",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C136": {
-      "description": "Expander decoupling capacitor",
+      "description": "Supply bypass of the expander of D1-C4",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C137": {
-      "description": "Expander decoupling capacitor",
+      "description": "Supply bypass of the expander of D5-C8",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C138": {
-      "description": "Expander decoupling capacitor",
+      "description": "Supply bypass of the expander of B1-A4",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C139": {
-      "description": "Expander decoupling capacitor",
+      "description": "Supply bypass of the expander of B5-A8",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C14": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of H7",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C140": {
-      "description": "LED rail bulk capacitor",
-      "value": "10ZLJ560M8X11.5",
-      "package": "radial 8 mm",
+      "description": "Bulk capacitor of LED_5V",
+      "value": "16ZLH470MEFC8X11.5",
+      "package": "radial 8 x 11.5 mm P3.5",
       "manufacturer": "Rubycon",
       "side": "bottom"
     },
     "C141": {
-      "description": "eFuse input bypass",
-      "value": "CC0603KRX7R8BB105",
-      "package": "0603 (1608 metric)",
-      "manufacturer": "Yageo",
+      "description": "Input capacitor of the eFuse",
+      "value": "CL21A475KAQNNNE",
+      "package": "0805 (2012 metric)",
+      "manufacturer": "Samsung Electro-Mechanics",
       "side": "top"
     },
     "C142": {
-      "description": "eFuse dVdt",
+      "description": "Sets how slowly +5V rises",
       "value": "CC0603KRX7R9BB103",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C143": {
-      "description": "eFuse ITIMER",
+      "description": "Sets how long an overload may last",
       "value": "CC0603KRX7R9BB102",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C144": {
-      "description": "OVLO spike filter",
+      "description": "Keeps short spikes from tripping the eFuse",
       "value": "CC0603KRX7R9BB103",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
-    "C145": {
-      "description": "Q1 gate-to-drain ramp capacitor",
-      "value": "CC0603KRX7R9BB103",
-      "package": "0603 (1608 metric)",
-      "manufacturer": "Yageo",
+    "C147": {
+      "description": "Output capacitor of the eFuse",
+      "value": "CL21A106KAYNNNE",
+      "package": "0805 (2012 metric)",
+      "manufacturer": "Samsung Electro-Mechanics",
       "side": "top"
     },
-    "C146": {
-      "description": "U75 decoupling capacitor",
+    "C148": {
+      "description": "Output capacitor of the eFuse",
+      "value": "CL21A106KAYNNNE",
+      "package": "0805 (2012 metric)",
+      "manufacturer": "Samsung Electro-Mechanics",
+      "side": "top"
+    },
+    "C149": {
+      "description": "Input capacitor of the LED switch",
+      "value": "CL21A106KAYNNNE",
+      "package": "0805 (2012 metric)",
+      "manufacturer": "Samsung Electro-Mechanics",
+      "side": "top"
+    },
+    "C15": {
+      "description": "Supply bypass of the LED of H8",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
-    "C15": {
-      "description": "Local LED decoupling capacitor",
+    "C150": {
+      "description": "Output capacitor of the LED switch",
+      "value": "CL21A106KAYNNNE",
+      "package": "0805 (2012 metric)",
+      "manufacturer": "Samsung Electro-Mechanics",
+      "side": "top"
+    },
+    "C151": {
+      "description": "Supply capacitor of the screen",
+      "value": "CL21A106KAYNNNE",
+      "package": "0805 (2012 metric)",
+      "manufacturer": "Samsung Electro-Mechanics",
+      "side": "top"
+    },
+    "C152": {
+      "description": "Supply bypass of the screen",
+      "value": "CC0603KRX7R9BB104",
+      "package": "0603 (1608 metric)",
+      "manufacturer": "Yageo",
+      "side": "top"
+    },
+    "C153": {
+      "description": "Input bypass of the eFuse",
+      "value": "CC0603KRX7R9BB104",
+      "package": "0603 (1608 metric)",
+      "manufacturer": "Yageo",
+      "side": "top"
+    },
+    "C154": {
+      "description": "Rides through a bouncing rocker",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C16": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of G8",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C17": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of G7",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C18": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of G6",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C19": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of G5",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C2": {
-      "description": "Rail decoupling capacitor",
-      "value": "CC0805KKX5R6BB106",
+      "description": "Output capacitor of the eFuse",
+      "value": "CL21A106KAYNNNE",
       "package": "0805 (2012 metric)",
-      "manufacturer": "Yageo",
+      "manufacturer": "Samsung Electro-Mechanics",
       "side": "top"
     },
     "C20": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of G4",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C21": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of G3",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C22": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of G2",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C23": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of G1",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C24": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of F1",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C25": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of F2",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C26": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of F3",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C27": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of F4",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C28": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of F5",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C29": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of F6",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C3": {
-      "description": "Expander decoupling capacitor",
+      "description": "Supply bypass of the expander of H1-G4",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C30": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of F7",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C31": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of F8",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C32": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of E8",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C33": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of E7",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C34": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of E6",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C35": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of E5",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C36": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of E4",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C37": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of E3",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C38": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of E2",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C39": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of E1",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C4": {
-      "description": "Expander decoupling capacitor",
+      "description": "Supply bypass of the expander of H5-G8",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C40": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of D1",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C41": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of D2",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C42": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of D3",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C43": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of D4",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C44": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of D5",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C45": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of D6",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C46": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of D7",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C47": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of D8",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C48": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of C8",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C49": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of C7",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C5": {
-      "description": "Expander decoupling capacitor",
+      "description": "Supply bypass of the expander of F1-E4",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C50": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of C6",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C51": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of C5",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C52": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of C4",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C53": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of C3",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C54": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of C2",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C55": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of C1",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C56": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of B1",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C57": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of B2",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C58": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of B3",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C59": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of B4",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C6": {
-      "description": "Expander decoupling capacitor",
+      "description": "Supply bypass of the expander of F5-E8",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C60": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of B5",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C61": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of B6",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C62": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of B7",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C63": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of B8",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C64": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of A8",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C65": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of A7",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C66": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of A6",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C67": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of A5",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C68": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of A4",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C69": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of A3",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C7": {
-      "description": "Buffer decoupling capacitor",
+      "description": "Supply bypass of the LED buffer",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C70": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of A2",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C71": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of A1",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C72": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of H1",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C73": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of H2",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C74": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of H3",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C75": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of H4",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C76": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of G1",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C77": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of G2",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C78": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of G3",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C79": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of G4",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C8": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of H1",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C80": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of F1",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C81": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of F2",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C82": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of F3",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C83": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of F4",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C84": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of E1",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C85": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of E2",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C86": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of E3",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C87": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of E4",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C88": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of H5",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C89": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of H6",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C9": {
-      "description": "Local LED decoupling capacitor",
+      "description": "Supply bypass of the LED of H2",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C90": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of H7",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C91": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of H8",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C92": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of G5",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C93": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of G6",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C94": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of G7",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C95": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of G8",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C96": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of F5",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C97": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of F6",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C98": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of F7",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C99": {
-      "description": "Local Hall-sensor decoupling capacitor",
+      "description": "Supply bypass of the Hall sensor of F8",
       "value": "CC0603KRX7R9BB104",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "D1": {
-      "description": "Bidirectional transient suppressor on the eFuse input",
-      "value": "SMBJ12CA",
+      "description": "Surge clamp of the supply input",
+      "value": "SMBJ20A",
       "package": "SMB (DO-214AA)",
-      "manufacturer": "Littelfuse",
-      "side": "top"
-    },
-    "F1": {
-      "description": "Input over-current protection on the jack tip",
-      "value": "0453002.MR",
-      "package": "2410 fuse",
-      "manufacturer": "Littelfuse",
+      "manufacturer": "MDD (Microdiode Semiconductor)",
       "side": "top"
     },
     "HS1": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square H1, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS10": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square F2, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS11": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square F3, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS12": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square F4, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS13": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square E1, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS14": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square E2, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS15": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square E3, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS16": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square E4, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS17": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square H5, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS18": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square H6, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS19": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square H7, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS2": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square H2, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS20": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square H8, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS21": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square G5, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS22": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square G6, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS23": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square G7, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS24": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square G8, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS25": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square F5, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS26": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square F6, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS27": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square F7, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS28": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square F8, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS29": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square E5, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS3": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square H3, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS30": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square E6, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS31": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square E7, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS32": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square E8, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS33": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square D1, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS34": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square D2, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS35": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square D3, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS36": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square D4, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS37": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square C1, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS38": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square C2, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS39": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square C3, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS4": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square H4, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS40": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square C4, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS41": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square B1, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS42": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square B2, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS43": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square B3, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS44": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square B4, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS45": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square A1, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS46": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square A2, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS47": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square A3, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS48": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square A4, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS49": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square D5, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS5": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square G1, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS50": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square D6, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS51": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square D7, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS52": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square D8, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS53": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square C5, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS54": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square C6, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS55": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square C7, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS56": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square C8, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS57": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square B5, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS58": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square B6, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS59": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square B7, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS6": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square G2, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS60": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square B8, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS61": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square A5, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS62": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square A6, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS63": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square A7, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS64": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square A8, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS7": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square G3, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS8": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square G4, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "HS9": {
-      "description": "Omnipolar active-low Hall-effect square sensor",
-      "value": "DRV5032FCDBZR",
+      "description": "Hall sensor of square F1, low while a magnet is near",
+      "value": "DRV5032FADBZR",
       "package": "SOT-23-3",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "J1": {
-      "description": "Raspberry Pi Zero 2 W GPIO socket",
-      "value": "PPPC202LFBN-RC",
-      "package": "2x20 2.54 mm THT",
-      "manufacturer": "Sullins Connector Solutions",
+      "description": "Socket of the Raspberry Pi under the board",
+      "value": "2.54-2*20",
+      "package": "2x20 P2.54 socket 8.5 mm",
+      "manufacturer": "ZHOURI",
       "side": "bottom"
     },
-    "J2": {
-      "description": "OLED harness header (module wired by its pad labels)",
-      "value": "SM04B-SRSS-TB",
-      "package": "SH 4P side entry SMD",
-      "manufacturer": "JST",
-      "side": "top"
+    "J5": {
+      "description": "Cable of the 3.5 inch touchscreen",
+      "value": "HC-FPC-05-09-18RLTAG",
+      "package": "FPC 18P 0.5 mm FH34 land",
+      "manufacturer": "HCTL",
+      "side": "bottom"
     },
-    "J4": {
-      "description": "Power entry: jack and rocker harness",
-      "value": "B4PS-VH",
-      "package": "VH 4P side entry THT",
+    "J6": {
+      "description": "Power input, 5 V at up to 3 A",
+      "value": "TYPE-C-31-M-12",
+      "package": "USB-C 16P TYPE-C-31-M-12",
+      "manufacturer": "Korean Hroparts Electronics",
+      "side": "bottom"
+    },
+    "J7": {
+      "description": "Lead of the power switch",
+      "value": "B2B-XH-A(LF)(SN)",
+      "package": "JST XH 2P vertical",
       "manufacturer": "JST",
       "side": "bottom"
     },
-    "Q1": {
-      "description": "LED rail switch, +5V to LED_5V",
-      "value": "Si4403DDY-T1-GE3",
-      "package": "SO-8 1.27 mm",
-      "manufacturer": "Vishay Siliconix",
-      "side": "top"
-    },
-    "Q2": {
-      "description": "LED_EN inverter driving the LED switch gate and buffer enables",
-      "value": "BSS138LT1G",
-      "package": "SOT-23 (TO-236)",
-      "manufacturer": "onsemi",
+    "J8": {
+      "description": "Serial console of the Pi",
+      "value": "3 console pads",
+      "package": "bare copper",
+      "manufacturer": "none, copper of this board",
       "side": "top"
     },
     "R10": {
-      "description": "LED rank-turn data source termination",
+      "description": "Series resistor of the LED data at a turn of the chain",
       "value": "RC0603FR-0756RL",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "R11": {
-      "description": "LED rank-turn data source termination",
+      "description": "Series resistor of the LED data at a turn of the chain",
       "value": "RC0603FR-0756RL",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "R12": {
-      "description": "LED rank-turn data source termination",
+      "description": "Series resistor of the LED data at a turn of the chain",
       "value": "RC0603FR-0756RL",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "R13": {
-      "description": "LED_EN series to Q2 gate",
+      "description": "Series resistor of the LED enable line",
       "value": "RC0603FR-071KL",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "R14": {
-      "description": "Q2 gate pull-down (LED rail off)",
-      "value": "RC0603FR-07100KL",
-      "package": "0603 (1608 metric)",
-      "manufacturer": "Yageo",
-      "side": "top"
-    },
-    "R15": {
-      "description": "LED_EN_N pull-up",
-      "value": "RC0603FR-0710KL",
-      "package": "0603 (1608 metric)",
-      "manufacturer": "Yageo",
-      "side": "top"
-    },
-    "R16": {
-      "description": "Q1 gate drive (turn-on ramp)",
-      "value": "RC0603FR-07100KL",
+      "description": "Keeps the LEDs off until the Pi drives the line",
+      "value": "RC0603FR-0747KL",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "R17": {
-      "description": "LED_DATA_5V pull-down while the buffer is Hi-Z",
+      "description": "Holds an input of the first LED low while the buffer is off",
       "value": "RC0603FR-0710KL",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "R18": {
-      "description": "LED_CLK_5V pull-down while the buffer is Hi-Z",
+      "description": "Holds an input of the first LED low while the buffer is off",
       "value": "RC0603FR-0710KL",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
-    "R3": {
-      "description": "eFuse current limit (ILM)",
-      "value": "RC0603FR-071K65L",
+    "R19": {
+      "description": "Limits the current if the rocker lead is shorted",
+      "value": "RC1206FR-07220RL",
+      "package": "1206 (3216 metric)",
+      "manufacturer": "Yageo",
+      "side": "top"
+    },
+    "R20": {
+      "description": "Tells the supply that a device is connected",
+      "value": "RC0603FR-075K1L",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
-    "R4": {
-      "description": "OVLO divider, top",
-      "value": "RT0603BRD07604KL",
+    "R21": {
+      "description": "Tells the supply that a device is connected",
+      "value": "RC0603FR-075K1L",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
-    "R5": {
-      "description": "OVLO divider, bottom",
-      "value": "RT0603BRD07169KL",
+    "R22": {
+      "description": "Sets the current limit of the LED switch",
+      "value": "RC0603FR-0743KL",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
-    "R6": {
-      "description": "EN divider from RUN, top",
-      "value": "RT0603BRD07604KL",
+    "R23": {
+      "description": "Pull-up of the LED switch's fault output",
+      "value": "RC0603FR-0710KL",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
-    "R7": {
-      "description": "EN divider, bottom",
-      "value": "RC0603FR-07261KL",
+    "R24": {
+      "description": "Pull-up of the eFuse's fault output",
+      "value": "RC0603FR-07100KL",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
-    "R8": {
-      "description": "Rocker contact wetting load",
-      "value": "RC0603FR-071KL",
-      "package": "0603 (1608 metric)",
-      "manufacturer": "Yageo",
-      "side": "top"
-    },
-    "R9": {
-      "description": "LED data source termination",
+    "R25": {
+      "description": "Series resistor of the LED clock at the buffer",
       "value": "RC0603FR-0756RL",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
-    "SW1": {
-      "description": "Momentary panel button, 8.0 mm round stem",
-      "value": "TL1105CF100Q",
-      "package": "6x6 mm THT",
-      "manufacturer": "E-Switch",
+    "R26": {
+      "description": "Series resistor of the screen clock",
+      "value": "RC0603FR-0756RL",
+      "package": "0603 (1608 metric)",
+      "manufacturer": "Yageo",
       "side": "top"
     },
-    "SW10": {
-      "description": "Momentary panel button, 8.0 mm round stem",
-      "value": "TL1105CF100Q",
-      "package": "6x6 mm THT",
-      "manufacturer": "E-Switch",
+    "R27": {
+      "description": "Series resistor of the screen data",
+      "value": "RC0603FR-0756RL",
+      "package": "0603 (1608 metric)",
+      "manufacturer": "Yageo",
       "side": "top"
     },
-    "SW11": {
-      "description": "Momentary panel button, 8.0 mm round stem",
-      "value": "TL1105CF100Q",
-      "package": "6x6 mm THT",
-      "manufacturer": "E-Switch",
+    "R28": {
+      "description": "Series resistor of the LED clock at the Pi",
+      "value": "RC0603FR-0733RL",
+      "package": "0603 (1608 metric)",
+      "manufacturer": "Yageo",
       "side": "top"
     },
-    "SW12": {
-      "description": "Momentary panel button, 8.0 mm round stem",
-      "value": "TL1105CF100Q",
-      "package": "6x6 mm THT",
-      "manufacturer": "E-Switch",
+    "R29": {
+      "description": "Series resistor of the LED data at the Pi",
+      "value": "RC0603FR-0733RL",
+      "package": "0603 (1608 metric)",
+      "manufacturer": "Yageo",
       "side": "top"
     },
-    "SW2": {
-      "description": "Momentary panel button, 8.0 mm round stem",
-      "value": "TL1105CF100Q",
-      "package": "6x6 mm THT",
-      "manufacturer": "E-Switch",
+    "R3": {
+      "description": "Sets the current limit of the eFuse",
+      "value": "RC0603FR-071K3L",
+      "package": "0603 (1608 metric)",
+      "manufacturer": "Yageo",
       "side": "top"
     },
-    "SW3": {
-      "description": "Momentary panel button, 8.0 mm round stem",
-      "value": "TL1105CF100Q",
-      "package": "6x6 mm THT",
-      "manufacturer": "E-Switch",
+    "R30": {
+      "description": "Keeps the backlight off until the Pi drives it",
+      "value": "RC0603FR-071KL",
+      "package": "0603 (1608 metric)",
+      "manufacturer": "Yageo",
       "side": "top"
     },
-    "SW4": {
-      "description": "Momentary panel button, 8.0 mm round stem",
-      "value": "TL1105CF100Q",
-      "package": "6x6 mm THT",
-      "manufacturer": "E-Switch",
+    "R31": {
+      "description": "Pull-up of the touch bus",
+      "value": "RC0603FR-0710KL",
+      "package": "0603 (1608 metric)",
+      "manufacturer": "Yageo",
       "side": "top"
     },
-    "SW5": {
-      "description": "Momentary panel button, 8.0 mm round stem",
-      "value": "TL1105CF100Q",
-      "package": "6x6 mm THT",
-      "manufacturer": "E-Switch",
+    "R32": {
+      "description": "Pull-up of the touch bus",
+      "value": "RC0603FR-0710KL",
+      "package": "0603 (1608 metric)",
+      "manufacturer": "Yageo",
       "side": "top"
     },
-    "SW6": {
-      "description": "Momentary panel button, 8.0 mm round stem",
-      "value": "TL1105CF100Q",
-      "package": "6x6 mm THT",
-      "manufacturer": "E-Switch",
+    "R4": {
+      "description": "Over-voltage divider, upper resistor",
+      "value": "RT0603BRD0747KL",
+      "package": "0603 (1608 metric)",
+      "manufacturer": "Yageo",
       "side": "top"
     },
-    "SW7": {
-      "description": "Momentary panel button, 8.0 mm round stem",
-      "value": "TL1105CF100Q",
-      "package": "6x6 mm THT",
-      "manufacturer": "E-Switch",
+    "R5": {
+      "description": "Over-voltage divider, lower resistor",
+      "value": "RT0603BRD0713KL",
+      "package": "0603 (1608 metric)",
+      "manufacturer": "Yageo",
       "side": "top"
     },
-    "SW8": {
-      "description": "Momentary panel button, 8.0 mm round stem",
-      "value": "TL1105CF100Q",
-      "package": "6x6 mm THT",
-      "manufacturer": "E-Switch",
+    "R6": {
+      "description": "Enable divider, upper resistor",
+      "value": "RC0603FR-0747KL",
+      "package": "0603 (1608 metric)",
+      "manufacturer": "Yageo",
       "side": "top"
     },
-    "SW9": {
-      "description": "Momentary panel button, 8.0 mm round stem",
-      "value": "TL1105CF100Q",
-      "package": "6x6 mm THT",
-      "manufacturer": "E-Switch",
+    "R7": {
+      "description": "Enable divider, lower resistor",
+      "value": "RC0603FR-0724KL",
+      "package": "0603 (1608 metric)",
+      "manufacturer": "Yageo",
       "side": "top"
     },
-    "TP1": {
-      "description": "5 V test point",
-      "value": "S1751-46R",
-      "package": "SMD test point",
-      "manufacturer": "Harwin",
+    "R8": {
+      "description": "Contact load, and pull-down while the rocker is open",
+      "value": "RC1206FR-071KL",
+      "package": "1206 (3216 metric)",
+      "manufacturer": "Yageo",
       "side": "top"
     },
-    "TP2": {
-      "description": "Ground test point",
-      "value": "S1751-46R",
-      "package": "SMD test point",
-      "manufacturer": "Harwin",
+    "R9": {
+      "description": "Series resistor of the LED data at the buffer",
+      "value": "RC0603FR-0756RL",
+      "package": "0603 (1608 metric)",
+      "manufacturer": "Yageo",
       "side": "top"
     },
-    "TP3": {
-      "description": "Buffered LED data test point",
-      "value": "S1751-46R",
-      "package": "SMD test point",
-      "manufacturer": "Harwin",
+    "TP10": {
+      "description": "Test pad of +5V",
+      "value": "test pad",
+      "package": "bare copper",
+      "manufacturer": "none, copper of this board",
       "side": "top"
     },
-    "TP4": {
-      "description": "Buffered LED clock test point",
-      "value": "S1751-46R",
-      "package": "SMD test point",
-      "manufacturer": "Harwin",
+    "TP11": {
+      "description": "Test pad of ROCKER_ON",
+      "value": "test pad",
+      "package": "bare copper",
+      "manufacturer": "none, copper of this board",
       "side": "top"
     },
-    "TP5": {
-      "description": "3.3 V test point",
-      "value": "S1751-46R",
-      "package": "SMD test point",
-      "manufacturer": "Harwin",
+    "TP12": {
+      "description": "Test pad of ROCKER_SUPPLY",
+      "value": "test pad",
+      "package": "bare copper",
+      "manufacturer": "none, copper of this board",
       "side": "top"
     },
-    "TP6": {
-      "description": "I2C clock test point",
-      "value": "S1751-46R",
-      "package": "SMD test point",
-      "manufacturer": "Harwin",
+    "TP13": {
+      "description": "Test pad of VBUS",
+      "value": "test pad",
+      "package": "bare copper",
+      "manufacturer": "none, copper of this board",
       "side": "top"
     },
-    "TP7": {
-      "description": "I2C data test point",
-      "value": "S1751-46R",
-      "package": "SMD test point",
-      "manufacturer": "Harwin",
+    "TP14": {
+      "description": "Test pad of LED_5V",
+      "value": "test pad",
+      "package": "bare copper",
+      "manufacturer": "none, copper of this board",
+      "side": "top"
+    },
+    "TP15": {
+      "description": "Test pad of +5V",
+      "value": "test pad",
+      "package": "bare copper",
+      "manufacturer": "none, copper of this board",
+      "side": "top"
+    },
+    "TP16": {
+      "description": "Test pad of GND",
+      "value": "test pad",
+      "package": "bare copper",
+      "manufacturer": "none, copper of this board",
+      "side": "top"
+    },
+    "TP17": {
+      "description": "Test pad of EFUSE_FAULT_N",
+      "value": "test pad",
+      "package": "bare copper",
+      "manufacturer": "none, copper of this board",
+      "side": "top"
+    },
+    "TP18": {
+      "description": "Test pad of +5V",
+      "value": "test pad",
+      "package": "bare copper",
+      "manufacturer": "none, copper of this board",
+      "side": "top"
+    },
+    "TP19": {
+      "description": "Test pad of +3V3",
+      "value": "test pad",
+      "package": "bare copper",
+      "manufacturer": "none, copper of this board",
+      "side": "top"
+    },
+    "TP8": {
+      "description": "Test pad of +3V3",
+      "value": "test pad",
+      "package": "bare copper",
+      "manufacturer": "none, copper of this board",
+      "side": "top"
+    },
+    "TP9": {
+      "description": "Test pad of GND",
+      "value": "test pad",
+      "package": "bare copper",
+      "manufacturer": "none, copper of this board",
       "side": "top"
     },
     "U1": {
-      "description": "Polled 8-bit I2C GPIO expander",
-      "value": "TCA9554DWR",
-      "package": "SOIC-16W 1.27 mm",
+      "description": "Reads the Hall sensors H1-G4 over I2C",
+      "value": "TCA9554PWR",
+      "package": "TSSOP-16 0.65 mm",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "U10": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square H5",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U11": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square H6",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U12": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square H7",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U13": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square H8",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U14": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square G8",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U15": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square G7",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U16": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square G6",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U17": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square G5",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U18": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square G4",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U19": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square G3",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U2": {
-      "description": "Polled 8-bit I2C GPIO expander",
-      "value": "TCA9554DWR",
-      "package": "SOIC-16W 1.27 mm",
+      "description": "Reads the Hall sensors H5-G8 over I2C",
+      "value": "TCA9554PWR",
+      "package": "TSSOP-16 0.65 mm",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "U20": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square G2",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U21": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square G1",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U22": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square F1",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U23": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square F2",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U24": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square F3",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U25": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square F4",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U26": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square F5",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U27": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square F6",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U28": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square F7",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U29": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square F8",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U3": {
-      "description": "Polled 8-bit I2C GPIO expander",
-      "value": "TCA9554DWR",
-      "package": "SOIC-16W 1.27 mm",
+      "description": "Reads the Hall sensors F1-E4 over I2C",
+      "value": "TCA9554PWR",
+      "package": "TSSOP-16 0.65 mm",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "U30": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square E8",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U31": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square E7",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U32": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square E6",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U33": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square E5",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U34": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square E4",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U35": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square E3",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U36": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square E2",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U37": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square E1",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U38": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square D1",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U39": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square D2",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U4": {
-      "description": "Polled 8-bit I2C GPIO expander",
-      "value": "TCA9554DWR",
-      "package": "SOIC-16W 1.27 mm",
+      "description": "Reads the Hall sensors F5-E8 over I2C",
+      "value": "TCA9554PWR",
+      "package": "TSSOP-16 0.65 mm",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "U40": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square D3",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U41": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square D4",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U42": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square D5",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U43": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square D6",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U44": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square D7",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U45": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square D8",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U46": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square C8",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U47": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square C7",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U48": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square C6",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U49": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square C5",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U5": {
-      "description": "Quad 5 V buffer accepts 3.3 V SPI clock and data",
+      "description": "Raises LED data and clock from 3.3 V to 5 V",
       "value": "SN74AHCT125DR",
       "package": "SOIC-14 1.27 mm",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "U50": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square C4",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U51": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square C3",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U52": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square C2",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U53": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square C1",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U54": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square B1",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U55": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square B2",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U56": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square B3",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U57": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square B4",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U58": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square B5",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U59": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square B6",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U6": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square H1",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U60": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square B7",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U61": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square B8",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U62": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square A8",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U63": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square A7",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U64": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square A6",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U65": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square A5",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U66": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square A4",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U67": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square A3",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U68": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square A2",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U69": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square A1",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U7": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square H2",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U70": {
-      "description": "Polled 8-bit I2C GPIO expander",
-      "value": "TCA9554DWR",
-      "package": "SOIC-16W 1.27 mm",
+      "description": "Reads the Hall sensors D1-C4 over I2C",
+      "value": "TCA9554PWR",
+      "package": "TSSOP-16 0.65 mm",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "U71": {
-      "description": "Polled 8-bit I2C GPIO expander",
-      "value": "TCA9554DWR",
-      "package": "SOIC-16W 1.27 mm",
+      "description": "Reads the Hall sensors D5-C8 over I2C",
+      "value": "TCA9554PWR",
+      "package": "TSSOP-16 0.65 mm",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "U72": {
-      "description": "Polled 8-bit I2C GPIO expander",
-      "value": "TCA9554DWR",
-      "package": "SOIC-16W 1.27 mm",
+      "description": "Reads the Hall sensors B1-A4 over I2C",
+      "value": "TCA9554PWR",
+      "package": "TSSOP-16 0.65 mm",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "U73": {
-      "description": "Polled 8-bit I2C GPIO expander",
-      "value": "TCA9554DWR",
-      "package": "SOIC-16W 1.27 mm",
+      "description": "Reads the Hall sensors B5-A8 over I2C",
+      "value": "TCA9554PWR",
+      "package": "TSSOP-16 0.65 mm",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
     "U74": {
-      "description": "Input eFuse: inrush, OVLO, reverse blocking, circuit breaker",
-      "value": "TPS259474ARPWR",
+      "description": "Stops over-voltage and overload, and limits the start-up current",
+      "value": "TPS259470ARPWR",
       "package": "VQFN-HR-10 RPW 2x2 mm",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
-    "U75": {
-      "description": "LED_OE_N = Schmitt(Q1 gate) OR LED_EN_N: buffer on only once LED_5V is up",
-      "value": "SN74LVC1G97DBVR",
-      "package": "SOT-23-6 (DBV)",
+    "U76": {
+      "description": "Switches LED_5V and limits its current",
+      "value": "TPS2553DBVR",
+      "package": "SOT-23-6",
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
+    "U77": {
+      "description": "Clamps static discharge on the touch lines",
+      "value": "SRV05-4-P-T7",
+      "package": "SOT-23-6",
+      "manufacturer": "ProTek Devices",
+      "side": "top"
+    },
     "U8": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square H3",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U9": {
-      "description": "Clocked 5050 RGB LED",
+      "description": "LED of square H4",
       "value": "SK9822-A",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",

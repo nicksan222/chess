@@ -1,0 +1,29 @@
+chess-board: order note
+
+Choose these settings on the order form. The note approves nothing: compare
+the maker's preview and answers with it before you pay.
+
+Identity: CHESS BOARD REV A 2026-12-27
+Size: 320 x 400 x 1.6 mm
+Layers: 6, top to bottom F.Cu, In1.Cu, In2.Cu, In3.Cu, In4.Cu, B.Cu
+Layer stack: JLC06161H-7628
+Copper: 1 oz outside, 0.5 oz inside
+Surface finish: ENIG
+Solder mask: Green
+
+Edge rails: on the two 400 mm sides, left and right seen from above
+Have the rails removed after assembly: JLCPCB leaves them on unless it is asked.
+J6 (TYPE-C-31-M-12) reaches 0.3 mm past the lower side. That is intended: do not move it.
+
+Assembly: both sides, Standard service
+Through-hole parts on the underside: C1 (16ZLH470MEFC8X11.5), C140 (16ZLH470MEFC8X11.5), J1 (2.54-2*20), J7 (B2B-XH-A(LF)(SN))
+Surface parts on the underside with legs in holes: J6 (TYPE-C-31-M-12)
+The assembly files, assembly-bom.csv and positions.csv, are not in this archive.
+Look at the maker's placement preview on both sides before you pay: pin 1 and
+polarity of every part must agree with the marks on the board.
+
+Gerber files are RS-274X, drill files Excellon with separate plated and
+unplated holes. All use millimetres and one origin.
+
+Do not order yet:
+- Review the engineering assumptions in docs/pcb-assumptions.md.

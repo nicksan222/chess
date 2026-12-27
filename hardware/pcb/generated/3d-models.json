@@ -1,16 +1,16 @@
 {
-  "source_digest": "4c797046742137027cf266659e481524759166f03500fb3b1b43c8480f92f092",
+  "source_digest": "7d058cd456cd180152fae6b8474942be809c915d2a8ef1c3d61d356d63ec5351",
   "toolchain": {
     "cadquery": "2.6.1",
     "cadquery-ocp": "7.8.1.1.post1",
     "kicad": "9.0.9"
   },
-  "pcb_sha256": "7fa44d5675fb3f6a45116cdbffc620d956f0a74e3aae6fafb3ed84ea20587ec8",
-  "glb_sha256": "c6c190d6288ea61382d4e574459e82f881c1f73690c48e2c16b7d2b87598903f",
-  "snapshot_sha256": "e7347781e583180f880c63b802f7759829ef34cfc128d86f7d489972f593088c",
+  "pcb_sha256": "b4c8898f25b4f0c4447b20672e4353518faca951499685b1fda9d32426646acb",
+  "glb_sha256": "43d7ace44e9a2b743b358e468c8f5fc808f792ebe16a66be46a6a5ae12504c07",
+  "snapshot_sha256": "fe7edc731d05ad7713b12cd7ccc09530a271eafab0961b3bb6feb9386e5acc9c",
   "components": {
     "C1": {
-      "model": "models/CAP_560U.step",
+      "model": "models/CAP_470U.step",
       "fidelity": "dimension-based envelope"
     },
     "C10": {
@@ -194,11 +194,11 @@
       "fidelity": "dimension-based envelope"
     },
     "C140": {
-      "model": "models/CAP_560U.step",
+      "model": "models/CAP_470U.step",
       "fidelity": "dimension-based envelope"
     },
     "C141": {
-      "model": "models/CAP_1U.step",
+      "model": "models/CAP_4U7.step",
       "fidelity": "dimension-based envelope"
     },
     "C142": {
@@ -213,15 +213,39 @@
       "model": "models/CAP_10N.step",
       "fidelity": "dimension-based envelope"
     },
-    "C145": {
-      "model": "models/CAP_10N.step",
+    "C147": {
+      "model": "models/CAP_10U.step",
       "fidelity": "dimension-based envelope"
     },
-    "C146": {
-      "model": "models/CAP_100N.step",
+    "C148": {
+      "model": "models/CAP_10U.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "C149": {
+      "model": "models/CAP_10U.step",
       "fidelity": "dimension-based envelope"
     },
     "C15": {
+      "model": "models/CAP_100N.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "C150": {
+      "model": "models/CAP_10U.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "C151": {
+      "model": "models/CAP_10U.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "C152": {
+      "model": "models/CAP_100N.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "C153": {
+      "model": "models/CAP_100N.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "C154": {
       "model": "models/CAP_100N.step",
       "fidelity": "dimension-based envelope"
     },
@@ -594,11 +618,7 @@
       "fidelity": "dimension-based envelope"
     },
     "D1": {
-      "model": "models/TVS_12V0.step",
-      "fidelity": "dimension-based envelope"
-    },
-    "F1": {
-      "model": "models/FUSE_2A.step",
+      "model": "models/TVS_20V.step",
       "fidelity": "dimension-based envelope"
     },
     "HS1": {
@@ -858,23 +878,23 @@
       "fidelity": "dimension-based envelope"
     },
     "J1": {
-      "model": "models/PI_ZERO_HEADER.step",
+      "model": "models/PI_SOCKET.step",
       "fidelity": "dimension-based envelope"
     },
-    "J2": {
-      "model": "models/OLED_HEADER.step",
+    "J5": {
+      "model": "models/DISPLAY_CONNECTOR.step",
       "fidelity": "dimension-based envelope"
     },
-    "J4": {
-      "model": "models/POWER_HEADER.step",
+    "J6": {
+      "model": "models/USB_C_RECEPTACLE.step",
       "fidelity": "dimension-based envelope"
     },
-    "Q1": {
-      "model": "models/LED_SWITCH.step",
+    "J7": {
+      "model": "models/ROCKER_HEADER.step",
       "fidelity": "dimension-based envelope"
     },
-    "Q2": {
-      "model": "models/LED_SWITCH_DRIVER.step",
+    "J8": {
+      "model": "models/UART_PADS.step",
       "fidelity": "dimension-based envelope"
     },
     "R10": {
@@ -894,15 +914,7 @@
       "fidelity": "dimension-based envelope"
     },
     "R14": {
-      "model": "models/RES_100K.step",
-      "fidelity": "dimension-based envelope"
-    },
-    "R15": {
-      "model": "models/RES_10K.step",
-      "fidelity": "dimension-based envelope"
-    },
-    "R16": {
-      "model": "models/RES_100K.step",
+      "model": "models/RES_47K.step",
       "fidelity": "dimension-based envelope"
     },
     "R17": {
@@ -913,108 +925,136 @@
       "model": "models/RES_10K.step",
       "fidelity": "dimension-based envelope"
     },
+    "R19": {
+      "model": "models/RES_220_1206.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "R20": {
+      "model": "models/RES_5K1.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "R21": {
+      "model": "models/RES_5K1.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "R22": {
+      "model": "models/RES_43K.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "R23": {
+      "model": "models/RES_10K.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "R24": {
+      "model": "models/RES_100K.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "R25": {
+      "model": "models/RES_56.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "R26": {
+      "model": "models/RES_56.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "R27": {
+      "model": "models/RES_56.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "R28": {
+      "model": "models/RES_33.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "R29": {
+      "model": "models/RES_33.step",
+      "fidelity": "dimension-based envelope"
+    },
     "R3": {
-      "model": "models/RES_1K65.step",
+      "model": "models/RES_1K3.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "R30": {
+      "model": "models/RES_1K.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "R31": {
+      "model": "models/RES_10K.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "R32": {
+      "model": "models/RES_10K.step",
       "fidelity": "dimension-based envelope"
     },
     "R4": {
-      "model": "models/RES_604K_PRECISION.step",
+      "model": "models/RES_47K_PRECISION.step",
       "fidelity": "dimension-based envelope"
     },
     "R5": {
-      "model": "models/RES_169K_PRECISION.step",
+      "model": "models/RES_13K_PRECISION.step",
       "fidelity": "dimension-based envelope"
     },
     "R6": {
-      "model": "models/RES_604K_PRECISION.step",
+      "model": "models/RES_47K.step",
       "fidelity": "dimension-based envelope"
     },
     "R7": {
-      "model": "models/RES_261K.step",
+      "model": "models/RES_24K.step",
       "fidelity": "dimension-based envelope"
     },
     "R8": {
-      "model": "models/RES_1K.step",
+      "model": "models/RES_1K_1206.step",
       "fidelity": "dimension-based envelope"
     },
     "R9": {
       "model": "models/RES_56.step",
       "fidelity": "dimension-based envelope"
     },
-    "SW1": {
-      "model": "models/BUTTON.step",
-      "fidelity": "datasheet dimensions; simplified housing and actuator"
-    },
-    "SW10": {
-      "model": "models/BUTTON.step",
-      "fidelity": "datasheet dimensions; simplified housing and actuator"
-    },
-    "SW11": {
-      "model": "models/BUTTON.step",
-      "fidelity": "datasheet dimensions; simplified housing and actuator"
-    },
-    "SW12": {
-      "model": "models/BUTTON.step",
-      "fidelity": "datasheet dimensions; simplified housing and actuator"
-    },
-    "SW2": {
-      "model": "models/BUTTON.step",
-      "fidelity": "datasheet dimensions; simplified housing and actuator"
-    },
-    "SW3": {
-      "model": "models/BUTTON.step",
-      "fidelity": "datasheet dimensions; simplified housing and actuator"
-    },
-    "SW4": {
-      "model": "models/BUTTON.step",
-      "fidelity": "datasheet dimensions; simplified housing and actuator"
-    },
-    "SW5": {
-      "model": "models/BUTTON.step",
-      "fidelity": "datasheet dimensions; simplified housing and actuator"
-    },
-    "SW6": {
-      "model": "models/BUTTON.step",
-      "fidelity": "datasheet dimensions; simplified housing and actuator"
-    },
-    "SW7": {
-      "model": "models/BUTTON.step",
-      "fidelity": "datasheet dimensions; simplified housing and actuator"
-    },
-    "SW8": {
-      "model": "models/BUTTON.step",
-      "fidelity": "datasheet dimensions; simplified housing and actuator"
-    },
-    "SW9": {
-      "model": "models/BUTTON.step",
-      "fidelity": "datasheet dimensions; simplified housing and actuator"
-    },
-    "TP1": {
-      "model": "models/TEST_POINT.step",
+    "TP10": {
+      "model": "models/COPPER_TEST_PAD.step",
       "fidelity": "dimension-based envelope"
     },
-    "TP2": {
-      "model": "models/TEST_POINT.step",
+    "TP11": {
+      "model": "models/COPPER_TEST_PAD.step",
       "fidelity": "dimension-based envelope"
     },
-    "TP3": {
-      "model": "models/TEST_POINT.step",
+    "TP12": {
+      "model": "models/COPPER_TEST_PAD.step",
       "fidelity": "dimension-based envelope"
     },
-    "TP4": {
-      "model": "models/TEST_POINT.step",
+    "TP13": {
+      "model": "models/COPPER_TEST_PAD.step",
       "fidelity": "dimension-based envelope"
     },
-    "TP5": {
-      "model": "models/TEST_POINT.step",
+    "TP14": {
+      "model": "models/COPPER_TEST_PAD.step",
       "fidelity": "dimension-based envelope"
     },
-    "TP6": {
-      "model": "models/TEST_POINT.step",
+    "TP15": {
+      "model": "models/COPPER_TEST_PAD.step",
       "fidelity": "dimension-based envelope"
     },
-    "TP7": {
-      "model": "models/TEST_POINT.step",
+    "TP16": {
+      "model": "models/COPPER_TEST_PAD.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "TP17": {
+      "model": "models/COPPER_TEST_PAD.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "TP18": {
+      "model": "models/COPPER_TEST_PAD.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "TP19": {
+      "model": "models/COPPER_TEST_PAD.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "TP8": {
+      "model": "models/COPPER_TEST_PAD.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "TP9": {
+      "model": "models/COPPER_TEST_PAD.step",
       "fidelity": "dimension-based envelope"
     },
     "U1": {
@@ -1305,8 +1345,12 @@
       "model": "models/EFUSE.step",
       "fidelity": "dimension-based envelope"
     },
-    "U75": {
-      "model": "models/LED_ENABLE_GATE.step",
+    "U76": {
+      "model": "models/LED_CURRENT_SWITCH.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "U77": {
+      "model": "models/TOUCH_ESD_ARRAY.step",
       "fidelity": "dimension-based envelope"
     },
     "U8": {

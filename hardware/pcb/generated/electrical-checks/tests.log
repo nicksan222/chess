@@ -1,28 +1,1443 @@
-.......................                                                  [100%]
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.0.3, pluggy-1.7.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/user/chess
+configfile: pyproject.toml
+plugins: platformdirs-4.16.0
+collecting ... collected 450 items
+
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[J1] PASSED [  0%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[J5] PASSED [  0%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[J6] PASSED [  0%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[J7] PASSED [  0%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[J8] PASSED [  1%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[D1] PASSED [  1%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[U74] PASSED [  1%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[C141] PASSED [  1%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[C153] PASSED [  2%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R20] PASSED [  2%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R21] PASSED [  2%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R3] PASSED [  2%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[C142] PASSED [  2%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[C143] PASSED [  3%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[C144] PASSED [  3%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R4] PASSED [  3%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R5] PASSED [  3%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R6] PASSED [  4%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R7] PASSED [  4%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[C154] PASSED [  4%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R24] PASSED [  4%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[C2] PASSED [  4%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[C147] PASSED [  5%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[C148] PASSED [  5%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[C1] PASSED [  5%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R19] PASSED [  5%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R8] PASSED [  6%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[U76] PASSED [  6%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[C149] PASSED [  6%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[C150] PASSED [  6%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R22] PASSED [  6%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R13] PASSED [  7%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R14] PASSED [  7%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R23] PASSED [  7%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[C140] PASSED [  7%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[U5] PASSED [  8%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[C7] PASSED [  8%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R29] PASSED [  8%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R28] PASSED [  8%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R17] PASSED [  8%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R18] PASSED [  9%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R9] PASSED [  9%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R25] PASSED [  9%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R26] PASSED [  9%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R27] PASSED [ 10%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[C151] PASSED [ 10%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[C152] PASSED [ 10%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R30] PASSED [ 10%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R31] PASSED [ 10%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R32] PASSED [ 11%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[U77] PASSED [ 11%]
+hardware/pcb/board/tests/approved_parts_test.py::test_every_value_is_the_one_that_the_electrical_tests_use PASSED [ 11%]
+hardware/pcb/board/tests/approved_parts_test.py::test_a_resistor_of_another_value_is_noticed PASSED [ 11%]
+hardware/pcb/board/tests/assembly_test.py::PcbSnapshotTest::test_a_solid_beside_the_middle_is_mirrored_underneath PASSED [ 12%]
+hardware/pcb/board/tests/assembly_test.py::PcbSnapshotTest::test_every_part_of_the_model_is_listed PASSED [ 12%]
+hardware/pcb/board/tests/assembly_test.py::PcbSnapshotTest::test_group_with_an_unknown_part_is_rejected PASSED [ 12%]
+hardware/pcb/board/tests/assembly_test.py::PcbSnapshotTest::test_module_parses_in_blenders_python PASSED [ 12%]
+hardware/pcb/board/tests/assembly_test.py::PcbSnapshotTest::test_parts_that_cad_looks_up_are_named PASSED [ 12%]
+hardware/pcb/board/tests/assembly_test.py::PcbSnapshotTest::test_placements_are_given_from_the_middle_of_the_playing_area PASSED [ 13%]
+hardware/pcb/board/tests/assembly_test.py::PcbSnapshotTest::test_snapshot_survives_the_file_unchanged PASSED [ 13%]
+hardware/pcb/board/tests/assembly_test.py::PcbSnapshotTest::test_the_drawn_space_follows_the_side_and_the_rotation 
+hardware/pcb/board/tests/assembly_test.py::PcbSnapshotTest::test_the_drawn_space_follows_the_side_and_the_rotation PASSED [ 13%]
+hardware/pcb/board/tests/clock_edges_test.py::test_every_edge_is_seen_once_in_every_corner[screen] PASSED [ 13%]
+hardware/pcb/board/tests/clock_edges_test.py::test_every_edge_is_seen_once_in_every_corner[LED buffer] PASSED [ 14%]
+hardware/pcb/board/tests/clock_edges_test.py::test_every_edge_is_seen_once_in_every_corner[first LED] PASSED [ 14%]
+hardware/pcb/board/tests/clock_edges_test.py::test_an_edge_that_rings_back_is_noticed PASSED [ 14%]
+hardware/pcb/board/tests/clock_edges_test.py::test_a_clock_that_is_too_fast_is_noticed PASSED [ 14%]
+hardware/pcb/board/tests/clock_edges_test.py::test_every_line_stays_within_the_rating_of_its_input[screen] PASSED [ 14%]
+hardware/pcb/board/tests/clock_edges_test.py::test_every_line_stays_within_the_rating_of_its_input[LED buffer] PASSED [ 15%]
+hardware/pcb/board/tests/clock_edges_test.py::test_every_line_stays_within_the_rating_of_its_input[first LED] PASSED [ 15%]
+hardware/pcb/board/tests/clock_edges_test.py::test_the_screen_and_the_first_led_need_the_larger_resistor[screen] PASSED [ 15%]
+hardware/pcb/board/tests/clock_edges_test.py::test_the_screen_and_the_first_led_need_the_larger_resistor[first LED] PASSED [ 15%]
+hardware/pcb/board/tests/clock_edges_test.py::test_display_data_arrives_before_its_clock PASSED [ 16%]
+hardware/pcb/board/tests/clock_edges_test.py::test_led_data_arrives_before_its_clock PASSED [ 16%]
+hardware/pcb/board/tests/clock_edges_test.py::test_the_track_impedance_is_that_of_the_usual_estimate PASSED [ 16%]
+hardware/pcb/board/tests/copper_checks_test.py::test_the_routed_board_holds_every_limit PASSED [ 16%]
+hardware/pcb/board/tests/copper_checks_test.py::test_every_supply_beyond_its_limit_is_reported PASSED [ 16%]
+hardware/pcb/board/tests/copper_checks_test.py::test_five_volts_needs_its_pour PASSED [ 17%]
+hardware/pcb/board/tests/copper_checks_test.py::test_the_assumed_plane_keeps_the_limit_of_the_data_sheet PASSED [ 17%]
+hardware/pcb/board/tests/copper_checks_test.py::test_a_weak_pull_up_makes_the_sensor_bus_too_slow PASSED [ 17%]
+hardware/pcb/board/tests/copper_checks_test.py::test_every_link_of_the_led_clock_is_checked PASSED [ 17%]
+hardware/pcb/board/tests/copper_checks_test.py::test_every_ground_via_of_a_clock_is_needed PASSED [ 18%]
+hardware/pcb/board/tests/copper_checks_test.py::test_a_cut_ground_plane_is_found PASSED [ 18%]
+hardware/pcb/board/tests/copper_checks_test.py::test_a_slot_under_slow_signals_is_found PASSED [ 18%]
+hardware/pcb/board/tests/copper_checks_test.py::test_every_net_is_a_supply_a_clock_or_another_signal PASSED [ 18%]
+hardware/pcb/board/tests/copper_checks_test.py::test_planes_that_leave_out_the_webs_of_the_header_are_found PASSED [ 18%]
+hardware/pcb/board/tests/design_rules_test.py::test_the_strip_has_the_rules_of_the_data_sheet PASSED [ 19%]
+hardware/pcb/board/tests/design_rules_test.py::test_all_planned_copper_of_the_strip_lies_in_its_area PASSED [ 19%]
+hardware/pcb/board/tests/design_rules_test.py::test_no_square_has_the_rules_of_the_strip PASSED [ 19%]
+hardware/pcb/board/tests/design_rules_test.py::test_every_expander_stands_in_an_area_of_its_own[H1-G4] PASSED [ 19%]
+hardware/pcb/board/tests/design_rules_test.py::test_every_expander_stands_in_an_area_of_its_own[H5-G8] PASSED [ 20%]
+hardware/pcb/board/tests/design_rules_test.py::test_every_expander_stands_in_an_area_of_its_own[F1-E4] PASSED [ 20%]
+hardware/pcb/board/tests/design_rules_test.py::test_every_expander_stands_in_an_area_of_its_own[F5-E8] PASSED [ 20%]
+hardware/pcb/board/tests/design_rules_test.py::test_every_expander_stands_in_an_area_of_its_own[D1-C4] PASSED [ 20%]
+hardware/pcb/board/tests/design_rules_test.py::test_every_expander_stands_in_an_area_of_its_own[D5-C8] PASSED [ 20%]
+hardware/pcb/board/tests/design_rules_test.py::test_every_expander_stands_in_an_area_of_its_own[B1-A4] PASSED [ 21%]
+hardware/pcb/board/tests/design_rules_test.py::test_every_expander_stands_in_an_area_of_its_own[B5-A8] PASSED [ 21%]
+hardware/pcb/board/tests/design_rules_test.py::test_the_area_of_an_expander_follows_its_place PASSED [ 21%]
+hardware/pcb/board/tests/design_rules_test.py::test_the_finest_area_comes_last_so_that_it_holds PASSED [ 21%]
+hardware/pcb/board/tests/design_rules_test.py::test_an_area_cannot_ask_for_more_than_the_factory_can_make PASSED [ 22%]
+hardware/pcb/board/tests/design_rules_test.py::test_no_part_of_the_strip_stands_outside_its_rules PASSED [ 22%]
+hardware/pcb/board/tests/display_test.py::test_every_cable_contact_has_its_net PASSED [ 22%]
+hardware/pcb/board/tests/display_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LCD_SCLK] PASSED [ 22%]
+hardware/pcb/board/tests/display_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LCD_SCLK_R] PASSED [ 22%]
+hardware/pcb/board/tests/display_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LCD_MOSI] PASSED [ 23%]
+hardware/pcb/board/tests/display_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LCD_MOSI_R] PASSED [ 23%]
+hardware/pcb/board/tests/display_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LCD_MISO] PASSED [ 23%]
+hardware/pcb/board/tests/display_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LCD_DC] PASSED [ 23%]
+hardware/pcb/board/tests/display_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LCD_CS_N] PASSED [ 24%]
+hardware/pcb/board/tests/display_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LCD_RST_N] PASSED [ 24%]
+hardware/pcb/board/tests/display_test.py::test_each_node_joins_exactly_these_pins[BoardNet.TOUCH_RST_N] PASSED [ 24%]
+hardware/pcb/board/tests/display_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LCD_BL_PWM] PASSED [ 24%]
+hardware/pcb/board/tests/display_test.py::test_each_node_joins_exactly_these_pins[BoardNet.TOUCH_SDA] PASSED [ 24%]
+hardware/pcb/board/tests/display_test.py::test_each_node_joins_exactly_these_pins[BoardNet.TOUCH_SCL] PASSED [ 25%]
+hardware/pcb/board/tests/display_test.py::test_each_node_joins_exactly_these_pins[BoardNet.TOUCH_INT_N] PASSED [ 25%]
+hardware/pcb/board/tests/display_test.py::test_supply_capacitors_and_pull_resistors[C151-nets0] PASSED [ 25%]
+hardware/pcb/board/tests/display_test.py::test_supply_capacitors_and_pull_resistors[C152-nets1] PASSED [ 25%]
+hardware/pcb/board/tests/display_test.py::test_supply_capacitors_and_pull_resistors[R30-nets2] PASSED [ 26%]
+hardware/pcb/board/tests/display_test.py::test_supply_capacitors_and_pull_resistors[R31-nets3] PASSED [ 26%]
+hardware/pcb/board/tests/display_test.py::test_supply_capacitors_and_pull_resistors[R32-nets4] PASSED [ 26%]
+hardware/pcb/board/tests/display_test.py::test_the_touch_lines_are_clamped_between_ground_and_their_supply PASSED [ 26%]
+hardware/pcb/board/tests/efuse_window_test.py::test_the_overvoltage_window_is_that_of_the_data_sheet PASSED [ 26%]
+hardware/pcb/board/tests/efuse_window_test.py::test_a_supply_at_its_upper_limit_passes PASSED [ 27%]
+hardware/pcb/board/tests/efuse_window_test.py::test_a_supply_with_its_line_tolerance_on_top_may_trip PASSED [ 27%]
+hardware/pcb/board/tests/efuse_window_test.py::test_the_window_does_not_protect_the_leds_from_a_high_supply PASSED [ 27%]
+hardware/pcb/board/tests/efuse_window_test.py::test_a_tripped_board_may_stay_off_until_the_supply_is_unplugged PASSED [ 27%]
+hardware/pcb/board/tests/efuse_window_test.py::test_the_current_limit_is_that_of_the_data_sheet PASSED [ 28%]
+hardware/pcb/board/tests/efuse_window_test.py::test_the_makers_equation_gives_nearly_the_same_typical_limit PASSED [ 28%]
+hardware/pcb/board/tests/efuse_window_test.py::test_a_larger_resistor_lowers_the_current_limit PASSED [ 28%]
+hardware/pcb/board/tests/efuse_window_test.py::test_the_startup_current_is_that_of_the_data_sheet PASSED [ 28%]
+hardware/pcb/board/tests/electrical_rules_test.py::test_the_board_has_no_unexplained_finding PASSED [ 28%]
+hardware/pcb/board/tests/electrical_rules_test.py::test_no_finding_about_a_pin_is_allowed PASSED [ 29%]
+hardware/pcb/board/tests/electrical_rules_test.py::test_a_supply_without_a_source_is_found PASSED [ 29%]
+hardware/pcb/board/tests/electrical_rules_test.py::test_only_the_rails_that_come_from_outside_have_a_flag PASSED [ 29%]
+hardware/pcb/board/tests/electrical_rules_test.py::test_an_efuse_without_an_output_is_found PASSED [ 29%]
+hardware/pcb/board/tests/electrical_rules_test.py::test_two_sensors_on_one_line_are_found PASSED [ 30%]
+hardware/pcb/board/tests/floating_inputs_test.py::test_no_input_of_the_board_floats PASSED [ 30%]
+hardware/pcb/board/tests/floating_inputs_test.py::test_an_open_input_is_found PASSED [ 30%]
+hardware/pcb/board/tests/floating_inputs_test.py::test_an_input_without_its_pull_down_is_found PASSED [ 30%]
+hardware/pcb/board/tests/floating_inputs_test.py::test_a_capacitor_does_not_hold_an_input PASSED [ 30%]
+hardware/pcb/board/tests/golden_test.py::test_the_board_is_the_recorded_one[netlist.txt] PASSED [ 31%]
+hardware/pcb/board/tests/golden_test.py::test_the_board_is_the_recorded_one[parts.txt] PASSED [ 31%]
+hardware/pcb/board/tests/golden_test.py::test_the_board_is_the_recorded_one[placement.txt] PASSED [ 31%]
+hardware/pcb/board/tests/golden_test.py::test_recording_writes_what_the_comparison_reads PASSED [ 31%]
+hardware/pcb/board/tests/golden_test.py::test_the_routed_board_has_the_recorded_holes PASSED [ 32%]
+hardware/pcb/board/tests/golden_test.py::test_another_hole_shows_in_the_drill_record PASSED [ 32%]
+hardware/pcb/board/tests/golden_test.py::test_every_kind_of_change_shows_in_its_file[connection] PASSED [ 32%]
+hardware/pcb/board/tests/golden_test.py::test_every_kind_of_change_shows_in_its_file[value] PASSED [ 32%]
+hardware/pcb/board/tests/golden_test.py::test_every_kind_of_change_shows_in_its_file[place] PASSED [ 32%]
+hardware/pcb/board/tests/golden_test.py::test_every_kind_of_change_shows_in_its_file[rotation] PASSED [ 33%]
+hardware/pcb/board/tests/golden_test.py::test_every_kind_of_change_shows_in_its_file[side] PASSED [ 33%]
+hardware/pcb/board/tests/golden_test.py::test_every_kind_of_change_shows_in_its_file[reference] PASSED [ 33%]
+hardware/pcb/board/tests/golden_test.py::test_a_place_does_not_change_below_the_resolution_of_an_assembly_machine PASSED [ 33%]
+hardware/pcb/board/tests/golden_test.py::test_boards_do_not_share_parts PASSED [ 34%]
+hardware/pcb/board/tests/golden_test.py::test_declaring_a_board_needs_no_kicad_and_writes_no_file PASSED [ 34%]
+hardware/pcb/board/tests/host_test.py::test_every_header_pin_has_its_net PASSED [ 34%]
+hardware/pcb/board/tests/host_test.py::test_each_open_pin_says_why[pins0-EEPROM] PASSED [ 34%]
+hardware/pcb/board/tests/host_test.py::test_each_open_pin_says_why[pins1-SPI1] PASSED [ 34%]
+hardware/pcb/board/tests/host_test.py::test_each_open_pin_says_why[pins2-Spare] PASSED [ 35%]
+hardware/pcb/board/tests/host_test.py::test_no_open_pin_is_left_without_a_kind PASSED [ 35%]
+hardware/pcb/board/tests/host_test.py::test_the_console_pads_are_ground_transmit_and_receive PASSED [ 35%]
+hardware/pcb/board/tests/host_test.py::test_the_sensor_bus_has_no_resistor_of_its_own PASSED [ 35%]
+hardware/pcb/board/tests/layout_test.py::test_size_of_the_board PASSED   [ 36%]
+hardware/pcb/board/tests/layout_test.py::test_openings_for_the_screen_and_the_sockets_of_the_pi PASSED [ 36%]
+hardware/pcb/board/tests/layout_test.py::test_screws_stand_on_the_grid_and_in_the_strip PASSED [ 36%]
+hardware/pcb/board/tests/layout_test.py::test_no_copper_under_a_washer PASSED [ 36%]
+hardware/pcb/board/tests/layout_test.py::test_no_copper_at_a_metal_spacer_of_the_pi PASSED [ 36%]
+hardware/pcb/board/tests/layout_test.py::test_no_copper_on_any_layer_beside_an_antenna PASSED [ 37%]
+hardware/pcb/board/tests/layout_test.py::test_both_sides_have_the_same_alignment_marks PASSED [ 37%]
+hardware/pcb/board/tests/led_chain_test.py::test_the_chain_passes_all_squares_in_order[data] PASSED [ 37%]
+hardware/pcb/board/tests/led_chain_test.py::test_the_chain_passes_all_squares_in_order[clock] PASSED [ 37%]
+hardware/pcb/board/tests/led_chain_test.py::test_a_chain_without_an_end_is_found PASSED [ 38%]
+hardware/pcb/board/tests/led_chain_test.py::test_references_count_along_the_chain PASSED [ 38%]
+hardware/pcb/board/tests/led_chain_test.py::test_every_led_is_turned_by_its_row_and_not_by_its_rank PASSED [ 38%]
+hardware/pcb/board/tests/led_chain_test.py::test_outputs_face_the_next_led_in_the_row PASSED [ 38%]
+hardware/pcb/board/tests/led_chain_test.py::test_only_the_turns_at_the_left_edge_have_a_resistor PASSED [ 38%]
+hardware/pcb/board/tests/led_chain_test.py::test_turn_resistors_sit_outside_the_leds_that_they_serve PASSED [ 39%]
+hardware/pcb/board/tests/led_chain_test.py::test_every_led_has_its_capacitor_beside_its_supply_pin PASSED [ 39%]
+hardware/pcb/board/tests/led_rail_test.py::test_the_frame_currents_are_those_of_the_data_sheet[0-0.064-3] PASSED [ 39%]
+hardware/pcb/board/tests/led_rail_test.py::test_the_frame_currents_are_those_of_the_data_sheet[1-0.175-3] PASSED [ 39%]
+hardware/pcb/board/tests/led_rail_test.py::test_the_frame_currents_are_those_of_the_data_sheet[2-0.287-3] PASSED [ 40%]
+hardware/pcb/board/tests/led_rail_test.py::test_the_frame_currents_are_those_of_the_data_sheet[3-0.398-3] PASSED [ 40%]
+hardware/pcb/board/tests/led_rail_test.py::test_the_frame_currents_are_those_of_the_data_sheet[31-3.52-2] PASSED [ 40%]
+hardware/pcb/board/tests/led_rail_test.py::test_a_brightness_that_the_leds_do_not_have_is_rejected[-1] PASSED [ 40%]
+hardware/pcb/board/tests/led_rail_test.py::test_a_brightness_that_the_leds_do_not_have_is_rejected[32] PASSED [ 40%]
+hardware/pcb/board/tests/led_rail_test.py::test_the_switch_limit_is_that_of_the_data_sheet PASSED [ 41%]
+hardware/pcb/board/tests/led_rail_test.py::test_a_resistor_outside_the_equations_is_rejected[14000.0] PASSED [ 41%]
+hardware/pcb/board/tests/led_rail_test.py::test_a_resistor_outside_the_equations_is_rejected[240000.0] PASSED [ 41%]
+hardware/pcb/board/tests/led_rail_test.py::test_the_brightest_allowed_frame_stays_below_the_limit PASSED [ 41%]
+hardware/pcb/board/tests/led_rail_test.py::test_shorted_leds_leave_the_pi_running PASSED [ 42%]
+hardware/pcb/board/tests/led_rail_test.py::test_the_pi_switches_the_leds_on[3B] PASSED [ 42%]
+hardware/pcb/board/tests/led_rail_test.py::test_the_pi_switches_the_leds_on[4B] PASSED [ 42%]
+hardware/pcb/board/tests/led_rail_test.py::test_the_leds_stay_off_until_the_pi_drives_the_line[3B] PASSED [ 42%]
+hardware/pcb/board/tests/led_rail_test.py::test_the_leds_stay_off_until_the_pi_drives_the_line[4B] PASSED [ 42%]
+hardware/pcb/board/tests/led_rail_test.py::test_a_hot_4b_needs_the_smaller_pull_down PASSED [ 43%]
+hardware/pcb/board/tests/led_startup_test.py::test_the_leds_have_their_supply_before_the_first_real_frame[case0] PASSED [ 43%]
+hardware/pcb/board/tests/led_startup_test.py::test_the_leds_have_their_supply_before_the_first_real_frame[case1] PASSED [ 43%]
+hardware/pcb/board/tests/led_startup_test.py::test_the_charging_time_follows_from_charge_and_current PASSED [ 43%]
+hardware/pcb/board/tests/led_startup_test.py::test_a_slower_supply_is_noticed[larger capacitor] PASSED [ 44%]
+hardware/pcb/board/tests/led_startup_test.py::test_a_slower_supply_is_noticed[lower limit] PASSED [ 44%]
+hardware/pcb/board/tests/led_startup_test.py::test_switching_the_leds_on_does_not_look_like_a_weak_supply[case0] PASSED [ 44%]
+hardware/pcb/board/tests/led_startup_test.py::test_switching_the_leds_on_does_not_look_like_a_weak_supply[case1] PASSED [ 44%]
+hardware/pcb/board/tests/led_startup_test.py::test_an_unlimited_switch_would_look_like_a_weak_supply PASSED [ 44%]
+hardware/pcb/board/tests/led_supply_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LED_EN] PASSED [ 45%]
+hardware/pcb/board/tests/led_supply_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LED_SWITCH_EN] PASSED [ 45%]
+hardware/pcb/board/tests/led_supply_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LED_FAULT_N] PASSED [ 45%]
+hardware/pcb/board/tests/led_supply_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LED_SWITCH_ILIM] PASSED [ 45%]
+hardware/pcb/board/tests/led_supply_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LED_DATA] PASSED [ 46%]
+hardware/pcb/board/tests/led_supply_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LED_DATA_R] PASSED [ 46%]
+hardware/pcb/board/tests/led_supply_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LED_DATA_BUF] PASSED [ 46%]
+hardware/pcb/board/tests/led_supply_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LED_DATA_5V] PASSED [ 46%]
+hardware/pcb/board/tests/led_supply_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LED_CLK] PASSED [ 46%]
+hardware/pcb/board/tests/led_supply_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LED_CLK_R] PASSED [ 47%]
+hardware/pcb/board/tests/led_supply_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LED_CLK_BUF] PASSED [ 47%]
+hardware/pcb/board/tests/led_supply_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LED_CLK_5V] PASSED [ 47%]
+hardware/pcb/board/tests/led_supply_test.py::test_the_switched_rail_feeds_the_leds_the_buffer_and_their_capacitors PASSED [ 47%]
+hardware/pcb/board/tests/led_supply_test.py::test_the_buffer_enables_only_its_two_used_channels PASSED [ 48%]
+hardware/pcb/board/tests/led_supply_test.py::test_every_other_end_goes_to_ground PASSED [ 48%]
+hardware/pcb/board/tests/led_supply_test.py::test_the_fault_line_is_pulled_up_to_the_supply_of_the_pi PASSED [ 48%]
+hardware/pcb/board/tests/markings_test.py::test_no_text_is_covered_or_cut PASSED [ 48%]
+hardware/pcb/board/tests/markings_test.py::test_a_text_in_a_bad_place_is_found[place0-H20] PASSED [ 48%]
+hardware/pcb/board/tests/markings_test.py::test_a_text_in_a_bad_place_is_found[place1-opening] PASSED [ 49%]
+hardware/pcb/board/tests/markings_test.py::test_a_text_in_a_bad_place_is_found[place2-edge] PASSED [ 49%]
+hardware/pcb/board/tests/markings_test.py::test_a_text_in_a_bad_place_is_found[place3-U76] PASSED [ 49%]
+hardware/pcb/board/tests/markings_test.py::test_a_text_in_a_bad_place_is_found[place4-C1] PASSED [ 49%]
+hardware/pcb/board/tests/markings_test.py::test_no_text_or_name_is_printed_over_a_hole PASSED [ 50%]
+hardware/pcb/board/tests/markings_test.py::test_a_name_over_a_via_is_found PASSED [ 50%]
+hardware/pcb/board/tests/markings_test.py::test_every_text_and_name_is_the_right_way_round PASSED [ 50%]
+hardware/pcb/board/tests/markings_test.py::test_a_turned_or_mirrored_text_is_found PASSED [ 50%]
+hardware/pcb/board/tests/markings_test.py::test_no_two_texts_overlap PASSED [ 50%]
+hardware/pcb/board/tests/markings_test.py::test_every_text_is_large_enough_to_print_and_read PASSED [ 51%]
+hardware/pcb/board/tests/markings_test.py::test_the_board_names_itself_and_every_square_once PASSED [ 51%]
+hardware/pcb/board/tests/markings_test.py::test_a_legend_stands_beside_its_part[USB-C 5 V-bottom-J6] PASSED [ 51%]
+hardware/pcb/board/tests/markings_test.py::test_a_legend_stands_beside_its_part[ROCKER SWITCH-bottom-J7] PASSED [ 51%]
+hardware/pcb/board/tests/markings_test.py::test_a_legend_stands_beside_its_part[SCREEN-bottom-J5] PASSED [ 52%]
+hardware/pcb/board/tests/markings_test.py::test_a_legend_stands_beside_its_part[VCC-bottom-J5] PASSED [ 52%]
+hardware/pcb/board/tests/markings_test.py::test_a_legend_stands_beside_its_part[PIN 1-bottom-J1] PASSED [ 52%]
+hardware/pcb/board/tests/markings_test.py::test_a_legend_stands_beside_its_part[PI CONSOLE 3.3 V-top-J8] PASSED [ 52%]
+hardware/pcb/board/tests/markings_test.py::test_a_legend_stands_beside_its_part[FAULT-top-TP17] PASSED [ 52%]
+hardware/pcb/board/tests/markings_test.py::test_a_legend_stands_beside_its_part[LED_5V-top-TP14] PASSED [ 53%]
+hardware/pcb/board/tests/markings_test.py::test_a_legend_stands_beside_its_part[VBUS-top-TP13] PASSED [ 53%]
+hardware/pcb/board/tests/markings_test.py::test_a_pin_is_named_at_its_own_end[VCC-1] PASSED [ 53%]
+hardware/pcb/board/tests/markings_test.py::test_a_pin_is_named_at_its_own_end[PIN 1-1] PASSED [ 53%]
+hardware/pcb/board/tests/mask_and_print_test.py::test_the_mask_is_ordered_in_the_colour_of_that_limit PASSED [ 54%]
+hardware/pcb/board/tests/mask_and_print_test.py::test_solder_mask_and_print_can_be_made PASSED [ 54%]
+hardware/pcb/board/tests/mask_and_print_test.py::test_a_thin_web_is_found PASSED [ 54%]
+hardware/pcb/board/tests/mask_and_print_test.py::test_print_beside_a_pad_is_found PASSED [ 54%]
+hardware/pcb/board/tests/nets_test.py::test_every_square_has_its_own_sense_net PASSED [ 54%]
+hardware/pcb/board/tests/nets_test.py::test_every_chain_neighbour_has_its_own_data_and_clock PASSED [ 55%]
+hardware/pcb/board/tests/nets_test.py::test_squares_that_are_not_chained_have_no_link[source0-receiver0] PASSED [ 55%]
+hardware/pcb/board/tests/nets_test.py::test_squares_that_are_not_chained_have_no_link[source1-receiver1] PASSED [ 55%]
+hardware/pcb/board/tests/nets_test.py::test_squares_that_are_not_chained_have_no_link[source2-receiver2] PASSED [ 55%]
+hardware/pcb/board/tests/nets_test.py::test_only_the_left_turns_have_a_net_before_their_resistor PASSED [ 56%]
+hardware/pcb/board/tests/nets_test.py::test_every_host_signal_has_a_net_of_its_own_name[I2C_SDA] PASSED [ 56%]
+hardware/pcb/board/tests/nets_test.py::test_every_host_signal_has_a_net_of_its_own_name[I2C_SCL] PASSED [ 56%]
+hardware/pcb/board/tests/nets_test.py::test_every_host_signal_has_a_net_of_its_own_name[TOUCH_SDA] PASSED [ 56%]
+hardware/pcb/board/tests/nets_test.py::test_every_host_signal_has_a_net_of_its_own_name[TOUCH_SCL] PASSED [ 56%]
+hardware/pcb/board/tests/nets_test.py::test_every_host_signal_has_a_net_of_its_own_name[TOUCH_INT_N] PASSED [ 57%]
+hardware/pcb/board/tests/nets_test.py::test_every_host_signal_has_a_net_of_its_own_name[TOUCH_RST_N] PASSED [ 57%]
+hardware/pcb/board/tests/nets_test.py::test_every_host_signal_has_a_net_of_its_own_name[LCD_MOSI] PASSED [ 57%]
+hardware/pcb/board/tests/nets_test.py::test_every_host_signal_has_a_net_of_its_own_name[LCD_MISO] PASSED [ 57%]
+hardware/pcb/board/tests/nets_test.py::test_every_host_signal_has_a_net_of_its_own_name[LCD_SCLK] PASSED [ 58%]
+hardware/pcb/board/tests/nets_test.py::test_every_host_signal_has_a_net_of_its_own_name[LCD_CS_N] PASSED [ 58%]
+hardware/pcb/board/tests/nets_test.py::test_every_host_signal_has_a_net_of_its_own_name[LCD_DC] PASSED [ 58%]
+hardware/pcb/board/tests/nets_test.py::test_every_host_signal_has_a_net_of_its_own_name[LCD_RST_N] PASSED [ 58%]
+hardware/pcb/board/tests/nets_test.py::test_every_host_signal_has_a_net_of_its_own_name[LCD_BL_PWM] PASSED [ 58%]
+hardware/pcb/board/tests/nets_test.py::test_every_host_signal_has_a_net_of_its_own_name[LED_DATA] PASSED [ 59%]
+hardware/pcb/board/tests/nets_test.py::test_every_host_signal_has_a_net_of_its_own_name[LED_CLK] PASSED [ 59%]
+hardware/pcb/board/tests/nets_test.py::test_every_host_signal_has_a_net_of_its_own_name[LED_EN] PASSED [ 59%]
+hardware/pcb/board/tests/nets_test.py::test_every_host_signal_has_a_net_of_its_own_name[LED_FAULT_N] PASSED [ 59%]
+hardware/pcb/board/tests/nets_test.py::test_every_host_signal_has_a_net_of_its_own_name[UART_TX] PASSED [ 60%]
+hardware/pcb/board/tests/nets_test.py::test_every_host_signal_has_a_net_of_its_own_name[UART_RX] PASSED [ 60%]
+hardware/pcb/board/tests/nets_test.py::test_a_terminated_signal_continues_behind_its_resistor[LCD_SCLK] PASSED [ 60%]
+hardware/pcb/board/tests/nets_test.py::test_a_terminated_signal_continues_behind_its_resistor[LCD_MOSI] PASSED [ 60%]
+hardware/pcb/board/tests/nets_test.py::test_a_terminated_signal_continues_behind_its_resistor[LED_CLK] PASSED [ 60%]
+hardware/pcb/board/tests/nets_test.py::test_a_terminated_signal_continues_behind_its_resistor[LED_DATA] PASSED [ 61%]
+hardware/pcb/board/tests/nets_test.py::test_every_net_of_the_pi_header_exists PASSED [ 61%]
+hardware/pcb/board/tests/nets_test.py::test_the_board_adds_only_the_nodes_that_no_other_domain_names PASSED [ 61%]
+hardware/pcb/board/tests/nets_test.py::test_no_two_names_mean_the_same_net PASSED [ 61%]
+hardware/pcb/board/tests/nets_test.py::test_every_declared_net_reaches_a_pin PASSED [ 62%]
+hardware/pcb/board/tests/part_counts_test.py::test_the_board_takes_these_quantities PASSED [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low 
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low PASSED [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_local_bypasses_charge_when_the_logic_supply_rises PASSED [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_moving_a_piece_between_banks_releases_the_old_square PASSED [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_placing_then_lifting_a_piece_changes_only_that_square PASSED [ 63%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_swapped_bank_inputs_are_caught_by_the_simulation PASSED [ 63%]
+hardware/pcb/board/tests/planes_test.py::test_the_inner_layers_carry_the_nets_of_the_data_sheet PASSED [ 63%]
+hardware/pcb/board/tests/planes_test.py::test_the_supply_layer_is_split_in_front_of_the_squares PASSED [ 63%]
+hardware/pcb/board/tests/planes_test.py::test_every_led_stands_over_the_plane_that_feeds_it PASSED [ 64%]
+hardware/pcb/board/tests/playing_area_copper_test.py::test_every_sensor_reaches_its_expander PASSED [ 64%]
+hardware/pcb/board/tests/playing_area_copper_test.py::test_the_bus_of_the_strip_reaches_every_expander PASSED [ 64%]
+hardware/pcb/board/tests/playing_area_copper_test.py::test_the_led_chain_is_joined_from_the_first_to_the_last PASSED [ 64%]
+hardware/pcb/board/tests/playing_area_copper_test.py::test_the_led_chain_needs_no_layer_change PASSED [ 64%]
+hardware/pcb/board/tests/playing_area_copper_test.py::test_no_two_nets_of_the_squares_touch PASSED [ 65%]
+hardware/pcb/board/tests/playing_area_copper_test.py::test_copper_that_touches_is_found[_on_one_side] PASSED [ 65%]
+hardware/pcb/board/tests/playing_area_copper_test.py::test_copper_that_touches_is_found[_on_one_net] PASSED [ 65%]
+hardware/pcb/board/tests/playing_area_copper_test.py::test_the_led_links_bend_round_the_screws PASSED [ 65%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case0-0.75-expected0] PASSED [ 66%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case1-0.4-expected1] PASSED [ 66%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case2-1.34-expected2] PASSED [ 66%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case3-1.25-expected3] PASSED [ 66%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case4-0.75-expected4] PASSED [ 66%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case5-0.4-expected5] PASSED [ 67%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case6-1.34-expected6] PASSED [ 67%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case7-1.25-expected7] PASSED [ 67%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case8-0.75-expected8] PASSED [ 67%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case9-0.4-expected9] PASSED [ 68%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case10-1.34-expected10] PASSED [ 68%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case11-1.25-expected11] PASSED [ 68%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case12-0.75-expected12] PASSED [ 68%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case13-0.4-expected13] PASSED [ 68%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case14-1.34-expected14] PASSED [ 69%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case15-1.25-expected15] PASSED [ 69%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case16-0.75-expected16] PASSED [ 69%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case17-0.4-expected17] PASSED [ 69%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case18-1.34-expected18] PASSED [ 70%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case19-1.25-expected19] PASSED [ 70%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_limited_pi_and_the_leds_work_at_the_lowest_supply PASSED [ 70%]
+hardware/pcb/board/tests/power_corners_test.py::test_an_unlimited_pi_takes_the_leds_below_their_minimum PASSED [ 70%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[0.75-case0] PASSED [ 70%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[0.75-case1] PASSED [ 71%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[0.75-case2] PASSED [ 71%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[0.75-case3] PASSED [ 71%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[0.75-case4] PASSED [ 71%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[0.4-case0] PASSED [ 72%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[0.4-case1] PASSED [ 72%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[0.4-case2] PASSED [ 72%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[0.4-case3] PASSED [ 72%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[0.4-case4] PASSED [ 72%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[1.34-case0] PASSED [ 73%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[1.34-case1] PASSED [ 73%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[1.34-case2] PASSED [ 73%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[1.34-case3] PASSED [ 73%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[1.34-case4] PASSED [ 74%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[1.25-case0] PASSED [ 74%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[1.25-case1] PASSED [ 74%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[1.25-case2] PASSED [ 74%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[1.25-case3] PASSED [ 74%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[1.25-case4] PASSED [ 75%]
+hardware/pcb/board/tests/power_corners_test.py::test_a_detector_at_its_lower_limit_warns_too_late PASSED [ 75%]
+hardware/pcb/board/tests/power_entry_test.py::test_each_node_joins_exactly_these_pins[BoardNet.VBUS] PASSED [ 75%]
+hardware/pcb/board/tests/power_entry_test.py::test_each_node_joins_exactly_these_pins[BoardNet.FIVE_VOLTS] PASSED [ 75%]
+hardware/pcb/board/tests/power_entry_test.py::test_each_node_joins_exactly_these_pins[BoardNet.USB_CC1] PASSED [ 76%]
+hardware/pcb/board/tests/power_entry_test.py::test_each_node_joins_exactly_these_pins[BoardNet.USB_CC2] PASSED [ 76%]
+hardware/pcb/board/tests/power_entry_test.py::test_each_node_joins_exactly_these_pins[BoardNet.ROCKER_SUPPLY] PASSED [ 76%]
+hardware/pcb/board/tests/power_entry_test.py::test_each_node_joins_exactly_these_pins[BoardNet.ROCKER_ON] PASSED [ 76%]
+hardware/pcb/board/tests/power_entry_test.py::test_each_node_joins_exactly_these_pins[BoardNet.EFUSE_EN] PASSED [ 76%]
+hardware/pcb/board/tests/power_entry_test.py::test_each_node_joins_exactly_these_pins[BoardNet.EFUSE_OVLO] PASSED [ 77%]
+hardware/pcb/board/tests/power_entry_test.py::test_each_node_joins_exactly_these_pins[BoardNet.EFUSE_FAULT_N] PASSED [ 77%]
+hardware/pcb/board/tests/power_entry_test.py::test_each_node_joins_exactly_these_pins[BoardNet.EFUSE_DVDT] PASSED [ 77%]
+hardware/pcb/board/tests/power_entry_test.py::test_each_node_joins_exactly_these_pins[BoardNet.EFUSE_ILM] PASSED [ 77%]
+hardware/pcb/board/tests/power_entry_test.py::test_each_node_joins_exactly_these_pins[BoardNet.EFUSE_ITIMER] PASSED [ 78%]
+hardware/pcb/board/tests/power_entry_test.py::test_every_other_end_goes_to_ground PASSED [ 78%]
+hardware/pcb/board/tests/power_entry_test.py::test_the_fault_pin_is_pulled_up_to_the_supply_of_the_pi PASSED [ 78%]
+hardware/pcb/board/tests/power_entry_test.py::test_only_the_auxiliary_pin_of_the_efuse_stays_open PASSED [ 78%]
+hardware/pcb/board/tests/power_spread_test.py::test_a_tolerance_spreads_to_both_sides PASSED [ 78%]
+hardware/pcb/board/tests/power_spread_test.py::test_limits_out_of_order_are_rejected[limits0] PASSED [ 79%]
+hardware/pcb/board/tests/power_spread_test.py::test_limits_out_of_order_are_rejected[limits1] PASSED [ 79%]
+hardware/pcb/board/tests/power_spread_test.py::test_limits_out_of_order_are_rejected[limits2] PASSED [ 79%]
+hardware/pcb/board/tests/power_spread_test.py::test_limits_out_of_order_are_rejected[limits3] PASSED [ 79%]
+hardware/pcb/board/tests/power_spread_test.py::test_an_impossible_tolerance_is_rejected[-0.01] PASSED [ 80%]
+hardware/pcb/board/tests/power_spread_test.py::test_an_impossible_tolerance_is_rejected[1] PASSED [ 80%]
+hardware/pcb/board/tests/power_spread_test.py::test_the_worst_case_takes_the_opposite_ends_of_a_ratio PASSED [ 80%]
+hardware/pcb/board/tests/power_spread_test.py::test_the_limits_of_a_sum_add_up PASSED [ 80%]
+hardware/pcb/board/tests/power_spread_test.py::test_resistors_follow_the_contract[R3-1300-0.01] PASSED [ 80%]
+hardware/pcb/board/tests/power_spread_test.py::test_resistors_follow_the_contract[R4-47000-0.00125] PASSED [ 81%]
+hardware/pcb/board/tests/power_spread_test.py::test_resistors_follow_the_contract[R5-13000-0.00125] PASSED [ 81%]
+hardware/pcb/board/tests/power_spread_test.py::test_resistors_follow_the_contract[R19-220-0.01] PASSED [ 81%]
+hardware/pcb/board/tests/power_spread_test.py::test_resistors_follow_the_contract[R25-56-0.01] PASSED [ 81%]
+hardware/pcb/board/tests/power_spread_test.py::test_capacitors_follow_the_contract[C142-1e-08-0.1] PASSED [ 82%]
+hardware/pcb/board/tests/power_spread_test.py::test_capacitors_follow_the_contract[C141-4.7e-06-0.1] PASSED [ 82%]
+hardware/pcb/board/tests/power_spread_test.py::test_capacitors_follow_the_contract[C140-0.00047-0.2] PASSED [ 82%]
+hardware/pcb/board/tests/power_spread_test.py::test_every_approved_capacitor_has_the_assumed_tolerance_letter PASSED [ 82%]
+hardware/pcb/board/tests/power_spread_test.py::test_a_part_of_another_kind_has_no_such_value PASSED [ 82%]
+hardware/pcb/board/tests/probe_pads_test.py::test_every_pad_lies_where_its_net_is_at_hand PASSED [ 83%]
+hardware/pcb/board/tests/probe_pads_test.py::test_a_slip_of_the_probe_cannot_put_5_volts_on_the_pi PASSED [ 83%]
+hardware/pcb/board/tests/probe_pads_test.py::test_a_harmful_neighbour_is_found PASSED [ 83%]
+hardware/pcb/board/tests/probe_pads_test.py::test_no_part_uses_a_retired_reference PASSED [ 83%]
+hardware/pcb/board/tests/probe_pads_test.py::test_three_alignment_marks_lie_on_each_side PASSED [ 84%]
+hardware/pcb/board/tests/rocker_threshold_test.py::test_the_thresholds_are_those_of_the_data_sheet PASSED [ 84%]
+hardware/pcb/board/tests/rocker_threshold_test.py::test_the_weakest_supply_starts_the_board_and_keeps_it_running PASSED [ 84%]
+hardware/pcb/board/tests/rocker_threshold_test.py::test_twenty_volts_on_the_plug_do_not_destroy_the_enable_pin PASSED [ 84%]
+hardware/pcb/board/tests/rocker_threshold_test.py::test_a_grounded_rocker_lead_does_not_overload_the_series_resistor PASSED [ 84%]
+hardware/pcb/board/tests/rocker_threshold_test.py::test_the_board_starts_once_through_a_chattering_contact PASSED [ 85%]
+hardware/pcb/board/tests/rocker_threshold_test.py::test_a_short_loss_of_contact_does_not_restart_the_board PASSED [ 85%]
+hardware/pcb/board/tests/rocker_threshold_test.py::test_without_the_filter_the_board_starts_more_than_once[moves0] PASSED [ 85%]
+hardware/pcb/board/tests/rocker_threshold_test.py::test_without_the_filter_the_board_starts_more_than_once[moves1] PASSED [ 85%]
+hardware/pcb/board/tests/rocker_threshold_test.py::test_opening_the_rocker_turns_the_board_off_for_good PASSED [ 86%]
+hardware/pcb/board/tests/routing_rules_test.py::test_the_router_gets_every_limit_of_the_design_rules PASSED [ 86%]
+hardware/pcb/board/tests/schematic_sheets_test.py::test_every_part_is_on_one_page PASSED [ 86%]
+hardware/pcb/board/tests/schematic_sheets_test.py::test_the_parts_of_a_function_share_a_page PASSED [ 86%]
+hardware/pcb/board/tests/schematic_sheets_test.py::test_an_expander_shares_its_page_with_its_sensors PASSED [ 86%]
+hardware/pcb/board/tests/schematic_sheets_test.py::test_a_page_of_leds_is_one_row_of_the_chain PASSED [ 87%]
+hardware/pcb/board/tests/schematic_sheets_test.py::test_every_part_of_a_square_names_it PASSED [ 87%]
+hardware/pcb/board/tests/sensing_test.py::test_every_expander_reads_the_squares_of_its_address PASSED [ 87%]
+hardware/pcb/board/tests/sensing_test.py::test_supply_and_bus_of_every_expander[U1] PASSED [ 87%]
+hardware/pcb/board/tests/sensing_test.py::test_supply_and_bus_of_every_expander[U2] PASSED [ 88%]
+hardware/pcb/board/tests/sensing_test.py::test_supply_and_bus_of_every_expander[U3] PASSED [ 88%]
+hardware/pcb/board/tests/sensing_test.py::test_supply_and_bus_of_every_expander[U4] PASSED [ 88%]
+hardware/pcb/board/tests/sensing_test.py::test_supply_and_bus_of_every_expander[U70] PASSED [ 88%]
+hardware/pcb/board/tests/sensing_test.py::test_supply_and_bus_of_every_expander[U71] PASSED [ 88%]
+hardware/pcb/board/tests/sensing_test.py::test_supply_and_bus_of_every_expander[U72] PASSED [ 89%]
+hardware/pcb/board/tests/sensing_test.py::test_supply_and_bus_of_every_expander[U73] PASSED [ 89%]
+hardware/pcb/board/tests/sensing_test.py::test_every_sensor_stands_on_the_square_that_names_its_net PASSED [ 89%]
+hardware/pcb/board/tests/sensing_test.py::test_nothing_else_touches_a_sense_line PASSED [ 89%]
+hardware/pcb/board/tests/sensing_test.py::test_every_sensor_and_expander_has_its_capacitor PASSED [ 90%]
+hardware/pcb/board/tests/sensing_test.py::test_every_capacitor_is_near_the_supply_pin_that_it_serves PASSED [ 90%]
+hardware/pcb/board/tests/shop_limits_test.py::test_the_rules_are_no_finer_than_the_shop_makes PASSED [ 90%]
+hardware/pcb/board/tests/shop_limits_test.py::test_the_holes_of_all_parts_have_room PASSED [ 90%]
+hardware/pcb/board/tests/shop_limits_test.py::test_a_thin_ring_is_found PASSED [ 90%]
+hardware/pcb/board/tests/shop_limits_test.py::test_crowded_holes_are_found PASSED [ 91%]
+hardware/pcb/board/tests/stackup_test.py::test_six_layers_fit_the_board_thickness PASSED [ 91%]
+hardware/pcb/board/tests/stackup_test.py::test_the_losses_are_calculated_with_the_copper_of_the_stack PASSED [ 91%]
+hardware/pcb/board/tests/stackup_test.py::test_every_net_with_a_plane_is_named PASSED [ 91%]
+hardware/pcb/board/tests/strip_copper_test.py::test_every_signal_of_the_board_is_joined PASSED [ 92%]
+hardware/pcb/board/tests/strip_copper_test.py::test_the_strip_alone_leaves_only_the_squares_open PASSED [ 92%]
+hardware/pcb/board/tests/strip_copper_test.py::test_a_missing_track_leaves_its_net_open[EFUSE_OVLO] PASSED [ 92%]
+hardware/pcb/board/tests/strip_copper_test.py::test_a_missing_track_leaves_its_net_open[LED_FAULT_N] PASSED [ 92%]
+hardware/pcb/board/tests/strip_copper_test.py::test_a_missing_track_leaves_its_net_open[TOUCH_RST_N] PASSED [ 92%]
+hardware/pcb/board/tests/strip_copper_test.py::test_a_missing_track_leaves_its_net_open[UART_RX] PASSED [ 93%]
+hardware/pcb/board/tests/strip_copper_test.py::test_no_two_nets_of_the_strip_touch PASSED [ 93%]
+hardware/pcb/board/tests/strip_copper_test.py::test_lines_that_cross_are_found[_swapped_resistor_nets] PASSED [ 93%]
+hardware/pcb/board/tests/strip_copper_test.py::test_lines_that_cross_are_found[_all_on_top] PASSED [ 93%]
+hardware/pcb/board/tests/strip_copper_test.py::test_the_settings_of_the_efuse_are_short PASSED [ 94%]
+hardware/pcb/board/tests/strip_copper_test.py::test_the_five_volt_clock_never_leaves_the_top PASSED [ 94%]
+hardware/pcb/board/tests/strip_wiring_test.py::test_the_plan_covers_the_whole_strip PASSED [ 94%]
+hardware/pcb/board/tests/strip_wiring_test.py::test_every_planned_track_and_via_is_declared PASSED [ 94%]
+hardware/pcb/board/tests/strip_wiring_test.py::test_every_declared_track_and_via_is_planned PASSED [ 94%]
+hardware/pcb/board/tests/strip_wiring_test.py::test_changed_copper_no_longer_matches_the_plan[_moved_track] PASSED [ 95%]
+hardware/pcb/board/tests/strip_wiring_test.py::test_changed_copper_no_longer_matches_the_plan[_track_on_the_other_side] PASSED [ 95%]
+hardware/pcb/board/tests/strip_wiring_test.py::test_changed_copper_no_longer_matches_the_plan[_wider_track] PASSED [ 95%]
+hardware/pcb/board/tests/strip_wiring_test.py::test_changed_copper_no_longer_matches_the_plan[_via_on_another_net] PASSED [ 95%]
+hardware/pcb/board/tests/strip_wiring_test.py::test_changed_copper_no_longer_matches_the_plan[_missing_via] PASSED [ 96%]
+hardware/pcb/board/tests/strip_wiring_test.py::test_copper_without_a_plan_is_found[_moved_track] PASSED [ 96%]
+hardware/pcb/board/tests/strip_wiring_test.py::test_copper_without_a_plan_is_found[_track_twice] PASSED [ 96%]
+hardware/pcb/board/tests/strip_wiring_test.py::test_copper_without_a_plan_is_found[_via_twice] PASSED [ 96%]
+hardware/pcb/board/tests/strip_wiring_test.py::test_the_fast_lines_are_no_longer_than_simulated PASSED [ 96%]
+hardware/pcb/board/tests/underside_test.py::test_the_first_pin_lies_here[J1] PASSED [ 97%]
+hardware/pcb/board/tests/underside_test.py::test_the_first_pin_lies_here[J5] PASSED [ 97%]
+hardware/pcb/board/tests/underside_test.py::test_the_first_pin_lies_here[J6] PASSED [ 97%]
+hardware/pcb/board/tests/underside_test.py::test_the_first_pin_lies_here[J7] PASSED [ 97%]
+hardware/pcb/board/tests/underside_test.py::test_the_first_pin_lies_here[C1] PASSED [ 98%]
+hardware/pcb/board/tests/underside_test.py::test_the_first_pin_lies_here[C140] PASSED [ 98%]
+hardware/pcb/board/tests/underside_test.py::test_no_other_part_is_on_the_underside PASSED [ 98%]
+hardware/pcb/board/tests/usb_inrush_test.py::test_the_capacitance_on_vbus_is_within_the_usb_limit PASSED [ 98%]
+hardware/pcb/board/tests/usb_inrush_test.py::test_the_ringing_of_a_hot_plug_does_no_harm[nominal] PASSED [ 98%]
+hardware/pcb/board/tests/usb_inrush_test.py::test_the_ringing_of_a_hot_plug_does_no_harm[5 % high] PASSED [ 99%]
+hardware/pcb/board/tests/usb_inrush_test.py::test_without_its_filter_the_overvoltage_pin_would_trip PASSED [ 99%]
+hardware/pcb/board/tests/usb_inrush_test.py::test_the_board_starts_within_the_default_usb_current PASSED [ 99%]
+hardware/pcb/board/tests/usb_inrush_test.py::test_without_its_slew_capacitor_the_start_would_overload_the_supply PASSED [ 99%]
+hardware/pcb/board/tests/usb_inrush_test.py::test_the_restart_after_an_overvoltage_stays_within_the_supply_rating PASSED [100%]
+
+=============================== warnings summary ===============================
+../../../usr/lib/python3/dist-packages/pcbnew.py:63
+  /usr/lib/python3/dist-packages/pcbnew.py:63: DeprecationWarning: The SWIG-based Python interface to the PCB editor is deprecated and will be removed in a future version of KiCad.  Please plan to move to the new IPC API and/or make use of the kicad-cli tool for your KiCad automation needs.
+    warnings.warn("The SWIG-based Python interface to the PCB editor is deprecated and will be removed "
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 ==================================== PASSES ====================================
-- generated xml file: /workspaces/chess/hardware/pcb/.hardware-build-cxaad7rs/generated/electrical-checks/junit.xml -
+____ PcbSnapshotTest.test_the_drawn_space_follows_the_side_and_the_rotation ____
+----------------------------- Captured stdout call -----------------------------
+SUBPASSED(reference='R1', wanted=(-11.5, -8.5)) [ 13%]
+hardware/pcb/board/tests/assembly_test.py::PcbSnapshotTest::test_the_drawn_space_follows_the_side_and_the_rotation SUBPASSED(reference='R1', wanted=(-22.0, -18.0)) [ 13%]
+hardware/pcb/board/tests/assembly_test.py::PcbSnapshotTest::test_the_drawn_space_follows_the_side_and_the_rotation SUBPASSED(reference='R1', wanted=(1.6, 2.6)) [ 13%]
+hardware/pcb/board/tests/assembly_test.py::PcbSnapshotTest::test_the_drawn_space_follows_the_side_and_the_rotation SUBPASSED(reference='C1', wanted=(-11.5, -8.5)) [ 13%]
+hardware/pcb/board/tests/assembly_test.py::PcbSnapshotTest::test_the_drawn_space_follows_the_side_and_the_rotation SUBPASSED(reference='C1', wanted=(-42.0, -38.0)) [ 13%]
+hardware/pcb/board/tests/assembly_test.py::PcbSnapshotTest::test_the_drawn_space_follows_the_side_and_the_rotation SUBPASSED(reference='C1', wanted=(-1, 0)) [ 13%]
+___________________ test_the_routed_board_holds_every_limit ____________________
+----------------------------- Captured stderr call -----------------------------
+21:57:13: Debug: Adding duplicate image handler for 'PNG file'
+21:57:13: Debug: Adding duplicate image handler for 'JPEG file'
+21:57:13: Debug: Adding duplicate image handler for 'TIFF file'
+21:57:13: Debug: Adding duplicate image handler for 'GIF file'
+21:57:13: Debug: Adding duplicate image handler for 'PNM file'
+21:57:13: Debug: Adding duplicate image handler for 'PCX file'
+21:57:13: Debug: Adding duplicate image handler for 'IFF file'
+21:57:13: Debug: Adding duplicate image handler for 'Windows icon file'
+21:57:13: Debug: Adding duplicate image handler for 'Windows cursor file'
+21:57:13: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+21:57:13: Debug: Adding duplicate image handler for 'TGA file'
+21:57:13: Debug: Adding duplicate image handler for 'XPM file'
+21:57:13: Debug: Adding duplicate image handler for 'PNG file'
+21:57:13: Debug: Adding duplicate image handler for 'JPEG file'
+21:57:13: Debug: Adding duplicate image handler for 'TIFF file'
+21:57:13: Debug: Adding duplicate image handler for 'GIF file'
+21:57:13: Debug: Adding duplicate image handler for 'PNM file'
+21:57:13: Debug: Adding duplicate image handler for 'PCX file'
+21:57:13: Debug: Adding duplicate image handler for 'IFF file'
+21:57:13: Debug: Adding duplicate image handler for 'Windows icon file'
+21:57:13: Debug: Adding duplicate image handler for 'Windows cursor file'
+21:57:13: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+21:57:13: Debug: Adding duplicate image handler for 'TGA file'
+21:57:13: Debug: Adding duplicate image handler for 'XPM file'
+21:57:14: Debug: Adding duplicate image handler for 'PNG file'
+21:57:14: Debug: Adding duplicate image handler for 'JPEG file'
+21:57:14: Debug: Adding duplicate image handler for 'TIFF file'
+21:57:14: Debug: Adding duplicate image handler for 'GIF file'
+21:57:14: Debug: Adding duplicate image handler for 'PNM file'
+21:57:14: Debug: Adding duplicate image handler for 'PCX file'
+21:57:14: Debug: Adding duplicate image handler for 'IFF file'
+21:57:14: Debug: Adding duplicate image handler for 'Windows icon file'
+21:57:14: Debug: Adding duplicate image handler for 'Windows cursor file'
+21:57:14: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+21:57:14: Debug: Adding duplicate image handler for 'TGA file'
+21:57:14: Debug: Adding duplicate image handler for 'XPM file'
+21:57:15: Debug: Adding duplicate image handler for 'PNG file'
+21:57:15: Debug: Adding duplicate image handler for 'JPEG file'
+21:57:15: Debug: Adding duplicate image handler for 'TIFF file'
+21:57:15: Debug: Adding duplicate image handler for 'GIF file'
+21:57:15: Debug: Adding duplicate image handler for 'PNM file'
+21:57:15: Debug: Adding duplicate image handler for 'PCX file'
+21:57:15: Debug: Adding duplicate image handler for 'IFF file'
+21:57:15: Debug: Adding duplicate image handler for 'Windows icon file'
+21:57:15: Debug: Adding duplicate image handler for 'Windows cursor file'
+21:57:15: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+21:57:15: Debug: Adding duplicate image handler for 'TGA file'
+21:57:15: Debug: Adding duplicate image handler for 'XPM file'
+21:57:16: Debug: Adding duplicate image handler for 'PNG file'
+21:57:16: Debug: Adding duplicate image handler for 'JPEG file'
+21:57:16: Debug: Adding duplicate image handler for 'TIFF file'
+21:57:16: Debug: Adding duplicate image handler for 'GIF file'
+21:57:16: Debug: Adding duplicate image handler for 'PNM file'
+21:57:16: Debug: Adding duplicate image handler for 'PCX file'
+21:57:16: Debug: Adding duplicate image handler for 'IFF file'
+21:57:16: Debug: Adding duplicate image handler for 'Windows icon file'
+21:57:16: Debug: Adding duplicate image handler for 'Windows cursor file'
+21:57:16: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+21:57:16: Debug: Adding duplicate image handler for 'TGA file'
+21:57:16: Debug: Adding duplicate image handler for 'XPM file'
+21:57:16: Debug: Adding duplicate image handler for 'PNG file'
+21:57:16: Debug: Adding duplicate image handler for 'JPEG file'
+21:57:16: Debug: Adding duplicate image handler for 'TIFF file'
+21:57:16: Debug: Adding duplicate image handler for 'GIF file'
+21:57:16: Debug: Adding duplicate image handler for 'PNM file'
+21:57:16: Debug: Adding duplicate image handler for 'PCX file'
+21:57:16: Debug: Adding duplicate image handler for 'IFF file'
+21:57:16: Debug: Adding duplicate image handler for 'Windows icon file'
+21:57:16: Debug: Adding duplicate image handler for 'Windows cursor file'
+21:57:16: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+21:57:16: Debug: Adding duplicate image handler for 'TGA file'
+21:57:16: Debug: Adding duplicate image handler for 'XPM file'
+21:57:18: Debug: Adding duplicate image handler for 'PNG file'
+21:57:18: Debug: Adding duplicate image handler for 'JPEG file'
+21:57:18: Debug: Adding duplicate image handler for 'TIFF file'
+21:57:18: Debug: Adding duplicate image handler for 'GIF file'
+21:57:18: Debug: Adding duplicate image handler for 'PNM file'
+21:57:18: Debug: Adding duplicate image handler for 'PCX file'
+21:57:18: Debug: Adding duplicate image handler for 'IFF file'
+21:57:18: Debug: Adding duplicate image handler for 'Windows icon file'
+21:57:18: Debug: Adding duplicate image handler for 'Windows cursor file'
+21:57:18: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+21:57:18: Debug: Adding duplicate image handler for 'TGA file'
+21:57:18: Debug: Adding duplicate image handler for 'XPM file'
+21:57:19: Debug: Adding duplicate image handler for 'PNG file'
+21:57:19: Debug: Adding duplicate image handler for 'JPEG file'
+21:57:19: Debug: Adding duplicate image handler for 'TIFF file'
+21:57:19: Debug: Adding duplicate image handler for 'GIF file'
+21:57:19: Debug: Adding duplicate image handler for 'PNM file'
+21:57:19: Debug: Adding duplicate image handler for 'PCX file'
+21:57:19: Debug: Adding duplicate image handler for 'IFF file'
+21:57:19: Debug: Adding duplicate image handler for 'Windows icon file'
+21:57:19: Debug: Adding duplicate image handler for 'Windows cursor file'
+21:57:19: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+21:57:19: Debug: Adding duplicate image handler for 'TGA file'
+21:57:19: Debug: Adding duplicate image handler for 'XPM file'
+21:57:19: Debug: Adding duplicate image handler for 'PNG file'
+21:57:19: Debug: Adding duplicate image handler for 'JPEG file'
+21:57:19: Debug: Adding duplicate image handler for 'TIFF file'
+21:57:19: Debug: Adding duplicate image handler for 'GIF file'
+21:57:19: Debug: Adding duplicate image handler for 'PNM file'
+21:57:19: Debug: Adding duplicate image handler for 'PCX file'
+21:57:19: Debug: Adding duplicate image handler for 'IFF file'
+21:57:19: Debug: Adding duplicate image handler for 'Windows icon file'
+21:57:19: Debug: Adding duplicate image handler for 'Windows cursor file'
+21:57:19: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+21:57:19: Debug: Adding duplicate image handler for 'TGA file'
+21:57:19: Debug: Adding duplicate image handler for 'XPM file'
+________________ test_every_supply_beyond_its_limit_is_reported ________________
+----------------------------- Captured stderr call -----------------------------
+21:57:24: Debug: Adding duplicate image handler for 'PNG file'
+21:57:24: Debug: Adding duplicate image handler for 'JPEG file'
+21:57:24: Debug: Adding duplicate image handler for 'TIFF file'
+21:57:24: Debug: Adding duplicate image handler for 'GIF file'
+21:57:24: Debug: Adding duplicate image handler for 'PNM file'
+21:57:24: Debug: Adding duplicate image handler for 'PCX file'
+21:57:24: Debug: Adding duplicate image handler for 'IFF file'
+21:57:24: Debug: Adding duplicate image handler for 'Windows icon file'
+21:57:24: Debug: Adding duplicate image handler for 'Windows cursor file'
+21:57:24: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+21:57:24: Debug: Adding duplicate image handler for 'TGA file'
+21:57:24: Debug: Adding duplicate image handler for 'XPM file'
+21:57:25: Debug: Adding duplicate image handler for 'PNG file'
+21:57:25: Debug: Adding duplicate image handler for 'JPEG file'
+21:57:25: Debug: Adding duplicate image handler for 'TIFF file'
+21:57:25: Debug: Adding duplicate image handler for 'GIF file'
+21:57:25: Debug: Adding duplicate image handler for 'PNM file'
+21:57:25: Debug: Adding duplicate image handler for 'PCX file'
+21:57:25: Debug: Adding duplicate image handler for 'IFF file'
+21:57:25: Debug: Adding duplicate image handler for 'Windows icon file'
+21:57:25: Debug: Adding duplicate image handler for 'Windows cursor file'
+21:57:25: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+21:57:25: Debug: Adding duplicate image handler for 'TGA file'
+21:57:25: Debug: Adding duplicate image handler for 'XPM file'
+________________________ test_five_volts_needs_its_pour ________________________
+----------------------------- Captured stderr call -----------------------------
+21:57:32: Debug: Adding duplicate image handler for 'PNG file'
+21:57:32: Debug: Adding duplicate image handler for 'JPEG file'
+21:57:32: Debug: Adding duplicate image handler for 'TIFF file'
+21:57:32: Debug: Adding duplicate image handler for 'GIF file'
+21:57:32: Debug: Adding duplicate image handler for 'PNM file'
+21:57:32: Debug: Adding duplicate image handler for 'PCX file'
+21:57:32: Debug: Adding duplicate image handler for 'IFF file'
+21:57:32: Debug: Adding duplicate image handler for 'Windows icon file'
+21:57:32: Debug: Adding duplicate image handler for 'Windows cursor file'
+21:57:32: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+21:57:32: Debug: Adding duplicate image handler for 'TGA file'
+21:57:32: Debug: Adding duplicate image handler for 'XPM file'
+______________ test_a_weak_pull_up_makes_the_sensor_bus_too_slow _______________
+----------------------------- Captured stderr call -----------------------------
+21:57:34: Debug: Adding duplicate image handler for 'PNG file'
+21:57:34: Debug: Adding duplicate image handler for 'JPEG file'
+21:57:34: Debug: Adding duplicate image handler for 'TIFF file'
+21:57:34: Debug: Adding duplicate image handler for 'GIF file'
+21:57:34: Debug: Adding duplicate image handler for 'PNM file'
+21:57:34: Debug: Adding duplicate image handler for 'PCX file'
+21:57:34: Debug: Adding duplicate image handler for 'IFF file'
+21:57:34: Debug: Adding duplicate image handler for 'Windows icon file'
+21:57:34: Debug: Adding duplicate image handler for 'Windows cursor file'
+21:57:34: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+21:57:34: Debug: Adding duplicate image handler for 'TGA file'
+21:57:34: Debug: Adding duplicate image handler for 'XPM file'
+__________________ test_every_ground_via_of_a_clock_is_needed __________________
+----------------------------- Captured stderr call -----------------------------
+21:57:34: Debug: Adding duplicate image handler for 'PNG file'
+21:57:34: Debug: Adding duplicate image handler for 'JPEG file'
+21:57:34: Debug: Adding duplicate image handler for 'TIFF file'
+21:57:34: Debug: Adding duplicate image handler for 'GIF file'
+21:57:34: Debug: Adding duplicate image handler for 'PNM file'
+21:57:34: Debug: Adding duplicate image handler for 'PCX file'
+21:57:34: Debug: Adding duplicate image handler for 'IFF file'
+21:57:34: Debug: Adding duplicate image handler for 'Windows icon file'
+21:57:34: Debug: Adding duplicate image handler for 'Windows cursor file'
+21:57:34: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+21:57:34: Debug: Adding duplicate image handler for 'TGA file'
+21:57:34: Debug: Adding duplicate image handler for 'XPM file'
+_______________________ test_a_cut_ground_plane_is_found _______________________
+----------------------------- Captured stderr call -----------------------------
+21:57:37: Debug: Adding duplicate image handler for 'PNG file'
+21:57:37: Debug: Adding duplicate image handler for 'JPEG file'
+21:57:37: Debug: Adding duplicate image handler for 'TIFF file'
+21:57:37: Debug: Adding duplicate image handler for 'GIF file'
+21:57:37: Debug: Adding duplicate image handler for 'PNM file'
+21:57:37: Debug: Adding duplicate image handler for 'PCX file'
+21:57:37: Debug: Adding duplicate image handler for 'IFF file'
+21:57:37: Debug: Adding duplicate image handler for 'Windows icon file'
+21:57:37: Debug: Adding duplicate image handler for 'Windows cursor file'
+21:57:37: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+21:57:37: Debug: Adding duplicate image handler for 'TGA file'
+21:57:37: Debug: Adding duplicate image handler for 'XPM file'
+___________________ test_a_slot_under_slow_signals_is_found ____________________
+----------------------------- Captured stderr call -----------------------------
+21:57:42: Debug: Adding duplicate image handler for 'PNG file'
+21:57:42: Debug: Adding duplicate image handler for 'JPEG file'
+21:57:42: Debug: Adding duplicate image handler for 'TIFF file'
+21:57:42: Debug: Adding duplicate image handler for 'GIF file'
+21:57:42: Debug: Adding duplicate image handler for 'PNM file'
+21:57:42: Debug: Adding duplicate image handler for 'PCX file'
+21:57:42: Debug: Adding duplicate image handler for 'IFF file'
+21:57:42: Debug: Adding duplicate image handler for 'Windows icon file'
+21:57:42: Debug: Adding duplicate image handler for 'Windows cursor file'
+21:57:42: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+21:57:42: Debug: Adding duplicate image handler for 'TGA file'
+21:57:42: Debug: Adding duplicate image handler for 'XPM file'
+_________ test_planes_that_leave_out_the_webs_of_the_header_are_found __________
+----------------------------- Captured stderr call -----------------------------
+21:57:44: Debug: Adding duplicate image handler for 'PNG file'
+21:57:44: Debug: Adding duplicate image handler for 'JPEG file'
+21:57:44: Debug: Adding duplicate image handler for 'TIFF file'
+21:57:44: Debug: Adding duplicate image handler for 'GIF file'
+21:57:44: Debug: Adding duplicate image handler for 'PNM file'
+21:57:44: Debug: Adding duplicate image handler for 'PCX file'
+21:57:44: Debug: Adding duplicate image handler for 'IFF file'
+21:57:44: Debug: Adding duplicate image handler for 'Windows icon file'
+21:57:44: Debug: Adding duplicate image handler for 'Windows cursor file'
+21:57:44: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+21:57:44: Debug: Adding duplicate image handler for 'TGA file'
+21:57:44: Debug: Adding duplicate image handler for 'XPM file'
+_________________ test_the_routed_board_has_the_recorded_holes _________________
+----------------------------- Captured stderr call -----------------------------
+21:58:03: Debug: Adding duplicate image handler for 'PNG file'
+21:58:03: Debug: Adding duplicate image handler for 'JPEG file'
+21:58:03: Debug: Adding duplicate image handler for 'TIFF file'
+21:58:03: Debug: Adding duplicate image handler for 'GIF file'
+21:58:03: Debug: Adding duplicate image handler for 'PNM file'
+21:58:03: Debug: Adding duplicate image handler for 'PCX file'
+21:58:03: Debug: Adding duplicate image handler for 'IFF file'
+21:58:03: Debug: Adding duplicate image handler for 'Windows icon file'
+21:58:03: Debug: Adding duplicate image handler for 'Windows cursor file'
+21:58:03: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+21:58:03: Debug: Adding duplicate image handler for 'TGA file'
+21:58:03: Debug: Adding duplicate image handler for 'XPM file'
+_________________ test_another_hole_shows_in_the_drill_record __________________
+----------------------------- Captured stderr call -----------------------------
+21:58:03: Debug: Adding duplicate image handler for 'PNG file'
+21:58:03: Debug: Adding duplicate image handler for 'JPEG file'
+21:58:03: Debug: Adding duplicate image handler for 'TIFF file'
+21:58:03: Debug: Adding duplicate image handler for 'GIF file'
+21:58:03: Debug: Adding duplicate image handler for 'PNM file'
+21:58:03: Debug: Adding duplicate image handler for 'PCX file'
+21:58:03: Debug: Adding duplicate image handler for 'IFF file'
+21:58:03: Debug: Adding duplicate image handler for 'Windows icon file'
+21:58:03: Debug: Adding duplicate image handler for 'Windows cursor file'
+21:58:03: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+21:58:03: Debug: Adding duplicate image handler for 'TGA file'
+21:58:03: Debug: Adding duplicate image handler for 'XPM file'
+21:58:03: Debug: Adding duplicate image handler for 'PNG file'
+21:58:03: Debug: Adding duplicate image handler for 'JPEG file'
+21:58:03: Debug: Adding duplicate image handler for 'TIFF file'
+21:58:03: Debug: Adding duplicate image handler for 'GIF file'
+21:58:03: Debug: Adding duplicate image handler for 'PNM file'
+21:58:03: Debug: Adding duplicate image handler for 'PCX file'
+21:58:03: Debug: Adding duplicate image handler for 'IFF file'
+21:58:03: Debug: Adding duplicate image handler for 'Windows icon file'
+21:58:03: Debug: Adding duplicate image handler for 'Windows cursor file'
+21:58:03: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+21:58:03: Debug: Adding duplicate image handler for 'TGA file'
+21:58:03: Debug: Adding duplicate image handler for 'XPM file'
+21:58:03: Debug: Adding duplicate image handler for 'PNG file'
+21:58:03: Debug: Adding duplicate image handler for 'JPEG file'
+21:58:03: Debug: Adding duplicate image handler for 'TIFF file'
+21:58:03: Debug: Adding duplicate image handler for 'GIF file'
+21:58:03: Debug: Adding duplicate image handler for 'PNM file'
+21:58:03: Debug: Adding duplicate image handler for 'PCX file'
+21:58:03: Debug: Adding duplicate image handler for 'IFF file'
+21:58:03: Debug: Adding duplicate image handler for 'Windows icon file'
+21:58:03: Debug: Adding duplicate image handler for 'Windows cursor file'
+21:58:03: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+21:58:03: Debug: Adding duplicate image handler for 'TGA file'
+21:58:03: Debug: Adding duplicate image handler for 'XPM file'
+21:58:03: Debug: Adding duplicate image handler for 'PNG file'
+21:58:03: Debug: Adding duplicate image handler for 'JPEG file'
+21:58:03: Debug: Adding duplicate image handler for 'TIFF file'
+21:58:03: Debug: Adding duplicate image handler for 'GIF file'
+21:58:03: Debug: Adding duplicate image handler for 'PNM file'
+21:58:03: Debug: Adding duplicate image handler for 'PCX file'
+21:58:03: Debug: Adding duplicate image handler for 'IFF file'
+21:58:03: Debug: Adding duplicate image handler for 'Windows icon file'
+21:58:03: Debug: Adding duplicate image handler for 'Windows cursor file'
+21:58:03: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+21:58:03: Debug: Adding duplicate image handler for 'TGA file'
+21:58:03: Debug: Adding duplicate image handler for 'XPM file'
+21:58:03: Debug: Adding duplicate image handler for 'PNG file'
+21:58:03: Debug: Adding duplicate image handler for 'JPEG file'
+21:58:03: Debug: Adding duplicate image handler for 'TIFF file'
+21:58:03: Debug: Adding duplicate image handler for 'GIF file'
+21:58:03: Debug: Adding duplicate image handler for 'PNM file'
+21:58:03: Debug: Adding duplicate image handler for 'PCX file'
+21:58:03: Debug: Adding duplicate image handler for 'IFF file'
+21:58:03: Debug: Adding duplicate image handler for 'Windows icon file'
+21:58:03: Debug: Adding duplicate image handler for 'Windows cursor file'
+21:58:03: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+21:58:03: Debug: Adding duplicate image handler for 'TGA file'
+21:58:03: Debug: Adding duplicate image handler for 'XPM file'
+21:58:03: Debug: Adding duplicate image handler for 'PNG file'
+21:58:03: Debug: Adding duplicate image handler for 'JPEG file'
+21:58:03: Debug: Adding duplicate image handler for 'TIFF file'
+21:58:03: Debug: Adding duplicate image handler for 'GIF file'
+21:58:03: Debug: Adding duplicate image handler for 'PNM file'
+21:58:03: Debug: Adding duplicate image handler for 'PCX file'
+21:58:03: Debug: Adding duplicate image handler for 'IFF file'
+21:58:03: Debug: Adding duplicate image handler for 'Windows icon file'
+21:58:03: Debug: Adding duplicate image handler for 'Windows cursor file'
+21:58:03: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+21:58:03: Debug: Adding duplicate image handler for 'TGA file'
+21:58:03: Debug: Adding duplicate image handler for 'XPM file'
+_________________ test_no_text_or_name_is_printed_over_a_hole __________________
+----------------------------- Captured stderr call -----------------------------
+21:58:06: Debug: Adding duplicate image handler for 'PNG file'
+21:58:06: Debug: Adding duplicate image handler for 'JPEG file'
+21:58:06: Debug: Adding duplicate image handler for 'TIFF file'
+21:58:06: Debug: Adding duplicate image handler for 'GIF file'
+21:58:06: Debug: Adding duplicate image handler for 'PNM file'
+21:58:06: Debug: Adding duplicate image handler for 'PCX file'
+21:58:06: Debug: Adding duplicate image handler for 'IFF file'
+21:58:06: Debug: Adding duplicate image handler for 'Windows icon file'
+21:58:06: Debug: Adding duplicate image handler for 'Windows cursor file'
+21:58:06: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+21:58:06: Debug: Adding duplicate image handler for 'TGA file'
+21:58:06: Debug: Adding duplicate image handler for 'XPM file'
+_______________________ test_a_name_over_a_via_is_found ________________________
+----------------------------- Captured stderr call -----------------------------
+21:58:08: Debug: Adding duplicate image handler for 'PNG file'
+21:58:08: Debug: Adding duplicate image handler for 'JPEG file'
+21:58:08: Debug: Adding duplicate image handler for 'TIFF file'
+21:58:08: Debug: Adding duplicate image handler for 'GIF file'
+21:58:08: Debug: Adding duplicate image handler for 'PNM file'
+21:58:08: Debug: Adding duplicate image handler for 'PCX file'
+21:58:08: Debug: Adding duplicate image handler for 'IFF file'
+21:58:08: Debug: Adding duplicate image handler for 'Windows icon file'
+21:58:08: Debug: Adding duplicate image handler for 'Windows cursor file'
+21:58:08: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+21:58:08: Debug: Adding duplicate image handler for 'TGA file'
+21:58:08: Debug: Adding duplicate image handler for 'XPM file'
+_______________ test_every_text_and_name_is_the_right_way_round ________________
+----------------------------- Captured stderr call -----------------------------
+21:58:09: Debug: Adding duplicate image handler for 'PNG file'
+21:58:09: Debug: Adding duplicate image handler for 'JPEG file'
+21:58:09: Debug: Adding duplicate image handler for 'TIFF file'
+21:58:09: Debug: Adding duplicate image handler for 'GIF file'
+21:58:09: Debug: Adding duplicate image handler for 'PNM file'
+21:58:09: Debug: Adding duplicate image handler for 'PCX file'
+21:58:09: Debug: Adding duplicate image handler for 'IFF file'
+21:58:09: Debug: Adding duplicate image handler for 'Windows icon file'
+21:58:09: Debug: Adding duplicate image handler for 'Windows cursor file'
+21:58:09: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+21:58:09: Debug: Adding duplicate image handler for 'TGA file'
+21:58:09: Debug: Adding duplicate image handler for 'XPM file'
+___________________ test_a_turned_or_mirrored_text_is_found ____________________
+----------------------------- Captured stderr call -----------------------------
+21:58:10: Debug: Adding duplicate image handler for 'PNG file'
+21:58:10: Debug: Adding duplicate image handler for 'JPEG file'
+21:58:10: Debug: Adding duplicate image handler for 'TIFF file'
+21:58:10: Debug: Adding duplicate image handler for 'GIF file'
+21:58:10: Debug: Adding duplicate image handler for 'PNM file'
+21:58:10: Debug: Adding duplicate image handler for 'PCX file'
+21:58:10: Debug: Adding duplicate image handler for 'IFF file'
+21:58:10: Debug: Adding duplicate image handler for 'Windows icon file'
+21:58:10: Debug: Adding duplicate image handler for 'Windows cursor file'
+21:58:10: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+21:58:10: Debug: Adding duplicate image handler for 'TGA file'
+21:58:10: Debug: Adding duplicate image handler for 'XPM file'
+____________________ test_solder_mask_and_print_can_be_made ____________________
+----------------------------- Captured stderr call -----------------------------
+21:58:10: Debug: Adding duplicate image handler for 'PNG file'
+21:58:10: Debug: Adding duplicate image handler for 'JPEG file'
+21:58:10: Debug: Adding duplicate image handler for 'TIFF file'
+21:58:10: Debug: Adding duplicate image handler for 'GIF file'
+21:58:10: Debug: Adding duplicate image handler for 'PNM file'
+21:58:10: Debug: Adding duplicate image handler for 'PCX file'
+21:58:10: Debug: Adding duplicate image handler for 'IFF file'
+21:58:10: Debug: Adding duplicate image handler for 'Windows icon file'
+21:58:10: Debug: Adding duplicate image handler for 'Windows cursor file'
+21:58:10: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+21:58:10: Debug: Adding duplicate image handler for 'TGA file'
+21:58:10: Debug: Adding duplicate image handler for 'XPM file'
+___________________________ test_a_thin_web_is_found ___________________________
+----------------------------- Captured stderr call -----------------------------
+21:58:11: Debug: Adding duplicate image handler for 'PNG file'
+21:58:11: Debug: Adding duplicate image handler for 'JPEG file'
+21:58:11: Debug: Adding duplicate image handler for 'TIFF file'
+21:58:11: Debug: Adding duplicate image handler for 'GIF file'
+21:58:11: Debug: Adding duplicate image handler for 'PNM file'
+21:58:11: Debug: Adding duplicate image handler for 'PCX file'
+21:58:11: Debug: Adding duplicate image handler for 'IFF file'
+21:58:11: Debug: Adding duplicate image handler for 'Windows icon file'
+21:58:11: Debug: Adding duplicate image handler for 'Windows cursor file'
+21:58:11: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+21:58:11: Debug: Adding duplicate image handler for 'TGA file'
+21:58:11: Debug: Adding duplicate image handler for 'XPM file'
+_______________________ test_print_beside_a_pad_is_found _______________________
+----------------------------- Captured stderr call -----------------------------
+21:58:12: Debug: Adding duplicate image handler for 'PNG file'
+21:58:12: Debug: Adding duplicate image handler for 'JPEG file'
+21:58:12: Debug: Adding duplicate image handler for 'TIFF file'
+21:58:12: Debug: Adding duplicate image handler for 'GIF file'
+21:58:12: Debug: Adding duplicate image handler for 'PNM file'
+21:58:12: Debug: Adding duplicate image handler for 'PCX file'
+21:58:12: Debug: Adding duplicate image handler for 'IFF file'
+21:58:12: Debug: Adding duplicate image handler for 'Windows icon file'
+21:58:12: Debug: Adding duplicate image handler for 'Windows cursor file'
+21:58:12: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+21:58:12: Debug: Adding duplicate image handler for 'TGA file'
+21:58:12: Debug: Adding duplicate image handler for 'XPM file'
+____ PieceDetectionTest.test_each_square_pulls_only_its_own_bank_input_low _____
+----------------------------- Captured stdout call -----------------------------
+SUBPASSED(piece_on='H1') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='H2') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='H3') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='H4') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='H5') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='H6') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='H7') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='H8') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='G8') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='G7') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='G6') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='G5') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='G4') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='G3') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='G2') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='G1') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='F1') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='F2') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='F3') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='F4') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='F5') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='F6') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='F7') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='F8') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='E8') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='E7') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='E6') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='E5') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='E4') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='E3') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='E2') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='E1') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='D1') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='D2') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='D3') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='D4') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='D5') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='D6') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='D7') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='D8') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='C8') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='C7') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='C6') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='C5') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='C4') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='C3') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='C2') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='C1') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='B1') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='B2') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='B3') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='B4') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='B5') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='B6') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='B7') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='B8') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='A8') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='A7') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='A6') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='A5') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='A4') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='A3') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='A2') [ 62%]
+hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='A1') [ 62%]
+____________________ test_the_holes_of_all_parts_have_room _____________________
+----------------------------- Captured stderr call -----------------------------
+21:58:38: Debug: Adding duplicate image handler for 'PNG file'
+21:58:38: Debug: Adding duplicate image handler for 'JPEG file'
+21:58:38: Debug: Adding duplicate image handler for 'TIFF file'
+21:58:38: Debug: Adding duplicate image handler for 'GIF file'
+21:58:38: Debug: Adding duplicate image handler for 'PNM file'
+21:58:38: Debug: Adding duplicate image handler for 'PCX file'
+21:58:38: Debug: Adding duplicate image handler for 'IFF file'
+21:58:38: Debug: Adding duplicate image handler for 'Windows icon file'
+21:58:38: Debug: Adding duplicate image handler for 'Windows cursor file'
+21:58:38: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+21:58:38: Debug: Adding duplicate image handler for 'TGA file'
+21:58:38: Debug: Adding duplicate image handler for 'XPM file'
+__________________________ test_a_thin_ring_is_found ___________________________
+----------------------------- Captured stderr call -----------------------------
+21:58:39: Debug: Adding duplicate image handler for 'PNG file'
+21:58:39: Debug: Adding duplicate image handler for 'JPEG file'
+21:58:39: Debug: Adding duplicate image handler for 'TIFF file'
+21:58:39: Debug: Adding duplicate image handler for 'GIF file'
+21:58:39: Debug: Adding duplicate image handler for 'PNM file'
+21:58:39: Debug: Adding duplicate image handler for 'PCX file'
+21:58:39: Debug: Adding duplicate image handler for 'IFF file'
+21:58:39: Debug: Adding duplicate image handler for 'Windows icon file'
+21:58:39: Debug: Adding duplicate image handler for 'Windows cursor file'
+21:58:39: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+21:58:39: Debug: Adding duplicate image handler for 'TGA file'
+21:58:39: Debug: Adding duplicate image handler for 'XPM file'
+_________________________ test_crowded_holes_are_found _________________________
+----------------------------- Captured stderr call -----------------------------
+21:58:39: Debug: Adding duplicate image handler for 'PNG file'
+21:58:39: Debug: Adding duplicate image handler for 'JPEG file'
+21:58:39: Debug: Adding duplicate image handler for 'TIFF file'
+21:58:39: Debug: Adding duplicate image handler for 'GIF file'
+21:58:39: Debug: Adding duplicate image handler for 'PNM file'
+21:58:39: Debug: Adding duplicate image handler for 'PCX file'
+21:58:39: Debug: Adding duplicate image handler for 'IFF file'
+21:58:39: Debug: Adding duplicate image handler for 'Windows icon file'
+21:58:39: Debug: Adding duplicate image handler for 'Windows cursor file'
+21:58:39: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+21:58:39: Debug: Adding duplicate image handler for 'TGA file'
+21:58:39: Debug: Adding duplicate image handler for 'XPM file'
+- generated xml file: /home/user/chess/hardware/pcb/.hardware-build-cuck4cud/generated/electrical-checks/junit.xml -
 =========================== short test summary info ============================
-PASSED hardware/pcb/board/tests/button_bounce_test.py::test_bounce_then_held_press_then_release[10000.0]
-PASSED hardware/pcb/board/tests/button_bounce_test.py::test_bounce_then_held_press_then_release[50000.0]
-PASSED hardware/pcb/board/tests/button_bounce_test.py::test_bounce_then_held_press_then_release[100000.0]
-PASSED hardware/pcb/board/tests/button_chord_test.py::test_three_buttons_then_release_only_one[pressed0]
-PASSED hardware/pcb/board/tests/button_chord_test.py::test_three_buttons_then_release_only_one[pressed1]
-PASSED hardware/pcb/board/tests/button_chord_test.py::test_all_buttons_can_be_pressed_without_a_shared_input
-PASSED hardware/pcb/board/tests/button_press_test.py::test_press_changes_only_the_assigned_input[UP]
-PASSED hardware/pcb/board/tests/button_press_test.py::test_press_changes_only_the_assigned_input[DOWN]
-PASSED hardware/pcb/board/tests/button_press_test.py::test_press_changes_only_the_assigned_input[LEFT]
-PASSED hardware/pcb/board/tests/button_press_test.py::test_press_changes_only_the_assigned_input[RIGHT]
-PASSED hardware/pcb/board/tests/button_press_test.py::test_press_changes_only_the_assigned_input[OK]
-PASSED hardware/pcb/board/tests/button_press_test.py::test_press_changes_only_the_assigned_input[RESET]
-PASSED hardware/pcb/board/tests/button_press_test.py::test_press_changes_only_the_assigned_input[PASS]
-PASSED hardware/pcb/board/tests/button_press_test.py::test_press_changes_only_the_assigned_input[F1]
-PASSED hardware/pcb/board/tests/button_press_test.py::test_press_changes_only_the_assigned_input[F2]
-PASSED hardware/pcb/board/tests/button_press_test.py::test_press_changes_only_the_assigned_input[F3]
-PASSED hardware/pcb/board/tests/button_press_test.py::test_press_changes_only_the_assigned_input[F4]
-PASSED hardware/pcb/board/tests/button_press_test.py::test_press_changes_only_the_assigned_input[F5]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[J1]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[J5]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[J6]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[J7]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[J8]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[D1]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[U74]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[C141]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[C153]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R20]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R21]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R3]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[C142]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[C143]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[C144]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R4]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R5]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R6]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R7]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[C154]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R24]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[C2]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[C147]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[C148]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[C1]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R19]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R8]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[U76]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[C149]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[C150]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R22]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R13]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R14]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R23]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[C140]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[U5]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[C7]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R29]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R28]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R17]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R18]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R9]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R25]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R26]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R27]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[C151]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[C152]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R30]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R31]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R32]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[U77]
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_every_value_is_the_one_that_the_electrical_tests_use
+PASSED hardware/pcb/board/tests/approved_parts_test.py::test_a_resistor_of_another_value_is_noticed
+PASSED hardware/pcb/board/tests/assembly_test.py::PcbSnapshotTest::test_a_solid_beside_the_middle_is_mirrored_underneath
+PASSED hardware/pcb/board/tests/assembly_test.py::PcbSnapshotTest::test_every_part_of_the_model_is_listed
+PASSED hardware/pcb/board/tests/assembly_test.py::PcbSnapshotTest::test_group_with_an_unknown_part_is_rejected
+PASSED hardware/pcb/board/tests/assembly_test.py::PcbSnapshotTest::test_module_parses_in_blenders_python
+PASSED hardware/pcb/board/tests/assembly_test.py::PcbSnapshotTest::test_parts_that_cad_looks_up_are_named
+PASSED hardware/pcb/board/tests/assembly_test.py::PcbSnapshotTest::test_placements_are_given_from_the_middle_of_the_playing_area
+PASSED hardware/pcb/board/tests/assembly_test.py::PcbSnapshotTest::test_snapshot_survives_the_file_unchanged
+PASSED hardware/pcb/board/tests/assembly_test.py::PcbSnapshotTest::test_the_drawn_space_follows_the_side_and_the_rotation
+PASSED hardware/pcb/board/tests/clock_edges_test.py::test_every_edge_is_seen_once_in_every_corner[screen]
+PASSED hardware/pcb/board/tests/clock_edges_test.py::test_every_edge_is_seen_once_in_every_corner[LED buffer]
+PASSED hardware/pcb/board/tests/clock_edges_test.py::test_every_edge_is_seen_once_in_every_corner[first LED]
+PASSED hardware/pcb/board/tests/clock_edges_test.py::test_an_edge_that_rings_back_is_noticed
+PASSED hardware/pcb/board/tests/clock_edges_test.py::test_a_clock_that_is_too_fast_is_noticed
+PASSED hardware/pcb/board/tests/clock_edges_test.py::test_every_line_stays_within_the_rating_of_its_input[screen]
+PASSED hardware/pcb/board/tests/clock_edges_test.py::test_every_line_stays_within_the_rating_of_its_input[LED buffer]
+PASSED hardware/pcb/board/tests/clock_edges_test.py::test_every_line_stays_within_the_rating_of_its_input[first LED]
+PASSED hardware/pcb/board/tests/clock_edges_test.py::test_the_screen_and_the_first_led_need_the_larger_resistor[screen]
+PASSED hardware/pcb/board/tests/clock_edges_test.py::test_the_screen_and_the_first_led_need_the_larger_resistor[first LED]
+PASSED hardware/pcb/board/tests/clock_edges_test.py::test_display_data_arrives_before_its_clock
+PASSED hardware/pcb/board/tests/clock_edges_test.py::test_led_data_arrives_before_its_clock
+PASSED hardware/pcb/board/tests/clock_edges_test.py::test_the_track_impedance_is_that_of_the_usual_estimate
+PASSED hardware/pcb/board/tests/copper_checks_test.py::test_the_routed_board_holds_every_limit
+PASSED hardware/pcb/board/tests/copper_checks_test.py::test_every_supply_beyond_its_limit_is_reported
+PASSED hardware/pcb/board/tests/copper_checks_test.py::test_five_volts_needs_its_pour
+PASSED hardware/pcb/board/tests/copper_checks_test.py::test_the_assumed_plane_keeps_the_limit_of_the_data_sheet
+PASSED hardware/pcb/board/tests/copper_checks_test.py::test_a_weak_pull_up_makes_the_sensor_bus_too_slow
+PASSED hardware/pcb/board/tests/copper_checks_test.py::test_every_link_of_the_led_clock_is_checked
+PASSED hardware/pcb/board/tests/copper_checks_test.py::test_every_ground_via_of_a_clock_is_needed
+PASSED hardware/pcb/board/tests/copper_checks_test.py::test_a_cut_ground_plane_is_found
+PASSED hardware/pcb/board/tests/copper_checks_test.py::test_a_slot_under_slow_signals_is_found
+PASSED hardware/pcb/board/tests/copper_checks_test.py::test_every_net_is_a_supply_a_clock_or_another_signal
+PASSED hardware/pcb/board/tests/copper_checks_test.py::test_planes_that_leave_out_the_webs_of_the_header_are_found
+PASSED hardware/pcb/board/tests/design_rules_test.py::test_the_strip_has_the_rules_of_the_data_sheet
+PASSED hardware/pcb/board/tests/design_rules_test.py::test_all_planned_copper_of_the_strip_lies_in_its_area
+PASSED hardware/pcb/board/tests/design_rules_test.py::test_no_square_has_the_rules_of_the_strip
+PASSED hardware/pcb/board/tests/design_rules_test.py::test_every_expander_stands_in_an_area_of_its_own[H1-G4]
+PASSED hardware/pcb/board/tests/design_rules_test.py::test_every_expander_stands_in_an_area_of_its_own[H5-G8]
+PASSED hardware/pcb/board/tests/design_rules_test.py::test_every_expander_stands_in_an_area_of_its_own[F1-E4]
+PASSED hardware/pcb/board/tests/design_rules_test.py::test_every_expander_stands_in_an_area_of_its_own[F5-E8]
+PASSED hardware/pcb/board/tests/design_rules_test.py::test_every_expander_stands_in_an_area_of_its_own[D1-C4]
+PASSED hardware/pcb/board/tests/design_rules_test.py::test_every_expander_stands_in_an_area_of_its_own[D5-C8]
+PASSED hardware/pcb/board/tests/design_rules_test.py::test_every_expander_stands_in_an_area_of_its_own[B1-A4]
+PASSED hardware/pcb/board/tests/design_rules_test.py::test_every_expander_stands_in_an_area_of_its_own[B5-A8]
+PASSED hardware/pcb/board/tests/design_rules_test.py::test_the_area_of_an_expander_follows_its_place
+PASSED hardware/pcb/board/tests/design_rules_test.py::test_the_finest_area_comes_last_so_that_it_holds
+PASSED hardware/pcb/board/tests/design_rules_test.py::test_an_area_cannot_ask_for_more_than_the_factory_can_make
+PASSED hardware/pcb/board/tests/design_rules_test.py::test_no_part_of_the_strip_stands_outside_its_rules
+PASSED hardware/pcb/board/tests/display_test.py::test_every_cable_contact_has_its_net
+PASSED hardware/pcb/board/tests/display_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LCD_SCLK]
+PASSED hardware/pcb/board/tests/display_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LCD_SCLK_R]
+PASSED hardware/pcb/board/tests/display_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LCD_MOSI]
+PASSED hardware/pcb/board/tests/display_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LCD_MOSI_R]
+PASSED hardware/pcb/board/tests/display_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LCD_MISO]
+PASSED hardware/pcb/board/tests/display_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LCD_DC]
+PASSED hardware/pcb/board/tests/display_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LCD_CS_N]
+PASSED hardware/pcb/board/tests/display_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LCD_RST_N]
+PASSED hardware/pcb/board/tests/display_test.py::test_each_node_joins_exactly_these_pins[BoardNet.TOUCH_RST_N]
+PASSED hardware/pcb/board/tests/display_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LCD_BL_PWM]
+PASSED hardware/pcb/board/tests/display_test.py::test_each_node_joins_exactly_these_pins[BoardNet.TOUCH_SDA]
+PASSED hardware/pcb/board/tests/display_test.py::test_each_node_joins_exactly_these_pins[BoardNet.TOUCH_SCL]
+PASSED hardware/pcb/board/tests/display_test.py::test_each_node_joins_exactly_these_pins[BoardNet.TOUCH_INT_N]
+PASSED hardware/pcb/board/tests/display_test.py::test_supply_capacitors_and_pull_resistors[C151-nets0]
+PASSED hardware/pcb/board/tests/display_test.py::test_supply_capacitors_and_pull_resistors[C152-nets1]
+PASSED hardware/pcb/board/tests/display_test.py::test_supply_capacitors_and_pull_resistors[R30-nets2]
+PASSED hardware/pcb/board/tests/display_test.py::test_supply_capacitors_and_pull_resistors[R31-nets3]
+PASSED hardware/pcb/board/tests/display_test.py::test_supply_capacitors_and_pull_resistors[R32-nets4]
+PASSED hardware/pcb/board/tests/display_test.py::test_the_touch_lines_are_clamped_between_ground_and_their_supply
+PASSED hardware/pcb/board/tests/efuse_window_test.py::test_the_overvoltage_window_is_that_of_the_data_sheet
+PASSED hardware/pcb/board/tests/efuse_window_test.py::test_a_supply_at_its_upper_limit_passes
+PASSED hardware/pcb/board/tests/efuse_window_test.py::test_a_supply_with_its_line_tolerance_on_top_may_trip
+PASSED hardware/pcb/board/tests/efuse_window_test.py::test_the_window_does_not_protect_the_leds_from_a_high_supply
+PASSED hardware/pcb/board/tests/efuse_window_test.py::test_a_tripped_board_may_stay_off_until_the_supply_is_unplugged
+PASSED hardware/pcb/board/tests/efuse_window_test.py::test_the_current_limit_is_that_of_the_data_sheet
+PASSED hardware/pcb/board/tests/efuse_window_test.py::test_the_makers_equation_gives_nearly_the_same_typical_limit
+PASSED hardware/pcb/board/tests/efuse_window_test.py::test_a_larger_resistor_lowers_the_current_limit
+PASSED hardware/pcb/board/tests/efuse_window_test.py::test_the_startup_current_is_that_of_the_data_sheet
+PASSED hardware/pcb/board/tests/electrical_rules_test.py::test_the_board_has_no_unexplained_finding
+PASSED hardware/pcb/board/tests/electrical_rules_test.py::test_no_finding_about_a_pin_is_allowed
+PASSED hardware/pcb/board/tests/electrical_rules_test.py::test_a_supply_without_a_source_is_found
+PASSED hardware/pcb/board/tests/electrical_rules_test.py::test_only_the_rails_that_come_from_outside_have_a_flag
+PASSED hardware/pcb/board/tests/electrical_rules_test.py::test_an_efuse_without_an_output_is_found
+PASSED hardware/pcb/board/tests/electrical_rules_test.py::test_two_sensors_on_one_line_are_found
+PASSED hardware/pcb/board/tests/floating_inputs_test.py::test_no_input_of_the_board_floats
+PASSED hardware/pcb/board/tests/floating_inputs_test.py::test_an_open_input_is_found
+PASSED hardware/pcb/board/tests/floating_inputs_test.py::test_an_input_without_its_pull_down_is_found
+PASSED hardware/pcb/board/tests/floating_inputs_test.py::test_a_capacitor_does_not_hold_an_input
+PASSED hardware/pcb/board/tests/golden_test.py::test_the_board_is_the_recorded_one[netlist.txt]
+PASSED hardware/pcb/board/tests/golden_test.py::test_the_board_is_the_recorded_one[parts.txt]
+PASSED hardware/pcb/board/tests/golden_test.py::test_the_board_is_the_recorded_one[placement.txt]
+PASSED hardware/pcb/board/tests/golden_test.py::test_recording_writes_what_the_comparison_reads
+PASSED hardware/pcb/board/tests/golden_test.py::test_the_routed_board_has_the_recorded_holes
+PASSED hardware/pcb/board/tests/golden_test.py::test_another_hole_shows_in_the_drill_record
+PASSED hardware/pcb/board/tests/golden_test.py::test_every_kind_of_change_shows_in_its_file[connection]
+PASSED hardware/pcb/board/tests/golden_test.py::test_every_kind_of_change_shows_in_its_file[value]
+PASSED hardware/pcb/board/tests/golden_test.py::test_every_kind_of_change_shows_in_its_file[place]
+PASSED hardware/pcb/board/tests/golden_test.py::test_every_kind_of_change_shows_in_its_file[rotation]
+PASSED hardware/pcb/board/tests/golden_test.py::test_every_kind_of_change_shows_in_its_file[side]
+PASSED hardware/pcb/board/tests/golden_test.py::test_every_kind_of_change_shows_in_its_file[reference]
+PASSED hardware/pcb/board/tests/golden_test.py::test_a_place_does_not_change_below_the_resolution_of_an_assembly_machine
+PASSED hardware/pcb/board/tests/golden_test.py::test_boards_do_not_share_parts
+PASSED hardware/pcb/board/tests/golden_test.py::test_declaring_a_board_needs_no_kicad_and_writes_no_file
+PASSED hardware/pcb/board/tests/host_test.py::test_every_header_pin_has_its_net
+PASSED hardware/pcb/board/tests/host_test.py::test_each_open_pin_says_why[pins0-EEPROM]
+PASSED hardware/pcb/board/tests/host_test.py::test_each_open_pin_says_why[pins1-SPI1]
+PASSED hardware/pcb/board/tests/host_test.py::test_each_open_pin_says_why[pins2-Spare]
+PASSED hardware/pcb/board/tests/host_test.py::test_no_open_pin_is_left_without_a_kind
+PASSED hardware/pcb/board/tests/host_test.py::test_the_console_pads_are_ground_transmit_and_receive
+PASSED hardware/pcb/board/tests/host_test.py::test_the_sensor_bus_has_no_resistor_of_its_own
+PASSED hardware/pcb/board/tests/layout_test.py::test_size_of_the_board
+PASSED hardware/pcb/board/tests/layout_test.py::test_openings_for_the_screen_and_the_sockets_of_the_pi
+PASSED hardware/pcb/board/tests/layout_test.py::test_screws_stand_on_the_grid_and_in_the_strip
+PASSED hardware/pcb/board/tests/layout_test.py::test_no_copper_under_a_washer
+PASSED hardware/pcb/board/tests/layout_test.py::test_no_copper_at_a_metal_spacer_of_the_pi
+PASSED hardware/pcb/board/tests/layout_test.py::test_no_copper_on_any_layer_beside_an_antenna
+PASSED hardware/pcb/board/tests/layout_test.py::test_both_sides_have_the_same_alignment_marks
+PASSED hardware/pcb/board/tests/led_chain_test.py::test_the_chain_passes_all_squares_in_order[data]
+PASSED hardware/pcb/board/tests/led_chain_test.py::test_the_chain_passes_all_squares_in_order[clock]
+PASSED hardware/pcb/board/tests/led_chain_test.py::test_a_chain_without_an_end_is_found
+PASSED hardware/pcb/board/tests/led_chain_test.py::test_references_count_along_the_chain
+PASSED hardware/pcb/board/tests/led_chain_test.py::test_every_led_is_turned_by_its_row_and_not_by_its_rank
+PASSED hardware/pcb/board/tests/led_chain_test.py::test_outputs_face_the_next_led_in_the_row
+PASSED hardware/pcb/board/tests/led_chain_test.py::test_only_the_turns_at_the_left_edge_have_a_resistor
+PASSED hardware/pcb/board/tests/led_chain_test.py::test_turn_resistors_sit_outside_the_leds_that_they_serve
+PASSED hardware/pcb/board/tests/led_chain_test.py::test_every_led_has_its_capacitor_beside_its_supply_pin
+PASSED hardware/pcb/board/tests/led_rail_test.py::test_the_frame_currents_are_those_of_the_data_sheet[0-0.064-3]
+PASSED hardware/pcb/board/tests/led_rail_test.py::test_the_frame_currents_are_those_of_the_data_sheet[1-0.175-3]
+PASSED hardware/pcb/board/tests/led_rail_test.py::test_the_frame_currents_are_those_of_the_data_sheet[2-0.287-3]
+PASSED hardware/pcb/board/tests/led_rail_test.py::test_the_frame_currents_are_those_of_the_data_sheet[3-0.398-3]
+PASSED hardware/pcb/board/tests/led_rail_test.py::test_the_frame_currents_are_those_of_the_data_sheet[31-3.52-2]
+PASSED hardware/pcb/board/tests/led_rail_test.py::test_a_brightness_that_the_leds_do_not_have_is_rejected[-1]
+PASSED hardware/pcb/board/tests/led_rail_test.py::test_a_brightness_that_the_leds_do_not_have_is_rejected[32]
+PASSED hardware/pcb/board/tests/led_rail_test.py::test_the_switch_limit_is_that_of_the_data_sheet
+PASSED hardware/pcb/board/tests/led_rail_test.py::test_a_resistor_outside_the_equations_is_rejected[14000.0]
+PASSED hardware/pcb/board/tests/led_rail_test.py::test_a_resistor_outside_the_equations_is_rejected[240000.0]
+PASSED hardware/pcb/board/tests/led_rail_test.py::test_the_brightest_allowed_frame_stays_below_the_limit
+PASSED hardware/pcb/board/tests/led_rail_test.py::test_shorted_leds_leave_the_pi_running
+PASSED hardware/pcb/board/tests/led_rail_test.py::test_the_pi_switches_the_leds_on[3B]
+PASSED hardware/pcb/board/tests/led_rail_test.py::test_the_pi_switches_the_leds_on[4B]
+PASSED hardware/pcb/board/tests/led_rail_test.py::test_the_leds_stay_off_until_the_pi_drives_the_line[3B]
+PASSED hardware/pcb/board/tests/led_rail_test.py::test_the_leds_stay_off_until_the_pi_drives_the_line[4B]
+PASSED hardware/pcb/board/tests/led_rail_test.py::test_a_hot_4b_needs_the_smaller_pull_down
+PASSED hardware/pcb/board/tests/led_startup_test.py::test_the_leds_have_their_supply_before_the_first_real_frame[case0]
+PASSED hardware/pcb/board/tests/led_startup_test.py::test_the_leds_have_their_supply_before_the_first_real_frame[case1]
+PASSED hardware/pcb/board/tests/led_startup_test.py::test_the_charging_time_follows_from_charge_and_current
+PASSED hardware/pcb/board/tests/led_startup_test.py::test_a_slower_supply_is_noticed[larger capacitor]
+PASSED hardware/pcb/board/tests/led_startup_test.py::test_a_slower_supply_is_noticed[lower limit]
+PASSED hardware/pcb/board/tests/led_startup_test.py::test_switching_the_leds_on_does_not_look_like_a_weak_supply[case0]
+PASSED hardware/pcb/board/tests/led_startup_test.py::test_switching_the_leds_on_does_not_look_like_a_weak_supply[case1]
+PASSED hardware/pcb/board/tests/led_startup_test.py::test_an_unlimited_switch_would_look_like_a_weak_supply
+PASSED hardware/pcb/board/tests/led_supply_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LED_EN]
+PASSED hardware/pcb/board/tests/led_supply_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LED_SWITCH_EN]
+PASSED hardware/pcb/board/tests/led_supply_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LED_FAULT_N]
+PASSED hardware/pcb/board/tests/led_supply_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LED_SWITCH_ILIM]
+PASSED hardware/pcb/board/tests/led_supply_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LED_DATA]
+PASSED hardware/pcb/board/tests/led_supply_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LED_DATA_R]
+PASSED hardware/pcb/board/tests/led_supply_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LED_DATA_BUF]
+PASSED hardware/pcb/board/tests/led_supply_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LED_DATA_5V]
+PASSED hardware/pcb/board/tests/led_supply_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LED_CLK]
+PASSED hardware/pcb/board/tests/led_supply_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LED_CLK_R]
+PASSED hardware/pcb/board/tests/led_supply_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LED_CLK_BUF]
+PASSED hardware/pcb/board/tests/led_supply_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LED_CLK_5V]
+PASSED hardware/pcb/board/tests/led_supply_test.py::test_the_switched_rail_feeds_the_leds_the_buffer_and_their_capacitors
+PASSED hardware/pcb/board/tests/led_supply_test.py::test_the_buffer_enables_only_its_two_used_channels
+PASSED hardware/pcb/board/tests/led_supply_test.py::test_every_other_end_goes_to_ground
+PASSED hardware/pcb/board/tests/led_supply_test.py::test_the_fault_line_is_pulled_up_to_the_supply_of_the_pi
+PASSED hardware/pcb/board/tests/markings_test.py::test_no_text_is_covered_or_cut
+PASSED hardware/pcb/board/tests/markings_test.py::test_a_text_in_a_bad_place_is_found[place0-H20]
+PASSED hardware/pcb/board/tests/markings_test.py::test_a_text_in_a_bad_place_is_found[place1-opening]
+PASSED hardware/pcb/board/tests/markings_test.py::test_a_text_in_a_bad_place_is_found[place2-edge]
+PASSED hardware/pcb/board/tests/markings_test.py::test_a_text_in_a_bad_place_is_found[place3-U76]
+PASSED hardware/pcb/board/tests/markings_test.py::test_a_text_in_a_bad_place_is_found[place4-C1]
+PASSED hardware/pcb/board/tests/markings_test.py::test_no_text_or_name_is_printed_over_a_hole
+PASSED hardware/pcb/board/tests/markings_test.py::test_a_name_over_a_via_is_found
+PASSED hardware/pcb/board/tests/markings_test.py::test_every_text_and_name_is_the_right_way_round
+PASSED hardware/pcb/board/tests/markings_test.py::test_a_turned_or_mirrored_text_is_found
+PASSED hardware/pcb/board/tests/markings_test.py::test_no_two_texts_overlap
+PASSED hardware/pcb/board/tests/markings_test.py::test_every_text_is_large_enough_to_print_and_read
+PASSED hardware/pcb/board/tests/markings_test.py::test_the_board_names_itself_and_every_square_once
+PASSED hardware/pcb/board/tests/markings_test.py::test_a_legend_stands_beside_its_part[USB-C 5 V-bottom-J6]
+PASSED hardware/pcb/board/tests/markings_test.py::test_a_legend_stands_beside_its_part[ROCKER SWITCH-bottom-J7]
+PASSED hardware/pcb/board/tests/markings_test.py::test_a_legend_stands_beside_its_part[SCREEN-bottom-J5]
+PASSED hardware/pcb/board/tests/markings_test.py::test_a_legend_stands_beside_its_part[VCC-bottom-J5]
+PASSED hardware/pcb/board/tests/markings_test.py::test_a_legend_stands_beside_its_part[PIN 1-bottom-J1]
+PASSED hardware/pcb/board/tests/markings_test.py::test_a_legend_stands_beside_its_part[PI CONSOLE 3.3 V-top-J8]
+PASSED hardware/pcb/board/tests/markings_test.py::test_a_legend_stands_beside_its_part[FAULT-top-TP17]
+PASSED hardware/pcb/board/tests/markings_test.py::test_a_legend_stands_beside_its_part[LED_5V-top-TP14]
+PASSED hardware/pcb/board/tests/markings_test.py::test_a_legend_stands_beside_its_part[VBUS-top-TP13]
+PASSED hardware/pcb/board/tests/markings_test.py::test_a_pin_is_named_at_its_own_end[VCC-1]
+PASSED hardware/pcb/board/tests/markings_test.py::test_a_pin_is_named_at_its_own_end[PIN 1-1]
+PASSED hardware/pcb/board/tests/mask_and_print_test.py::test_the_mask_is_ordered_in_the_colour_of_that_limit
+PASSED hardware/pcb/board/tests/mask_and_print_test.py::test_solder_mask_and_print_can_be_made
+PASSED hardware/pcb/board/tests/mask_and_print_test.py::test_a_thin_web_is_found
+PASSED hardware/pcb/board/tests/mask_and_print_test.py::test_print_beside_a_pad_is_found
+PASSED hardware/pcb/board/tests/nets_test.py::test_every_square_has_its_own_sense_net
+PASSED hardware/pcb/board/tests/nets_test.py::test_every_chain_neighbour_has_its_own_data_and_clock
+PASSED hardware/pcb/board/tests/nets_test.py::test_squares_that_are_not_chained_have_no_link[source0-receiver0]
+PASSED hardware/pcb/board/tests/nets_test.py::test_squares_that_are_not_chained_have_no_link[source1-receiver1]
+PASSED hardware/pcb/board/tests/nets_test.py::test_squares_that_are_not_chained_have_no_link[source2-receiver2]
+PASSED hardware/pcb/board/tests/nets_test.py::test_only_the_left_turns_have_a_net_before_their_resistor
+PASSED hardware/pcb/board/tests/nets_test.py::test_every_host_signal_has_a_net_of_its_own_name[I2C_SDA]
+PASSED hardware/pcb/board/tests/nets_test.py::test_every_host_signal_has_a_net_of_its_own_name[I2C_SCL]
+PASSED hardware/pcb/board/tests/nets_test.py::test_every_host_signal_has_a_net_of_its_own_name[TOUCH_SDA]
+PASSED hardware/pcb/board/tests/nets_test.py::test_every_host_signal_has_a_net_of_its_own_name[TOUCH_SCL]
+PASSED hardware/pcb/board/tests/nets_test.py::test_every_host_signal_has_a_net_of_its_own_name[TOUCH_INT_N]
+PASSED hardware/pcb/board/tests/nets_test.py::test_every_host_signal_has_a_net_of_its_own_name[TOUCH_RST_N]
+PASSED hardware/pcb/board/tests/nets_test.py::test_every_host_signal_has_a_net_of_its_own_name[LCD_MOSI]
+PASSED hardware/pcb/board/tests/nets_test.py::test_every_host_signal_has_a_net_of_its_own_name[LCD_MISO]
+PASSED hardware/pcb/board/tests/nets_test.py::test_every_host_signal_has_a_net_of_its_own_name[LCD_SCLK]
+PASSED hardware/pcb/board/tests/nets_test.py::test_every_host_signal_has_a_net_of_its_own_name[LCD_CS_N]
+PASSED hardware/pcb/board/tests/nets_test.py::test_every_host_signal_has_a_net_of_its_own_name[LCD_DC]
+PASSED hardware/pcb/board/tests/nets_test.py::test_every_host_signal_has_a_net_of_its_own_name[LCD_RST_N]
+PASSED hardware/pcb/board/tests/nets_test.py::test_every_host_signal_has_a_net_of_its_own_name[LCD_BL_PWM]
+PASSED hardware/pcb/board/tests/nets_test.py::test_every_host_signal_has_a_net_of_its_own_name[LED_DATA]
+PASSED hardware/pcb/board/tests/nets_test.py::test_every_host_signal_has_a_net_of_its_own_name[LED_CLK]
+PASSED hardware/pcb/board/tests/nets_test.py::test_every_host_signal_has_a_net_of_its_own_name[LED_EN]
+PASSED hardware/pcb/board/tests/nets_test.py::test_every_host_signal_has_a_net_of_its_own_name[LED_FAULT_N]
+PASSED hardware/pcb/board/tests/nets_test.py::test_every_host_signal_has_a_net_of_its_own_name[UART_TX]
+PASSED hardware/pcb/board/tests/nets_test.py::test_every_host_signal_has_a_net_of_its_own_name[UART_RX]
+PASSED hardware/pcb/board/tests/nets_test.py::test_a_terminated_signal_continues_behind_its_resistor[LCD_SCLK]
+PASSED hardware/pcb/board/tests/nets_test.py::test_a_terminated_signal_continues_behind_its_resistor[LCD_MOSI]
+PASSED hardware/pcb/board/tests/nets_test.py::test_a_terminated_signal_continues_behind_its_resistor[LED_CLK]
+PASSED hardware/pcb/board/tests/nets_test.py::test_a_terminated_signal_continues_behind_its_resistor[LED_DATA]
+PASSED hardware/pcb/board/tests/nets_test.py::test_every_net_of_the_pi_header_exists
+PASSED hardware/pcb/board/tests/nets_test.py::test_the_board_adds_only_the_nodes_that_no_other_domain_names
+PASSED hardware/pcb/board/tests/nets_test.py::test_no_two_names_mean_the_same_net
+PASSED hardware/pcb/board/tests/nets_test.py::test_every_declared_net_reaches_a_pin
+PASSED hardware/pcb/board/tests/part_counts_test.py::test_the_board_takes_these_quantities
 PASSED hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low
 PASSED hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_local_bypasses_charge_when_the_logic_supply_rises
 PASSED hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_moving_a_piece_between_banks_releases_the_old_square
 PASSED hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_placing_then_lifting_a_piece_changes_only_that_square
 PASSED hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_swapped_bank_inputs_are_caught_by_the_simulation
-23 passed in 23.93s
+PASSED hardware/pcb/board/tests/planes_test.py::test_the_inner_layers_carry_the_nets_of_the_data_sheet
+PASSED hardware/pcb/board/tests/planes_test.py::test_the_supply_layer_is_split_in_front_of_the_squares
+PASSED hardware/pcb/board/tests/planes_test.py::test_every_led_stands_over_the_plane_that_feeds_it
+PASSED hardware/pcb/board/tests/playing_area_copper_test.py::test_every_sensor_reaches_its_expander
+PASSED hardware/pcb/board/tests/playing_area_copper_test.py::test_the_bus_of_the_strip_reaches_every_expander
+PASSED hardware/pcb/board/tests/playing_area_copper_test.py::test_the_led_chain_is_joined_from_the_first_to_the_last
+PASSED hardware/pcb/board/tests/playing_area_copper_test.py::test_the_led_chain_needs_no_layer_change
+PASSED hardware/pcb/board/tests/playing_area_copper_test.py::test_no_two_nets_of_the_squares_touch
+PASSED hardware/pcb/board/tests/playing_area_copper_test.py::test_copper_that_touches_is_found[_on_one_side]
+PASSED hardware/pcb/board/tests/playing_area_copper_test.py::test_copper_that_touches_is_found[_on_one_net]
+PASSED hardware/pcb/board/tests/playing_area_copper_test.py::test_the_led_links_bend_round_the_screws
+PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case0-0.75-expected0]
+PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case1-0.4-expected1]
+PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case2-1.34-expected2]
+PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case3-1.25-expected3]
+PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case4-0.75-expected4]
+PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case5-0.4-expected5]
+PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case6-1.34-expected6]
+PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case7-1.25-expected7]
+PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case8-0.75-expected8]
+PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case9-0.4-expected9]
+PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case10-1.34-expected10]
+PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case11-1.25-expected11]
+PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case12-0.75-expected12]
+PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case13-0.4-expected13]
+PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case14-1.34-expected14]
+PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case15-1.25-expected15]
+PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case16-0.75-expected16]
+PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case17-0.4-expected17]
+PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case18-1.34-expected18]
+PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case19-1.25-expected19]
+PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_limited_pi_and_the_leds_work_at_the_lowest_supply
+PASSED hardware/pcb/board/tests/power_corners_test.py::test_an_unlimited_pi_takes_the_leds_below_their_minimum
+PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[0.75-case0]
+PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[0.75-case1]
+PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[0.75-case2]
+PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[0.75-case3]
+PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[0.75-case4]
+PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[0.4-case0]
+PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[0.4-case1]
+PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[0.4-case2]
+PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[0.4-case3]
+PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[0.4-case4]
+PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[1.34-case0]
+PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[1.34-case1]
+PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[1.34-case2]
+PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[1.34-case3]
+PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[1.34-case4]
+PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[1.25-case0]
+PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[1.25-case1]
+PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[1.25-case2]
+PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[1.25-case3]
+PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[1.25-case4]
+PASSED hardware/pcb/board/tests/power_corners_test.py::test_a_detector_at_its_lower_limit_warns_too_late
+PASSED hardware/pcb/board/tests/power_entry_test.py::test_each_node_joins_exactly_these_pins[BoardNet.VBUS]
+PASSED hardware/pcb/board/tests/power_entry_test.py::test_each_node_joins_exactly_these_pins[BoardNet.FIVE_VOLTS]
+PASSED hardware/pcb/board/tests/power_entry_test.py::test_each_node_joins_exactly_these_pins[BoardNet.USB_CC1]
+PASSED hardware/pcb/board/tests/power_entry_test.py::test_each_node_joins_exactly_these_pins[BoardNet.USB_CC2]
+PASSED hardware/pcb/board/tests/power_entry_test.py::test_each_node_joins_exactly_these_pins[BoardNet.ROCKER_SUPPLY]
+PASSED hardware/pcb/board/tests/power_entry_test.py::test_each_node_joins_exactly_these_pins[BoardNet.ROCKER_ON]
+PASSED hardware/pcb/board/tests/power_entry_test.py::test_each_node_joins_exactly_these_pins[BoardNet.EFUSE_EN]
+PASSED hardware/pcb/board/tests/power_entry_test.py::test_each_node_joins_exactly_these_pins[BoardNet.EFUSE_OVLO]
+PASSED hardware/pcb/board/tests/power_entry_test.py::test_each_node_joins_exactly_these_pins[BoardNet.EFUSE_FAULT_N]
+PASSED hardware/pcb/board/tests/power_entry_test.py::test_each_node_joins_exactly_these_pins[BoardNet.EFUSE_DVDT]
+PASSED hardware/pcb/board/tests/power_entry_test.py::test_each_node_joins_exactly_these_pins[BoardNet.EFUSE_ILM]
+PASSED hardware/pcb/board/tests/power_entry_test.py::test_each_node_joins_exactly_these_pins[BoardNet.EFUSE_ITIMER]
+PASSED hardware/pcb/board/tests/power_entry_test.py::test_every_other_end_goes_to_ground
+PASSED hardware/pcb/board/tests/power_entry_test.py::test_the_fault_pin_is_pulled_up_to_the_supply_of_the_pi
+PASSED hardware/pcb/board/tests/power_entry_test.py::test_only_the_auxiliary_pin_of_the_efuse_stays_open
+PASSED hardware/pcb/board/tests/power_spread_test.py::test_a_tolerance_spreads_to_both_sides
+PASSED hardware/pcb/board/tests/power_spread_test.py::test_limits_out_of_order_are_rejected[limits0]
+PASSED hardware/pcb/board/tests/power_spread_test.py::test_limits_out_of_order_are_rejected[limits1]
+PASSED hardware/pcb/board/tests/power_spread_test.py::test_limits_out_of_order_are_rejected[limits2]
+PASSED hardware/pcb/board/tests/power_spread_test.py::test_limits_out_of_order_are_rejected[limits3]
+PASSED hardware/pcb/board/tests/power_spread_test.py::test_an_impossible_tolerance_is_rejected[-0.01]
+PASSED hardware/pcb/board/tests/power_spread_test.py::test_an_impossible_tolerance_is_rejected[1]
+PASSED hardware/pcb/board/tests/power_spread_test.py::test_the_worst_case_takes_the_opposite_ends_of_a_ratio
+PASSED hardware/pcb/board/tests/power_spread_test.py::test_the_limits_of_a_sum_add_up
+PASSED hardware/pcb/board/tests/power_spread_test.py::test_resistors_follow_the_contract[R3-1300-0.01]
+PASSED hardware/pcb/board/tests/power_spread_test.py::test_resistors_follow_the_contract[R4-47000-0.00125]
+PASSED hardware/pcb/board/tests/power_spread_test.py::test_resistors_follow_the_contract[R5-13000-0.00125]
+PASSED hardware/pcb/board/tests/power_spread_test.py::test_resistors_follow_the_contract[R19-220-0.01]
+PASSED hardware/pcb/board/tests/power_spread_test.py::test_resistors_follow_the_contract[R25-56-0.01]
+PASSED hardware/pcb/board/tests/power_spread_test.py::test_capacitors_follow_the_contract[C142-1e-08-0.1]
+PASSED hardware/pcb/board/tests/power_spread_test.py::test_capacitors_follow_the_contract[C141-4.7e-06-0.1]
+PASSED hardware/pcb/board/tests/power_spread_test.py::test_capacitors_follow_the_contract[C140-0.00047-0.2]
+PASSED hardware/pcb/board/tests/power_spread_test.py::test_every_approved_capacitor_has_the_assumed_tolerance_letter
+PASSED hardware/pcb/board/tests/power_spread_test.py::test_a_part_of_another_kind_has_no_such_value
+PASSED hardware/pcb/board/tests/probe_pads_test.py::test_every_pad_lies_where_its_net_is_at_hand
+PASSED hardware/pcb/board/tests/probe_pads_test.py::test_a_slip_of_the_probe_cannot_put_5_volts_on_the_pi
+PASSED hardware/pcb/board/tests/probe_pads_test.py::test_a_harmful_neighbour_is_found
+PASSED hardware/pcb/board/tests/probe_pads_test.py::test_no_part_uses_a_retired_reference
+PASSED hardware/pcb/board/tests/probe_pads_test.py::test_three_alignment_marks_lie_on_each_side
+PASSED hardware/pcb/board/tests/rocker_threshold_test.py::test_the_thresholds_are_those_of_the_data_sheet
+PASSED hardware/pcb/board/tests/rocker_threshold_test.py::test_the_weakest_supply_starts_the_board_and_keeps_it_running
+PASSED hardware/pcb/board/tests/rocker_threshold_test.py::test_twenty_volts_on_the_plug_do_not_destroy_the_enable_pin
+PASSED hardware/pcb/board/tests/rocker_threshold_test.py::test_a_grounded_rocker_lead_does_not_overload_the_series_resistor
+PASSED hardware/pcb/board/tests/rocker_threshold_test.py::test_the_board_starts_once_through_a_chattering_contact
+PASSED hardware/pcb/board/tests/rocker_threshold_test.py::test_a_short_loss_of_contact_does_not_restart_the_board
+PASSED hardware/pcb/board/tests/rocker_threshold_test.py::test_without_the_filter_the_board_starts_more_than_once[moves0]
+PASSED hardware/pcb/board/tests/rocker_threshold_test.py::test_without_the_filter_the_board_starts_more_than_once[moves1]
+PASSED hardware/pcb/board/tests/rocker_threshold_test.py::test_opening_the_rocker_turns_the_board_off_for_good
+PASSED hardware/pcb/board/tests/routing_rules_test.py::test_the_router_gets_every_limit_of_the_design_rules
+PASSED hardware/pcb/board/tests/schematic_sheets_test.py::test_every_part_is_on_one_page
+PASSED hardware/pcb/board/tests/schematic_sheets_test.py::test_the_parts_of_a_function_share_a_page
+PASSED hardware/pcb/board/tests/schematic_sheets_test.py::test_an_expander_shares_its_page_with_its_sensors
+PASSED hardware/pcb/board/tests/schematic_sheets_test.py::test_a_page_of_leds_is_one_row_of_the_chain
+PASSED hardware/pcb/board/tests/schematic_sheets_test.py::test_every_part_of_a_square_names_it
+PASSED hardware/pcb/board/tests/sensing_test.py::test_every_expander_reads_the_squares_of_its_address
+PASSED hardware/pcb/board/tests/sensing_test.py::test_supply_and_bus_of_every_expander[U1]
+PASSED hardware/pcb/board/tests/sensing_test.py::test_supply_and_bus_of_every_expander[U2]
+PASSED hardware/pcb/board/tests/sensing_test.py::test_supply_and_bus_of_every_expander[U3]
+PASSED hardware/pcb/board/tests/sensing_test.py::test_supply_and_bus_of_every_expander[U4]
+PASSED hardware/pcb/board/tests/sensing_test.py::test_supply_and_bus_of_every_expander[U70]
+PASSED hardware/pcb/board/tests/sensing_test.py::test_supply_and_bus_of_every_expander[U71]
+PASSED hardware/pcb/board/tests/sensing_test.py::test_supply_and_bus_of_every_expander[U72]
+PASSED hardware/pcb/board/tests/sensing_test.py::test_supply_and_bus_of_every_expander[U73]
+PASSED hardware/pcb/board/tests/sensing_test.py::test_every_sensor_stands_on_the_square_that_names_its_net
+PASSED hardware/pcb/board/tests/sensing_test.py::test_nothing_else_touches_a_sense_line
+PASSED hardware/pcb/board/tests/sensing_test.py::test_every_sensor_and_expander_has_its_capacitor
+PASSED hardware/pcb/board/tests/sensing_test.py::test_every_capacitor_is_near_the_supply_pin_that_it_serves
+PASSED hardware/pcb/board/tests/shop_limits_test.py::test_the_rules_are_no_finer_than_the_shop_makes
+PASSED hardware/pcb/board/tests/shop_limits_test.py::test_the_holes_of_all_parts_have_room
+PASSED hardware/pcb/board/tests/shop_limits_test.py::test_a_thin_ring_is_found
+PASSED hardware/pcb/board/tests/shop_limits_test.py::test_crowded_holes_are_found
+PASSED hardware/pcb/board/tests/stackup_test.py::test_six_layers_fit_the_board_thickness
+PASSED hardware/pcb/board/tests/stackup_test.py::test_the_losses_are_calculated_with_the_copper_of_the_stack
+PASSED hardware/pcb/board/tests/stackup_test.py::test_every_net_with_a_plane_is_named
+PASSED hardware/pcb/board/tests/strip_copper_test.py::test_every_signal_of_the_board_is_joined
+PASSED hardware/pcb/board/tests/strip_copper_test.py::test_the_strip_alone_leaves_only_the_squares_open
+PASSED hardware/pcb/board/tests/strip_copper_test.py::test_a_missing_track_leaves_its_net_open[EFUSE_OVLO]
+PASSED hardware/pcb/board/tests/strip_copper_test.py::test_a_missing_track_leaves_its_net_open[LED_FAULT_N]
+PASSED hardware/pcb/board/tests/strip_copper_test.py::test_a_missing_track_leaves_its_net_open[TOUCH_RST_N]
+PASSED hardware/pcb/board/tests/strip_copper_test.py::test_a_missing_track_leaves_its_net_open[UART_RX]
+PASSED hardware/pcb/board/tests/strip_copper_test.py::test_no_two_nets_of_the_strip_touch
+PASSED hardware/pcb/board/tests/strip_copper_test.py::test_lines_that_cross_are_found[_swapped_resistor_nets]
+PASSED hardware/pcb/board/tests/strip_copper_test.py::test_lines_that_cross_are_found[_all_on_top]
+PASSED hardware/pcb/board/tests/strip_copper_test.py::test_the_settings_of_the_efuse_are_short
+PASSED hardware/pcb/board/tests/strip_copper_test.py::test_the_five_volt_clock_never_leaves_the_top
+PASSED hardware/pcb/board/tests/strip_wiring_test.py::test_the_plan_covers_the_whole_strip
+PASSED hardware/pcb/board/tests/strip_wiring_test.py::test_every_planned_track_and_via_is_declared
+PASSED hardware/pcb/board/tests/strip_wiring_test.py::test_every_declared_track_and_via_is_planned
+PASSED hardware/pcb/board/tests/strip_wiring_test.py::test_changed_copper_no_longer_matches_the_plan[_moved_track]
+PASSED hardware/pcb/board/tests/strip_wiring_test.py::test_changed_copper_no_longer_matches_the_plan[_track_on_the_other_side]
+PASSED hardware/pcb/board/tests/strip_wiring_test.py::test_changed_copper_no_longer_matches_the_plan[_wider_track]
+PASSED hardware/pcb/board/tests/strip_wiring_test.py::test_changed_copper_no_longer_matches_the_plan[_via_on_another_net]
+PASSED hardware/pcb/board/tests/strip_wiring_test.py::test_changed_copper_no_longer_matches_the_plan[_missing_via]
+PASSED hardware/pcb/board/tests/strip_wiring_test.py::test_copper_without_a_plan_is_found[_moved_track]
+PASSED hardware/pcb/board/tests/strip_wiring_test.py::test_copper_without_a_plan_is_found[_track_twice]
+PASSED hardware/pcb/board/tests/strip_wiring_test.py::test_copper_without_a_plan_is_found[_via_twice]
+PASSED hardware/pcb/board/tests/strip_wiring_test.py::test_the_fast_lines_are_no_longer_than_simulated
+PASSED hardware/pcb/board/tests/underside_test.py::test_the_first_pin_lies_here[J1]
+PASSED hardware/pcb/board/tests/underside_test.py::test_the_first_pin_lies_here[J5]
+PASSED hardware/pcb/board/tests/underside_test.py::test_the_first_pin_lies_here[J6]
+PASSED hardware/pcb/board/tests/underside_test.py::test_the_first_pin_lies_here[J7]
+PASSED hardware/pcb/board/tests/underside_test.py::test_the_first_pin_lies_here[C1]
+PASSED hardware/pcb/board/tests/underside_test.py::test_the_first_pin_lies_here[C140]
+PASSED hardware/pcb/board/tests/underside_test.py::test_no_other_part_is_on_the_underside
+PASSED hardware/pcb/board/tests/usb_inrush_test.py::test_the_capacitance_on_vbus_is_within_the_usb_limit
+PASSED hardware/pcb/board/tests/usb_inrush_test.py::test_the_ringing_of_a_hot_plug_does_no_harm[nominal]
+PASSED hardware/pcb/board/tests/usb_inrush_test.py::test_the_ringing_of_a_hot_plug_does_no_harm[5 % high]
+PASSED hardware/pcb/board/tests/usb_inrush_test.py::test_without_its_filter_the_overvoltage_pin_would_trip
+PASSED hardware/pcb/board/tests/usb_inrush_test.py::test_the_board_starts_within_the_default_usb_current
+PASSED hardware/pcb/board/tests/usb_inrush_test.py::test_without_its_slew_capacitor_the_start_would_overload_the_supply
+PASSED hardware/pcb/board/tests/usb_inrush_test.py::test_the_restart_after_an_overvoltage_stays_within_the_supply_rating
+======== 450 passed, 1 warning, 70 subtests passed in 116.95s (0:01:56) ========

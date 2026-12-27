@@ -1,328 +1,326 @@
 Reference,Product,Manufacturer,Part number,Package,Datasheet,Purpose
-C1,CAP_560U,Rubycon,10ZLJ560M8X11.5,radial 8 mm,https://www.rubycon.co.jp/wp-content/uploads/catalog-aluminum/ZLJ.pdf,LED rail bulk capacitor
-C10,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C100,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C101,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C102,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C103,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C104,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C105,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C106,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C107,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C108,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C109,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C11,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C110,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C111,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C112,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C113,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C114,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C115,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C116,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C117,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C118,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C119,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C12,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C120,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C121,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C122,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C123,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C124,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C125,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C126,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C127,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C128,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C129,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C13,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C130,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C131,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C132,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C133,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C134,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C135,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C136,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Expander decoupling capacitor
-C137,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Expander decoupling capacitor
-C138,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Expander decoupling capacitor
-C139,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Expander decoupling capacitor
-C14,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C140,CAP_560U,Rubycon,10ZLJ560M8X11.5,radial 8 mm,https://www.rubycon.co.jp/wp-content/uploads/catalog-aluminum/ZLJ.pdf,LED rail bulk capacitor
-C141,CAP_1U,Yageo,CC0603KRX7R8BB105,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R8BB105,eFuse input bypass
-C142,CAP_10N,Yageo,CC0603KRX7R9BB103,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB103,eFuse dVdt
-C143,CAP_1N,Yageo,CC0603KRX7R9BB102,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB102,eFuse ITIMER
-C144,CAP_10N,Yageo,CC0603KRX7R9BB103,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB103,OVLO spike filter
-C145,CAP_10N,Yageo,CC0603KRX7R9BB103,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB103,Q1 gate-to-drain ramp capacitor
-C146,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,U75 decoupling capacitor
-C15,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C16,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C17,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C18,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C19,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C2,CAP_10U,Yageo,CC0805KKX5R6BB106,0805 (2012 metric),https://www.yageogroup.com/download/specsheet/CC0805KKX5R6BB106,Rail decoupling capacitor
-C20,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C21,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C22,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C23,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C24,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C25,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C26,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C27,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C28,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C29,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C3,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Expander decoupling capacitor
-C30,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C31,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C32,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C33,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C34,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C35,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C36,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C37,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C38,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C39,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C4,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Expander decoupling capacitor
-C40,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C41,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C42,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C43,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C44,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C45,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C46,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C47,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C48,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C49,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C5,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Expander decoupling capacitor
-C50,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C51,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C52,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C53,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C54,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C55,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C56,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C57,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C58,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C59,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C6,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Expander decoupling capacitor
-C60,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C61,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C62,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C63,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C64,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C65,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C66,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C67,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C68,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C69,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C7,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Buffer decoupling capacitor
-C70,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C71,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C72,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C73,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C74,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C75,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C76,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C77,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C78,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C79,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C8,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C80,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C81,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C82,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C83,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C84,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C85,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C86,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C87,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C88,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C89,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C9,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local LED decoupling capacitor
-C90,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C91,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C92,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C93,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C94,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C95,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C96,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C97,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C98,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-C99,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://www.yageogroup.com/download/specsheet/CC0603KRX7R9BB104,Local Hall-sensor decoupling capacitor
-D1,TVS_12V0,Littelfuse,SMBJ12CA,SMB (DO-214AA),https://docs.rs-online.com/72ea/0900766b814f6468.pdf,Bidirectional transient suppressor on the eFuse input
-F1,FUSE_2A,Littelfuse,0453002.MR,2410 fuse,https://atta.szlcsc.com/upload/public/pdf/source/20171109/C48467_15102201734031103760.pdf,Input over-current protection on the jack tip
-HS1,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS10,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS11,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS12,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS13,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS14,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS15,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS16,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS17,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS18,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS19,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS2,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS20,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS21,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS22,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS23,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS24,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS25,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS26,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS27,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS28,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS29,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS3,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS30,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS31,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS32,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS33,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS34,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS35,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS36,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS37,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS38,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS39,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS4,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS40,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS41,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS42,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS43,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS44,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS45,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS46,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS47,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS48,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS49,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS5,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS50,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS51,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS52,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS53,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS54,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS55,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS56,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS57,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS58,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS59,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS6,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS60,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS61,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS62,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS63,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS64,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS7,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS8,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-HS9,HALL_SENSOR,Texas Instruments,DRV5032FCDBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,Omnipolar active-low Hall-effect square sensor
-J1,PI_ZERO_HEADER,Sullins Connector Solutions,PPPC202LFBN-RC,2x20 2.54 mm THT,https://www.sullinscorp.com/pdfs/catalog.pdf,Raspberry Pi Zero 2 W GPIO socket
-J2,OLED_HEADER,JST,SM04B-SRSS-TB,SH 4P side entry SMD,https://www.jst-mfg.com/product/pdf/eng/eSH.pdf,OLED harness header (module wired by its pad labels)
-J4,POWER_HEADER,JST,B4PS-VH,VH 4P side entry THT,https://www.jst-mfg.com/product/pdf/eng/eVH.pdf,Power entry: jack and rocker harness
-Q1,LED_SWITCH,Vishay Siliconix,Si4403DDY-T1-GE3,SO-8 1.27 mm,https://www.vishay.com/docs/70094/si4403ddy.pdf,"LED rail switch, +5V to LED_5V"
-Q2,LED_SWITCH_DRIVER,onsemi,BSS138LT1G,SOT-23 (TO-236),https://www.farnell.com/datasheets/1596366.pdf,LED_EN inverter driving the LED switch gate and buffer enables
-R10,RES_56,Yageo,RC0603FR-0756RL,0603 (1608 metric),https://www.yageogroup.com/content/datasheet/asset/file/PYU-RC_GROUP_51_ROHS_L,LED rank-turn data source termination
-R11,RES_56,Yageo,RC0603FR-0756RL,0603 (1608 metric),https://www.yageogroup.com/content/datasheet/asset/file/PYU-RC_GROUP_51_ROHS_L,LED rank-turn data source termination
-R12,RES_56,Yageo,RC0603FR-0756RL,0603 (1608 metric),https://www.yageogroup.com/content/datasheet/asset/file/PYU-RC_GROUP_51_ROHS_L,LED rank-turn data source termination
-R13,RES_1K,Yageo,RC0603FR-071KL,0603 (1608 metric),https://www.yageogroup.com/content/datasheet/asset/file/PYU-RC_GROUP_51_ROHS_L,LED_EN series to Q2 gate
-R14,RES_100K,Yageo,RC0603FR-07100KL,0603 (1608 metric),https://www.yageogroup.com/content/datasheet/asset/file/PYU-RC_GROUP_51_ROHS_L,Q2 gate pull-down (LED rail off)
-R15,RES_10K,Yageo,RC0603FR-0710KL,0603 (1608 metric),https://www.yageogroup.com/content/datasheet/asset/file/PYU-RC_GROUP_51_ROHS_L,LED_EN_N pull-up
-R16,RES_100K,Yageo,RC0603FR-07100KL,0603 (1608 metric),https://www.yageogroup.com/content/datasheet/asset/file/PYU-RC_GROUP_51_ROHS_L,Q1 gate drive (turn-on ramp)
-R17,RES_10K,Yageo,RC0603FR-0710KL,0603 (1608 metric),https://www.yageogroup.com/content/datasheet/asset/file/PYU-RC_GROUP_51_ROHS_L,LED_DATA_5V pull-down while the buffer is Hi-Z
-R18,RES_10K,Yageo,RC0603FR-0710KL,0603 (1608 metric),https://www.yageogroup.com/content/datasheet/asset/file/PYU-RC_GROUP_51_ROHS_L,LED_CLK_5V pull-down while the buffer is Hi-Z
-R3,RES_1K65,Yageo,RC0603FR-071K65L,0603 (1608 metric),https://www.yageogroup.com/content/datasheet/asset/file/PYU-RC_GROUP_51_ROHS_L,eFuse current limit (ILM)
-R4,RES_604K_PRECISION,Yageo,RT0603BRD07604KL,0603 (1608 metric),https://www.yageogroup.com/content/datasheet/asset/file/PYU-RT_1-TO-0-01_ROHS_L,"OVLO divider, top"
-R5,RES_169K_PRECISION,Yageo,RT0603BRD07169KL,0603 (1608 metric),https://www.yageogroup.com/content/datasheet/asset/file/PYU-RT_1-TO-0-01_ROHS_L,"OVLO divider, bottom"
-R6,RES_604K_PRECISION,Yageo,RT0603BRD07604KL,0603 (1608 metric),https://www.yageogroup.com/content/datasheet/asset/file/PYU-RT_1-TO-0-01_ROHS_L,"EN divider from RUN, top"
-R7,RES_261K,Yageo,RC0603FR-07261KL,0603 (1608 metric),https://www.yageogroup.com/content/datasheet/asset/file/PYU-RC_GROUP_51_ROHS_L,"EN divider, bottom"
-R8,RES_1K,Yageo,RC0603FR-071KL,0603 (1608 metric),https://www.yageogroup.com/content/datasheet/asset/file/PYU-RC_GROUP_51_ROHS_L,Rocker contact wetting load
-R9,RES_56,Yageo,RC0603FR-0756RL,0603 (1608 metric),https://www.yageogroup.com/content/datasheet/asset/file/PYU-RC_GROUP_51_ROHS_L,LED data source termination
-SW1,BUTTON,E-Switch,TL1105CF100Q,6x6 mm THT,https://www.e-switch.com/wp-content/uploads/2022/06/TL1105.pdf,"Momentary panel button, 8.0 mm round stem"
-SW10,BUTTON,E-Switch,TL1105CF100Q,6x6 mm THT,https://www.e-switch.com/wp-content/uploads/2022/06/TL1105.pdf,"Momentary panel button, 8.0 mm round stem"
-SW11,BUTTON,E-Switch,TL1105CF100Q,6x6 mm THT,https://www.e-switch.com/wp-content/uploads/2022/06/TL1105.pdf,"Momentary panel button, 8.0 mm round stem"
-SW12,BUTTON,E-Switch,TL1105CF100Q,6x6 mm THT,https://www.e-switch.com/wp-content/uploads/2022/06/TL1105.pdf,"Momentary panel button, 8.0 mm round stem"
-SW2,BUTTON,E-Switch,TL1105CF100Q,6x6 mm THT,https://www.e-switch.com/wp-content/uploads/2022/06/TL1105.pdf,"Momentary panel button, 8.0 mm round stem"
-SW3,BUTTON,E-Switch,TL1105CF100Q,6x6 mm THT,https://www.e-switch.com/wp-content/uploads/2022/06/TL1105.pdf,"Momentary panel button, 8.0 mm round stem"
-SW4,BUTTON,E-Switch,TL1105CF100Q,6x6 mm THT,https://www.e-switch.com/wp-content/uploads/2022/06/TL1105.pdf,"Momentary panel button, 8.0 mm round stem"
-SW5,BUTTON,E-Switch,TL1105CF100Q,6x6 mm THT,https://www.e-switch.com/wp-content/uploads/2022/06/TL1105.pdf,"Momentary panel button, 8.0 mm round stem"
-SW6,BUTTON,E-Switch,TL1105CF100Q,6x6 mm THT,https://www.e-switch.com/wp-content/uploads/2022/06/TL1105.pdf,"Momentary panel button, 8.0 mm round stem"
-SW7,BUTTON,E-Switch,TL1105CF100Q,6x6 mm THT,https://www.e-switch.com/wp-content/uploads/2022/06/TL1105.pdf,"Momentary panel button, 8.0 mm round stem"
-SW8,BUTTON,E-Switch,TL1105CF100Q,6x6 mm THT,https://www.e-switch.com/wp-content/uploads/2022/06/TL1105.pdf,"Momentary panel button, 8.0 mm round stem"
-SW9,BUTTON,E-Switch,TL1105CF100Q,6x6 mm THT,https://www.e-switch.com/wp-content/uploads/2022/06/TL1105.pdf,"Momentary panel button, 8.0 mm round stem"
-TP1,TEST_POINT,Harwin,S1751-46R,SMD test point,https://content.harwin.com/asset/e4e6a5e1-de35-4a2b-8b49-ff06562cba9d/DRG-02202-Technical-Drawing-Datasheet-S1751R-pdf.pdf,5 V test point
-TP2,TEST_POINT,Harwin,S1751-46R,SMD test point,https://content.harwin.com/asset/e4e6a5e1-de35-4a2b-8b49-ff06562cba9d/DRG-02202-Technical-Drawing-Datasheet-S1751R-pdf.pdf,Ground test point
-TP3,TEST_POINT,Harwin,S1751-46R,SMD test point,https://content.harwin.com/asset/e4e6a5e1-de35-4a2b-8b49-ff06562cba9d/DRG-02202-Technical-Drawing-Datasheet-S1751R-pdf.pdf,Buffered LED data test point
-TP4,TEST_POINT,Harwin,S1751-46R,SMD test point,https://content.harwin.com/asset/e4e6a5e1-de35-4a2b-8b49-ff06562cba9d/DRG-02202-Technical-Drawing-Datasheet-S1751R-pdf.pdf,Buffered LED clock test point
-TP5,TEST_POINT,Harwin,S1751-46R,SMD test point,https://content.harwin.com/asset/e4e6a5e1-de35-4a2b-8b49-ff06562cba9d/DRG-02202-Technical-Drawing-Datasheet-S1751R-pdf.pdf,3.3 V test point
-TP6,TEST_POINT,Harwin,S1751-46R,SMD test point,https://content.harwin.com/asset/e4e6a5e1-de35-4a2b-8b49-ff06562cba9d/DRG-02202-Technical-Drawing-Datasheet-S1751R-pdf.pdf,I2C clock test point
-TP7,TEST_POINT,Harwin,S1751-46R,SMD test point,https://content.harwin.com/asset/e4e6a5e1-de35-4a2b-8b49-ff06562cba9d/DRG-02202-Technical-Drawing-Datasheet-S1751R-pdf.pdf,I2C data test point
-U1,TCA9554,Texas Instruments,TCA9554DWR,SOIC-16W 1.27 mm,https://www.ti.com/lit/ds/symlink/tca9554.pdf,Polled 8-bit I2C GPIO expander
-U10,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U11,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U12,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U13,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U14,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U15,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U16,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U17,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U18,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U19,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U2,TCA9554,Texas Instruments,TCA9554DWR,SOIC-16W 1.27 mm,https://www.ti.com/lit/ds/symlink/tca9554.pdf,Polled 8-bit I2C GPIO expander
-U20,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U21,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U22,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U23,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U24,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U25,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U26,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U27,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U28,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U29,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U3,TCA9554,Texas Instruments,TCA9554DWR,SOIC-16W 1.27 mm,https://www.ti.com/lit/ds/symlink/tca9554.pdf,Polled 8-bit I2C GPIO expander
-U30,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U31,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U32,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U33,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U34,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U35,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U36,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U37,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U38,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U39,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U4,TCA9554,Texas Instruments,TCA9554DWR,SOIC-16W 1.27 mm,https://www.ti.com/lit/ds/symlink/tca9554.pdf,Polled 8-bit I2C GPIO expander
-U40,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U41,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U42,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U43,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U44,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U45,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U46,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U47,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U48,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U49,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U5,AHCT125,Texas Instruments,SN74AHCT125DR,SOIC-14 1.27 mm,https://www.ti.com/lit/ds/symlink/sn74ahct125.pdf,Quad 5 V buffer accepts 3.3 V SPI clock and data
-U50,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U51,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U52,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U53,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U54,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U55,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U56,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U57,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U58,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U59,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U6,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U60,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U61,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U62,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U63,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U64,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U65,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U66,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U67,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U68,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U69,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U7,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U70,TCA9554,Texas Instruments,TCA9554DWR,SOIC-16W 1.27 mm,https://www.ti.com/lit/ds/symlink/tca9554.pdf,Polled 8-bit I2C GPIO expander
-U71,TCA9554,Texas Instruments,TCA9554DWR,SOIC-16W 1.27 mm,https://www.ti.com/lit/ds/symlink/tca9554.pdf,Polled 8-bit I2C GPIO expander
-U72,TCA9554,Texas Instruments,TCA9554DWR,SOIC-16W 1.27 mm,https://www.ti.com/lit/ds/symlink/tca9554.pdf,Polled 8-bit I2C GPIO expander
-U73,TCA9554,Texas Instruments,TCA9554DWR,SOIC-16W 1.27 mm,https://www.ti.com/lit/ds/symlink/tca9554.pdf,Polled 8-bit I2C GPIO expander
-U74,EFUSE,Texas Instruments,TPS259474ARPWR,VQFN-HR-10 RPW 2x2 mm,https://www.ti.com/lit/ds/symlink/tps25947.pdf,"Input eFuse: inrush, OVLO, reverse blocking, circuit breaker"
-U75,LED_ENABLE_GATE,Texas Instruments,SN74LVC1G97DBVR,SOT-23-6 (DBV),https://www.ti.com/lit/ds/symlink/sn74lvc1g97.pdf,LED_OE_N = Schmitt(Q1 gate) OR LED_EN_N: buffer on only once LED_5V is up
-U8,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
-U9,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://www.rose-lighting.com/wp-content/uploads/sites/53/2020/05/SK9822-A-REV.01-EN-5050-RGB-27K-HZ-PWM-30M-bps-speed.pdf,Clocked 5050 RGB LED
+C1,CAP_470U,Rubycon,16ZLH470MEFC8X11.5,radial 8 x 11.5 mm P3.5,https://www.rubycon.co.jp/wp-content/uploads/catalog-aluminum/ZLH.pdf,Bulk capacitor of +5V
+C10,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of H3
+C100,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of E5
+C101,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of E6
+C102,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of E7
+C103,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of E8
+C104,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of D1
+C105,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of D2
+C106,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of D3
+C107,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of D4
+C108,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of C1
+C109,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of C2
+C11,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of H4
+C110,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of C3
+C111,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of C4
+C112,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of B1
+C113,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of B2
+C114,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of B3
+C115,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of B4
+C116,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of A1
+C117,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of A2
+C118,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of A3
+C119,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of A4
+C12,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of H5
+C120,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of D5
+C121,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of D6
+C122,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of D7
+C123,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of D8
+C124,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of C5
+C125,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of C6
+C126,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of C7
+C127,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of C8
+C128,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of B5
+C129,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of B6
+C13,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of H6
+C130,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of B7
+C131,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of B8
+C132,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of A5
+C133,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of A6
+C134,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of A7
+C135,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of A8
+C136,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the expander of D1-C4
+C137,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the expander of D5-C8
+C138,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the expander of B1-A4
+C139,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the expander of B5-A8
+C14,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of H7
+C140,CAP_470U,Rubycon,16ZLH470MEFC8X11.5,radial 8 x 11.5 mm P3.5,https://www.rubycon.co.jp/wp-content/uploads/catalog-aluminum/ZLH.pdf,Bulk capacitor of LED_5V
+C141,CAP_4U7,Samsung Electro-Mechanics,CL21A475KAQNNNE,0805 (2012 metric),https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C1779,Input capacitor of the eFuse
+C142,CAP_10N,Yageo,CC0603KRX7R9BB103,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C100042,Sets how slowly +5V rises
+C143,CAP_1N,Yageo,CC0603KRX7R9BB102,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C100040,Sets how long an overload may last
+C144,CAP_10N,Yageo,CC0603KRX7R9BB103,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C100042,Keeps short spikes from tripping the eFuse
+C147,CAP_10U,Samsung Electro-Mechanics,CL21A106KAYNNNE,0805 (2012 metric),https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C15850,Output capacitor of the eFuse
+C148,CAP_10U,Samsung Electro-Mechanics,CL21A106KAYNNNE,0805 (2012 metric),https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C15850,Output capacitor of the eFuse
+C149,CAP_10U,Samsung Electro-Mechanics,CL21A106KAYNNNE,0805 (2012 metric),https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C15850,Input capacitor of the LED switch
+C15,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of H8
+C150,CAP_10U,Samsung Electro-Mechanics,CL21A106KAYNNNE,0805 (2012 metric),https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C15850,Output capacitor of the LED switch
+C151,CAP_10U,Samsung Electro-Mechanics,CL21A106KAYNNNE,0805 (2012 metric),https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C15850,Supply capacitor of the screen
+C152,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the screen
+C153,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Input bypass of the eFuse
+C154,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Rides through a bouncing rocker
+C16,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of G8
+C17,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of G7
+C18,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of G6
+C19,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of G5
+C2,CAP_10U,Samsung Electro-Mechanics,CL21A106KAYNNNE,0805 (2012 metric),https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C15850,Output capacitor of the eFuse
+C20,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of G4
+C21,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of G3
+C22,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of G2
+C23,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of G1
+C24,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of F1
+C25,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of F2
+C26,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of F3
+C27,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of F4
+C28,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of F5
+C29,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of F6
+C3,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the expander of H1-G4
+C30,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of F7
+C31,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of F8
+C32,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of E8
+C33,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of E7
+C34,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of E6
+C35,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of E5
+C36,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of E4
+C37,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of E3
+C38,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of E2
+C39,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of E1
+C4,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the expander of H5-G8
+C40,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of D1
+C41,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of D2
+C42,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of D3
+C43,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of D4
+C44,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of D5
+C45,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of D6
+C46,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of D7
+C47,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of D8
+C48,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of C8
+C49,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of C7
+C5,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the expander of F1-E4
+C50,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of C6
+C51,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of C5
+C52,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of C4
+C53,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of C3
+C54,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of C2
+C55,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of C1
+C56,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of B1
+C57,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of B2
+C58,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of B3
+C59,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of B4
+C6,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the expander of F5-E8
+C60,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of B5
+C61,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of B6
+C62,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of B7
+C63,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of B8
+C64,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of A8
+C65,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of A7
+C66,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of A6
+C67,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of A5
+C68,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of A4
+C69,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of A3
+C7,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED buffer
+C70,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of A2
+C71,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of A1
+C72,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of H1
+C73,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of H2
+C74,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of H3
+C75,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of H4
+C76,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of G1
+C77,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of G2
+C78,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of G3
+C79,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of G4
+C8,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of H1
+C80,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of F1
+C81,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of F2
+C82,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of F3
+C83,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of F4
+C84,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of E1
+C85,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of E2
+C86,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of E3
+C87,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of E4
+C88,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of H5
+C89,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of H6
+C9,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the LED of H2
+C90,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of H7
+C91,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of H8
+C92,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of G5
+C93,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of G6
+C94,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of G7
+C95,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of G8
+C96,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of F5
+C97,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of F6
+C98,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of F7
+C99,CAP_100N,Yageo,CC0603KRX7R9BB104,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663,Supply bypass of the Hall sensor of F8
+D1,TVS_20V,MDD (Microdiode Semiconductor),SMBJ20A,SMB (DO-214AA),https://datasheet.lcsc.com/datasheet/pdf/2fdb55289569ebfc0bc21eab3853afe6.pdf?productCode=C364296,Surge clamp of the supply input
+HS1,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square H1, low while a magnet is near"
+HS10,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square F2, low while a magnet is near"
+HS11,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square F3, low while a magnet is near"
+HS12,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square F4, low while a magnet is near"
+HS13,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square E1, low while a magnet is near"
+HS14,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square E2, low while a magnet is near"
+HS15,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square E3, low while a magnet is near"
+HS16,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square E4, low while a magnet is near"
+HS17,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square H5, low while a magnet is near"
+HS18,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square H6, low while a magnet is near"
+HS19,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square H7, low while a magnet is near"
+HS2,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square H2, low while a magnet is near"
+HS20,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square H8, low while a magnet is near"
+HS21,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square G5, low while a magnet is near"
+HS22,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square G6, low while a magnet is near"
+HS23,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square G7, low while a magnet is near"
+HS24,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square G8, low while a magnet is near"
+HS25,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square F5, low while a magnet is near"
+HS26,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square F6, low while a magnet is near"
+HS27,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square F7, low while a magnet is near"
+HS28,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square F8, low while a magnet is near"
+HS29,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square E5, low while a magnet is near"
+HS3,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square H3, low while a magnet is near"
+HS30,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square E6, low while a magnet is near"
+HS31,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square E7, low while a magnet is near"
+HS32,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square E8, low while a magnet is near"
+HS33,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square D1, low while a magnet is near"
+HS34,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square D2, low while a magnet is near"
+HS35,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square D3, low while a magnet is near"
+HS36,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square D4, low while a magnet is near"
+HS37,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square C1, low while a magnet is near"
+HS38,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square C2, low while a magnet is near"
+HS39,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square C3, low while a magnet is near"
+HS4,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square H4, low while a magnet is near"
+HS40,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square C4, low while a magnet is near"
+HS41,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square B1, low while a magnet is near"
+HS42,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square B2, low while a magnet is near"
+HS43,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square B3, low while a magnet is near"
+HS44,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square B4, low while a magnet is near"
+HS45,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square A1, low while a magnet is near"
+HS46,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square A2, low while a magnet is near"
+HS47,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square A3, low while a magnet is near"
+HS48,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square A4, low while a magnet is near"
+HS49,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square D5, low while a magnet is near"
+HS5,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square G1, low while a magnet is near"
+HS50,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square D6, low while a magnet is near"
+HS51,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square D7, low while a magnet is near"
+HS52,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square D8, low while a magnet is near"
+HS53,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square C5, low while a magnet is near"
+HS54,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square C6, low while a magnet is near"
+HS55,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square C7, low while a magnet is near"
+HS56,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square C8, low while a magnet is near"
+HS57,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square B5, low while a magnet is near"
+HS58,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square B6, low while a magnet is near"
+HS59,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square B7, low while a magnet is near"
+HS6,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square G2, low while a magnet is near"
+HS60,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square B8, low while a magnet is near"
+HS61,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square A5, low while a magnet is near"
+HS62,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square A6, low while a magnet is near"
+HS63,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square A7, low while a magnet is near"
+HS64,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square A8, low while a magnet is near"
+HS7,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square G3, low while a magnet is near"
+HS8,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square G4, low while a magnet is near"
+HS9,HALL_SENSOR,Texas Instruments,DRV5032FADBZR,SOT-23-3,https://www.ti.com/lit/ds/symlink/drv5032.pdf,"Hall sensor of square F1, low while a magnet is near"
+J1,PI_SOCKET,ZHOURI,2.54-2*20,2x20 P2.54 socket 8.5 mm,https://datasheet.lcsc.com/datasheet/pdf/3b14debf07a36a1891d4e7bca44d0f5d.pdf?productCode=C2977589,Socket of the Raspberry Pi under the board
+J5,DISPLAY_CONNECTOR,HCTL,HC-FPC-05-09-18RLTAG,FPC 18P 0.5 mm FH34 land,https://datasheet.lcsc.com/datasheet/pdf/94239c3bf870fbd9168a2953a20da7e1.pdf?productCode=C5213754,Cable of the 3.5 inch touchscreen
+J6,USB_C_RECEPTACLE,Korean Hroparts Electronics,TYPE-C-31-M-12,USB-C 16P TYPE-C-31-M-12,https://datasheet.lcsc.com/datasheet/pdf/9e56b777c022540fcce7c7f67825f55e.pdf?productCode=C165948,"Power input, 5 V at up to 3 A"
+J7,ROCKER_HEADER,JST,B2B-XH-A(LF)(SN),JST XH 2P vertical,https://datasheet.lcsc.com/datasheet/pdf/51bbcb0476af7caf7f697437212da775.pdf?productCode=C158012,Lead of the power switch
+R10,RES_56,Yageo,RC0603FR-0756RL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C126360,Series resistor of the LED data at a turn of the chain
+R11,RES_56,Yageo,RC0603FR-0756RL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C126360,Series resistor of the LED data at a turn of the chain
+R12,RES_56,Yageo,RC0603FR-0756RL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C126360,Series resistor of the LED data at a turn of the chain
+R13,RES_1K,Yageo,RC0603FR-071KL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C22548,Series resistor of the LED enable line
+R14,RES_47K,Yageo,RC0603FR-0747KL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C105579,Keeps the LEDs off until the Pi drives the line
+R17,RES_10K,Yageo,RC0603FR-0710KL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C98220,Holds an input of the first LED low while the buffer is off
+R18,RES_10K,Yageo,RC0603FR-0710KL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C98220,Holds an input of the first LED low while the buffer is off
+R19,RES_220_1206,Yageo,RC1206FR-07220RL,1206 (3216 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C137353,Limits the current if the rocker lead is shorted
+R20,RES_5K1,Yageo,RC0603FR-075K1L,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C105580,Tells the supply that a device is connected
+R21,RES_5K1,Yageo,RC0603FR-075K1L,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C105580,Tells the supply that a device is connected
+R22,RES_43K,Yageo,RC0603FR-0743KL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C137719,Sets the current limit of the LED switch
+R23,RES_10K,Yageo,RC0603FR-0710KL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C98220,Pull-up of the LED switch's fault output
+R24,RES_100K,Yageo,RC0603FR-07100KL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C14675,Pull-up of the eFuse's fault output
+R25,RES_56,Yageo,RC0603FR-0756RL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C126360,Series resistor of the LED clock at the buffer
+R26,RES_56,Yageo,RC0603FR-0756RL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C126360,Series resistor of the screen clock
+R27,RES_56,Yageo,RC0603FR-0756RL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C126360,Series resistor of the screen data
+R28,RES_33,Yageo,RC0603FR-0733RL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C108661,Series resistor of the LED clock at the Pi
+R29,RES_33,Yageo,RC0603FR-0733RL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C108661,Series resistor of the LED data at the Pi
+R3,RES_1K3,Yageo,RC0603FR-071K3L,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C125319,Sets the current limit of the eFuse
+R30,RES_1K,Yageo,RC0603FR-071KL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C22548,Keeps the backlight off until the Pi drives it
+R31,RES_10K,Yageo,RC0603FR-0710KL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C98220,Pull-up of the touch bus
+R32,RES_10K,Yageo,RC0603FR-0710KL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C98220,Pull-up of the touch bus
+R4,RES_47K_PRECISION,Yageo,RT0603BRD0747KL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/46d7760c582640714d605308a25a220a.pdf?productCode=C326725,"Over-voltage divider, upper resistor"
+R5,RES_13K_PRECISION,Yageo,RT0603BRD0713KL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/46d7760c582640714d605308a25a220a.pdf?productCode=C861121,"Over-voltage divider, lower resistor"
+R6,RES_47K,Yageo,RC0603FR-0747KL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C105579,"Enable divider, upper resistor"
+R7,RES_24K,Yageo,RC0603FR-0724KL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C137760,"Enable divider, lower resistor"
+R8,RES_1K_1206,Yageo,RC1206FR-071KL,1206 (3216 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C131398,"Contact load, and pull-down while the rocker is open"
+R9,RES_56,Yageo,RC0603FR-0756RL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C126360,Series resistor of the LED data at the buffer
+U1,TCA9554,Texas Instruments,TCA9554PWR,TSSOP-16 0.65 mm,https://www.ti.com/lit/ds/symlink/tca9554.pdf,Reads the Hall sensors H1-G4 over I2C
+U10,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square H5
+U11,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square H6
+U12,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square H7
+U13,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square H8
+U14,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square G8
+U15,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square G7
+U16,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square G6
+U17,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square G5
+U18,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square G4
+U19,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square G3
+U2,TCA9554,Texas Instruments,TCA9554PWR,TSSOP-16 0.65 mm,https://www.ti.com/lit/ds/symlink/tca9554.pdf,Reads the Hall sensors H5-G8 over I2C
+U20,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square G2
+U21,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square G1
+U22,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square F1
+U23,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square F2
+U24,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square F3
+U25,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square F4
+U26,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square F5
+U27,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square F6
+U28,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square F7
+U29,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square F8
+U3,TCA9554,Texas Instruments,TCA9554PWR,TSSOP-16 0.65 mm,https://www.ti.com/lit/ds/symlink/tca9554.pdf,Reads the Hall sensors F1-E4 over I2C
+U30,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square E8
+U31,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square E7
+U32,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square E6
+U33,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square E5
+U34,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square E4
+U35,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square E3
+U36,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square E2
+U37,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square E1
+U38,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square D1
+U39,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square D2
+U4,TCA9554,Texas Instruments,TCA9554PWR,TSSOP-16 0.65 mm,https://www.ti.com/lit/ds/symlink/tca9554.pdf,Reads the Hall sensors F5-E8 over I2C
+U40,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square D3
+U41,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square D4
+U42,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square D5
+U43,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square D6
+U44,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square D7
+U45,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square D8
+U46,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square C8
+U47,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square C7
+U48,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square C6
+U49,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square C5
+U5,AHCT125,Texas Instruments,SN74AHCT125DR,SOIC-14 1.27 mm,https://www.ti.com/lit/ds/symlink/sn74ahct125.pdf,Raises LED data and clock from 3.3 V to 5 V
+U50,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square C4
+U51,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square C3
+U52,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square C2
+U53,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square C1
+U54,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square B1
+U55,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square B2
+U56,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square B3
+U57,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square B4
+U58,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square B5
+U59,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square B6
+U6,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square H1
+U60,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square B7
+U61,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square B8
+U62,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square A8
+U63,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square A7
+U64,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square A6
+U65,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square A5
+U66,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square A4
+U67,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square A3
+U68,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square A2
+U69,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square A1
+U7,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square H2
+U70,TCA9554,Texas Instruments,TCA9554PWR,TSSOP-16 0.65 mm,https://www.ti.com/lit/ds/symlink/tca9554.pdf,Reads the Hall sensors D1-C4 over I2C
+U71,TCA9554,Texas Instruments,TCA9554PWR,TSSOP-16 0.65 mm,https://www.ti.com/lit/ds/symlink/tca9554.pdf,Reads the Hall sensors D5-C8 over I2C
+U72,TCA9554,Texas Instruments,TCA9554PWR,TSSOP-16 0.65 mm,https://www.ti.com/lit/ds/symlink/tca9554.pdf,Reads the Hall sensors B1-A4 over I2C
+U73,TCA9554,Texas Instruments,TCA9554PWR,TSSOP-16 0.65 mm,https://www.ti.com/lit/ds/symlink/tca9554.pdf,Reads the Hall sensors B5-A8 over I2C
+U74,EFUSE,Texas Instruments,TPS259470ARPWR,VQFN-HR-10 RPW 2x2 mm,https://www.ti.com/lit/ds/symlink/tps25947.pdf,"Stops over-voltage and overload, and limits the start-up current"
+U76,LED_CURRENT_SWITCH,Texas Instruments,TPS2553DBVR,SOT-23-6,https://www.ti.com/lit/ds/symlink/tps2553.pdf,Switches LED_5V and limits its current
+U77,TOUCH_ESD_ARRAY,ProTek Devices,SRV05-4-P-T7,SOT-23-6,https://datasheet.lcsc.com/datasheet/pdf/0b2cf2fdd2f14e66be3175076b23ed3e.pdf?productCode=C85364,Clamps static discharge on the touch lines
+U8,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square H3
+U9,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square H4
