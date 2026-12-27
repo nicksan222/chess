@@ -24,9 +24,10 @@ There are three distinct suites:
 `datasheets.check_all(references)` checks each unique URL for all its consumers;
 `pcbnew.board.validate_board(registry, native_board)` compares a rendered board
 with its actual component registry. The native renderer calls the latter before
-returning or saving a board. It also checks alignment marks, keeps every solder
-land out of board openings and no-copper areas, and rejects a printed reference
-that crosses a pad or has no board under it. Registry validation also checks declared courtyard overlap,
+returning or saving a board. It also checks the place and size of screw holes and
+alignment marks, keeps every solder land out of board openings and no-copper areas,
+and rejects a printed reference that crosses a pad or has no board under it.
+Registry validation also checks declared courtyard overlap,
 containment by the board edge and its openings, complete pin assignments and
 explicit peer connections. An intentional unused pin must have an explained `NoConnect`.
 
@@ -50,7 +51,8 @@ and copper clearances. The previous-implementation parity test was removed with 
 Harness negative controls deliberately remove or duplicate footprints, corrupt pad
 numbers and nets, connect an intentional no-connect, erase pad copper, move pads
 outside the courtyard, break courtyard closure, size, side or edge order, add
-paste to a bare test pad, move or resize a peg hole, and print over a pad.
+paste to a bare test pad, move or resize a peg hole, move a screw hole or an
+alignment mark, and print over a pad.
 `harness/base/pcbnew/render/feature_board_test.py` holds one small board that uses
 every board feature; its tests read the file back and run KiCad's own rule check.
 Local HTTP fixtures exercise redirect loops, missing redirect targets, invalid

@@ -6,6 +6,8 @@ from typing import cast
 import pcbnew
 
 from pcb.harness import BoardComponent, BoardOutline, Circuit, NoConnect, Placement
+from pcb.harness.base.pcbnew.layout import BoardLayout, MountingHole
+from pcb.harness.base.pcbnew.point import Point
 from pcb.harness.base.pcbnew.render.board import render_board
 from pcb.harness.base.pcbnew.render.board_test import Nets, Pin, sample_board
 from pcb.harness.base.pcbnew.render.feature_board_test import feature_board, native
@@ -215,6 +217,47 @@ class DamagedFeatureTest(unittest.TestCase):
             )
             with self.subTest(name):
                 self.assert_rejected(f"J1.*{message}")
+
+    def test_shell_leg_covered_by_mask_is_rejected(self) -> None:
+        shell = next(
+            pad for pad in self.footprint("J1").Pads() if pad.GetNumber() == "SH1"
+        )
+        shell.SetLayerSet(pcbnew.LSET.AllCuMask(6))
+        self.assert_rejected("J1/SH1.*copper, mask or paste")
+
+    def test_moved_screw_hole_or_alignment_mark_is_rejected(self) -> None:
+        for reference in ("H1", "FID1", "FID2"):
+            self.setUp()
+            (pad,) = self.footprint(reference).Pads()
+            at = pad.GetPosition()
+            pad.SetPosition(pcbnew.VECTOR2I(at.x, at.y + pcbnew.FromMM(0.1)))
+            with self.subTest(reference):
+                self.assert_rejected(f"{reference}.*differs from declaration")
+
+    def test_screw_holes_without_an_outline_cannot_be_checked(self) -> None:
+        """Their places are measured from the centre of the outline."""
+        circuit = Circuit(Nets)
+        circuit.layout = BoardLayout(holes=(MountingHole("H1", Point(0, 0), 2.7),))
+        board = pcbnew.BOARD()
+        screw = pcbnew.FOOTPRINT(board)
+        screw.SetReference("H1")
+        board.Add(screw)
+        with self.assertRaisesRegex(ValueError, "need a board outline"):
+            validate_board(circuit, board)
+
+    def test_alignment_mark_of_another_size_is_rejected(self) -> None:
+        def shrink(pad: pcbnew.PAD) -> None:
+            size = pcbnew.FromMM(0.9)
+            pad.SetSize(pcbnew.VECTOR2I(size, size))
+
+        def narrow_opening(pad: pcbnew.PAD) -> None:
+            pad.SetLocalSolderMaskMargin(pcbnew.FromMM(0.4))
+
+        for name, damage in (("copper", shrink), ("mask", narrow_opening)):
+            self.setUp()
+            damage(next(iter(self.footprint("FID2").Pads())))
+            with self.subTest(name):
+                self.assert_rejected("FID2.*alignment mark")
 
     def test_alignment_mark_with_paste_or_covered_by_mask_is_rejected(self) -> None:
         for name, layers in (

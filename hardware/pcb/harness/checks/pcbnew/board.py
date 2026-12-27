@@ -20,7 +20,7 @@ from pcb.harness.base.pcbnew.copper_limits import CopperLimits
 from pcb.harness.base.pcbnew.land_pattern import LandPattern
 from pcb.harness.base.pcbnew.layout import Fiducial, MountingHole
 from pcb.harness.base.pcbnew.pad import Pad, PadKind
-from pcb.harness.base.pcbnew.render.units import drawing_point
+from pcb.harness.base.pcbnew.render.units import drawing_point, native_point
 from pcb.harness.base.pcbnew.route import CopperLayer
 
 # Copper, solder mask, solder paste and silkscreen of each face.
@@ -30,10 +30,13 @@ _FACES = {
 }
 
 
-def _check_hole(hole: MountingHole, footprint: pcbnew.FOOTPRINT) -> None:
+def _check_hole(
+    hole: MountingHole, footprint: pcbnew.FOOTPRINT, outline: BoardOutline
+) -> None:
     pads = list(footprint.Pads())
     if (
         len(pads) != 1
+        or pads[0].GetPosition() != native_point(hole.center, outline)
         or pads[0].GetAttribute() != pcbnew.PAD_ATTRIB_NPTH
         or pads[0].GetNetCode()
         or pads[0].GetDrillSize().x != pcbnew.FromMM(hole.diameter_mm)
@@ -44,13 +47,16 @@ def _check_hole(hole: MountingHole, footprint: pcbnew.FOOTPRINT) -> None:
         )
 
 
-def _check_fiducial(mark: Fiducial, footprint: pcbnew.FOOTPRINT) -> None:
+def _check_fiducial(
+    mark: Fiducial, footprint: pcbnew.FOOTPRINT, outline: BoardOutline
+) -> None:
     """A mark needs bare copper on its own face, without paste, net or purchase."""
     copper, mask, paste, _ = _FACES[mark.side]
     pads = list(footprint.Pads())
     margin = pcbnew.FromMM((mark.mask_mm - mark.copper_mm) / 2)
     if (
         len(pads) != 1
+        or pads[0].GetPosition() != native_point(mark.center, outline)
         or not (pads[0].IsOnLayer(copper) and pads[0].IsOnLayer(mask))
         or pads[0].IsOnLayer(paste)
         or len(list(pads[0].GetLayerSet().CuStack())) != 1
@@ -210,14 +216,13 @@ def _check_copper_in_courtyard(
             )
 
 
-def _check_land_limits(circuit: Circuit[Net], board: pcbnew.BOARD) -> None:
+def _check_land_limits(
+    circuit: Circuit[Net], outline: BoardOutline, board: pcbnew.BOARD
+) -> None:
     """Keep every solder land off board edges, openings and no-copper areas.
 
     Fiducials and bare holes are left out: they define such areas themselves.
     """
-    outline = circuit.outline
-    if outline is None:
-        return
     limits = CopperLimits.of(outline, circuit.layout)
     for footprint in board.GetFootprints():
         for pad in footprint.Pads():
@@ -336,19 +341,21 @@ def validate_board(circuit: BoardRegistry, board: pcbnew.BOARD) -> None:
     native = {footprint.GetReference(): footprint for footprint in footprints}
     declared = {component.reference for component in circuit.components()}
     routed = cast(Circuit[Net], circuit) if isinstance(circuit, Circuit) else None
+    outline = routed.outline if routed else None
     holes = routed.layout.holes if routed else ()
     fiducials = routed.layout.fiducials if routed else ()
     features = {feature.reference for feature in (*holes, *fiducials)}
     if len(native) != len(footprints) or set(native) != declared | features:
         raise ValueError("native footprints must match the circuit registry exactly")
-    for hole in holes:
-        _check_hole(hole, native[hole.reference])
-    for mark in fiducials:
-        _check_fiducial(mark, native[mark.reference])
+    if features and outline is None:
+        raise ValueError("screw holes and alignment marks need a board outline")
     for component in circuit.components():
         _check_component(component, native)
-    if routed:
-        _check_land_limits(routed, board)
-        if routed.outline is not None:
-            _check_references_on_board(board, routed.outline)
+    if routed and outline:
+        for hole in holes:
+            _check_hole(hole, native[hole.reference], outline)
+        for mark in fiducials:
+            _check_fiducial(mark, native[mark.reference], outline)
+        _check_land_limits(routed, outline, board)
+        _check_references_on_board(board, outline)
     _check_references(board)
