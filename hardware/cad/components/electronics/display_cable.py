@@ -31,7 +31,6 @@ class DisplayCable(Component):
         self,
         collection: bpy.types.Collection,
         construction: bpy.types.Collection,
-        palette: dict[str, bpy.types.Material],
     ) -> tuple[bpy.types.Object, ...]:
         middle, half = d.SCREEN_CENTER_MM[1], DISPLAY_CABLE_WIDTH_MM / 2.0
         cable = solids.prism(

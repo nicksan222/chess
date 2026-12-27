@@ -198,7 +198,7 @@ class CaseShellTest(unittest.TestCase):
             fewer = cast(tuple[object, ...], getattr(shared, name))[1:]
             with self.subTest(without_the_first_of=name):
                 with patch.object(shared, name, fewer):
-                    (part,) = BoardCase().build(collection, collection, {})
+                    (part,) = BoardCase().build(collection, collection)
                 self.addCleanup(bpy.data.objects.remove, part, do_unlink=True)
                 validation.validate_fdm_part(part, BoardCase.build_volume_mm)
 

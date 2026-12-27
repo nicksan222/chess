@@ -52,7 +52,6 @@ class PiMounting(Component):
         self,
         collection: bpy.types.Collection,
         construction: bpy.types.Collection,
-        palette: dict[str, bpy.types.Material],
     ) -> tuple[bpy.types.Object, ...]:
         top = d.PCB_UNDERSIDE_Z_MM
         spacer = solids.prism(

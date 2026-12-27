@@ -24,7 +24,6 @@ class PcbAssembly(Component):
         self,
         collection: bpy.types.Collection,
         construction: bpy.types.Collection,
-        palette: dict[str, bpy.types.Material],
     ) -> tuple[bpy.types.Object, ...]:
         from cad.harness.base.blender.pcb_import import import_board
 

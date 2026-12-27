@@ -70,7 +70,6 @@ class Fasteners(Component):
         self,
         collection: bpy.types.Collection,
         construction: bpy.types.Collection,
-        palette: dict[str, bpy.types.Material],
     ) -> tuple[bpy.types.Object, ...]:
         return tuple(
             part

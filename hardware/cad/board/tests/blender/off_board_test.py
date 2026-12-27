@@ -47,9 +47,7 @@ def built(parts: Iterable[Component]) -> Generator[Built]:
     collection = bpy.data.collections.new("Off board under test")
     bpy.context.scene.collection.children.link(collection)
     try:
-        objects = {
-            part.reference: part.build(collection, collection, {}) for part in parts
-        }
+        objects = {part.reference: part.build(collection, collection) for part in parts}
         bpy.context.view_layer.update()
         yield objects
     finally:
@@ -151,21 +149,11 @@ def place_faults(objects: Built, wanted: Mapping[str, Box]) -> list[str]:
 
 def collisions(objects: Built) -> set[tuple[str, str]]:
     """Pairs of parts that share space without a declared joint."""
-    from cad.harness.base.blender.render import (
-        FIT_NOISE_TOLERANCE_MM3,
-        fit_pair_exempt,
-    )
-    from cad.harness.base.blender.validation import (
-        aabb_overlap_pairs,
-        overlap_volume_mm3,
-    )
+    from cad.harness.base.blender.fit import seated_fit
 
-    solids = [part for part in every(objects) if part.get("fit_check", True)]
     return {
-        (base_name(first), base_name(second))
-        for first, second in aabb_overlap_pairs(solids)
-        if not fit_pair_exempt(first, second)
-        and overlap_volume_mm3(first, second) > FIT_NOISE_TOLERANCE_MM3
+        (overlap.first.split(".")[0], overlap.second.split(".")[0])
+        for overlap in seated_fit(every(objects)).collisions
     }
 
 
@@ -173,15 +161,14 @@ def plate_collisions(parts: Iterable[bpy.types.Object]) -> set[str]:
     """Those parts that share space with the printed plate."""
     import bpy
 
-    from cad.harness.base.blender.render import FIT_NOISE_TOLERANCE_MM3
-    from cad.harness.base.blender.validation import overlap_volume_mm3
+    from cad.harness.base.blender.fit import seated_fit
 
     plate = bpy.data.objects["Printable_Tile_Plate"]
     return {
-        base_name(part)
-        for part in parts
-        if part.get("fit_check", True)
-        and overlap_volume_mm3(plate, part) > FIT_NOISE_TOLERANCE_MM3
+        name.split(".")[0]
+        for overlap in seated_fit((plate, *parts)).collisions
+        for name in (overlap.first, overlap.second)
+        if plate.name in {overlap.first, overlap.second} and name != plate.name
     }
 
 

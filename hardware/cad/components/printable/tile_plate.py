@@ -24,7 +24,7 @@ from cad.components.printable.plate_features.heights import (
     TOP_Z_MM,
     UNDERSIDE_Z_MM,
 )
-from cad.harness.base.component import PrintableComponent
+from cad.harness.base.component import ColourChange, PrintableComponent, Skin
 from shared import dimensions as d
 
 if TYPE_CHECKING:
@@ -36,10 +36,15 @@ _CORNER_RADIUS_MM = 0.8
 
 class TilePlate(PrintableComponent):
     output_name = "tile-plate"
-    scene_name = "Printable Tile Plate"
-    camera_location = (300.0, -430.0, 420.0)
-    camera_target = (0.0, d.TILE_PLATE_CENTER_Y_MM, d.CASE_HEIGHT_MM)
-    volume_property = "plate_volume_mm3"
+    size_mm = d.TILE_PLATE_SIZE_MM
+    colour_change = ColourChange(
+        COLOUR_CHANGE_ABOVE_BED_MM, below="dark", above="light"
+    )
+    # Outside the squares the seats of the screw heads are thinner on purpose.
+    skin = Skin(
+        d.Rect.centred((0.0, 0.0), (d.PLAYING_SPAN_MM, d.PLAYING_SPAN_MM)),
+        d.TILE_PLATE_THINNEST_SKIN_MM,
+    )
 
     def __init__(self) -> None:
         super().__init__("Printable_Tile_Plate")
@@ -48,7 +53,6 @@ class TilePlate(PrintableComponent):
         self,
         collection: bpy.types.Collection,
         construction: bpy.types.Collection,
-        palette: dict[str, bpy.types.Material],
     ) -> tuple[bpy.types.Object, ...]:
         plate = solids.prism(
             self.reference,

@@ -132,37 +132,12 @@ def _shell_count(mesh: bmesh.types.BMesh) -> int:
     return shells
 
 
-def overlap_volume_mm3(
-    first: bpy.types.Object,
-    second: bpy.types.Object,
-    mating_points: tuple[tuple[float, float, float], ...] = (),
-    mating_radius: float = 0,
-) -> float:
-    """Volume two seated meshes share, measured on a throwaway copy of the first.
-
-    A copy is intersected with the second so neither original is modified. The exact solver
-    is slow on large parts; callers apply only a small numerical-noise tolerance.
-    """
-    boxes = (world_aabb(first), world_aabb(second))
-    if any(
-        min(box[axis][1] for box in boxes) <= max(box[axis][0] for box in boxes)
-        for axis in range(3)
-    ):
-        return 0.0
+def overlap_volume_mm3(first: bpy.types.Object, second: bpy.types.Object) -> float:
+    """The space two closed meshes share, measured on a throwaway copy of the first."""
     probe = cast(bpy.types.Object, first.copy())
-    probe.data = modeling.require_object_data(first, bpy.types.Mesh).copy()
+    mesh = modeling.own_mesh(probe)
     bpy.context.scene.collection.objects.link(probe)
-    modeling.boolean_apply(probe, second, "INTERSECT")
-    for point in mating_points:
-        bpy.ops.mesh.primitive_uv_sphere_add(
-            segments=16, ring_count=8, radius=mating_radius, location=point
-        )
-        allowance = modeling.active_object("creating endpoint contact allowance")
-        modeling.boolean_apply(probe, allowance, "DIFFERENCE")
-        allowance_mesh = modeling.require_object_data(allowance, bpy.types.Mesh)
-        bpy.data.objects.remove(allowance, do_unlink=True)
-        bpy.data.meshes.remove(allowance_mesh)
-    mesh = modeling.require_object_data(probe, bpy.types.Mesh)
+    modeling.boolean_apply(probe, second, "INTERSECT", solver="MANIFOLD")
     bm = bmesh.new()
     bm.from_mesh(mesh)
     volume = abs(bm.calc_volume(signed=True))

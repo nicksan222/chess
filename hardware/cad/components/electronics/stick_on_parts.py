@@ -59,7 +59,6 @@ class LedDiffusers(Component):
         self,
         collection: bpy.types.Collection,
         construction: bpy.types.Collection,
-        palette: dict[str, bpy.types.Material],
     ) -> tuple[bpy.types.Object, ...]:
         roof = d.TILE_PLATE_UNDERSIDE_Z_MM + d.TILE_PLATE_LED_POCKET_MM[2]
         film = solids.box(

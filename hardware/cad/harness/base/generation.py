@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import shutil
 import subprocess
 from collections.abc import Callable
 from pathlib import Path
@@ -49,29 +48,19 @@ def blender_identity(
     }
 
 
-def blender_command(
-    blender: Path,
-    entry: Path,
-    output: Path,
-    find_executable: Callable[[str], str | None] = shutil.which,
-) -> list[str]:
-    command = [
+def blender_command(blender: Path, entry: Path, *arguments: str) -> list[str]:
+    """Run a script inside Blender; pictures are path traced, so no display is needed."""
+    return [
         str(blender),
         "--background",
         "--factory-startup",
-        "--gpu-backend",
-        "opengl",
         "--python-exit-code",
         "1",
         "--python",
         str(entry),
         "--",
-        str(output),
+        *arguments,
     ]
-    # Forwarded host displays can hang EEVEE; use a private server when available.
-    if find_executable("xvfb-run"):
-        command = ["xvfb-run", "--auto-servernum", *command]
-    return command
 
 
 class PublishHooks(TypedDict):
@@ -96,7 +85,7 @@ def publish(
             prepare(stage)
         expected_identity = identity_reader(blender)
         expected_source = source_digest()
-        runner(blender_command(blender, entry, stage), check=True)
+        runner(blender_command(blender, entry, str(stage)), check=True)
         manifest_path = stage / "manifest.json"
         if not manifest_path.is_file():
             raise RuntimeError("CAD generation did not produce a manifest")

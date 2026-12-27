@@ -36,7 +36,7 @@ def printed_part(component: PrintableComponent) -> bpy.types.Object:
     if seated is not None:
         return seated
     collection = modeling.new_collection(f"Native_Test_{component.reference}")
-    (part,) = component.build(collection, collection, {})
+    (part,) = component.build(collection, collection)
     return part
 
 

@@ -78,12 +78,11 @@ def require_object_data(  # noqa: UP047
     return data
 
 
-def clear_scene() -> None:
-    """Delete every object and collection so a generator starts from nothing."""
-    bpy.ops.object.select_all(action="SELECT")
-    bpy.ops.object.delete(use_global=False)
-    for collection in list(bpy.data.collections):
-        bpy.data.collections.remove(collection)
+def own_mesh(copy: bpy.types.Object) -> bpy.types.Mesh:
+    """Give a copied object a mesh of its own, which can change without the original."""
+    mesh = cast(bpy.types.Mesh, require_object_data(copy, bpy.types.Mesh).copy())
+    copy.data = mesh
+    return mesh
 
 
 def new_collection(name: str) -> bpy.types.Collection:

@@ -29,10 +29,7 @@ CASE_ROUGHNESS = 0.32
 
 class BoardCase(PrintableComponent):
     output_name = "board-case"
-    scene_name = "Printable Board Case"
-    camera_location = (330.0, -560.0, 420.0)
-    camera_target = (0.0, shared.CASE_CENTER_OFFSET_Y_MM - 20.0, 0.0)
-    volume_property = "case_volume_mm3"
+    size_mm = shared.CASE_OUTER_SIZE_MM
 
     def __init__(self) -> None:
         super().__init__("Printable_Board_Case")
@@ -41,7 +38,6 @@ class BoardCase(PrintableComponent):
         self,
         collection: bpy.types.Collection,
         construction: bpy.types.Collection,
-        palette: dict[str, bpy.types.Material],
     ) -> tuple[bpy.types.Object, ...]:
         from cad.components.printable import case_openings, case_shell, case_supports
         from cad.harness.base.blender import materials

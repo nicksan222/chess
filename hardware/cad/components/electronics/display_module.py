@@ -55,7 +55,6 @@ class DisplayModule(Component):
         self,
         collection: bpy.types.Collection,
         construction: bpy.types.Collection,
-        palette: dict[str, bpy.types.Material],
     ) -> tuple[bpy.types.Object, ...]:
         body = _box(self.reference, TOUCHSCREEN_BODY, collection)
         body["purpose"] = "Touchscreen with the menu of the board"

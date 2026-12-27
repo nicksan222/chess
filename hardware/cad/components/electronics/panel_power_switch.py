@@ -56,7 +56,6 @@ class PanelPowerSwitch(Component):
         self,
         collection: bpy.types.Collection,
         construction: bpy.types.Collection,
-        palette: dict[str, bpy.types.Material],
     ) -> tuple[bpy.types.Object, ...]:
         names = iter(self.object_names)
         width, height, _ = ROCKER_BODY_MM

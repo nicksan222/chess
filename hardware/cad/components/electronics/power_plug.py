@@ -38,7 +38,6 @@ class PowerPlug(Component):
         self,
         collection: bpy.types.Collection,
         construction: bpy.types.Collection,
-        palette: dict[str, bpy.types.Material],
     ) -> tuple[bpy.types.Object, ...]:
         plug = next(
             body for body in fixed_bodies(CONTRACT) if body.kind is BodyKind.PLUG

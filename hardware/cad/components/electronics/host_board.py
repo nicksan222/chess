@@ -1,8 +1,9 @@
 """The Raspberry Pi, hanging head up from the socket under the circuit board.
 
 Every group of parts is drawn as the box the contract reserves for it, so the fit check
-holds for the real computer as far as the box does. The boxes are generous and reach over
-the mounting holes, so the spacers count as joined, as in the shared collision model.
+holds for the real computer as far as the box does. The boxes are generous: they reach over
+the mounting holes and a hair under the socket, so spacers and socket count as joined, as in
+the shared collision model.
 """
 
 from __future__ import annotations
@@ -30,6 +31,7 @@ if TYPE_CHECKING:
 
 # Of the Pi's circuit board, from its drawing.
 _CORNER_RADIUS_MM = 3.0
+_JOINED_WITH = (references.PI_MOUNTING, ComponentReference.HOST_GPIO_HEADER.value)
 
 
 class HostBoard(Component):
@@ -58,7 +60,6 @@ class HostBoard(Component):
         self,
         collection: bpy.types.Collection,
         construction: bpy.types.Collection,
-        palette: dict[str, bpy.types.Material],
     ) -> tuple[bpy.types.Object, ...]:
         board, header, underside, *_ = self.object_names
         drawn = [
@@ -89,9 +90,7 @@ class HostBoard(Component):
                 collection,
             )
             finish = SOCKET_METAL if "USB" in box.name else BLACK_PLASTIC
-            drawn.append(
-                dress(part, self.reference, finish, mates=(references.PI_MOUNTING,))
-            )
+            drawn.append(dress(part, self.reference, finish, mates=_JOINED_WITH))
         drawn[0]["purpose"] = self.model.name
         return tuple(drawn)
 
