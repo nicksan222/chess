@@ -2,7 +2,6 @@
 
 import math
 from dataclasses import dataclass
-from enum import StrEnum
 
 from ...connections import Endpoint
 from ...net import Net
@@ -69,11 +68,6 @@ def validate_routes(circuit_net_type: type[Net], routes: tuple[NetRoute, ...]) -
         raise ValueError("each net needs one routing declaration")
 
 
-class Bend(StrEnum):
-    HORIZONTAL_FIRST = "horizontal_first"
-    VERTICAL_FIRST = "vertical_first"
-
-
 @dataclass(frozen=True)
 class CopperPath:
     """An intentional path through named pins and board-centred waypoints."""
@@ -82,7 +76,6 @@ class CopperPath:
     points: tuple[Endpoint | Point, ...]
     layer: CopperLayer = CopperLayer.TOP
     width_mm: float = 0.31
-    bend: Bend | None = None
 
     def __post_init__(self) -> None:
         if (
@@ -91,8 +84,6 @@ class CopperPath:
             or self.width_mm <= 0
         ):
             raise ValueError("copper path needs endpoints and a positive width")
-        if self.bend is not None and len(self.points) != 2:
-            raise ValueError("a chosen bend joins exactly two endpoints")
 
 
 @dataclass(frozen=True)

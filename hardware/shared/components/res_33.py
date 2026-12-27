@@ -1,7 +1,7 @@
-"""Approved product: 33 ohm 0603 resistor, series resistor of the display and LED clock and data lines, at the Pi.
+"""Approved product: 33 ohm 0603 resistor, in the LED clock and data lines at the Pi.
 
-The Pi drives two fast 3.3 V clocks across the strip. 33 ohm next to the header brings
-the driver close to the track impedance, so the far end sees one clean edge.
+The Pi drives them at 3.3 V across the strip to the LED buffer. 33 ohm next to the header
+brings the driver close to the track impedance, so the far end sees one clean edge.
 """
 
 from datetime import date

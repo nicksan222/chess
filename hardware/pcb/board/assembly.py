@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 import math
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
@@ -30,11 +30,6 @@ class PcbPart:
     rotation_degrees: float
     bottom: bool
     housing_mm: tuple[float, float, float] | None = None
-    panel_passage: str | None = None
-    mated_zones: tuple[tuple[float, float, float, float], ...] = ()
-    pin_positions_mm: dict[str, tuple[float, float]] = field(default_factory=dict)
-    mated_zone_roles: tuple[str, ...] = ()
-    wire_exit_mm: tuple[float, float] | None = None
 
     def __post_init__(self) -> None:
         if (
@@ -117,23 +112,6 @@ class PcbSnapshot:
                 )
                 if part.get("housing_mm")
                 else None,
-                cast(str | None, part.get("panel_passage")),
-                tuple(
-                    cast(tuple[float, float, float, float], tuple(zone))
-                    for zone in cast(list[list[float]], part.get("mated_zones", []))
-                ),
-                {
-                    pin: cast(tuple[float, float], tuple(position))
-                    for pin, position in cast(
-                        dict[str, list[float]], part.get("pin_positions_mm", {})
-                    ).items()
-                },
-                tuple(cast(list[str], part.get("mated_zone_roles", []))),
-                cast(
-                    tuple[float, float], tuple(cast(list[float], part["wire_exit_mm"]))
-                )
-                if part.get("wire_exit_mm")
-                else None,
             )
             for part in cast(list[dict[str, object]], data["parts"])
         )
@@ -152,8 +130,6 @@ def _part(part: BoardComponent[StrEnum]) -> PcbPart:
     definition, placement = part.definition, part.placement
     offset_y_mm = dimensions.PCB_CENTER_OFFSET_Y_MM
     solids = definition.model_3d.solids if definition.model_3d else ()
-    zones = definition.mated_zones
-    pins = {pin: part.pin_position(pin) for pin in definition.pin_type}
     return PcbPart(
         reference=part.reference,
         value=definition.product.part_number,
@@ -163,23 +139,5 @@ def _part(part: BoardComponent[StrEnum]) -> PcbPart:
         bottom=placement.side is Side.BOTTOM,
         housing_mm=next(
             (solid.size_mm for solid in solids if solid.name == "Body"), None
-        ),
-        panel_passage=definition.panel_passage,
-        mated_zones=tuple(
-            (zone.start_mm, zone.end_mm, zone.width_mm, zone.height_mm)
-            for zone in zones
-        ),
-        pin_positions_mm={
-            str(pin): (point.x_mm, point.y_mm + offset_y_mm)
-            for pin, point in pins.items()
-        },
-        mated_zone_roles=tuple(zone.role for zone in zones),
-        wire_exit_mm=next(
-            (
-                (zone.start_mm, zone.height_mm)
-                for zone in zones
-                if zone.role == "wire_exit"
-            ),
-            None,
         ),
     )

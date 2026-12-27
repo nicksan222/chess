@@ -1,8 +1,9 @@
-"""Approved product: 56 ohm 0603 resistor, LED data and clock source termination.
+"""Approved product: 56 ohm 0603 resistor, in the fast lines to the LEDs and the display.
 
 The SN74AHCT125 output (SCLS264R VOH/VOL slopes about 75/43 ohm) drives the first LED
 link. 56 ohm in series keeps the first LED's inputs inside the SK9822 limit of -0.3 V to
-VDD + 0.3 V at the edge-rate corners.
+VDD + 0.3 V at the edge-rate corners. The long data links at the left turns of the LED
+chain and the display's clock and data at the Pi use the same part.
 """
 
 from datetime import date

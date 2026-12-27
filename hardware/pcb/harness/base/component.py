@@ -17,7 +17,7 @@ from typing import TYPE_CHECKING, Protocol, cast
 
 from .connections import Endpoint, NetConnection, NoConnect, PinConnection
 from .geometry import Courtyard, Placement, Side
-from .model import MatedZone, Model3D
+from .model import Model3D
 from .net import Net
 from .pcbnew.escape import PackageRouting
 from .pcbnew.land_pattern import LandPattern
@@ -64,8 +64,6 @@ class ComponentDefinition[Pin: StrEnum]:
     land_pattern: LandPattern[Pin] | None = None
     routing: PackageRouting = field(default_factory=PackageRouting)
     model_3d: Model3D | None = None
-    panel_passage: str | None = None
-    mated_zones: tuple[MatedZone, ...] = ()
     edge_overhang_mm: float = 0.0
     markings: PackageMarkings = field(default_factory=PackageMarkings)
     pin_roles: Mapping[Pin, PinRole] = field(
@@ -92,11 +90,6 @@ class ComponentDefinition[Pin: StrEnum]:
         ):
             raise ValueError("package paths must use component pins")
         self._validate_pin_roles()
-        if self.panel_passage is not None and (
-            self.model_3d is None
-            or self.panel_passage not in {solid.name for solid in self.model_3d.solids}
-        ):
-            raise ValueError("Panel passage must name a declared model solid")
         if self.spice_model is not None and any(
             not isinstance(pin, self.pin_type) for pin in self.spice_model.terminals
         ):

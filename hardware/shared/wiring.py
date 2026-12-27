@@ -127,7 +127,6 @@ SCL_NET = HostSignal.I2C_SCL.value
 # signal: LED_DATA (Pi), LED_DATA_R (behind its resistor), LED_DATA_BUF (buffer output),
 # LED_DATA_5V (first LED).
 LED_SUPPLY_NET = "LED_5V"
-LED_ENABLE_NET = HostSignal.LED_EN.value
 LED_DATA_BUFFER_NET = "LED_DATA_BUF"
 LED_CLOCK_BUFFER_NET = "LED_CLK_BUF"
 LED_DATA_NET = "LED_DATA_5V"

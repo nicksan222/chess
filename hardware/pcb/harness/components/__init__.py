@@ -7,14 +7,11 @@ contain no board-specific part number or location.
 """
 
 from .capacitor import Capacitor, CapacitorPin
-from .diode import Diode, DiodePin
 from .resistor import Resistor, ResistorPin
 
 __all__ = (
     "Capacitor",
     "CapacitorPin",
-    "Diode",
-    "DiodePin",
     "Resistor",
     "ResistorPin",
 )

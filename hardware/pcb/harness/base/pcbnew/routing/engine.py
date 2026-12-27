@@ -22,7 +22,7 @@ from ..render.route import LAYER_IDS
 from ..render.units import native_point
 from . import copper as native
 from . import paths as grid_router
-from .definition import Bend, CopperPath, NetRoute
+from .definition import CopperPath, NetRoute
 from .exact_copper import ExactCopper
 from .paths import RoutingOptions
 from .rules import CopperRules
@@ -472,14 +472,6 @@ def apply_paths(ctx: RoutingContext, paths: Sequence[CopperPath]) -> None:
                         f"cannot touch a pad on the other face"
                     )
                 points.append(pad.GetPosition())
-        if path.bend is not None:
-            start, end = points
-            corner = (
-                pcbnew.VECTOR2I(end.x, start.y)
-                if path.bend is Bend.HORIZONTAL_FIRST
-                else pcbnew.VECTOR2I(start.x, end.y)
-            )
-            points.insert(1, corner)
         for start, end in pairwise(points):
             ctx.copper.trace(
                 "declared path",

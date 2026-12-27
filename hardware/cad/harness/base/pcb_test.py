@@ -19,11 +19,6 @@ CONNECTOR = PcbPart(
     rotation_degrees=90.0,
     bottom=True,
     housing_mm=(4.8, 3.8, 2.8),
-    panel_passage="front wall",
-    mated_zones=((0.0, 6.0, 4.0, 3.0),),
-    pin_positions_mm={"1": (1.0, -2.0), "2": (2.0, -2.0)},
-    mated_zone_roles=("wire_exit",),
-    wire_exit_mm=(0.0, 3.0),
 )
 
 

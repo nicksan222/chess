@@ -11,13 +11,10 @@ from typing import TYPE_CHECKING, cast
 from pcb.board import assembly
 from pcb.board.assembly import PcbSnapshot
 from pcb.components.connectors.copper_test_pad import CopperTestPad
-from pcb.harness import Circuit, MatedZone, Placement, Side
+from pcb.harness import Circuit, Placement
 from pcb.harness.base.pcbnew.render.bom_test import (
-    LEADS,
     Nets,
-    definition,
     order_board,
-    place,
 )
 from shared.dimensions import PCB_CENTER_OFFSET_Y_MM
 
@@ -26,16 +23,8 @@ if TYPE_CHECKING:
 
 
 def _circuit() -> Circuit[Nets]:
-    """The small board of the purchase tests, with a wired header and a test pad."""
+    """The small board of the purchase tests, with a test pad."""
     circuit = order_board()
-    header = replace(
-        definition("HEADER_WITH_LEAD", LEADS),
-        mated_zones=(
-            MatedZone(0, 4, 5, 6),
-            MatedZone(4, 9, 3, 2, role="wire_exit"),
-        ),
-    )
-    place(circuit, "J4", header, Placement(-12, -20, 90, Side.BOTTOM))
     circuit.place(
         CopperTestPad,
         reference="TP2",
@@ -70,18 +59,6 @@ class PcbSnapshotTest(unittest.TestCase):
         self.assertEqual(capacitor.rotation_degrees, 90)
         self.assertTrue(capacitor.bottom)
         self.assertFalse(self.parts["R1"].bottom)
-
-    def test_pins_of_an_underside_part_are_seen_from_above(self) -> None:
-        x_mm, y_mm = self.parts["J1"].pin_positions_mm["1"]
-        self.assertAlmostEqual(x_mm, 10 + 1.25)
-        self.assertAlmostEqual(y_mm, 0.5 + PCB_CENTER_OFFSET_Y_MM)
-
-    def test_header_tells_where_its_plug_and_wires_go(self) -> None:
-        header = self.parts["J4"]
-        self.assertEqual(header.mated_zones, ((0, 4, 5, 6), (4, 9, 3, 2)))
-        self.assertEqual(header.mated_zone_roles, ("housing", "wire_exit"))
-        self.assertEqual(header.wire_exit_mm, (4, 2))
-        self.assertIsNone(self.parts["J1"].wire_exit_mm)
 
     def test_parts_that_cad_looks_up_are_named(self) -> None:
         self.assertEqual(self.snapshot.sensors, {"A1": "R1"})

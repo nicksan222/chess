@@ -197,7 +197,7 @@ class CircuitTest(unittest.TestCase):
 
     def test_voltage_check_rejects_pin_from_another_component_kind(self) -> None:
         """A measurement pin must belong to the placed component's pin enum."""
-        from pcb.harness.components.diode import DiodePin
+        from pcb.harness.components.capacitor import CapacitorPin
 
         board = divider()
         lower = cast(Resistor, board.components()[1])
@@ -207,7 +207,7 @@ class CircuitTest(unittest.TestCase):
         ):
             check.voltage_at(
                 lower,
-                cast(ResistorPin, DiodePin.ANODE),
+                cast(ResistorPin, CapacitorPin.TERMINAL_A),
                 between=(0, 1),
                 because="must be typed",
             )

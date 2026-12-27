@@ -14,7 +14,7 @@ from .base.circuit import Circuit
 from .base.component import BoardComponent, ComponentDefinition
 from .base.connections import Endpoint, NetConnection, NoConnect
 from .base.geometry import Courtyard, Placement, Side
-from .base.model import MatedZone, Model3D, Solid3D
+from .base.model import Model3D, Solid3D
 from .base.net import Net
 from .base.pcbnew import (
     BoardOutline,
@@ -32,7 +32,6 @@ from .base.pcbnew import (
 from .base.pcbnew.escape import EscapeAxis, PackageRouting
 from .base.pcbnew.package_copper import PackageClearance, PackagePath, PackageVia
 from .base.pcbnew.routing.definition import (
-    Bend,
     CopperPath,
     DirectLink,
     NetRoute,
@@ -66,7 +65,6 @@ from .base.spice.state import StateChange
 
 __all__ = (
     "AcSweep",
-    "Bend",
     "BoardComponent",
     "BoardOutline",
     "BoardRegistry",
@@ -84,7 +82,6 @@ __all__ = (
     "EscapeAxis",
     "LandPattern",
     "Limit",
-    "MatedZone",
     "Model3D",
     "ModelParameter",
     "Net",

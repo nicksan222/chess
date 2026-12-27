@@ -48,25 +48,3 @@ class Model3D:
     @classmethod
     def envelope(cls, size_mm: tuple[float, float, float]) -> Model3D:
         return cls((Solid3D("Body", size_mm, (0, 0, size_mm[2] / 2)),))
-
-
-@dataclass(frozen=True)
-class MatedZone:
-    """Mated connector clearance slab along local -Y from its footprint origin."""
-
-    start_mm: float
-    end_mm: float
-    width_mm: float
-    height_mm: float
-    role: Literal["housing", "wire_exit"] = "housing"
-
-    def __post_init__(self) -> None:
-        if (
-            not all(
-                math.isfinite(v)
-                for v in (self.start_mm, self.end_mm, self.width_mm, self.height_mm)
-            )
-            or self.end_mm <= self.start_mm
-            or min(self.width_mm, self.height_mm) <= 0
-        ):
-            raise ValueError("Mated zones require finite positive dimensions")

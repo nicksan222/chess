@@ -1,7 +1,4 @@
-"""Approved product: 100 kohm 0603 resistor, LED enable pull-down and eFuse fault pull-up.
-
-The pull-down keeps the LED rail off while the Pi boots or when the firmware stops.
-"""
+"""Approved product: 100 kohm 0603 resistor, pull-up of the eFuse's fault output."""
 
 from datetime import date
 

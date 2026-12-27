@@ -20,4 +20,3 @@ class PinRole(StrEnum):
     OPEN_DRAIN = "open_collector"
     TRI_STATE = "tri_state"
     PASSIVE = "passive"
-    UNCONNECTED = "no_connect"
