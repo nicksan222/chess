@@ -50,7 +50,7 @@ belongs to the part, that its revision is the latest or that a delivered part ma
 | TCA9554 | [www.ti.com](https://www.ti.com/lit/ds/symlink/tca9554.pdf) |
 | THREADED_INSERT | [www.3djake.com](https://www.3djake.com/ruthex/threaded-insert-m3-100-pieces) |
 | TOUCHSCREEN | [www.waveshare.com](https://www.waveshare.com/3.5inch-capacitive-touch-lcd.htm) |
-| TOUCH_ESD_ARRAY | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/1c8725e4ffeaa7a7e8f53faf60864635.pdf?productCode=C7420376) |
+| TOUCH_ESD_ARRAY | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/0b2cf2fdd2f14e66be3175076b23ed3e.pdf?productCode=C85364) |
 | TVS_20V | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/2fdb55289569ebfc0bc21eab3853afe6.pdf?productCode=C364296) |
 | USB_C_RECEPTACLE | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/9e56b777c022540fcce7c7f67825f55e.pdf?productCode=C165948) |
 

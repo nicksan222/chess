@@ -91,7 +91,7 @@ _BOARD_PART_NUMBERS = {
     "RES_100K": "RC0603FR-07100KL",
     "RES_33": "RC0603FR-0733RL",
     "RES_56": "RC0603FR-0756RL",
-    "TOUCH_ESD_ARRAY": "SRV05-4",
+    "TOUCH_ESD_ARRAY": "SRV05-4-P-T7",
 }
 # Key | body | largest outline on the board with its height: the nominal and the largest
 # size in the maker's drawing. Outlines count the leads and are turned like the land
@@ -104,7 +104,7 @@ AHCT125            | 8.7 6.2 1.75   | 6.2 8.75 1.75
 LED_CURRENT_SWITCH | 2.9 1.6 1.45   | 3.0 3.05 1.45
 EFUSE              | 2.0 2.0 1.0    | 2.1 2.1 1.0
 TVS_20V            | 5.3 3.6 2.3    | 5.6 3.95 2.45
-TOUCH_ESD_ARRAY    | 2.9 1.6 1.1    | 3.0 3.0 1.3
+TOUCH_ESD_ARRAY    | 2.93 1.63 1.1  | 3.0 3.05 1.45
 USB_C_RECEPTACLE   | 8.94 7.35 3.26 | 8.94 7.35 3.31
 DISPLAY_CONNECTOR  | 11.0 3.5 1.0   | 11.15 5.0 1.65
 PI_SOCKET          | 51.05 5.08 8.5 | 5.1 51.3 8.7

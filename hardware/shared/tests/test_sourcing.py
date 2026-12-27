@@ -13,7 +13,6 @@ _NO_PAGE_SAYS_ACTIVE = {
     "SK9822",
     "DISPLAY_CONNECTOR",
     "PI_SOCKET",
-    "TOUCH_ESD_ARRAY",
     "TOUCHSCREEN",
     "DISPLAY_CABLE",
     "THREADED_INSERT",
@@ -82,7 +81,7 @@ class CatalogueSourcingTest(unittest.TestCase):
             "RES_100K": ("C14675", 8_491_200),
             "RES_33": ("C108661", 2_102_800),
             "RES_56": ("C126360", 90_900),
-            "TOUCH_ESD_ARRAY": ("C7420376", 480_020),
+            "TOUCH_ESD_ARRAY": ("C85364", 174_870),
             "DISPLAY_CABLE": ("C2857498", 2_130),
         }
         actual = {
@@ -117,6 +116,7 @@ class CatalogueSourcingTest(unittest.TestCase):
             ("RES_5K1", "DigiKey"): ("311-5.10KHRCT-ND", 1_104_801),
             ("RES_1K_1206", "DigiKey"): ("311-1.00KFRCT-ND", 442_748),
             ("RES_220_1206", "DigiKey"): ("311-220FRCT-ND", 140_865),
+            ("TOUCH_ESD_ARRAY", "HQonline"): ("PD0000348", 45_480),
             ("RASPBERRY_PI", "DigiKey"): ("2648-SC0022-ND", 9_004),
             ("RASPBERRY_PI", "PiShop.us"): ("Pi3B", 533),
             ("POWER_SUPPLY", "PiShop.us"): ("1663", 1_710),
@@ -167,6 +167,7 @@ class CatalogueSourcingTest(unittest.TestCase):
             "CAP_10N",
             "CAP_1N",
             "CAP_10U",
+            "TOUCH_ESD_ARRAY",
             "POWER_SUPPLY",
             "ROCKER_LEAD",
         }

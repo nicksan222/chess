@@ -50,7 +50,7 @@ KiCad, Blender or SPICE; *bench* = still to be measured.
 | 100 k 0603 | recount | RC0603FR-07100KL | C14675 | 8,491,200 | 27 Dec | DigiKey, sold out | UNI-ROYAL 0603WAF1003T5E (C25803, 6,841,800); Panasonic ERJ-3EKF1003V (C189597, 234,900; DigiKey 121,344, active); any |
 | 33 Ω 0603 | recount | RC0603FR-0733RL | C108661 | 2,102,800 | 27 Dec | DigiKey, sold out | UNI-ROYAL 0603WAF330JT5E (C23140, 1,337,400); any |
 | 56 Ω 0603 | recount | RC0603FR-0756RL | C126360 | 90,900 | 27 Dec | DigiKey | DigiKey 96,013; UNI-ROYAL 0603WAF560JT5E (C25196, 332,200); any |
-| Touch ESD array | 0 or 1 | SRV05-4, footprint placed, fitting optional | C7420376 | 480,020 | 27 Dec | no | ProTek SRV05-4-P-T7 (C85364, 174,870; HQonline 45,480, active) |
+| Touch ESD array | 0 or 1 | ProTek SRV05-4-P-T7, footprint placed, fitting optional | C85364 | 174,870 | 27 Dec | HQonline | HQonline 45,480; R+O SRV05-4 on the same land (C7420376, 480,000) |
 
 Removed: 12 switches, OLED and its connector, barrel jack, fuse, Q1, Q2, U75 and
 their parts, the VH and SH wire harness, bought test points.
