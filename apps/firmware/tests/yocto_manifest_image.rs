@@ -292,11 +292,6 @@ fn saved_state_is_on_the_data_partition_and_logs_are_in_memory() {
         &["path=/var/lib/NetworkManager/system-connections"],
     );
     assert_settings(
-        &settings("data-partition.conf"),
-        "[Unit]",
-        &["After=var-lib.mount"],
-    );
-    assert_settings(
         &settings("journald.conf"),
         "[Journal]",
         &["Storage=volatile"],
@@ -304,6 +299,18 @@ fn saved_state_is_on_the_data_partition_and_logs_are_in_memory() {
     let directories =
         read("yocto/meta-firmware/recipes-firmware/firmware/files/state-directory.conf");
     assert!(directories.contains("\nd /var/lib/firmware 0700 root root -\n"));
+}
+
+#[test]
+fn an_unusable_data_partition_does_not_stop_other_services() {
+    let fallback = format!("{SYSTEM_SETTINGS}/data-partition.conf");
+    assert_settings(&fallback, "[Unit]", &["After=var-lib.mount"]);
+    // Without this, the clock is never set and every download fails.
+    assert_settings(
+        &fallback,
+        "[Service]",
+        &["ExecStartPost=systemctl --no-block start default.target"],
+    );
 }
 
 #[test]
