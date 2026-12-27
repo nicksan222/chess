@@ -27,12 +27,9 @@ impl PowerControl {
     pub(super) async fn shut_down(&self) -> Result<(), Error> {
         match self {
             Self::Unavailable => Err(Error::Unavailable),
-            Self::Systemd => tokio::time::timeout(CALL_TIMEOUT, async {
-                start_power_off(&Connection::system().await?).await
-            })
-            .await
-            .map_err(|_| Error::TimedOut)?
-            .map_err(Error::Refused),
+            Self::Systemd => {
+                answer(async { start_power_off(&Connection::system().await?).await }).await
+            }
             #[cfg(test)]
             Self::Fake(shutdowns) => {
                 shutdowns.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
@@ -40,6 +37,15 @@ impl PowerControl {
             }
         }
     }
+}
+
+/// Waits for `call`, but not forever: the player cannot leave the screen that
+/// says the device is shutting down.
+async fn answer(call: impl Future<Output = zbus::Result<()>>) -> Result<(), Error> {
+    tokio::time::timeout(CALL_TIMEOUT, call)
+        .await
+        .map_err(|_| Error::TimedOut)?
+        .map_err(Error::Refused)
 }
 
 /// Starts the same unit as `systemctl poweroff`, so services stop and file
@@ -162,6 +168,14 @@ mod tests {
         let error = Error::Refused(cause);
         assert!(error.to_string().contains("not today"), "{error}");
         assert!(std::error::Error::source(&error).is_some());
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_systemd_that_never_answers_fails_the_shutdown_after_five_seconds() {
+        let asked = tokio::time::Instant::now();
+        let error = answer(std::future::pending()).await.unwrap_err();
+        assert_eq!(error.to_string(), "systemd did not answer");
+        assert_eq!(asked.elapsed().as_secs(), 5);
     }
 
     #[tokio::test]
