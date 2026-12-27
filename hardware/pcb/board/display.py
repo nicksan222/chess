@@ -86,7 +86,7 @@ def _add_series_resistors(board: Board) -> None:
 
 
 def _add_backlight_pull_down(board: Board) -> None:
-    """The module may pull the line up itself, and would light up while the Pi boots."""
+    """A substitute module pulls the line up, so it would light up while the Pi boots."""
     place_on_strip(
         board,
         Resistor1Kilohm,

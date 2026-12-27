@@ -3,8 +3,8 @@
 Each ``add_*`` function places the parts of one subject and connects their pins.
 Repeated parts are kept by square or bank, and the parts of the control strip are found
 by their name in the shared contract. Shared playing-area coordinates become PCB
-coordinates in ``placement.py``. ``layout.py``
-adds the physical board, and the ``wiring`` package declares the routing intent.
+coordinates in ``placement.py``. ``layout.py`` adds the physical board, and the
+``wiring`` package declares the routing intent.
 ``generate.py`` exports the KiCad project and its review files. Constructing a
 `Board` only declares these facts; it needs no KiCad and writes nothing.
 """

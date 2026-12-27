@@ -62,7 +62,7 @@ def add_power_entry(board: Board) -> None:
 
 
 def _add_socket(board: Board) -> None:
-    """The two pull-downs ask the supply for its full current."""
+    """Without a pull-down on each contact, a USB-C supply never switches its output on."""
     place_on_strip(
         board,
         UsbCReceptacle16Pin,
