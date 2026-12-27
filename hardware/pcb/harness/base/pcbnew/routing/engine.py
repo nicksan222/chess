@@ -140,12 +140,17 @@ def _name(pad: pcbnew.PAD) -> str:
 
 
 def _half_extent_mm(pad: pcbnew.PAD, *, horizontal: bool) -> float:
-    """Half of a pad's extent along one axis of the board, however it is turned."""
+    """Half of the length that a stub along one axis of the board needs to leave a pad.
+
+    This is the pad's extent as it lies on the board. The size it has in its package
+    counts as well: the copper of a finished board depends on it and must not move.
+    """
     size, turn = pad.GetSize(), math.radians(pad.GetOrientationDegrees())
-    along, across = abs(math.cos(turn)), abs(math.sin(turn))
+    along, across = pcbnew.ToMM(size.x), pcbnew.ToMM(size.y)
     if not horizontal:
         along, across = across, along
-    return (pcbnew.ToMM(size.x) * along + pcbnew.ToMM(size.y) * across) / 2
+    turned = along * abs(math.cos(turn)) + across * abs(math.sin(turn))
+    return max(along, turned) / 2
 
 
 def _escape_via(

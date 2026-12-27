@@ -25,20 +25,17 @@ from .settings import RoutingSettings
 
 SAMPLE = cast(BoardComponent[Pin], sample_board().components()[0]).definition
 # Long, thin lands that point away from the part, as on an SOIC.
-LONG = replace(
-    SAMPLE,
-    courtyard=Courtyard(8, 2),
-    land_pattern=LandPattern(
-        Pin,
-        (Pad(Pin.A, Point(-2, 0), 2.4, 0.6), Pad(Pin.B, Point(2, 0), 2.4, 0.6)),
-    ),
-)
+LONG = (2.4, 0.6)
+# Short, wide lands, as on a chip capacitor.
+WIDE = (0.65, 0.7)
 
 
 @unittest.skipUnless(importlib.util.find_spec("pcbnew"), "KiCad Python module required")
 class TurnedPartTest(unittest.TestCase):
     @staticmethod
-    def gaps_mm(degrees: float, side: Side) -> set[float]:
+    def gaps_mm(
+        degrees: float, side: Side = Side.TOP, land: tuple[float, float] = LONG
+    ) -> set[float]:
         """The distance from each power via to the land that it serves."""
         import pcbnew
 
@@ -49,7 +46,14 @@ class TurnedPartTest(unittest.TestCase):
         circuit.place(
             BoardComponent,
             reference="U1",
-            definition=LONG,
+            definition=replace(
+                SAMPLE,
+                courtyard=Courtyard(8, 2),
+                land_pattern=LandPattern(
+                    Pin,
+                    (Pad(Pin.A, Point(-2, 0), *land), Pad(Pin.B, Point(2, 0), *land)),
+                ),
+            ),
             placement=Placement(0, 0, degrees, side),
             purpose="fan-out fixture",
             pins={Pin.A: Nets.POWER, Pin.B: Nets.GROUND},
@@ -77,7 +81,14 @@ class TurnedPartTest(unittest.TestCase):
     def test_a_slanted_land_is_cleared_too(self) -> None:
         for degrees in (30, 45, 60):
             with self.subTest(degrees=degrees):
-                self.assertGreater(min(self.gaps_mm(degrees, Side.TOP)), 0.1)
+                self.assertGreater(min(self.gaps_mm(degrees)), 0.1)
+
+    def test_a_turned_part_keeps_the_stub_of_a_finished_board(self) -> None:
+        """The stub also covers the land's other side: 0.7 mm in place of 0.65 mm."""
+        for degrees, expected in ((0, 0.2), (90, 0.225)):
+            with self.subTest(degrees=degrees):
+                (gap,) = self.gaps_mm(degrees, land=WIDE)
+                self.assertAlmostEqual(gap, expected, places=3)
 
 
 if __name__ == "__main__":
