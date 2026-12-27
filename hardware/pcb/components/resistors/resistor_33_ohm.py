@@ -1,4 +1,4 @@
-"""UNI-ROYAL 0603WAF330JT5E: 33 ohm 1 % in 0603, at the Pi pins of the fast lines."""
+"""Yageo RC0603FR-0733RL: 33 ohm 1 % in 0603, at the Pi pins of the fast lines."""
 
 from pcb.components.resistors.chip_resistor import (
     ChipResistor,

@@ -12,7 +12,7 @@ class ApprovedProductTest(unittest.TestCase):
         product = approved_product(RES_1K)
         self.assertEqual(
             (product.key, product.manufacturer, product.part_number, product.package),
-            ("RES_1K", "UNI-ROYAL", "0603WAF1001T5E", "0603 (1608 metric)"),
+            ("RES_1K", "Yageo", "RC0603FR-071KL", "0603 (1608 metric)"),
         )
         self.assertEqual(product.body_mm, (1.6, 0.8, 0.45))
         self.assertEqual(product.datasheet, RES_1K.datasheet)

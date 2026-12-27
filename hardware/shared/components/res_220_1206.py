@@ -8,24 +8,27 @@ from datetime import date
 
 from shared.sourcing import Distributor, Lifecycle, Source, Sourcing
 
-from .chips import RESISTOR_1206, UNIROYAL_RESISTORS, lcsc_datasheet
+from .chips import RESISTOR_1206, YAGEO_RC_RESISTORS, lcsc_datasheet
 from .spec import part
 
 RES_220_1206 = part(
     "RES_220_1206",
     "220 ohm 1 % thick-film resistor",
     RESISTOR_1206.package,
-    "UNI-ROYAL",
-    "1206W4F2200T5E",
+    "Yageo",
+    "RC1206FR-07220RL",
     RESISTOR_1206.body_mm,
-    lcsc_datasheet(UNIROYAL_RESISTORS, "C17957"),
+    lcsc_datasheet(YAGEO_RC_RESISTORS, "C137353"),
     envelope_mm=RESISTOR_1206.envelope_mm,
     sourcing=Sourcing(
         date(2026, 12, 27),
-        Lifecycle.NOT_STATED,
-        (Source(Distributor.LCSC, "C17957", 60_100),),
+        Lifecycle.ACTIVE,  # DigiKey says so.
         (
-            "Yageo RC1206FR-07220RL (DigiKey 140,865), marked active: 1 % 0.25 W 1206",
+            Source(Distributor.LCSC, "C137353", 282_000),
+            Source(Distributor.DIGIKEY, "311-220FRCT-ND", 140_865),
+        ),
+        (
+            "UNI-ROYAL 1206W4F2200T5E (C17957): 1 % 0.25 W 1206",
             "any 220 ohm 1 % 0.25 W 1206",
         ),
     ),

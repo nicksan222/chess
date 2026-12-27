@@ -1,4 +1,4 @@
-"""UNI-ROYAL 0603WAF1003T5E: 100 kohm 1 % in 0603, LED enable and eFuse fault pull."""
+"""Yageo RC0603FR-07100KL: 100 kohm 1 % in 0603, LED enable and eFuse fault pull."""
 
 from pcb.components.resistors.chip_resistor import (
     ChipResistor,
