@@ -48,6 +48,10 @@ def _check_enabled_layers[BoardNet: Net](circuit: Circuit[BoardNet]) -> None:
         for plane in circuit.layout.planes
     ):
         raise ValueError("copper must use the board's enabled layers and typed nets")
+    for keepout in circuit.layout.keepouts:
+        for layer in keepout.layers:
+            if layer not in available:
+                raise ValueError(f"{keepout.name}: the board has no {layer} layer")
 
 
 def render_board[BoardNet: Net](circuit: Circuit[BoardNet]) -> pcbnew.BOARD:

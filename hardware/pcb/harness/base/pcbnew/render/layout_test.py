@@ -116,6 +116,21 @@ class RejectedFeatureTest(unittest.TestCase):
                     message, feature_board(replace(LAYOUT, planes=planes))
                 )
 
+    def test_keepouts_that_would_protect_nothing(self) -> None:
+        """Data sheets measure from the playing area, 40 mm off the board centre."""
+        for message, keepout in (
+            ("Antenna.*leaves the board", Keepout("Antenna", (-30, -29, -18, -12))),
+            ("Antenna.*leaves the board", Keepout("Antenna", (31, -9, 40, 9))),
+            (
+                "Quiet.*no inner_6",
+                Keepout("Quiet", (0, 0, 5, 5), (CopperLayer.INNER_6,)),
+            ),
+        ):
+            with self.subTest(keepout=keepout):
+                self.assert_rejected(
+                    message, feature_board(replace(LAYOUT, keepouts=(keepout,)))
+                )
+
     def test_stack_that_disagrees_with_the_board(self) -> None:
         stackup = LAYOUT.stackup
         assert stackup is not None
