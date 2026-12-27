@@ -44,9 +44,10 @@ def test_the_capacitance_on_vbus_is_within_the_usb_limit() -> None:
     assert not fits_the_usb_limit(replace(USB, input_farads=another_ten))
 
 
-def test_the_ringing_of_a_hot_plug_stays_below_the_input_rating() -> None:
+@pytest.mark.parametrize("share", [1.0, 1.05], ids=["nominal", "5 % high"])
+def test_the_ringing_of_a_hot_plug_does_no_harm(share: float) -> None:
     # An undamped cable at most doubles the step. More than 1.5 times shows that it rings.
-    volts = POWER_SUPPLY_OUTPUT_VOLTS
+    volts = POWER_SUPPLY_OUTPUT_VOLTS * share
     run_program(
         plug_program(USB, volts)
         .expect("vbus", 1.5 * volts, INPUT_VOLTS_MAX)
