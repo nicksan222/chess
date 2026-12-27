@@ -1,19 +1,52 @@
-"""Export and package local Gerber/Excellon fabrication data from a checked PCB."""
+"""The archive for the board maker: checked Gerber and drill files and an order note.
 
+Every number on the note comes from the board's declaration, so the order form is filled
+in from the same source as the files it goes with.
+"""
+
+import re
 from dataclasses import dataclass
+from enum import StrEnum
+from itertools import product
 from pathlib import Path
 from typing import Protocol
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from ...circuit import Circuit
+from ...component import BoardComponent
+from ...geometry import Side
 from ...net import Net
+from ..layout import BoardLayout
+from ..outline import BoardOutline
+from ..pad import PadKind
+from ..stackup import StackKind, Stackup
+from .bom import bought_parts
+
+ORDER_NOTE = "order-note.txt"
+NOT_DECLARED = "not declared"
+_OUNCE_MM = 0.035
+_COPPER_WEIGHTS_OZ = (0.5, 1.0, 2.0)
+# JLCPCB's names start with the layer count and the thickness: JLC 06 16 1H-7628.
+_JLCPCB_STACK = re.compile(r"JLC(\d\d)(\d\d)\w*-\w+")
 
 
 class ToolRunner(Protocol):
+    """Run one KiCad command for a directory and fail when the command fails."""
+
     def __call__(self, directory: Path, *arguments: str) -> None: ...
 
 
+@dataclass(frozen=True)
+class FabricationPackage:
+    """What the files are called, and what the layout itself does not know."""
+
+    name: str
+    pending: tuple[str, ...]  # Work on the board that must end before an order.
+    stack_name: str = ""  # The maker's name of the declared layer stack.
+
+
 def fabrication_layers(copper_layers: int) -> tuple[str, ...]:
+    """The layers a maker needs, with the copper first and from top to bottom."""
     if copper_layers not in (2, 4, 6, 8):
         raise ValueError("unsupported copper layer count")
     return (
@@ -30,39 +63,49 @@ def fabrication_layers(copper_layers: int) -> tuple[str, ...]:
     )
 
 
+def fabrication_files(name: str, copper_layers: int) -> tuple[str, ...]:
+    """Everything that belongs in the archive, by file name."""
+    layers = fabrication_layers(copper_layers)
+    return (
+        *(_gerber(name, layer) for layer in layers),
+        *(_drill(name, plating) for plating in ("PTH", "NPTH")),
+        ORDER_NOTE,
+    )
+
+
+def _gerber(name: str, layer: str) -> str:
+    """KiCad's own file name for a plotted layer."""
+    return f"{name}-{layer.replace('.', '_').replace('_SilkS', '_Silkscreen')}.gbr"
+
+
+def _drill(name: str, plating: str) -> str:
+    return f"{name}-{plating}.drl"
+
+
 def package_fabrication(
     directory: Path, name: str, layers: tuple[str, ...], archive: Path
 ) -> None:
-    """Reject missing/truncated CAM data before publishing the archive."""
-    for layer in layers:
-        path = (
-            directory
-            / f"{name}-{layer.replace('.', '_').replace('_SilkS', '_Silkscreen')}.gbr"
-        )
-        if not path.is_file():
-            raise ValueError(f"missing fabrication layer: {layer}")
-        content = path.read_text()
+    """Pack the needed files, after rejecting missing or truncated ones.
+
+    KiCad also writes a job file and a drill report. They stay outside, so that the order
+    note is the only place with settings.
+    """
+    gerbers = tuple(_gerber(name, layer) for layer in layers)
+    drills = tuple(_drill(name, plating) for plating in ("PTH", "NPTH"))
+    for member in (*gerbers, *drills, ORDER_NOTE):
+        if not (directory / member).is_file():
+            raise ValueError(f"missing fabrication file: {member}")
+    for member in gerbers:
+        content = (directory / member).read_text()
         if "%FS" not in content or not content.rstrip().endswith("M02*"):
-            raise ValueError(f"invalid Gerber layer: {layer}")
-    for plating in ("PTH", "NPTH"):
-        path = directory / f"{name}-{plating}.drl"
-        if not path.is_file():
-            raise ValueError(f"missing {plating} drill file")
-        content = path.read_text()
+            raise ValueError(f"invalid Gerber file: {member}")
+    for member in drills:
+        content = (directory / member).read_text()
         if not content.startswith("M48") or not content.rstrip().endswith("M30"):
-            raise ValueError(f"invalid {plating} drill file")
+            raise ValueError(f"invalid drill file: {member}")
     with ZipFile(archive, "w", ZIP_DEFLATED) as output:
-        for path in sorted(directory.iterdir()):
-            if path.is_file():
-                output.write(path, path.name)
-
-
-@dataclass(frozen=True)
-class FabricationPackage:
-    """The package name and the manufacturing approvals still pending for it."""
-
-    name: str
-    pending: tuple[str, ...]
+        for member in (*gerbers, *drills, ORDER_NOTE):
+            output.write(directory / member, member)
 
 
 def write_fabrication[BoardNet: Net](
@@ -72,7 +115,7 @@ def write_fabrication[BoardNet: Net](
     package: FabricationPackage,
     run: ToolRunner,
 ) -> Path:
-    name, pending = package.name, package.pending
+    """Export the checked board and pack it for the maker."""
     layers = fabrication_layers(circuit.layout.copper_layers)
     cam = directory / "fabrication"
     cam.mkdir()
@@ -111,22 +154,161 @@ def write_fabrication[BoardNet: Net](
         str(cam) + "/",
         str(board),
     )
+    (cam / ORDER_NOTE).write_text(order_note(circuit, package))
+    archive = directory / f"{package.name}-fabrication.zip"
+    package_fabrication(cam, package.name, layers, archive)
+    return archive
+
+
+def order_note[BoardNet: Net](
+    circuit: Circuit[BoardNet], package: FabricationPackage
+) -> str:
+    """The settings for the order form, and what the maker must not "correct"."""
     outline = circuit.outline
     if outline is None:
-        raise ValueError("fabrication requires an outline")
-    (cam / "README.txt").write_text(
-        f"{name}: local fabrication export\n"
-        f"Size: {outline.width_mm} x {outline.height_mm} mm\n"
-        f"Thickness: {circuit.layout.thickness_mm} mm\n"
-        f"Copper order, top to bottom: {', '.join(layers[: circuit.layout.copper_layers])}\n"
-        "Gerbers: RS-274X. Drills: Excellon, millimetres, absolute origin, separate PTH/NPTH.\n"
-        "BOM and placement CSV are provided beside this archive for assembly review.\n"
-        "Before ordering, confirm material/Tg, copper weights, dielectric stackup, surface finish,\n"
-        "mask/silkscreen colors and via treatment with the fabricator. An unset job finish is not bare copper.\n"
-        "Check the fabricator's layer order, outline and PTH/NPTH interpretation before payment.\n"
-        "Manufacturing approval remains pending:\n"
-        + "".join(f"- {item}\n" for item in pending)
+        raise ValueError("an order note needs a board outline")
+    parts = bought_parts(circuit)
+    sections = (
+        (f"{package.name}: order note",),
+        (
+            "Choose these settings on the order form. The note approves nothing: compare",
+            "the maker's preview and answers with it before you pay.",
+        ),
+        _board_lines(circuit.layout, outline, package.stack_name),
+        _edge_lines(parts, outline),
+        _assembly_lines(parts),
+        (
+            "Gerber files are RS-274X, drill files Excellon with separate plated and",
+            "unplated holes. All use millimetres and one origin.",
+        ),
+        ("Do not order yet:", *(f"- {item}" for item in package.pending))
+        if package.pending
+        else (),
     )
-    archive = directory / f"{name}-fabrication.zip"
-    package_fabrication(cam, name, layers, archive)
-    return archive
+    return "\n\n".join("\n".join(lines) for lines in sections if lines) + "\n"
+
+
+def _board_lines[BoardNet: Net](
+    layout: BoardLayout[BoardNet], outline: BoardOutline, stack_name: str
+) -> tuple[str, ...]:
+    """The bare board. A setting that nobody declared is named as such, not left out."""
+    _require_matching_stack(stack_name, layout.copper_layers, layout.thickness_mm)
+    copper = fabrication_layers(layout.copper_layers)[: layout.copper_layers]
+    size = (outline.width_mm, outline.height_mm, layout.thickness_mm)
+    return (
+        f"Identity: {layout.identity.legend() if layout.identity else NOT_DECLARED}",
+        f"Size: {' x '.join(f'{length:g}' for length in size)} mm",
+        f"Layers: {layout.copper_layers}, top to bottom {', '.join(copper)}",
+        f"Layer stack: {stack_name or NOT_DECLARED}",
+        f"Copper: {_copper_weights(layout.stackup)}",
+        f"Surface finish: {layout.stackup.finish if layout.stackup else NOT_DECLARED}",
+    )
+
+
+def _require_matching_stack(name: str, layers: int, thickness_mm: float) -> None:
+    """Refuse a stack name that JLCPCB would build as another board."""
+    encoded = _JLCPCB_STACK.fullmatch(name)
+    if encoded and (int(encoded[1]), int(encoded[2]) / 10) != (layers, thickness_mm):
+        raise ValueError(
+            f"stack {name} is not a board of {layers} layers and {thickness_mm:g} mm"
+        )
+
+
+def _copper_weights(stackup: Stackup | None) -> str:
+    """Weights by the ounce, as makers sell copper that presses a little thinner."""
+    if stackup is None:
+        return NOT_DECLARED
+    ounces = [
+        min(
+            _COPPER_WEIGHTS_OZ,
+            key=lambda ounce, layer=layer: abs(ounce * _OUNCE_MM - layer.thickness_mm),
+        )
+        for layer in stackup.layers
+        if layer.kind is StackKind.COPPER
+    ]
+    outside, inside = {ounces[0], ounces[-1]}, set(ounces[1:-1])
+    return ", ".join(
+        f"{' and '.join(f'{ounce:g}' for ounce in sorted(weights))} oz {where}"
+        for weights, where in ((outside, "outside"), (inside, "inside"))
+        if weights
+    )
+
+
+def _edge_lines(
+    parts: tuple[BoardComponent[StrEnum], ...], outline: BoardOutline
+) -> tuple[str, ...]:
+    """Where rails go, and which parts are meant to stand past the edge."""
+    overhangs = [
+        (part, side, distance)
+        for part in parts
+        for side, distance in _overhangs(part, outline).items()
+        if distance > 0
+    ]
+    blocked = {side for _, side, _ in overhangs}
+    pairs = (
+        (outline.height_mm, ("left", "right")),
+        (outline.width_mm, ("upper", "lower")),
+    )
+    free = [(length, pair) for length, pair in pairs if not blocked & set(pair)]
+    if not free:
+        names = ", ".join(part.reference for part, _, _ in overhangs)
+        raise ValueError(f"no two opposite sides are free for edge rails: {names}")
+    length, pair = max(free)
+    return (
+        f"Edge rails: on the two {length:g} mm sides, {' and '.join(pair)} seen from above",
+        *(
+            f"{_name(part)} reaches {distance:g} mm past the {side} side. That is "
+            "intended: do not move it."
+            for part, side, distance in overhangs
+        ),
+    )
+
+
+def _overhangs(
+    part: BoardComponent[StrEnum], outline: BoardOutline
+) -> dict[str, float]:
+    """How far the body passes each side of the board, to a hundredth of a millimetre."""
+    length, width, _ = part.definition.product.body_mm
+    corners = [
+        part.local_point(x * length / 2, y * width / 2)
+        for x, y in product((-1, 1), repeat=2)
+    ]
+    right, upper = outline.width_mm / 2, outline.height_mm / 2
+    return {
+        "left": round(max(-corner.x_mm for corner in corners) - right, 2),
+        "right": round(max(corner.x_mm for corner in corners) - right, 2),
+        "upper": round(max(corner.y_mm for corner in corners) - upper, 2),
+        "lower": round(max(-corner.y_mm for corner in corners) - upper, 2),
+    }
+
+
+def _assembly_lines(parts: tuple[BoardComponent[StrEnum], ...]) -> tuple[str, ...]:
+    """Which sides carry parts, and which joints a reflow oven alone does not make."""
+    sides = {part.placement.side for part in parts}
+    underside = [part for part in parts if part.placement.side is Side.BOTTOM]
+    leaded = [
+        part for part in underside if _solder_kinds(part) == {PadKind.THROUGH_HOLE}
+    ]
+    hybrid = [part for part in underside if len(_solder_kinds(part)) > 1]
+    where = "underside only" if underside else "top side only"
+    return (
+        f"Assembly: {'both sides' if len(sides) > 1 else where}",
+        f"Through-hole parts on the underside: {_names(leaded)}",
+        f"Surface parts on the underside with legs in holes: {_names(hybrid)}",
+        "The assembly files, assembly-bom.csv and positions.csv, are not in this archive.",
+        "Look at the maker's placement preview on both sides before you pay: pin 1 and",
+        "polarity of every part must agree with the marks on the board.",
+    )
+
+
+def _solder_kinds(part: BoardComponent[StrEnum]) -> set[PadKind]:
+    pattern = part.definition.land_pattern
+    return pattern.solder_kinds if pattern else set()
+
+
+def _name(part: BoardComponent[StrEnum]) -> str:
+    return f"{part.reference} ({part.definition.product.part_number})"
+
+
+def _names(parts: list[BoardComponent[StrEnum]]) -> str:
+    return ", ".join(map(_name, parts)) or "none"
