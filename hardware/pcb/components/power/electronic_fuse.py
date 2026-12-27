@@ -211,7 +211,7 @@ EFUSE_DEFINITION = ComponentDefinition(
         clearance=_CLEARANCE,
     ),
     land_pattern=_LAND,
-    markings=PackageMarkings(pin_one=Point(-1.65, 1.4), reference_at=Point(0, 2.1)),
+    markings=PackageMarkings(pin_one=Point(-1.65, 1.4), reference_at=Point(0.2, 1.95)),
     pin_roles={
         EfusePin.ENABLE_UVLO: PinRole.INPUT,
         EfusePin.OVERVOLTAGE_LOCKOUT: PinRole.INPUT,
