@@ -61,6 +61,11 @@ def run(directory: Path, *arguments: str) -> None:
         raise RuntimeError(f"{arguments[0]} failed: {result.stdout}{result.stderr}")
 
 
+def check_copper(board_path: Path) -> None:
+    """Judge what KiCad's own rules do not: the copper that routing left behind."""
+    check_planes(pcbnew.LoadBoard(str(board_path)))
+
+
 def generate(destination: Path = GENERATED) -> Path:
     """Publish the complete export set, preserving previous output on failure."""
     expected_source = source_digest()
@@ -123,7 +128,7 @@ def generate(destination: Path = GENERATED) -> Path:
         )
         check_schematic_parity(stage / "drc.json")
         check_routed_copper(stage / "drc.json")
-        check_planes(pcbnew.LoadBoard(str(board_path)))
+        check_copper(board_path)
         run(
             stage,
             "kicad-cli",

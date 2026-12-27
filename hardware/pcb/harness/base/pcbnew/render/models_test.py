@@ -15,6 +15,7 @@ from unittest.mock import patch
 from pcb.board.assembly import PcbSnapshot
 from pcb.harness.base.circuit import Circuit
 from pcb.harness.base.net import Net
+from pcb.harness.base.pcbnew.layout import BoardLayout
 from pcb.harness.base.pcbnew.render.board_test import sample_board
 
 
@@ -61,7 +62,10 @@ class RecordExportTest(unittest.TestCase):
         from pcb.board import generate
 
         board = SimpleNamespace(
-            route=lambda: None, design_rules=None, fabrication_pending=True
+            route=lambda: None,
+            design_rules=None,
+            fabrication_pending=True,
+            layout=BoardLayout(),
         )
         snapshot = SimpleNamespace()
         source_state = "captured-source"
@@ -82,6 +86,7 @@ class RecordExportTest(unittest.TestCase):
             "write_connections",
             "check_schematic_parity",
             "check_routed_copper",
+            "check_copper",
             "prepare_svg",
             "record_export",
             "write_assembly",
