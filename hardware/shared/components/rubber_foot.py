@@ -16,6 +16,7 @@ RUBBER_FOOT = part(
     "3M",
     "SJ-5003 (BLACK)",
     (11.18, 11.18, 5.0),
+    "https://static.rapidonline.com/pdf/49-4707.pdf",
     sourcing=Sourcing(
         date(2026, 12, 24),
         Lifecycle.ACTIVE,
