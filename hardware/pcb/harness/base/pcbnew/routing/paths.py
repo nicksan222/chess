@@ -155,12 +155,21 @@ def _rasterize_polygon(
 
     A board opening covers a hundred thousand cells, so a row is filled between
     the points where it crosses the grown polygon instead of testing each cell.
+    Most searches see only a small window, so an area outside it is skipped.
     """
+    x0, y0, x1, y1 = bounds
+    box = area.BBox(pcbnew.FromMM(extra))
+    if (
+        mm(box.GetRight()) < x0 * GRID_MM
+        or mm(box.GetLeft()) > x1 * GRID_MM
+        or mm(box.GetBottom()) < y0 * GRID_MM
+        or mm(box.GetTop()) > y1 * GRID_MM
+    ):
+        return
     grown = pcbnew.SHAPE_POLY_SET(area)
     grown.Inflate(
         pcbnew.FromMM(extra), pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS, ARC_ERROR_NM
     )
-    x0, y0, x1, y1 = bounds
     for index in range(grown.OutlineCount()):
         chain = grown.Outline(index)
         points = [

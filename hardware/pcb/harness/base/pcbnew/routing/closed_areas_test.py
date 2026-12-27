@@ -86,6 +86,37 @@ class ClosedAreasTest(unittest.TestCase):
         # A through via crosses the top layer, so the screw head closes it too.
         self.assert_closed_near(via_forbidden, via, antenna, screw_head)
 
+    def test_small_window_sees_the_same_grid(self) -> None:
+        """A search looks at part of the board; an area may only touch that part."""
+        import pcbnew
+
+        from .paths import GridScan, blocked_cells
+
+        layout: BoardLayout[Nets] = BoardLayout(keepouts=(KEEPOUT,), holes=(SCREW,))
+        board = self.board(layout)
+
+        def closed(
+            window: tuple[int, int, int, int],
+        ) -> tuple[set[tuple[int, int]], set[tuple[int, int]]]:
+            scan = GridScan(board, 0, window, (pcbnew.F_Cu,), SETTINGS)
+            blocked, via_forbidden = blocked_cells(scan, frozenset())
+            return blocked[pcbnew.F_Cu], via_forbidden
+
+        whole = closed((0, 0, 240, 160))
+        for left in range(0, 240, 20):
+            for top in range(0, 160, 20):
+                window = (left, top, left + 19, top + 19)
+                seen = tuple(
+                    {
+                        (x, y)
+                        for x, y in cells
+                        if left <= x <= left + 19 and top <= y <= top + 19
+                    }
+                    for cells in whole
+                )
+                with self.subTest(window=window):
+                    self.assertEqual(closed(window), seen)
+
     def test_track_goes_round_an_opening_and_a_keepout(self) -> None:
         import pcbnew
 
