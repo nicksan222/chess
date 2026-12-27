@@ -60,6 +60,7 @@ class GapTest(unittest.TestCase):
         unit = Rect(0, 1, 0, 1)
         self.assertAlmostEqual(gap(unit, Rect(3, 4, 0, 1)), 2.0)
         self.assertAlmostEqual(gap(unit, Rect(4, 5, 5, 6)), 5.0)
+        self.assertAlmostEqual(gap(unit, Rect(1.3, 2, 1.4, 2)), 0.5)
 
     def test_overlapping_shapes_have_a_negative_gap(self) -> None:
         unit = Rect(0, 1, 0, 1)

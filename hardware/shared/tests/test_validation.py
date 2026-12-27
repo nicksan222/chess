@@ -310,6 +310,57 @@ _ROCKER: tuple[Fault, ...] = (
         "snap-in latches",
     ),
 )
+# Rule | changed value | just inside its limit | just outside. Worked out by hand from the
+# other values, so a rule that halves the wrong thing or asks for less fails here.
+_LIMITS: tuple[tuple[Callable[[], None], str, object, object], ...] = (
+    (
+        validation.validate_playing_area,
+        "EXPANDER_OFFSET_MM",
+        (0.0, -0.94),
+        (0.0, -0.96),
+    ),
+    (
+        validation.validate_playing_area,
+        "TILE_PLATE_LED_POCKET_MM",
+        (12.3, 12.3, 1.0),
+        (12.5, 12.5, 1.0),
+    ),
+    (validation.validate_playing_area, "HALL_SENSOR_BODY_MM", (38.3, 2.0), (38.5, 2.0)),
+    (
+        validation.validate_printable_minimums,
+        "PCB_SUPPORT_BOSS_DIAMETER_MM",
+        7.21,
+        7.19,
+    ),
+    (validation.validate_printable_minimums, "SCREEN_POST_DIAMETER_MM", 5.01, 4.99),
+    (validation.validate_plate, "TILE_PLATE_LED_WINDOW_MM", (4.11, 4.11), (4.09, 4.09)),
+    (validation.validate_plate, "TILE_PLATE_LED_WINDOW_MM", (4.59, 4.59), (4.61, 4.61)),
+    (
+        validation.validate_piece_seats,
+        "PIECE_LOCATING_FOOT_INNER_SIDE_MM",
+        14.99,
+        15.01,
+    ),
+    (
+        validation.validate_piece_seats,
+        "PIECE_LOCATING_FOOT_INNER_SIDE_MM",
+        14.41,
+        14.39,
+    ),
+    (validation.validate_piece_seats, "PIECE_LOCATING_FOOT_SIDE_MM", 17.01, 16.99),
+    (
+        validation.validate_piece_seats,
+        "LED_POSITION_MM",
+        (12.91, 12.91),
+        (12.89, 12.89),
+    ),
+    (validation.validate_large_part_gaps, "PCB_POCKET_CLEARANCE_MM", 0.502, 0.501),
+    (validation.validate_large_part_gaps, "TILE_PLATE_GAP_PER_SIDE_MM", 0.84, 0.83),
+    (validation.validate_large_part_gaps, "PCB_MOUNTING_HOLE_DIAMETER_MM", 3.87, 3.85),
+    (validation.validate_screws, "PCB_SCREW_LENGTH_MM", 5.41, 5.39),
+    (validation.validate_screws, "PCB_SCREW_LENGTH_MM", 9.39, 9.41),
+    (validation.validate_rocker, "CASE_ROCKER_APERTURE_MM", (19.4, 13.0), (19.3, 13.0)),
+)
 
 
 class ValidationTest(unittest.TestCase):
@@ -332,6 +383,17 @@ class ValidationTest(unittest.TestCase):
                 self.assertRaisesRegex(ValueError, message),
             ):
                 check()
+
+    def test_each_limit_lies_where_the_numbers_put_it(self) -> None:
+        for check, name, inside, outside in _LIMITS:
+            with self.subTest(name=name, outside=outside):
+                with patch.dict(vars(validation), {name: inside}):
+                    check()
+                with (
+                    patch.dict(vars(validation), {name: outside}),
+                    self.assertRaises(ValueError),
+                ):
+                    check()
 
     def test_a_collision_stops_the_import(self) -> None:
         """`validate()` runs the collision model, and for every Pi model."""

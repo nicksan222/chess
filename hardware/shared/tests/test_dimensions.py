@@ -48,6 +48,11 @@ class BoardTest(unittest.TestCase):
         self.assertAlmostEqual(d.PCB_WASHER_REACH_MM, 5.2)
         self.assertLess(d.PCB_WASHER_REACH_MM, d.PCB_SCREW_COPPER_KEEPOUT_RADIUS_MM)
 
+    def test_each_sensor_lies_flat_in_the_centre_of_its_square(self) -> None:
+        self.assertEqual(d.HALL_SENSOR_POSITION_MM, (0.0, 0.0))
+        self.assertEqual(d.HALL_SENSOR_STANDOFF_MM, 0.0)
+        self.assertEqual(d.HALL_BYPASS_OFFSET_MM, (0.0, -2.4))
+
     def test_the_expanders_lie_with_their_long_side_along_y(self) -> None:
         self.assertEqual(d.EXPANDER_BODY_MM, (4.4, 5.0, 1.2))
         self.assertEqual(d.EXPANDER_POSITIONS_BY_BANK_MM["H1-G4"], (-80.0, -118.0))
@@ -146,6 +151,7 @@ class CaseTest(unittest.TestCase):
 
     def test_outline_and_supports(self) -> None:
         self.assertEqual(d.CASE_OUTER_SIZE_MM, (346.0, 426.0, 30.0))
+        self.assertEqual((d.CASE_OUTER_RADIUS_MM, d.PCB_POCKET_RADIUS_MM), (2.2, 0.0))
         self.assertEqual(d.PCB_POCKET_CLEARANCE_MM, 0.7)
         self.assertEqual(d.CASE_PCB_LEDGE_OVERLAP_MM, 2.5)
         self.assertAlmostEqual(d.CASE_RIM_WALL_MM, 2.3)
