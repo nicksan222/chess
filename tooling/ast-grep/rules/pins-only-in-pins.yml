@@ -15,7 +15,7 @@ rule:
   all:
     - any:
         - kind: generic_type
-          regex: '^(Pin|ButtonPin)\s*<\s*[0-9]'
+          regex: '^Pin\s*<\s*[0-9]'
         - pattern: GPIO::new($N)
         - pattern: $R.with_line($N)
         - pattern: $R.with_lines($N)
