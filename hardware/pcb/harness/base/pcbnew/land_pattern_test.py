@@ -9,7 +9,7 @@ import unittest
 from enum import StrEnum
 
 from pcb.harness.base.pcbnew.land_pattern import LandPattern
-from pcb.harness.base.pcbnew.pad import Pad
+from pcb.harness.base.pcbnew.pad import Pad, PadKind, PadShape
 from pcb.harness.base.pcbnew.point import Point
 
 
@@ -76,3 +76,25 @@ class LandPatternTest(unittest.TestCase):
         pattern = LandPattern(Pin, pads)  # type: ignore[arg-type]
         pads.pop()
         self.assertEqual(len(pattern.pads), 2)
+
+    def test_bare_hole_is_not_a_contact(self) -> None:
+        """A peg hole locates the part; it cannot stand in for a pin's copper."""
+
+        def peg(pin: Pin) -> Pad[Pin]:
+            return Pad(
+                pin,
+                Point(0, 1),
+                0.65,
+                0.65,
+                PadKind.THROUGH_HOLE,
+                PadShape.CIRCLE,
+                0.65,
+                "PEG",
+                plated=False,
+            )
+
+        first, second = Pad(Pin.A, Point(-1, 0), 1, 1), Pad(Pin.B, Point(1, 0), 1, 1)
+        pattern = LandPattern(Pin, (first, second, peg(Pin.B)))
+        self.assertEqual(pattern.contacts, (first, second))
+        with self.assertRaisesRegex(ValueError, "missing"):
+            LandPattern(Pin, (first, peg(Pin.B)))
