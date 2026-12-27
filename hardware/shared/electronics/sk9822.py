@@ -1,9 +1,7 @@
 """Shared SK9822 pin semantics and chain direction.
 
-Role: pin names for the 5050 LED plus which pins are chain inputs and outputs, for
-routing's link-endpoint ordering (`routing/policies.py`). Schematic ERC types derive
-direction from the `_IN`/`_OUT` name suffix and chain wiring names the pins explicitly.
-Data and clock flow in on pins 1-2 and out on pins 6-5 to the next LED.
+Role: pin names for the 5050 LED plus which pins are chain inputs and outputs. Data and
+clock flow in on pins 1-2 and out on pins 6-5 to the next LED.
 
 The constants below are the firmware-facing contract for the approved Opsco SK9822-A
 (SPC/SK9822-A Rev 01).
@@ -37,8 +35,7 @@ SUPPLY_MIN_VOLTS = 4.5
 STATIC_AMPS = 0.001
 # §3 allows serial input up to 30 MHz, but §10 gives TCLKH/TCLKL only as 17 ns
 # typical and TSETUP 10 ns max: the board contract is derated to 10 MHz, where
-# every link's data-to-clock skew leaves the setup time with margin
-# (tests/spice/test_led_lines.py).
+# every link's data-to-clock skew leaves the setup time with margin.
 CLOCK_HZ_MAX = 10_000_000
 # Power sequence: the LED rail is off at boot, because the board's 100 kohm pull-down
 # holds LED_EN low. The LED buffer runs from the same rail, so no sequence can drive the

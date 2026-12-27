@@ -8,6 +8,7 @@ from shared.components import BOARD_COMPONENTS, LED_CURRENT_SWITCH, RES_1K
 from shared.electronics import (
     RETIRED_REFERENCES,
     Ahct125Component,
+    Ahct125Pin,
     CapacitorComponent,
     ComponentReference,
     DisplayConnectorComponent,
@@ -16,6 +17,7 @@ from shared.electronics import (
     EfusePin,
     Endpoint,
     HallSensorComponent,
+    HallSensorPin,
     LedCurrentSwitchComponent,
     LedCurrentSwitchPin,
     RaspberryPiHeaderComponent,
@@ -26,8 +28,11 @@ from shared.electronics import (
     Sk9822Component,
     Sk9822Pin,
     Tca9554Component,
+    Tca9554Pin,
     TouchEsdArrayComponent,
+    TouchEsdArrayPin,
     TvsDiodeComponent,
+    TvsDiodePin,
     UsbCReceptacleComponent,
     UsbCReceptaclePin,
 )
@@ -132,6 +137,86 @@ class PinTableTest(unittest.TestCase):
                 "CURRENT_LIMIT": "9",
                 "OVERCURRENT_TIMER": "10",
             },
+        )
+
+    def test_expander_pins_match_the_tca9554_table(self) -> None:
+        self.assertEqual(
+            {pin.name: pin.value for pin in Tca9554Pin},
+            {
+                "ADDRESS_0": "1",
+                "ADDRESS_1": "2",
+                "ADDRESS_2": "3",
+                "P0": "4",
+                "P1": "5",
+                "P2": "6",
+                "P3": "7",
+                "GROUND": "8",
+                "P4": "9",
+                "P5": "10",
+                "P6": "11",
+                "P7": "12",
+                "INTERRUPT": "13",
+                "I2C_CLOCK": "14",
+                "I2C_DATA": "15",
+                "SUPPLY": "16",
+            },
+        )
+        self.assertEqual(
+            [pin.value for pin in Tca9554Component.input_pins()],
+            ["4", "5", "6", "7", "9", "10", "11", "12"],
+        )
+
+    def test_buffer_pins_match_the_ahct125_table(self) -> None:
+        self.assertEqual(
+            {pin.name: pin.value for pin in Ahct125Pin},
+            {
+                "BUFFER_1_OUTPUT_ENABLE": "1",
+                "BUFFER_1_INPUT": "2",
+                "BUFFER_1_OUTPUT": "3",
+                "BUFFER_2_OUTPUT_ENABLE": "4",
+                "BUFFER_2_INPUT": "5",
+                "BUFFER_2_OUTPUT": "6",
+                "GROUND": "7",
+                "BUFFER_3_OUTPUT": "8",
+                "BUFFER_3_INPUT": "9",
+                "BUFFER_3_OUTPUT_ENABLE": "10",
+                "BUFFER_4_OUTPUT": "11",
+                "BUFFER_4_INPUT": "12",
+                "BUFFER_4_OUTPUT_ENABLE": "13",
+                "SUPPLY": "14",
+            },
+        )
+
+    def test_led_pins_match_the_sk9822_table(self) -> None:
+        self.assertEqual(
+            {pin.name: pin.value for pin in Sk9822Pin},
+            {
+                "DATA_IN": "1",
+                "CLOCK_IN": "2",
+                "GROUND": "3",
+                "FIVE_VOLTS": "4",
+                "CLOCK_OUT": "5",
+                "DATA_OUT": "6",
+            },
+        )
+        self.assertEqual(
+            {pin.value for pin in Sk9822Component.input_pins()}, {"1", "2"}
+        )
+        self.assertEqual(
+            {pin.value for pin in Sk9822Component.output_pins()}, {"5", "6"}
+        )
+
+    def test_small_parts_match_their_datasheets(self) -> None:
+        self.assertEqual(
+            {pin.name: pin.value for pin in HallSensorPin},
+            {"SUPPLY": "1", "ACTIVE_LOW_OUTPUT": "2", "GROUND": "3"},
+        )
+        # The four lines of the touch protection are equal; the two supply pins are not.
+        self.assertEqual(
+            (TouchEsdArrayPin.GROUND.value, TouchEsdArrayPin.SUPPLY.value), ("2", "5")
+        )
+        self.assertEqual(
+            (TvsDiodePin.CATHODE.value, TvsDiodePin.ANODE.value), ("1", "2")
         )
 
     def test_screen_cable_follows_the_module_from_its_vcc_end(self) -> None:

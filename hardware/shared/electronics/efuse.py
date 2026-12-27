@@ -1,10 +1,10 @@
 """Shared TI TPS259470ARPW eFuse pin semantics (input protection).
 
 TI SLVSFC9C Table 5-1 (RPW, top view): 1 EN/UVLO, 2 OVLO, 3 AUXOFF, 4 FLT, 5 IN, 6 OUT,
-7 DVDT, 8 GND, 9 ILM, 10 ITIMER. Checked against the datasheet by
-`tests/board/test_land_patterns.py`. The substitute TPS259474LRPW has other functions on
-pins 3 and 4 (power good and its threshold). With pin 3 open and pin 4 on nothing but a
-100 kohm pull-up both parts work on the same board.
+7 DVDT, 8 GND, 9 ILM, 10 ITIMER; written out once more in `tests/test_electronics.py`.
+The substitute TPS259474LRPW has other functions on pins 3 and 4 (power good and its
+threshold). With pin 3 open and pin 4 on nothing but a 100 kohm pull-up both parts work
+on the same board.
 """
 
 from enum import StrEnum
