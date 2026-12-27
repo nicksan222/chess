@@ -31,11 +31,12 @@ from pcb.harness.base.pcbnew.render.preview import (
     routing_picture_layers,
 )
 from pcb.harness.base.pcbnew.render.project import write_schematic_project
-from pcb.harness.base.pcbnew.render.report import write_report
+from pcb.harness.base.pcbnew.render.report import hash_tests, write_report
 from pcb.harness.base.spice.render.suite import run_suite
 from pcb.harness.checks.pcbnew.netlist import apply_netlist
 from pcb.harness.checks.pcbnew.planes import check_planes
 from pcb.harness.checks.pcbnew.reports import (
+    GENERATED_FOOTPRINTS,
     ErcAllowance,
     check_erc,
     check_routed_copper,
@@ -45,9 +46,11 @@ from shared import dimensions
 
 GENERATED = Path(__file__).resolve().parents[1] / "generated"
 NAME = "chess-board"
-# The electrical-rule report is judged as soon as this lists the explained
-# findings, if only as an empty tuple. That needs pin roles on every placed part.
-ERC_ALLOWANCES: tuple[ErcAllowance, ...] | None = None
+TESTS = Path(__file__).resolve().parent / "tests"
+# Every other finding of KiCad's electrical rules stops the export.
+ERC_ALLOWANCES: tuple[ErcAllowance, ...] = (GENERATED_FOOTPRINTS,)
+# JLCPCB's name of the layers that `stackup.py` declares.
+STACK_NAME = "JLC06161H-7628"
 
 
 def run(directory: Path, *arguments: str) -> None:
@@ -59,6 +62,24 @@ def run(directory: Path, *arguments: str) -> None:
         log.write(" ".join(arguments) + "\n" + result.stdout + result.stderr)
     if result.returncode:
         raise RuntimeError(f"{arguments[0]} failed: {result.stdout}{result.stderr}")
+
+
+def check_electrical_rules(directory: Path, schematic: Path) -> None:
+    """Let KiCad compare the roles of all pins that share a net."""
+    report = directory / "erc.json"
+    run(
+        directory,
+        "kicad-cli",
+        "sch",
+        "erc",
+        "--format",
+        "json",
+        "--severity-all",
+        "-o",
+        str(report),
+        str(schematic),
+    )
+    check_erc(report, ERC_ALLOWANCES)
 
 
 def check_copper(board_path: Path) -> None:
@@ -73,9 +94,8 @@ def generate(destination: Path = GENERATED) -> Path:
     declaration.route()
     with staged_output(destination) as stage:
         write_schematic_project(declaration, stage, NAME)
-        electrical_checks = run_suite(
-            Path(__file__).resolve().parent / "tests", stage / "electrical-checks"
-        )
+        tested = {"tests": hash_tests(TESTS)}
+        electrical_checks = run_suite(TESTS, stage / "electrical-checks") | tested
         if electrical_checks["complete"] is not True:
             raise ValueError("board electrical checks are incomplete")
         write_bom(declaration, stage / "bom.csv")
@@ -99,20 +119,7 @@ def generate(destination: Path = GENERATED) -> Path:
         fill_planes(board_path)
         attach_models(declaration, board_path)
         write_connections(declaration, board_path, stage / "board-connections.svg")
-        run(
-            stage,
-            "kicad-cli",
-            "sch",
-            "erc",
-            "--format",
-            "json",
-            "--severity-all",
-            "-o",
-            str(stage / "erc.json"),
-            str(schematic_path),
-        )
-        if ERC_ALLOWANCES is not None:
-            check_erc(stage / "erc.json", ERC_ALLOWANCES)
+        check_electrical_rules(stage, schematic_path)
         run(
             stage,
             "kicad-cli",
@@ -266,7 +273,7 @@ def generate(destination: Path = GENERATED) -> Path:
             declaration,
             board_path,
             stage,
-            FabricationPackage(NAME, declaration.fabrication_pending),
+            FabricationPackage(NAME, declaration.fabrication_pending, STACK_NAME),
             run,
         )
         write_report(

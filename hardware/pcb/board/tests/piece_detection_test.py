@@ -7,10 +7,10 @@ transfer are not tested here.
 """
 
 import unittest
-from types import MappingProxyType
 
 from pcb.board.board import Board
 from pcb.board.nets import BoardNet
+from pcb.board.tests.reading import rewire
 from pcb.harness import StateChange
 
 LOGIC_LOW = (0.0, 0.3 * 3.3)
@@ -19,11 +19,12 @@ LOGIC_HIGH = (0.7 * 3.3, 3.3)
 
 class PieceDetectionTest(unittest.TestCase):
     def test_each_square_pulls_only_its_own_bank_input_low(self) -> None:
-        for occupied_square in Board().sensors:
+        board = Board()
+        for occupied_square in board.sensors:
+            name = f"piece_on_{occupied_square}"
             with self.subTest(piece_on=occupied_square):
-                board = Board()
                 with board.check(
-                    "one_piece",
+                    name,
                     ground=BoardNet.GROUND,
                     components=board.sensing_components,
                     purpose=f"A piece on {occupied_square} changes only its own bank input",
@@ -42,7 +43,7 @@ class PieceDetectionTest(unittest.TestCase):
                             else LOGIC_HIGH,
                             because=f"{square} is {'occupied' if square == occupied_square else 'empty'}",
                         )
-                board.run("one_piece")
+                board.run(name)
 
     def test_placing_then_lifting_a_piece_changes_only_that_square(self) -> None:
         board = Board()
@@ -147,12 +148,8 @@ class PieceDetectionTest(unittest.TestCase):
         board = Board()
         bank, expected_pin = board.sense_input("A1")
         _, neighbour_pin = board.sense_input("B1")
-        pins = dict(bank.pins)
-        pins[expected_pin], pins[neighbour_pin] = (
-            pins[neighbour_pin],
-            pins[expected_pin],
-        )
-        object.__setattr__(bank, "pins", MappingProxyType(pins))
+        a1, b1 = bank.net(expected_pin), bank.net(neighbour_pin)
+        rewire(bank, {expected_pin: b1, neighbour_pin: a1})
         with board.check(
             "miswired_A1",
             ground=BoardNet.GROUND,

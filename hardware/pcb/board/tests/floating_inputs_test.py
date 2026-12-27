@@ -10,7 +10,7 @@ from collections.abc import Iterator
 from pcb.board.board import Board
 from pcb.board.nets import UNUSED, BoardNet
 from pcb.board.tests.reading import pin_name, pins_on, placed_parts, rewire
-from pcb.harness import Circuit, Net, NetConnection, NoConnect, PinRole
+from pcb.harness import Circuit, Net, NoConnect, PinRole
 from pcb.harness.components.resistor import Resistor, ResistorPin
 from shared.electronics import Ahct125Pin, RaspberryPiHeaderPin, UsbCReceptaclePin
 from shared.electronics.base import ComponentReference as Ref
@@ -68,15 +68,22 @@ def test_an_open_input_is_found() -> None:
 def test_an_input_without_its_pull_down_is_found() -> None:
     # The buffer lets go of the first LED whenever it has no supply.
     board = Board()
-    away = NetConnection(BoardNet.GROUND)
-    rewire(board.strip_parts[Ref.LED_DATA_PULL_DOWN], {ResistorPin.TERMINAL_A: away})
+    rewire(
+        board.strip_parts[Ref.LED_DATA_PULL_DOWN],
+        {ResistorPin.TERMINAL_A: BoardNet.GROUND},
+    )
     assert list(floating_inputs(board)) == ["U6.1"]
 
 
 def test_a_capacitor_does_not_hold_an_input() -> None:
     board = Board()
-    away = NetConnection(BoardNet.GROUND)
-    rewire(board.strip_parts[Ref.EFUSE_ENABLE_TOP], {ResistorPin.TERMINAL_B: away})
-    rewire(board.strip_parts[Ref.EFUSE_ENABLE_BOTTOM], {ResistorPin.TERMINAL_A: away})
+    rewire(
+        board.strip_parts[Ref.EFUSE_ENABLE_TOP],
+        {ResistorPin.TERMINAL_B: BoardNet.GROUND},
+    )
+    rewire(
+        board.strip_parts[Ref.EFUSE_ENABLE_BOTTOM],
+        {ResistorPin.TERMINAL_A: BoardNet.GROUND},
+    )
     assert pins_on(board, BoardNet.EFUSE_EN) == {"C154.1", "U74.1"}
     assert list(floating_inputs(board)) == ["U74.1"]

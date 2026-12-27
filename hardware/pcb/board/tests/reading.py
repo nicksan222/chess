@@ -3,6 +3,7 @@
 A pin is written as in the schematic, "U74.2": reference, dot, pin number of the package.
 """
 
+from collections.abc import Mapping
 from enum import StrEnum
 from types import MappingProxyType
 from typing import cast
@@ -61,7 +62,10 @@ def square_under(place: Point | Placement) -> str:
 
 
 def rewire[Pin: StrEnum](
-    part: BoardComponent[Pin], changes: dict[Pin, NetConnection | NoConnect]
+    part: BoardComponent[Pin], changes: Mapping[Pin, Net | NoConnect]
 ) -> None:
     """Miswire a finished part on purpose, to show that a check notices it."""
-    object.__setattr__(part, "pins", MappingProxyType({**part.pins, **changes}))
+    pins = dict(part.pins)
+    for pin, joined in changes.items():
+        pins[pin] = NetConnection(joined) if isinstance(joined, Net) else joined
+    object.__setattr__(part, "pins", MappingProxyType(pins))

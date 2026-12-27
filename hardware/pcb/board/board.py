@@ -40,14 +40,20 @@ if TYPE_CHECKING:
     from pcb.harness import BoardComponent, NetRoute
 
 
+# These enter through connectors, whose pins KiCad cannot recognise as a source.
+SUPPLIED_FROM_OUTSIDE = (
+    BoardNet.GROUND,
+    BoardNet.VBUS,  # USB-C socket.
+    BoardNet.THREE_VOLTS_THREE,  # Raspberry Pi.
+)
+
+
 class Board(Circuit[BoardNet]):
     """The composed board: real component instances and their one pin map."""
 
     design_rules = DESIGN_RULES
     fabrication_pending = (
-        "Declare symbol electrical pin roles for meaningful electrical ERC.",
         "Reassess manufacturing constraints and stackup for physical release.",
-        "Extend electrical simulations beyond the modeled sensing and button paths.",
         "Review the engineering assumptions in docs/pcb-assumptions.md.",
     )
 
@@ -67,6 +73,7 @@ class Board(Circuit[BoardNet]):
 
     def __init__(self) -> None:
         super().__init__(BoardNet, outline=OUTLINE)
+        self.power_flags = SUPPLIED_FROM_OUTSIDE
         add_power_entry(self)
         add_host(self)
         add_display(self)
