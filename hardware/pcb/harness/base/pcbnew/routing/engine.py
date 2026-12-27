@@ -139,6 +139,15 @@ def _name(pad: pcbnew.PAD) -> str:
     return f"{pad.GetParentFootprint().GetReference()}/{pad.GetNumber()}"
 
 
+def _half_extent_mm(pad: pcbnew.PAD, *, horizontal: bool) -> float:
+    """Half of a pad's extent along one axis of the board, however it is turned."""
+    size, turn = pad.GetSize(), math.radians(pad.GetOrientationDegrees())
+    along, across = abs(math.cos(turn)), abs(math.sin(turn))
+    if not horizontal:
+        along, across = across, along
+    return (pcbnew.ToMM(size.x) * along + pcbnew.ToMM(size.y) * across) / 2
+
+
 def _escape_via(
     ctx: RoutingContext, pad: pcbnew.PAD, axis: EscapeAxis, escape_mm: float
 ) -> tuple[pcbnew.VECTOR2I, RoutingSettings]:
@@ -152,7 +161,7 @@ def _escape_via(
     horizontal = axis is EscapeAxis.HORIZONTAL or (
         axis is EscapeAxis.AUTO and abs(dx) >= abs(dy)
     )
-    half = pcbnew.ToMM(pad.GetSize().x if horizontal else pad.GetSize().y) / 2
+    half = _half_extent_mm(pad, horizontal=horizontal)
 
     def end(via_diameter_mm: float) -> pcbnew.VECTOR2I:
         distance = pcbnew.FromMM(max(escape_mm, half + (via_diameter_mm / 2 + 0.2)))
