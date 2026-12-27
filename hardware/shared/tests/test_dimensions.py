@@ -133,9 +133,28 @@ class PlateTest(unittest.TestCase):
         self.assertEqual(
             (d.TILE_PLATE_GROOVE_WIDTH_MM, d.TILE_PLATE_GROOVE_DEPTH_MM), (1.0, 1.0)
         )
+        self.assertEqual(d.TILE_PLATE_LED_WINDOW_MM, (4.6, 4.6))
         self.assertEqual(d.TILE_PLATE_LIGHT_SKIN_MM, 0.4)
         self.assertEqual(d.TILE_PLATE_DARK_SQUARE_DEPTH_MM, 0.4)
         self.assertEqual(d.TILE_PLATE_THINNEST_SKIN_MM, 1.6)
+
+    def test_the_ring_foot_of_a_piece_fits_its_channel(self) -> None:
+        self.assertEqual(
+            (
+                d.TILE_PLATE_PIECE_SEAT_SIDE_MM,
+                d.TILE_PLATE_PIECE_SEAT_INNER_SIDE_MM,
+                d.TILE_PLATE_PIECE_SEAT_DEPTH_MM,
+            ),
+            (18.0, 14.0, 1.0),
+        )
+        self.assertEqual(
+            (
+                d.PIECE_LOCATING_FOOT_SIDE_MM,
+                d.PIECE_LOCATING_FOOT_INNER_SIDE_MM,
+                d.PIECE_LOCATING_FOOT_HEIGHT_MM,
+            ),
+            (17.5, 14.5, 0.6),
+        )
 
     def test_screws(self) -> None:
         corners = {(x, y) for x in (-164.4, 0, 164.4) for y in (-244.4, -40, 164.4)}

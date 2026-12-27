@@ -18,7 +18,7 @@ from shared.dimensions.layout_bodies import (
     pi_bodies,
 )
 from shared.dimensions.layout_model import checks, violations
-from shared.dimensions.raspberry_pi import PiBox, PiModel
+from shared.dimensions.raspberry_pi import PI_TOP_FACE_Z_MM, PiBox, PiModel
 from shared.dimensions.shapes import Point
 from shared.electronics.base import ComponentReference
 
@@ -29,6 +29,7 @@ _MEASURED = """
 UART pad 1 on top to UART pad 2 on top                                 | 0.74   | 0.5
 LED H1 to board screw (-120, -120)                                     | 0.953  | 0.5
 Hall sensor H8 to Hall bypass H8                                       | 0.405  | 0.4
+spacer screw (94, -183) to spacer screw (94, -232) | 44.0 | 0.5
 spacer (94, -232) to J1 PI_SOCKET                                      | 0.46   | 0.4
 USB-C plug to D1 TVS_20V                                               | 10.825 | 0.5
 rocker to C140 CAP_470U                                                | 46.85  | 0.5
@@ -363,8 +364,14 @@ class PlateFaultTest(LayoutTestCase):
         self.assertTrue(any("Raspberry Pi 3 Model B" in line for line in found))
 
     def test_a_relief_too_small_for_the_tall_sockets(self) -> None:
-        relief = replace(CONTRACT.plate_relief, y1=-195.0)
-        self.assert_caught(replace(CONTRACT, plate_relief=relief), "under the plate")
+        # The sockets of the 3B end at y -181.1. They count as covered only when the relief
+        # goes on for more than half a millimetre.
+        for y1 in (-195.0, -180.7):
+            with self.subTest(y1=y1):
+                relief = replace(CONTRACT.plate_relief, y1=y1)
+                self.assert_caught(
+                    replace(CONTRACT, plate_relief=relief), "under the plate"
+                )
 
     def test_a_plate_opening_that_pinches_the_glass(self) -> None:
         opening = CONTRACT.plate_screen_opening.grown(-0.3)
@@ -556,6 +563,18 @@ class PiModelTest(LayoutTestCase):
                     CONTRACT,
                     "tall part",
                     replace(model, parts=(*model.parts, tall)),
+                )
+
+    def test_parts_pass_each_other_only_with_room_between_their_heights(self) -> None:
+        """The console pads hang down to z 21.35; the box below them ends short of it."""
+        for room, caught in ((0.2, True), (0.4, False)):
+            top = 21.35 - PI_TOP_FACE_Z_MM - room
+            under_pads = PiBox("box", (80.0, 88.0), (-15.0, -10.0), (0.0, top))
+            found = violations(replace(PI_3B, parts=(*PI_3B.parts, under_pads)))
+            with self.subTest(room=room):
+                self.assertEqual(
+                    any("box" in line and "UART pad 2 below" in line for line in found),
+                    caught,
                 )
 
 

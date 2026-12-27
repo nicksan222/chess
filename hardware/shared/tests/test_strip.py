@@ -140,6 +140,23 @@ class BareCopperTest(unittest.TestCase):
             dimensions.FIDUCIAL_POSITIONS_MM,
             ((-155.0, -233.0), (155.0, -170.0), (-155.0, 155.0)),
         )
+        self.assertEqual(
+            dimensions.TEST_PAD_POSITIONS_MM,
+            (
+                (-152.0, -228.0),
+                (-147.0, -228.0),
+                (-142.0, -228.0),
+                (-137.0, -228.0),
+                (-132.0, -228.0),
+                (-127.0, -228.0),
+                (-91.0, -172.0),
+                (-91.0, -176.0),
+                (-91.0, -180.0),
+                (-62.0, -212.0),
+                (-62.0, -216.0),
+                (80.0, -167.0),
+            ),
+        )
         self.assertEqual(dimensions.FIDUCIAL_DIAMETER_MM, 1.0)
         self.assertEqual(dimensions.FIDUCIAL_MASK_OPENING_MM, 2.0)
         pads = STRIP_PLACEMENTS[ComponentReference.UART_PADS]
