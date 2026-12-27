@@ -1,4 +1,4 @@
-"""Copper areas of the supplies: four inner planes, one of them split.
+"""Copper areas of the supplies: four inner planes, one of them split, and four pours.
 
 Corners are those of the shared contract, from the centre of the playing area.
 """
@@ -17,6 +17,51 @@ PLANE_INSET_MM = 1.0
 # In2 changes its net here, between the strip and the first row of sensors.
 SPLIT_Y_MM = -145.0
 SPLIT_GAP_MM = 0.5
+
+
+# --- Pours of the strip on the outer sides -----------------------------------
+# From the contacts of the USB-C socket to the vias on both sides of the surge clamp.
+VBUS_BELOW = (
+    (-80.2, -232.0),
+    (-71.4, -232.0),
+    (-71.4, -229.4),
+    (-75.4, -224.2),
+    (-80.2, -224.2),
+)
+# Round the surge clamp to both ends of the eFuse's input, past the input capacitors. The
+# notch leaves the settings of the eFuse their vias.
+VBUS_ON_TOP = (
+    (-80.0, -230.6),
+    (-75.2, -230.6),
+    (-75.2, -222.9),
+    (-78.9, -222.9),
+    (-78.9, -218.5),
+    (-75.5, -218.5),
+    (-75.5, -217.65),
+    (-84.3, -217.65),
+    (-84.3, -227.0),
+    (-80.0, -227.0),
+)
+# From the eFuse's output to its three capacitors.
+FIVE_VOLTS_ON_TOP = (
+    (-71.2, -221.0),
+    (-63.2, -221.0),
+    (-63.2, -217.65),
+    (-71.2, -217.65),
+)
+# From the LED switch and its two capacitors over the split to the plane under the squares.
+LED_5V_ON_TOP = (
+    (-109.0, -168.4),
+    (-102.2, -168.4),
+    (-102.2, -171.4),
+    (-98.3, -171.4),
+    (-98.3, -183.0),
+    (-96.6, -183.0),
+    (-96.6, -145.2),
+    (-103.0, -145.2),
+    (-103.0, -142.2),
+    (-109.0, -142.2),
+)
 
 
 def _pour(
@@ -71,4 +116,8 @@ def board_planes() -> tuple[Plane[BoardNet], ...]:
         ),
         _whole_layer(BoardNet.THREE_VOLTS_THREE, CopperLayer.INNER_3),
         _whole_layer(BoardNet.GROUND, CopperLayer.INNER_4),
+        _pour(BoardNet.VBUS, CopperLayer.BOTTOM, *VBUS_BELOW),
+        _pour(BoardNet.VBUS, CopperLayer.TOP, *VBUS_ON_TOP),
+        _pour(BoardNet.FIVE_VOLTS, CopperLayer.TOP, *FIVE_VOLTS_ON_TOP),
+        _pour(BoardNet.LED_5V, CopperLayer.TOP, *LED_5V_ON_TOP),
     )

@@ -10,6 +10,7 @@ from enum import StrEnum
 from itertools import combinations, pairwise
 from math import dist
 
+from pcb.board.board import Board
 from pcb.board.tests.reading import placed_parts
 from pcb.harness import (
     BoardComponent,
@@ -58,7 +59,6 @@ def _pads(part: BoardComponent[StrEnum]) -> Iterable[tuple[Endpoint, Piece]]:
     pattern = part.definition.land_pattern
     if pattern is None:
         return
-    face = CopperLayer.TOP if part.placement.side is Side.TOP else CopperLayer.BOTTOM
     for pad in pattern.contacts:
         connection = part.pins[pad.pin]
         if not isinstance(connection, NetConnection):
@@ -70,13 +70,54 @@ def _pads(part: BoardComponent[StrEnum]) -> Iterable[tuple[Endpoint, Piece]]:
             endpoint,
             Piece(
                 connection.net.label,
-                BOTH_SIDES if through else frozenset({face}),
+                BOTH_SIDES if through else frozenset({_face(part)}),
                 (at.x_mm, at.y_mm),
                 (at.x_mm, at.y_mm),
                 min(pad.width_mm, pad.height_mm),
                 endpoint,
             ),
         )
+
+
+def package_copper(board: Board) -> tuple[Piece, ...]:
+    """The tracks and vias that the packages bring along, such as those of the eFuse."""
+    pieces: list[Piece] = []
+    for part in placed_parts(board):
+        routing = part.definition.routing
+        face = _face(part)
+        for path in routing.paths:
+            net = part.net(path.pin).label
+            corners = [_place_of(part, point) for point in path.points]
+            pieces.extend(
+                Piece(net, frozenset({face}), start, end, path.width_mm)
+                for start, end in pairwise(corners)
+            )
+            if path.via:
+                pieces.append(_package_via(board, net, corners[-1]))
+        pieces.extend(
+            _package_via(board, part.net(via.pin).label, _place_of(part, via.center))
+            for via in routing.vias
+        )
+    return tuple(pieces)
+
+
+def _package_via(board: Board, net: str, at: tuple[float, float]) -> Piece:
+    """A via of a package takes the size of the last rule area it stands in."""
+    size = board.design_rules.routing.via_diameter_mm
+    for area in board.design_rules.areas:
+        left, bottom, right, top = area.area
+        if left < at[0] < right and bottom < at[1] < top:
+            size = area.via_diameter_mm
+    return Piece(net, BOTH_SIDES, at, at, size)
+
+
+def _place_of(part: BoardComponent[StrEnum], point: Point) -> tuple[float, float]:
+    at = part.local_point(point.x_mm, point.y_mm)
+    return at.x_mm, at.y_mm
+
+
+def _face(part: BoardComponent[StrEnum]) -> CopperLayer:
+    return CopperLayer.TOP if part.placement.side is Side.TOP else CopperLayer.BOTTOM
 
 
 def pieces_of(stage: RouteStage, pads: dict[Endpoint, Piece]) -> tuple[Piece, ...]:

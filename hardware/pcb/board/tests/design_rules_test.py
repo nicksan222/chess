@@ -8,7 +8,8 @@ import pytest
 from pcb.board.board import Board
 from pcb.board.design_rules import design_rules, strip_rules
 from pcb.board.tests.reading import placed_parts
-from pcb.board.wiring.strip import CONTACT_COPPER, STRIP_COPPER, strip_copper
+from pcb.board.wiring.copper import STRIP_COPPER
+from pcb.board.wiring.strip import CONTACT_COPPER, strip_copper
 from pcb.harness import Placement, Point
 from pcb.harness.base.pcbnew.design_rules import RuleArea
 

@@ -15,9 +15,9 @@ from pcb.board.tests.planned_copper import (
     separate_parts,
     too_close,
 )
+from pcb.board.wiring.copper import joined
 from pcb.board.wiring.leds import chain_copper
 from pcb.board.wiring.sensing import bus_copper, sense_copper
-from pcb.board.wiring.stages import joined
 from pcb.board.wiring.strip import strip_copper
 from pcb.harness import CopperLayer, RouteStage
 

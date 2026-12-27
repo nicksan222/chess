@@ -25,7 +25,7 @@ from typing import TYPE_CHECKING
 from pcb.board.design_rules import standard_via
 from pcb.board.nets import BoardNet
 from pcb.board.placement import board_point
-from pcb.board.wiring.stages import joined
+from pcb.board.wiring.copper import joined
 from pcb.board.wiring.strip import (
     PLAYING_AREA_FRONT_Y_MM,
     SCL_COLUMN_X_MM,

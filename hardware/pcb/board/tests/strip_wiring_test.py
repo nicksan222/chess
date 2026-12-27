@@ -19,7 +19,8 @@ from pcb.board.clock_edges import (
     TRACK_WIDTH_MM,
 )
 from pcb.board.nets import BoardNet
-from pcb.board.wiring.strip import STRIP_COPPER, strip_copper
+from pcb.board.wiring.copper import STRIP_COPPER
+from pcb.board.wiring.strip import strip_copper
 from pcb.harness import CopperLayer, CopperPath, Point, RouteStage
 from shared import dimensions
 from shared.dimensions.track_plan import read_track_plan
