@@ -8,7 +8,8 @@ does not test magnetic margins, sampled sensor latency or I2C communication.
 import unittest
 from types import MappingProxyType
 
-from pcb.board.board import Board, BoardNet
+from pcb.board.board import Board
+from pcb.board.nets import BoardNet
 from pcb.harness import StateChange
 
 LOGIC_LOW = (0.0, 0.3 * 3.3)

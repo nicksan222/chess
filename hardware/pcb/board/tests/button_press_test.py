@@ -2,7 +2,8 @@
 
 import pytest
 
-from pcb.board.board import Board, BoardNet
+from pcb.board.board import Board
+from pcb.board.nets import BoardNet
 from shared.electronics.tactile_switch import TactileSwitchPin
 from shared.panel_buttons import PANEL_BUTTONS
 
