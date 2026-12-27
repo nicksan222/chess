@@ -138,6 +138,8 @@ mod tests {
             assert_eq!(setting(&class, "enable"), enable, "{percent} percent");
         }
         assert!(!class.path().join("class/pwmchip0/pwm1").exists());
+        // The kernel refuses to export a channel twice.
+        assert_eq!(class.read("class/pwmchip1/export"), "");
     }
 
     #[test]
