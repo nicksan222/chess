@@ -16,17 +16,22 @@ import pytest
 
 from pcb.board.board import Board
 from pcb.board.copper_checks import (
+    FINEST_PLANE_GAP_MM,
     FIVE_VOLT_DROP_MV,
     PI_PULL_UP,
     SENSOR_BUS_RISE_NS,
+    SUPPLIES,
     ClockGround,
     CopperLimit,
     DropLimit,
+    PlaneGaps,
     RiseLimit,
+    SignalGround,
     WholePlanes,
     check_limits,
     clock_nets,
     copper_limits,
+    other_signals,
 )
 from pcb.board.nets import BoardNet
 from pcb.board.placement import board_point
@@ -107,10 +112,10 @@ def test_every_supply_beyond_its_limit_is_reported(
 def test_five_volts_needs_its_pour(
     limits: tuple[CopperLimit, ...], routed_file: Path
 ) -> None:
-    """The plane alone passes 50 mV by a hair, but not what the voltages count with."""
+    """The plane alone passes 50 mV, but not what the voltages count with."""
     board = without(routed_file, lambda board: vias_at(board, FIVE_VOLT_VIAS))
     with pytest.raises(
-        ValueError, match=r"\+5V from the eFuse to the Pi loses 4\d\.\d mV"
+        ValueError, match=r"\+5V from the eFuse to the Pi loses 3\d\.\d mV"
     ):
         drop_limit(limits, "+5V").check(board)
 
@@ -144,13 +149,15 @@ def test_every_ground_via_of_a_clock_is_needed(routed_file: Path) -> None:
     assert all("no GND via within 2.0 mm" in problem for problem in problems)
 
 
-def _cut_through_ground(board: pcbnew.BOARD) -> None:
-    """A track of another net across the whole ground plane on In1."""
+def _cut_through_ground(
+    board: pcbnew.BOARD, layer: int = pcbnew.In1_Cu, reach_mm: float = 159.4
+) -> None:
+    """A track of another net across a ground plane, from edge to edge or shorter."""
     cut = pcbnew.PCB_TRACK(board)
-    cut.SetLayer(pcbnew.In1_Cu)
+    cut.SetLayer(layer)
     cut.SetWidth(pcbnew.FromMM(0.5))
-    cut.SetStart(pcbnew.VECTOR2I(*_on_file(-159.4, 0)))
-    cut.SetEnd(pcbnew.VECTOR2I(*_on_file(159.4, 0)))
+    cut.SetStart(pcbnew.VECTOR2I(*_on_file(-reach_mm, 0)))
+    cut.SetEnd(pcbnew.VECTOR2I(*_on_file(reach_mm, 0)))
     net = board.FindNet(BoardNet.VBUS.label)
     assert net is not None
     cut.SetNet(net)
@@ -166,3 +173,32 @@ def test_a_cut_ground_plane_is_found(routed_file: Path) -> None:
         WholePlanes().check(board)
     with pytest.raises(ValueError, match="LED_CLOCK_.* the ground under it is cut"):
         ClockGround(clock_nets()).check(board)
+
+
+def test_a_slot_under_slow_signals_is_found(routed_file: Path) -> None:
+    """In4 lies beside the sensor bus. The plane stays in one piece round the slot."""
+    board = pcbnew.LoadBoard(str(routed_file))
+    _cut_through_ground(board, pcbnew.In4_Cu, reach_mm=150.0)
+    WholePlanes().check(board)
+    with pytest.raises(ValueError, match="I2C_SDA on B.Cu .* the ground under it"):
+        SignalGround((BoardNet.I2C_SDA,)).check(board)
+
+
+def test_every_net_is_a_supply_a_clock_or_another_signal() -> None:
+    assert len(SUPPLIES) + len(clock_nets()) + len(other_signals()) == len(BoardNet)
+    assert not set(clock_nets()) & set(SUPPLIES)
+
+
+def test_planes_that_leave_out_the_webs_of_the_header_are_found(
+    routed_file: Path,
+) -> None:
+    """0.24 mm of plane lies between two pins of the Pi's header. KiCad's own least width of
+    0.25 mm cuts it, and leaves slits of a few hundredths in all four inner layers."""
+    board = pcbnew.LoadBoard(str(routed_file))
+    for zone in board.Zones():
+        zone.SetMinThickness(pcbnew.FromMM(0.25))
+    pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+    with pytest.raises(ValueError, match="has a gap under 0.15 mm") as failure:
+        PlaneGaps(FINEST_PLANE_GAP_MM).check(board)
+    found = str(failure.value)
+    assert all(f"on inner_{layer} has a gap" in found for layer in (1, 2, 3, 4))

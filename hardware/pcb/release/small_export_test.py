@@ -8,6 +8,7 @@ gates then breaks one thing.
 import json
 import tempfile
 import unittest
+from dataclasses import replace
 from datetime import date
 from pathlib import Path
 
@@ -63,7 +64,7 @@ def _write_export(generated: Path, tests: Path) -> None:
     circuit = order_board()
     circuit.layout = BoardLayout(
         copper_layers=LAYERS,
-        stackup=six_layers(),
+        stackup=replace(six_layers(), mask_color="Green"),
         identity=BoardIdentity("SAMPLE", "B", "2026-12-24"),
     )
     write_bom(circuit, generated / "bom.csv")

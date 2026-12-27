@@ -14,6 +14,9 @@ from shared import dimensions
 # Copper of two nets on one plane layer keeps this gap, like tracks of the board.
 PLANE_GAP_MM = 0.30
 PLANE_INSET_MM = 1.0
+# As narrow as a track of the strip. The planes run between the pins of the Pi's header on
+# webs of 0.24 mm, and KiCad's own least width of 0.25 mm would cut every one of them.
+PLANE_LEAST_WIDTH_MM = 0.20
 # In2 changes its net here, between the strip and the first row of sensors.
 SPLIT_Y_MM = -145.0
 SPLIT_GAP_MM = 0.5
@@ -84,13 +87,20 @@ def _pour(
         net,
         layer,
         clearance_mm=PLANE_GAP_MM,
+        minimum_width_mm=PLANE_LEAST_WIDTH_MM,
         polygon=tuple(board_point(*corner) for corner in corners),
         priority=priority,
     )
 
 
 def _whole_layer(net: BoardNet, layer: CopperLayer) -> Plane[BoardNet]:
-    return Plane(net, layer, inset_mm=PLANE_INSET_MM, clearance_mm=PLANE_GAP_MM)
+    return Plane(
+        net,
+        layer,
+        inset_mm=PLANE_INSET_MM,
+        clearance_mm=PLANE_GAP_MM,
+        minimum_width_mm=PLANE_LEAST_WIDTH_MM,
+    )
 
 
 def _across_the_board(

@@ -1,11 +1,14 @@
 """Generation must execute pytest functions, including parameterized cases."""
 
 import json
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 from typing import cast
+from unittest.mock import patch
 
+from . import suite
 from .suite import run_suite
 
 
@@ -40,6 +43,20 @@ class SuiteTest(unittest.TestCase):
             )
             self.assertFalse(result["complete"])
             self.assertEqual(result["failed"], 1)
+
+    def test_a_suite_that_hangs_is_ended(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            tests = root / "tests"
+            tests.mkdir()
+            (tests / "example_test.py").write_text(
+                "import time\ndef test_endless():\n    time.sleep(600)\n"
+            )
+            with (
+                patch.object(suite, "MOST_SECONDS", 1),
+                self.assertRaises(subprocess.TimeoutExpired),
+            ):
+                run_suite(tests, root / "report")
 
     def test_skip_and_empty_suite_are_incomplete(self) -> None:
         for content in (

@@ -203,6 +203,7 @@ def _board_lines[BoardNet: Net](
         f"Layer stack: {stack_name or NOT_DECLARED}",
         f"Copper: {_copper_weights(layout.stackup)}",
         f"Surface finish: {layout.stackup.finish if layout.stackup else NOT_DECLARED}",
+        f"Solder mask: {(layout.stackup and layout.stackup.mask_color) or NOT_DECLARED}",
     )
 
 

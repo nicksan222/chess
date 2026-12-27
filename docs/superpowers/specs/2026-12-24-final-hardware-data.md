@@ -140,11 +140,11 @@ screen, sensors and expanders comes from the Pi.
 
 | Supply case | Pi held to 0.75 A | 3B typical, 0.40 A | 3B peak, 1.34 A, no limit | 4B peak, 1.25 A, no limit |
 |---|---|---|---|---|
-| 5.10 V nominal, cable loss | 4.888 / 4.859 | 4.948 / 4.908 | 4.786 / 4.775 | 4.802 / 4.788 |
-| 4.845 V at the plug | 4.721 / 4.692 | 4.758 / 4.718 | 4.659 / 4.649 | 4.669 / 4.655 |
-| 4.845 V, cable loss on top | 4.633 / 4.604 | 4.693 / 4.653 | 4.531 / 4.520 | 4.547 / 4.533 |
-| 4.743 V, cable loss on top | 4.531 / 4.502 | 4.591 / 4.551 | 4.429 / 4.418 | 4.445 / 4.431 |
-| Same, 27 W supply | 4.563 / 4.534 | 4.615 / 4.575 | 4.476 / 4.465 | 4.489 / 4.476 |
+| 5.10 V nominal, cable loss | 4.890 / 4.859 | 4.950 / 4.908 | 4.790 / 4.775 | 4.805 / 4.788 |
+| 4.845 V at the plug | 4.723 / 4.692 | 4.759 / 4.718 | 4.663 / 4.649 | 4.672 / 4.655 |
+| 4.845 V, cable loss on top | 4.635 / 4.604 | 4.695 / 4.653 | 4.535 / 4.520 | 4.550 / 4.533 |
+| 4.743 V, cable loss on top | 4.533 / 4.502 | 4.593 / 4.551 | 4.433 / 4.418 | 4.448 / 4.431 |
+| Same, 27 W supply | 4.566 / 4.534 | 4.617 / 4.575 | 4.480 / 4.465 | 4.493 / 4.476 |
 
 Floors: 4.63 V Pi warning, 4.5 V LED buffer. Starting processor limits, to be confirmed on
 the prototype: `[pi3] arm_freq=800`, `[pi4] arm_freq=1000`. When the Pi reports low voltage,
@@ -158,13 +158,15 @@ Measure a real supply first.
 
 ## 4. PCB
 
-- 320 × 400 × 1.6 mm, x −160..160, y −240..160, z 21.4..23.0. ENIG finish.
+- 320 × 400 × 1.6 mm, x −160..160, y −240..160, z 21.4..23.0. ENIG finish, green solder mask.
 - Six layers, JLC06161H-7628, 1 oz outside, 0.5 oz inside: F.Cu signals; In1 GND; In2 power;
   In3 3V3; In4 GND; B.Cu signals.
 - In2 is split at y = −145 with a 0.5 mm gap: `+5V` below, `LED_5V` above. The LED switch
   reaches `LED_5V` through a top pour at x −109..−96.6, with vias above y −144.2. A second top
   pour carries `+5V` behind the openings and beside the Pi: x −94..138, y −162..−146, and
   x 107..138 down to y −202.
+- Planes keep 0.30 mm to other nets and are at least 0.20 mm wide. That leaves the webs of
+  0.24 mm between the pins of the Pi's header. KiCad's own least width, 0.25 mm, cuts them.
 - Strip rules: 0.20 mm track and gap, 0.6/0.3 mm via. At the display connector 0.15 mm
   track and gap, 0.5 mm via. The squares have wider rules, except at the eight TSSOP-16
   expanders. Their pads are 0.20 mm apart, so they have a local rule like the eFuse's (0.16 mm
@@ -229,15 +231,17 @@ pin order passes the same check with only the last leg of each display track mov
 | What | Result | Limit |
 |---|---|---|
 | KiCad rule check, whole board | 0 errors, 0 open connections | 0, 0 |
-| `+5V`, eFuse to Pi pins 2 and 4, 2.82 A | 39.9 mV | 50 mV |
-| Ground, Pi to USB-C socket, 2.82 A | 11.9 mV | 12.4 mV, used in section 3 |
-| VBUS, USB-C socket to eFuse, 2.82 A | 9.8 mV | 10.2 mV, used in section 3 |
+| `+5V`, eFuse to Pi pins 2 and 4, 2.82 A | 32.6 mV | 33.8 mV, used in section 3 |
+| Ground, Pi to USB-C socket, 2.82 A | 11.8 mV | 12.4 mV, used in section 3 |
+| VBUS, USB-C socket to eFuse, 2.82 A | 9.6 mV | 10.2 mV, used in section 3 |
 | `LED_5V` to the farthest LED and back, 0.398 A | 3.1 mV | 3.6 mV, used in section 3 |
-| 3V3, Pi pin 1 to the farthest part, 0.15 A | 1.6 mV | 10 mV |
+| 3V3, Pi pin 1 to the farthest part, 0.15 A | 1.5 mV | 10 mV |
 | I²C rise time, SDA / SCL, 1.8 k + 5 % | 285 / 287 ns | 500 ns |
 | Touch bus rise time, SDA / SCL, 10 k | 469 / 465 ns | 1000 ns at 100 kHz |
+| Gap inside a plane's own copper | none below 0.15 mm | 0.15 mm |
 | Ground beside the display and LED clocks, 69 nets | no gap | 2 mm |
 | Ground via beside each of their layer changes | at every one | within 2 mm |
+| Ground beside all other signals, 163 nets | no slot across them | 3 mm |
 
 Copper at 60 °C, 1 oz outside and 0.5 oz inside, in cells of 0.5 mm. Cells of 0.25 mm change the
 `+5V` result by less than 1 % and that of ground by 2 to 3 %, without another verdict. Rise times count
@@ -245,7 +249,7 @@ Copper at 60 °C, 1 oz outside and 0.5 oz inside, in cells of 0.5 mm. Cells of 0
 tolerance of the Pi's pull-ups is assumed.
 
 **What the shop makes** (JLCPCB's page of PCB capabilities, multilayer with 1 oz outside, read on
-2026-12-27 through a page summariser: read it again before an order)
+2026-12-27: read it again before an order)
 
 | Feature | Finest on this board | Shop's limit |
 |---|---|---|
@@ -258,6 +262,8 @@ tolerance of the Pi's pull-ups is assumed.
 | Plated slot, unplated hole | 0.6 mm, 0.6 mm | 0.35 mm, 0.50 mm |
 | Copper to a routed edge | 0.5 mm | 0.2 mm |
 | Print: height, line | 1.0 mm, 0.15 mm | 1.0 mm, 0.15 mm |
+| Print to a mask opening | over 0.15 mm | 0.15 mm |
+| Solder mask between two openings | 0.10 mm at the USB-C socket and the display connector | 0.10 mm green, 0.13 mm black or white |
 | Board of six layers | 320 × 400 mm | 586 × 656 mm |
 
 ## 5. Case

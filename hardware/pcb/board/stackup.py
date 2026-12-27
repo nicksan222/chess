@@ -14,7 +14,7 @@ Six layers are enough. Eight would be needed if one of these failed (data sheet,
 4); the values are calculated from the routed KiCad board, not measured on a real one:
 
     KiCad's rule check     0 errors, 0 open connections
-    +5V, eFuse to Pi       39.9 mV of 50 mV at 2.82 A and 60 C
+    +5V, eFuse to Pi       32.6 mV of 50 mV at 2.82 A and 60 C
     I2C rise time          287 ns of 500 ns
     ground at both clocks  no gap, a ground via beside every layer change
 
@@ -64,6 +64,8 @@ STACKUP = Stackup(
         StackLayer("B.Mask", StackKind.SOLDER_MASK, 0.0305, *_MASK),
     ),
     finish="ENIG",
+    # Black or white would break off between the pins of the two finest connectors.
+    mask_color="Green",
 )
 COPPER_LAYERS = STACKUP.copper_count()
 # How thick the copper of a layer is, for the calculated losses of the supply rails.

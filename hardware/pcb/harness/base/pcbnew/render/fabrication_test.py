@@ -40,7 +40,7 @@ def _six_layer_board() -> Circuit[Nets]:
     circuit.layout = BoardLayout(
         copper_layers=6,
         holes=(MountingHole("H1", Point(0, 25), 4.2),),
-        stackup=six_layers(),
+        stackup=replace(six_layers(), mask_color="Green"),
         identity=BoardIdentity("SAMPLE", "B", "2026-12-24"),
     )
     return circuit
@@ -101,6 +101,7 @@ class OrderNoteTest(unittest.TestCase):
             "Layer stack: JLC06161H-7628",
             "Copper: 1 oz outside, 0.5 oz inside",
             "Surface finish: ENIG",
+            "Solder mask: Green",
             "Edge rails: on the two 60 mm sides, left and right",
             "J2 (TYPE-C-31-M-12) reaches 0.3 mm past the lower side",
             "Assembly: both sides",
@@ -120,6 +121,7 @@ class OrderNoteTest(unittest.TestCase):
             "Layer stack",
             "Copper",
             "Surface finish",
+            "Solder mask",
         ):
             with self.subTest(setting):
                 self.assertIn(f"{setting}: {NOT_DECLARED}", note)

@@ -73,9 +73,10 @@ class ClockGroundTest(unittest.TestCase):
         *copper: Trace[Rail] | Via[Rail],
         planes: tuple[Plane[Rail], ...] = (GROUND_PLANE, SUPPLY_PLANE),
         reach_mm: float = 2.0,
+        slow: bool = False,
     ) -> None:
         """Two headers 40 mm apart on a four-layer board, joined by ``copper``."""
-        from .clock_ground import check_clock_return
+        from .clock_ground import check_clock_return, check_ground_beside
 
         circuit = Circuit(Rail, outline=BoardOutline(60, 30))
         circuit.layout = BoardLayout(copper_layers=4, planes=planes)
@@ -97,7 +98,8 @@ class ClockGroundTest(unittest.TestCase):
                 circuit.via(item)
             else:
                 circuit.trace(item)
-        check_clock_return(saved_board(circuit), (Rail.CLOCK,), Rail.GROUND, reach_mm)
+        check = check_ground_beside if slow else check_clock_return
+        check(saved_board(circuit), (Rail.CLOCK,), Rail.GROUND, reach_mm)
 
     def test_a_whole_plane_beside_the_track_passes(self) -> None:
         self.check(clock(-20, 20))
@@ -178,6 +180,19 @@ class ClockGroundTest(unittest.TestCase):
                     r"changes layer at \(0.00, 0.00\): no GND via within 2.0 mm",
                 ):
                     self.check(*route, *ground, planes=planes)
+
+    def test_a_slow_line_needs_unbroken_ground_but_no_ground_vias(self) -> None:
+        change = (
+            clock(-20, 0),
+            Via(Rail.CLOCK, Point(0, 0), 0.6, 0.3),
+            clock(0, 20, CopperLayer.BOTTOM),
+        )
+        planes = (GROUND_PLANE, replace(GROUND_PLANE, layer=CopperLayer.INNER_2))
+        self.check(*change, planes=planes, slow=True)
+        with self.assertRaisesRegex(ValueError, "changes layer"):
+            self.check(*change, planes=planes)
+        with self.assertRaisesRegex(ValueError, "no ground beside.*CLOCK on F.Cu"):
+            self.check(*change, slot((-9, -8), (-9, 8)), planes=planes, slow=True)
 
     def test_a_via_whose_track_stays_on_one_layer_is_no_change(self) -> None:
         self.check(clock(-20, 0), Via(Rail.CLOCK, Point(0, 0), 0.6, 0.3), clock(0, 20))

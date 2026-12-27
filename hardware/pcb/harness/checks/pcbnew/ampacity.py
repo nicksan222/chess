@@ -8,8 +8,9 @@ holes join the layers through the wall of the hole alone.
 What the model leaves out:
 
 - Two pieces of copper of the same net with a gap narrower than a cell between them
-  can count as joined. A track of another net between them, with its clearances,
-  makes a gap wider than the default cell.
+  can count as joined, which makes the drop too small. A track of another net between
+  them, with its clearances, makes a gap wider than the default cell. ``plane_gaps``
+  rejects the slits that a filled plane can have by itself.
 - The layers are taken to be evenly spaced, because a board file may hold no stack.
   This moves only the resistance of the holes, and only a little.
 - The copper is as thick as stated and at one temperature. Contacts, solder, fuses

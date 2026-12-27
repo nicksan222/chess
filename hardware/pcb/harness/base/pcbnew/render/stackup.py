@@ -39,7 +39,9 @@ def stackup_block(stackup: Stackup) -> str:
             middle.append(_layer(layer.name, "copper", layer))
         elif layer.kind is StackKind.SOLDER_MASK:
             name, face = ("F.Mask", "Top") if index == 0 else ("B.Mask", "Bottom")
-            middle.append(_layer(name, f"{face} Solder Mask", layer))
+            middle.append(
+                _layer(name, f"{face} Solder Mask", layer, stackup.mask_color)
+            )
         else:
             dielectric += 1
             middle.append(_layer(f"dielectric {dielectric}", layer.kind.value, layer))
@@ -55,8 +57,12 @@ def stackup_block(stackup: Stackup) -> str:
     )
 
 
-def _layer(name: str, kind: str, layer: StackLayer | None = None) -> str:
+def _layer(
+    name: str, kind: str, layer: StackLayer | None = None, color: str = ""
+) -> str:
     facts = [f"(type {quoted(kind)})"]
+    if color:
+        facts.append(f"(color {quoted(color)})")
     if layer is not None:
         facts.append(f"(thickness {_number(layer.thickness_mm)})")
         if layer.epsilon_r is not None:

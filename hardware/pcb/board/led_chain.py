@@ -82,7 +82,7 @@ def _place_led(board: Board, square: BoardSquare) -> ClockedRgbLed:
         ClockedRgbLed,
         reference=f"U{FIRST_LED_NUMBER + square.led_chain_index}",
         placement=board_placement(*square.led_position_mm, _rotation_degrees(square)),
-        purpose="Clocked 5050 RGB LED",
+        purpose=f"LED of square {square.name}",
         data_in=data_in,
         clock_in=clock_in,
         ground=BoardNet.GROUND,
@@ -100,7 +100,7 @@ def _place_bypass(board: Board, square: BoardSquare) -> Capacitor100Nanofarad:
         Capacitor100Nanofarad,
         reference=f"C{FIRST_LED_BYPASS_NUMBER + square.led_chain_index}",
         placement=board_placement(x, y + up, _rotation_degrees(square)),
-        purpose="Supply bypass of an LED",
+        purpose=f"Supply bypass of the LED of {square.name}",
         terminal_a=BoardNet.LED_5V,
         terminal_b=BoardNet.GROUND,
     )

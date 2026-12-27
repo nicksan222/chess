@@ -19,4 +19,5 @@ def approved_product(spec: ComponentSpec, *, length_along_y: bool = False) -> Pr
         package=spec.package,
         body_mm=(width, length, height) if length_along_y else (length, width, height),
         datasheet=spec.datasheet,
+        description=spec.description,
     )

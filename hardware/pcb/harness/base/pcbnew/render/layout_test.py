@@ -116,6 +116,8 @@ class RejectedFeatureTest(unittest.TestCase):
             ("GND plane.*crosses itself", (replace(ground, polygon=crossed),)),
             ("same priority", (ground, rival)),
             ("inset and clearance", (replace(ground, clearance_mm=0),)),
+            ("real width", (replace(ground, minimum_width_mm=0),)),
+            ("real width", (replace(ground, minimum_width_mm=float("inf")),)),
         ):
             with self.subTest(message):
                 self.assert_rejected(
@@ -219,6 +221,15 @@ class PlainBoardTest(unittest.TestCase):
             (box.GetLeft(), box.GetTop(), box.GetRight(), box.GetBottom()),
             tuple(pcbnew.FromMM(side) for side in (1.25, 1.25, 58.75, 38.75)),
         )
+
+    def test_plane_keeps_the_least_width_that_was_declared(self) -> None:
+        import pcbnew
+
+        from pcb.harness.base.pcbnew.render.board import render_board
+
+        plane = Plane(Nets.GROUND, CopperLayer.TOP, minimum_width_mm=0.2)
+        (zone,) = render_board(feature_board(BoardLayout(planes=(plane,)))).Zones()
+        self.assertEqual(zone.GetMinThickness(), pcbnew.FromMM(0.2))
 
     def test_keepout_limited_to_layers_covers_only_those(self) -> None:
         import pcbnew

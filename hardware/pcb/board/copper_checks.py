@@ -4,7 +4,9 @@
   are the resistances that `power/supply.py` counts with, so its voltages hold.
 - I2C: how fast the released lines rise.
 - Clocks: ground beside every part of them, and beside every layer change.
-- Planes: each in one piece. In2 has two, one for each of its nets.
+- All other signals: no slot in the ground across them.
+- Planes: each in one piece. In2 has two, one for each of its nets. No gap inside a plane
+  is finer than the shop makes, so the model of the supplies knows where current flows.
 
 All of it is calculated from the board file. Nothing here was measured on a real board.
 """
@@ -33,10 +35,15 @@ from pcb.board.power.supply import (
     SENSOR_AMPS,
 )
 from pcb.board.stackup import COPPER_MM
+from pcb.components.connectors.display_connector_18_pin import ESCAPE_GAP_MM
 from pcb.harness import Endpoint
 from pcb.harness.checks.pcbnew.ampacity import RailModel
 from pcb.harness.checks.pcbnew.bus_timing import rise_time_ns
-from pcb.harness.checks.pcbnew.clock_ground import check_clock_return
+from pcb.harness.checks.pcbnew.clock_ground import (
+    check_clock_return,
+    check_ground_beside,
+)
+from pcb.harness.checks.pcbnew.plane_gaps import check_plane_gaps
 from pcb.harness.checks.pcbnew.planes import check_planes
 from shared.dimensions import BOARD_SQUARES
 from shared.electronics.base import ComponentReference as Ref
@@ -46,6 +53,14 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from pcb.board.board import Board
+
+SUPPLIES = (
+    BoardNet.GROUND,
+    BoardNet.VBUS,
+    BoardNet.FIVE_VOLTS,
+    BoardNet.LED_5V,
+    BoardNet.THREE_VOLTS_THREE,
+)
 
 # Limits of the data sheet, section 4. The first covers +5V alone, without its ground.
 FIVE_VOLT_DROP_MV = 50.0
@@ -66,6 +81,11 @@ PIN_PF = 9.5
 # the ground planes by 2 to 3 %, in both cases without a change of verdict.
 CELL_MM = 0.5
 TEMPERATURE_C = 60.0
+# A signal may cross the clearance around its own plug, 2.4 mm at the pins of the rocker
+# header, but no slot.
+SIGNAL_GROUND_REACH_MM = 3.0
+# The finest gap between two nets anywhere on the board. KiCad compares no copper of one net.
+FINEST_PLANE_GAP_MM = ESCAPE_GAP_MM
 WORKERS = 4
 
 
@@ -129,10 +149,30 @@ class ClockGround:
 
 
 @dataclass(frozen=True)
+class SignalGround:
+    signals: tuple[BoardNet, ...]
+
+    def check(self, board: pcbnew.BOARD) -> str:
+        check_ground_beside(
+            board, self.signals, BoardNet.GROUND, SIGNAL_GROUND_REACH_MM
+        )
+        return f"no slot in the ground crosses the other {len(self.signals)} signals"
+
+
+@dataclass(frozen=True)
 class WholePlanes:
     def check(self, board: pcbnew.BOARD) -> str:
         check_planes(board)
         return "every plane and pour is one piece of copper"
+
+
+@dataclass(frozen=True)
+class PlaneGaps:
+    finest_mm: float
+
+    def check(self, board: pcbnew.BOARD) -> str:
+        check_plane_gaps(board, self.finest_mm)
+        return f"no plane has a gap under {self.finest_mm} mm in its own copper"
 
 
 def _judge(text: str, *, holds: bool) -> str:
@@ -158,7 +198,9 @@ def copper_limits(board: Board) -> tuple[CopperLimit, ...]:
             BoardNet.TOUCH_SCL, resistance(Ref.TOUCH_SCL_PULL_UP), TOUCH_BUS_RISE_NS
         ),
         ClockGround(clock_nets()),
+        SignalGround(other_signals()),
         WholePlanes(),
+        PlaneGaps(FINEST_PLANE_GAP_MM),
     )
 
 
@@ -175,6 +217,12 @@ def clock_nets() -> tuple[BoardNet, ...]:
         BoardNet.LED_CLK_5V,
         *(clock for _, clock in links),
     )
+
+
+def other_signals() -> tuple[BoardNet, ...]:
+    """Every net that is neither a clock nor a supply."""
+    judged = {*clock_nets(), *SUPPLIES}
+    return tuple(net for net in BoardNet if net not in judged)
 
 
 def _supply_limits(board: Board) -> tuple[DropLimit, ...]:

@@ -15,6 +15,7 @@ from build_support import staged_output
 from pcb.board.assembly import PcbSnapshot
 from pcb.board.board import Board
 from pcb.board.copper_checks import check_limits, copper_limits
+from pcb.harness import Side
 from pcb.harness.base.pcbnew.design_rules import write_rules
 from pcb.harness.base.pcbnew.model_export import source_digest
 from pcb.harness.base.pcbnew.render.assembly import write_assembly
@@ -29,6 +30,7 @@ from pcb.harness.base.pcbnew.render.models import attach_models, record_export
 from pcb.harness.base.pcbnew.render.preview import (
     prepare_svg,
     routing_picture_layers,
+    three_d_picture,
 )
 from pcb.harness.base.pcbnew.render.project import write_schematic_project
 from pcb.harness.base.pcbnew.render.report import hash_tests, write_report
@@ -246,17 +248,9 @@ def generate(destination: Path = GENERATED) -> Path:
             PcbSnapshot.from_board(declaration),
             expected_source,
         )
-        run(
-            stage,
-            "kicad-cli",
-            "pcb",
-            "render",
-            "--rotate",
-            "-35,0,25",
-            "-o",
-            str(stage / "board-3d.png"),
-            str(board_path),
-        )
+        for side in Side:
+            picture = stage / f"board-3d-{side}.png"
+            run(stage, *three_d_picture(board_path, picture, side))
         run(
             stage,
             "kicad-cli",

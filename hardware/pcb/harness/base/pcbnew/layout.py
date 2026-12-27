@@ -84,13 +84,15 @@ class Plane[BoardNet: Net]:
 
     A full plane stops ``inset_mm`` before the board edge; a polygon is drawn as
     declared. Where two planes of a layer overlap, the higher ``priority`` keeps
-    the copper and the other one flows around it.
+    the copper and the other one flows around it. Copper narrower than
+    ``minimum_width_mm`` is left out, which opens the web between two close holes.
     """
 
     net: BoardNet
     layer: CopperLayer
     inset_mm: float = 1.0
     clearance_mm: float = 0.5
+    minimum_width_mm: float = 0.25
     polygon: tuple[Point, ...] = ()
     priority: int = 0
 

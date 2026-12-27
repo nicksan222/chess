@@ -18,8 +18,8 @@ UNUSED = NoConnect("Unused by the chessboard")
 
 _LED_CHAIN = dimensions.BOARD_SQUARES.led_chain
 
-# Where the chain turns at the board's left edge, its data line runs outside its clock line
-# and is the longest link of all. A series resistor at the source keeps it from ringing.
+# Where the chain turns at the board's left edge, its data line runs in the outer lane, round
+# its clock line. A series resistor at the source keeps that longer way from ringing.
 TERMINATED_TURNS = tuple(
     (source.position, receiver.position)
     for source, receiver in pairwise(_LED_CHAIN)

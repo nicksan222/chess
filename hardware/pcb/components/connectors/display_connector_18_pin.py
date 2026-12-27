@@ -123,6 +123,7 @@ DISPLAY_CONNECTOR_DEFINITION = ComponentDefinition(
         package=DISPLAY_CONNECTOR.package,
         body_mm=BODY_MM,
         datasheet=DISPLAY_CONNECTOR.datasheet,
+        description=DISPLAY_CONNECTOR.description,
     ),
     pin_type=DisplayConnectorPin,
     courtyard=Courtyard(11.65, 5.5),

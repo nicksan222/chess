@@ -36,16 +36,44 @@ def check_clock_return(
     hole must stand within ``reach_mm``, centre to centre. This is geometry only: it
     does not predict emissions or signal quality.
     """
+    problems = [*_beside(board, clocks, ground, reach_mm)]
+    ground_holes = tuple(plated_holes(board, ground.label))
+    problems.extend(
+        f"{clock.label} changes layer at {place(board, at)}: "
+        f"no {ground.label} via within {reach_mm} mm"
+        for clock in clocks
+        for at in _layer_changes(board, clock.label)
+        if all(_distance_mm(at, hole) > reach_mm for hole in ground_holes)
+    )
+    if problems:
+        raise ValueError("clock return is broken: " + "; ".join(problems))
+
+
+def check_ground_beside(
+    board: pcbnew.BOARD, nets: tuple[Net, ...], ground: Net, reach_mm: float
+) -> None:
+    """Hold slow signals to the first half of the rule for clocks.
+
+    Their return may change planes at some distance, but a slot across them, cut by a
+    track or by the merged clearances of a row of vias, is a fault as well.
+    """
+    problems = [*_beside(board, nets, ground, reach_mm)]
+    if problems:
+        raise ValueError("signals have no ground beside them: " + "; ".join(problems))
+
+
+def _beside(
+    board: pcbnew.BOARD, nets: tuple[Net, ...], ground: Net, reach_mm: float
+) -> Iterator[str]:
+    """Every place where a track of these nets lacks sound ground on both sides."""
     if not math.isfinite(reach_mm) or reach_mm <= 0:
-        raise ValueError("clock return needs a positive reach")
+        raise ValueError("ground beside a track needs a positive reach")
     stack = copper_stack(board)
     planes = {layer: layer_copper(board, ground.label, layer) for layer in stack}
-    ground_holes = tuple(plated_holes(board, ground.label))
-    problems: list[str] = []
-    for clock in clocks:
-        tracks = _straight_tracks(board, clock.label)
+    for net in nets:
+        tracks = _straight_tracks(board, net.label)
         if not tracks:
-            problems.append(f"{clock.label} has no routed track")
+            yield f"{net.label} has no routed track"
         for index, layer in enumerate(stack):
             beside = [
                 planes[stack[other]]
@@ -53,19 +81,9 @@ def check_clock_return(
                 if 0 <= other < len(stack)
             ]
             on_layer = [track for track in tracks if track.GetLayer() == layer]
-            problems.extend(
-                f"{clock.label} on {board.GetLayerName(layer)} at "
-                f"{place(board, gap.at)}: {gap.text}"
-                for gap in _gaps(on_layer, beside, reach_mm)
-            )
-        problems.extend(
-            f"{clock.label} changes layer at {place(board, at)}: "
-            f"no {ground.label} via within {reach_mm} mm"
-            for at in _layer_changes(board, clock.label)
-            if all(_distance_mm(at, hole) > reach_mm for hole in ground_holes)
-        )
-    if problems:
-        raise ValueError("clock return is broken: " + "; ".join(problems))
+            for gap in _gaps(on_layer, beside, reach_mm):
+                where = f"{board.GetLayerName(layer)} at {place(board, gap.at)}"
+                yield f"{net.label} on {where}: {gap.text}"
 
 
 @dataclass(frozen=True)

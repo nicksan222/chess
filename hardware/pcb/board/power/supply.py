@@ -30,7 +30,7 @@ SOCKET_OHMS = 2 * USB_CONTACT_OHMS
 # From the socket over the surge clamp to the eFuse.
 INPUT_COPPER_OHMS = 0.0036
 # From the eFuse round the openings to the header, and through both ground planes back.
-FIVE_VOLT_PLANE_OHMS = 0.0144
+FIVE_VOLT_PLANE_OHMS = 0.0120
 GROUND_PLANE_OHMS = 0.0044
 # Header: 20 mohm per contact, two for the supply and eight for ground (assumed, from the
 # drawing of a similar header, Adafruit 1992).
