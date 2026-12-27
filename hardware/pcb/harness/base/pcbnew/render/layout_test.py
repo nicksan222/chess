@@ -72,6 +72,12 @@ class RejectedFeatureTest(unittest.TestCase):
         )
         self.assert_rejected("C2/2.*H1 screw head", circuit)
 
+    def test_drilled_land_where_only_an_inner_layer_is_closed(self) -> None:
+        """A shell leg has copper on every layer it passes through."""
+        quiet = Keepout("Quiet", (26, -6, 27, -4), (CopperLayer.INNER_3,))
+        layout = replace(LAYOUT, keepouts=(quiet,))
+        self.assert_rejected("J1/SH1.*Quiet", feature_board(layout))
+
     def test_far_island_of_a_custom_land_under_a_screw_head(self) -> None:
         """Copper drawn apart from its anchor still belongs to the land."""
         pattern = CAPACITOR.land_pattern
@@ -164,8 +170,9 @@ class RejectedFeatureTest(unittest.TestCase):
             with self.subTest(layout=layout):
                 self.assert_rejected(message, feature_board(layout))
 
-    def test_features_that_share_a_reference(self) -> None:
+    def test_features_that_share_or_lack_a_reference(self) -> None:
         for layout in (
+            replace(LAYOUT, holes=(MountingHole("", Point(24, 14), 2.7),)),
             replace(LAYOUT, holes=(MountingHole("C1", Point(24, 14), 2.7),)),
             replace(LAYOUT, fiducials=(Fiducial("H1", Point(-24, 5), Side.TOP),)),
         ):
@@ -185,6 +192,22 @@ class PlainBoardTest(unittest.TestCase):
         self.assertEqual(len(list(board.GetDrawings())), 4)
         self.assertEqual(board.GetTitleBlock().GetTitle(), "")
         self.assertEqual(len(list(board.GetFootprints())), 4)
+
+    def test_full_plane_keeps_its_inset_on_every_side(self) -> None:
+        """The fill stops at the edge clearance anyway, which would hide a mistake."""
+        import pcbnew
+
+        from pcb.harness.base.pcbnew.render.board import render_board
+
+        plane = Plane(Nets.GROUND, CopperLayer.TOP, inset_mm=1.25)
+        (zone,) = render_board(
+            feature_board(BoardLayout(planes=(plane,)), BoardOutline(60, 40))
+        ).Zones()
+        box = zone.Outline().BBox()
+        self.assertEqual(
+            (box.GetLeft(), box.GetTop(), box.GetRight(), box.GetBottom()),
+            tuple(pcbnew.FromMM(side) for side in (1.25, 1.25, 58.75, 38.75)),
+        )
 
     def test_keepout_limited_to_layers_covers_only_those(self) -> None:
         import pcbnew

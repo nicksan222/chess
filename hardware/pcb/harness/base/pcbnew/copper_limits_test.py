@@ -96,6 +96,10 @@ class ClearAreaTest(unittest.TestCase):
     def test_via_in_a_keepout_is_rejected(self) -> None:
         self.assert_rejected("Antenna", Via(Nets.SIGNAL, Point(40, -30), 0.6, 0.3))
 
+    def test_via_beside_a_keepout_counts_with_its_ring(self) -> None:
+        """The area starts at x 30, the copper of this via ends at x 30.05."""
+        self.assert_rejected("Antenna", Via(Nets.SIGNAL, Point(29.75, -30), 0.6, 0.3))
+
     def test_via_is_rejected_where_only_an_inner_layer_is_closed(self) -> None:
         """A through via leaves copper on every layer it passes."""
         self.assert_rejected("Inner", Via(Nets.SIGNAL, Point(-40, -30), 0.6, 0.3))

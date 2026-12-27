@@ -64,6 +64,7 @@ class StackupTest(unittest.TestCase):
             ("two copper layers touch", (*layers[:2], *layers[3:])),
             ("ends in insulation", layers[:-2]),
             ("mask inside", (*layers[:2], layers[0], *layers[2:])),
+            ("mask as insulation", (*layers[:2], layers[0], *layers[3:])),
             ("only mask", (layers[0],)),
             ("nothing", ()),
         ):

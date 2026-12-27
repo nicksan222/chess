@@ -61,6 +61,22 @@ class BodyOutlineTest(unittest.TestCase):
             all(max(start.y_mm, end.y_mm) < 0.5 for start, end in strokes), strokes
         )
 
+    def test_small_pad_inside_the_gap_of_a_large_one_changes_nothing(self) -> None:
+        large = Pad(Pin.A, Point(0, 1), 2, 1)
+        small = Pad(Pin.B, Point(-0.5, 1), 0.2, 1)
+        self.assertEqual(
+            body_outline((3, 2), (large, small)), body_outline((3, 2), (large,))
+        )
+
+    def test_rest_that_would_print_as_a_dot_is_left_out(self) -> None:
+        """The left side of the body is 2.45 mm long, 0.1 mm more than the gap."""
+        nearly = (Pad(Pin.A, Point(-1.5, -0.05), 1, 1.9),)
+        strokes = body_outline((3, 2), nearly)
+        self.assertFalse(
+            any(start.x_mm < -1.5 and end.x_mm < -1.5 for start, end in strokes),
+            strokes,
+        )
+
     def test_custom_pad_uses_its_polygon(self) -> None:
         """The polygon of a custom pad can reach far past its anchor."""
         anchor = Pad(

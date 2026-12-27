@@ -82,6 +82,75 @@ class IdentityTest(unittest.TestCase):
 
         self.assertEqual(ids_by_start((0, 1000)), ids_by_start((1000, 0)))
 
+    def test_items_told_apart_by_place_get_the_same_ids_in_any_order(self) -> None:
+        """Pegs have no number, and planes of one net and layer share their name."""
+        import pcbnew
+
+        from pcb.harness.base.pcbnew.render.identity import stable_uuid_map
+
+        def peg(board: pcbnew.BOARD, footprint: pcbnew.FOOTPRINT, x: int) -> str:
+            pad = pcbnew.PAD(footprint)
+            pad.SetPosition(pcbnew.VECTOR2I(x, 0))
+            footprint.Add(pad)
+            return pad.m_Uuid.AsString()
+
+        def plane(board: pcbnew.BOARD, footprint: pcbnew.FOOTPRINT, x: int) -> str:
+            zone = pcbnew.ZONE(board)
+            zone.Outline().NewOutline()
+            for corner in ((x, 0), (x + 10, 0), (x + 10, 10)):
+                zone.Outline().Append(*corner)
+            board.Add(zone)
+            return zone.m_Uuid.AsString()
+
+        def arc(board: pcbnew.BOARD, footprint: pcbnew.FOOTPRINT, x: int) -> str:
+            """Both arcs join the same ends and bulge to either side."""
+            shape = pcbnew.PCB_SHAPE(board)
+            shape.SetShape(pcbnew.SHAPE_T_ARC)
+            shape.SetArcGeometry(
+                pcbnew.VECTOR2I(0, 0),
+                pcbnew.VECTOR2I(1_000_000, x),
+                pcbnew.VECTOR2I(2_000_000, 0),
+            )
+            board.Add(shape)
+            return shape.m_Uuid.AsString()
+
+        for add in (peg, plane, arc):
+            found: list[dict[int, str]] = []
+            for order in ((-1_000_000, 1_000_000), (1_000_000, -1_000_000)):
+                board = pcbnew.BOARD()
+                footprint = pcbnew.FOOTPRINT(board)
+                footprint.SetReference("J1")
+                board.Add(footprint)
+                native = {x: add(board, footprint, x) for x in order}
+                mapping = stable_uuid_map(board)
+                found.append({x: mapping[native[x]] for x in order})
+            with self.subTest(add.__name__):
+                self.assertEqual(found[0], found[1])
+
+    def test_rule_area_keeps_its_id_when_another_is_added(self) -> None:
+        import pcbnew
+
+        from pcb.harness.base.pcbnew.layout import BoardLayout, Keepout
+        from pcb.harness.base.pcbnew.outline import BoardOutline
+        from pcb.harness.base.pcbnew.render.board_test import Nets
+        from pcb.harness.base.pcbnew.render.identity import stable_uuid_map
+        from pcb.harness.base.pcbnew.render.zones import render_rule_areas
+
+        antenna = Keepout("Antenna", (0, 0, 5, 5))
+        quiet = Keepout("Quiet", (-9, -4, -5, 0))
+
+        def antenna_id(*keepouts: Keepout) -> str:
+            board = pcbnew.BOARD()
+            layout: BoardLayout[Nets] = BoardLayout(keepouts=keepouts)
+            render_rule_areas(board, layout, BoardOutline(20, 10))
+            mapping = stable_uuid_map(board)
+            (area,) = (
+                zone for zone in board.Zones() if zone.GetZoneName() == "Antenna"
+            )
+            return mapping[area.m_Uuid.AsString()]
+
+        self.assertEqual(antenna_id(antenna), antenna_id(quiet, antenna))
+
     def test_unmapped_uuid_is_rejected_before_normalizing(self) -> None:
         """An unsupported native item cannot retain a random serialized ID."""
         import pcbnew

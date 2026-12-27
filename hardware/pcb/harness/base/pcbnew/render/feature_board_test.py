@@ -70,6 +70,7 @@ LAYOUT = BoardLayout(
         Plane(
             Nets.POWER,
             CopperLayer.INNER_2,
+            clearance_mm=0.8,
             polygon=(Point(0, -19), Point(29, -19), Point(29, 19), Point(0, 19)),
             priority=1,
         ),
@@ -80,11 +81,11 @@ LAYOUT = BoardLayout(
         MountingHole("H2", Point(-24, 14), 2.7),
     ),
     labels=(
-        Label("FRONT", Point(-10, 15)),
+        Label("FRONT", Point(-10, 15), height_mm=1.2, width_mm=0.18),
         Label("BACK", Point(-10, 15), side=Side.BOTTOM),
         Label("TURNED", Point(-20, 0), side=Side.BOTTOM, rotation_degrees=90),
     ),
-    lines=(Line(Point(-14, 13), Point(-6, 13), side=Side.BOTTOM),),
+    lines=(Line(Point(-14, 13), Point(-6, 13), 0.25, Side.BOTTOM),),
     keepouts=(Keepout("Antenna", (-30, -20, -18, -10)),),
     fiducials=(
         Fiducial("FID1", Point(-24, 5), Side.TOP),
@@ -171,7 +172,7 @@ CONNECTOR = _part(
         _shell(3, "SH1"),
         _shell(-3, "SH2"),
         _peg(1, "PEG1"),
-        _peg(-1, "PEG2"),
+        _peg(-1.5, "PEG2"),
     ),
     edge_overhang_mm=0.3,
 )
@@ -334,10 +335,10 @@ class FeatureBoardTest(unittest.TestCase):
                 self.assertEqual(filled, expected)
 
     def test_plane_of_higher_priority_takes_the_shared_area(self) -> None:
-        """The inner layer is ground on the left and +5V on the right."""
+        """Ground lies on the left, +5V on the right, 0.8 mm of clearance between."""
         import pcbnew
 
-        for x, expected in ((-0.6, ["GND"]), (-0.25, []), (0.1, ["+5V"])):
+        for x, expected in ((-0.9, ["GND"]), (-0.7, []), (0.1, ["+5V"])):
             at = native(x, 15)
             with self.subTest(x=x):
                 self.assertEqual(
@@ -434,6 +435,9 @@ class FeatureBoardTest(unittest.TestCase):
         )
         self.assertEqual(xy(dot.GetCenter()), xy(native(10, -11.2)))
         self.assertEqual(dot.GetLayer(), pcbnew.B_SilkS)
+        self.assertTrue(dot.IsFilled())
+        printed = dot.GetRadius() + dot.GetWidth() / 2
+        self.assertEqual(printed, pcbnew.FromMM(0.25))
         self.assertEqual(part.Reference().GetLayer(), pcbnew.B_SilkS)
         self.assertTrue(part.Reference().IsMirrored())
 
@@ -453,23 +457,49 @@ class FeatureBoardTest(unittest.TestCase):
         ]
         # Two strokes of the plus sign, two whole body sides and four stubs.
         self.assertEqual(len(strokes), 8)
+        self.assertEqual({item.GetWidth() for item in strokes}, {pcbnew.FromMM(0.15)})
+        plus = {frozenset((xy(item.GetStart()), xy(item.GetEnd()))) for item in strokes}
+        self.assertLessEqual(
+            {
+                frozenset((xy(native(5.5, 10)), xy(native(6.5, 10)))),
+                frozenset((xy(native(6, 9.5)), xy(native(6, 10.5)))),
+            },
+            plus,
+        )
 
-    def test_legends_lie_on_their_declared_face(self) -> None:
+    def test_legends_lie_on_their_declared_face_and_place(self) -> None:
+        """A place is given as seen from above, on the back too."""
         import pcbnew
 
         legends = {
-            (item.GetText(), item.GetLayer(), item.IsMirrored())
+            item.GetText(): item
             for item in self.board.GetDrawings()
             if isinstance(item, pcbnew.PCB_TEXT)
         }
+        front, back = pcbnew.F_SilkS, pcbnew.B_SilkS
         self.assertEqual(
-            legends,
             {
-                ("FRONT", pcbnew.F_SilkS, False),
-                ("BACK", pcbnew.B_SilkS, True),
-                ("TURNED", pcbnew.B_SilkS, True),
+                name: (item.GetLayer(), item.IsMirrored(), xy(item.GetPosition()))
+                for name, item in legends.items()
+            },
+            {
+                "FRONT": (front, False, xy(native(-10, 15))),
+                "BACK": (back, True, xy(native(-10, 15))),
+                "TURNED": (back, True, xy(native(-20, 0))),
             },
         )
+        self.assertEqual(legends["FRONT"].GetTextHeight(), pcbnew.FromMM(1.2))
+        self.assertEqual(legends["FRONT"].GetTextThickness(), pcbnew.FromMM(0.18))
+        (line,) = (
+            cast(pcbnew.PCB_SHAPE, item)
+            for item in self.board.GetDrawings()
+            if item.GetLayer() == back and not isinstance(item, pcbnew.PCB_TEXT)
+        )
+        self.assertEqual(
+            {xy(line.GetStart()), xy(line.GetEnd())},
+            {xy(native(-14, 13)), xy(native(-6, 13))},
+        )
+        self.assertEqual(line.GetWidth(), pcbnew.FromMM(0.25))
 
     def test_holes_are_oblong_or_bare_as_declared(self) -> None:
         import pcbnew
@@ -488,7 +518,7 @@ class FeatureBoardTest(unittest.TestCase):
         ]
         self.assertEqual(
             {xy(peg.GetPosition()) for peg in pegs},
-            {xy(native(27.8, -7)), xy(native(27.8, -9))},
+            {xy(native(27.8, -7)), xy(native(27.8, -9.5))},
         )
         for peg in pegs:
             self.assertEqual(peg.GetNetCode(), 0)
@@ -583,20 +613,32 @@ class FeatureBoardTest(unittest.TestCase):
     def test_alignment_marks_belong_to_the_bare_board(self) -> None:
         import pcbnew
 
-        for reference, copper, mask, paste in (
-            ("FID1", pcbnew.F_Cu, pcbnew.F_Mask, pcbnew.F_Paste),
-            ("FID2", pcbnew.B_Cu, pcbnew.B_Mask, pcbnew.B_Paste),
+        for reference, place, copper, mask, paste in (
+            ("FID1", (-24, 5), pcbnew.F_Cu, pcbnew.F_Mask, pcbnew.F_Paste),
+            ("FID2", (1, -16), pcbnew.B_Cu, pcbnew.B_Mask, pcbnew.B_Paste),
         ):
             footprint = self.board.FindFootprintByReference(reference)
             assert footprint is not None
             (pad,) = footprint.Pads()
             with self.subTest(reference):
                 self.assertTrue(footprint.IsExcludedFromBOM())
+                self.assertTrue(footprint.IsExcludedFromPosFiles())
+                self.assertEqual(xy(pad.GetPosition()), xy(native(*place)))
                 self.assertEqual(list(pad.GetLayerSet().CuStack()), [copper])
                 self.assertTrue(pad.IsOnLayer(mask))
                 self.assertFalse(pad.IsOnLayer(paste))
                 self.assertEqual(pad.GetSize().x, pcbnew.FromMM(1))
                 self.assertEqual(pad.GetSolderMaskExpansion(mask), pcbnew.FromMM(0.5))
+
+    def test_mounting_holes_are_drilled_where_declared(self) -> None:
+        for reference, place, diameter in (
+            ("H1", (24, 14), 4_200_000),
+            ("H2", (-24, 14), 2_700_000),
+        ):
+            (hole,) = self.pads(reference).values()
+            with self.subTest(reference):
+                self.assertEqual(xy(hole.GetPosition()), xy(native(*place)))
+                self.assertEqual(xy(hole.GetDrillSize()), (diameter, diameter))
 
     def test_layer_stack_and_identity_are_in_the_saved_file(self) -> None:
         title = self.board.GetTitleBlock()
