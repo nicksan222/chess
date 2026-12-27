@@ -1,147 +1,225 @@
 # Host
 
-## Purpose
+The Raspberry Pi is the only processor of the board. It hangs under the board in a 40-pin
+socket and runs one Rust program, the firmware. This page describes the connection
+between the two: pins, buses, devices and boot settings.
 
-Describe the software that runs on the Raspberry Pi: how it reaches the hardware,
-how the board joins a network, and what the player sees when something is wrong.
+- How the program is built: [firmware README](../apps/firmware/README.md).
+- How the memory card image is built: [Yocto README](../apps/firmware/yocto/README.md).
 
-## One binary
+**Nothing here has been tried on a real board.** Tests cover the firmware against
+simulated devices, and the image recipes.
 
-The Pi is the only processor, so the whole product is one Rust program in
-`apps/firmware`, built for `aarch64-unknown-linux-gnu`. The app also owns the
-Yocto definition for its flashable Linux system.
+## Supported Raspberry Pi models
 
-It reaches the hardware through Linux character devices:
+Five models fit the same socket, the same case and the same image.
 
-| Device | Carries |
+| Model | Where it differs |
 |---|---|
-| `/dev/i2c-1` | eight TCA9554 expanders at 0x20-0x27, the OLED at 0x3C |
-| `/dev/spidev0.0` | the SK9822 LED chain, through the level buffer |
-| `/dev/gpiochip0` | twelve panel buttons (unchanged GPIO wiring) |
+| 3 Model B | The reference, used in the parts list and the pictures. Its USB and Ethernet sockets reach up through an opening in the board |
+| 3 Model B+ | As the 3 Model B |
+| 4 Model B | As the 3 Model B. It draws less than a 3 Model B at full load and has its own processor limit |
+| 3 Model A+ | Shorter, without the tall sockets |
+| Zero 2 W | Much smaller. It needs a header soldered on; the "WH" version has one. It cannot report low voltage |
 
-Suggested crates: `linux-embedded-hal` over `i2cdev`, `spidev` and `gpiocdev`.
-The standalone SSD1309 driver exists, but it is not connected to a physical I2C
-adapter or the runtime yet. The TCA9554 acquisition worker uses the Linux
-`I2C_RDWR` interface through `i2cdev`. Note
-that `rppal`, the obvious first choice for Pi peripherals in Rust, was retired by
-its author in July 2025, so the maintained character-device crates are the better
-foundation for new work.
+Three things on the board exist because of these differences:
 
-`apps/firmware/src/hardware/pins.rs` contains hand-maintained, function-named `GPIO`
-descriptors for every connected Raspberry Pi line. They record host identity,
-allowed direction and active-low behavior so drivers do not duplicate board
-knowledge; the `pins-only-in-pins` ast-grep rule keeps BCM numbers out of other
-firmware files. PCB-to-Rust generation was deliberately removed; coordinate changes
-to these descriptors with `hardware/shared/wiring.py` and the native PCB host
-connections.
+- **Six spacer holes, four used.** The two at the front edge fit every model. The Zero 2 W
+  uses one pair behind them, the others the pair further back.
+- **An opening for the tall sockets** of the full-size models.
+- **Two areas without copper.** The Wi-Fi antenna of the Zero 2 W sits in another place
+  than on the other models.
 
-The LED frame needs no library. An SK9822 frame is a start frame of zero bytes,
-four bytes per LED — brightness, then blue, green, red — and an end frame. Start
-SPI at about 2 MHz, which is already over a thousand frames per second.
+The shapes are in
+[`dimensions/raspberry_pi.py`](../hardware/shared/dimensions/raspberry_pi.py).
+
+## Header pins
+
+[`hardware/shared/wiring.py`](../hardware/shared/wiring.py) decides which signal is on
+which GPIO. The board takes its nets from there. The firmware lists its pins by hand in
+[`pins.rs`](../apps/firmware/src/hardware/pins.rs), and a test compares the two. To move
+a pin, change both.
+
+| Pin | GPIO | Signal | Use |
+|---|---|---|---|
+| 1, 17 | | `+3V3` | From the Pi: screen, sensors, expanders |
+| 2, 4 | | `+5V` | To the Pi |
+| 6, 9, 14, 20, 25, 30, 34, 39 | | `GND` | |
+| 3, 5 | 2, 3 | `I2C_SDA`, `I2C_SCL` | Sensors |
+| 7 | 4 | `TOUCH_INT_N` | Touch: a finger is on the screen |
+| 8, 10 | 14, 15 | `UART_TX`, `UART_RX` | Serial console |
+| 11 | 17 | `TOUCH_RST_N` | Touch: reset |
+| 13 | 27 | `LCD_RST_N` | Screen: reset |
+| 16, 18 | 23, 24 | `TOUCH_SDA`, `TOUCH_SCL` | Touch |
+| 19, 21, 23, 24 | 10, 9, 11, 8 | `LCD_MOSI`, `LCD_MISO`, `LCD_SCLK`, `LCD_CS_N` | Screen |
+| 22 | 25 | `LCD_DC` | Screen: command or data |
+| 33 | 13 | `LCD_BL_PWM` | Screen: backlight |
+| 36 | 16 | `LED_FAULT_N` | LED switch: fault |
+| 37 | 26 | `LED_EN` | LED switch: on |
+| 38, 40 | 20, 21 | `LED_DATA`, `LED_CLK` | LEDs |
+| 12, 35 | 18, 19 | open | Taken by the driver of the LED bus |
+| 27, 28 | 0, 1 | open, never connect | The Pi looks for a memory chip here at boot |
+| 15, 26, 29, 31, 32 | 22, 7, 5, 6, 12 | open | Spare |
+
+A name that ends in `_N` is active when it is low. The resistors beside these pins are in
+the [data sheet, section 2](superpowers/specs/2026-12-24-final-hardware-data.md#2-header-pins).
+
+## Buses and devices
+
+| Device | Carries | Speed |
+|---|---|---|
+| `/dev/i2c-1` | Eight sensor expanders, nothing else | 100 kHz |
+| `/dev/i2c-7` | The touch controller, nothing else | Software bus |
+| `/dev/spidev0.0` | The screen | 15 MHz write, 4 MHz read |
+| `/dev/spidev1.0` | The LED chain, through the 5 V buffer | 2 MHz |
+| `/dev/gpiochip0` | Reset, interrupt, enable and fault lines | |
+| PWM channel 1 under `/sys/class/pwm` | The backlight | 1 kHz |
+| `rpi_volt` under `/sys/class/hwmon` | The Pi's own low-voltage report | |
+| `wlan0` | Wi-Fi, through NetworkManager | |
+
+The names are in [`board.rs`](../apps/firmware/src/board.rs).
+
+Sensors and touch have separate buses, so a touch chip that hangs cannot stop the
+sensors. The touch bus has number 7 because the 4 Model B already uses 3 to 6.
+
+## Boot settings
+
+The image writes them into `config.txt`. Their source, with a reason for each line, is
+[`kas/firmware.yml`](../apps/firmware/yocto/kas/firmware.yml). A
+[test](../apps/firmware/tests/yocto_manifest_image.rs) checks that every line is there
+and in order.
+
+| Setting | Effect |
+|---|---|
+| `dtparam=strict_gpiod` | A pin goes back to an input when the firmware stops. The LEDs go off |
+| `force_eeprom_read=0` | The Pi does not look for an add-on memory chip |
+| `dtoverlay=spi0-1cs`, `dtoverlay=spi1-1cs` | The buses of the screen and the LEDs |
+| `dtoverlay=pwm,pin=13,func=4` | The backlight |
+| `dtoverlay=i2c-gpio,bus=7,…` | The touch bus |
+| `dtparam=audio=off` | Analogue sound would use the same PWM as the backlight |
+| `gpio=23,24=pu` | Holds the touch bus high until its driver runs |
+| `arm_64bit=1` | The kernel is 64-bit |
+| `arm_freq` under `[pi3]` and `[pi4]` | Limits the processor, so that a weak supply holds. The values are starting points until a prototype confirms them |
+
+An empty `dtoverlay=` before a `dtparam` line is needed. Without it the line would belong
+to the overlay above it.
 
 ## Reading the board
 
-The D-PROTOTYPE board **polls** eight TCA9554DWRs. Their INT outputs are
-explicitly no-connect, and Pi header pin 7 (GPIO4) is unused. There is no shared
-sensor IRQ, IRQ pull-up, or IRQ test point.
+Each square has one Hall sensor. It pulls its output low while a magnet is near, so **low
+means occupied**. Eight expanders read eight sensors each. The Pi asks them in turn;
+there is no interrupt line.
 
-At startup, and after any detected expander power loss, write Configuration
-register **0x03 = 0xFF** (all eight pins inputs) and Polarity Inversion register
-**0x02 = 0x00**. Read Input Port register **0x00** using a command write followed
-by a repeated-start byte read. There is one 8-bit port, not two; Output Port
-register 0x01 must not be used to acquire sensors. Do not apply a different
-expander family's register map or enable outputs against the open-drain sensors.
+Which expander and which channel reads a square is in
+[`hall_banks.py`](../hardware/shared/hall_banks.py). The firmware has the same table in
+[`bank.rs`](../apps/firmware/src/hardware/hall/bank.rs), and a test compares them.
 
-Scan addresses 0x20–0x27 in order; map P0–P7 with the bank contract in
-`hardware/shared/hall_banks.py` (four files by two ranks; left half P0–P3,
-right half P4–P7). LOW means occupied. Eight sequential reads are **not an atomic
-64-square capture**. Begin at 100 kHz I²C, aiming for a complete scan every
-25 ms; this is a starting software target, not measured scheduling performance.
-A command/read uses about 36 bus clocks, so eight banks take about 2.88 ms at
-100 kHz, before Linux and OLED traffic. Serialize access with the OLED and retain
-per-bank timestamps. Failed reads mean unknown/stale data, never an empty square;
-report faults and reconcile the full board after recovery. A stuck-low target
-can block the entire shared bus.
+**The expanders are TCA9554 at the addresses 0x20 to 0x27.** Each has one 8-bit port.
 
-The DRV5032FC samples internally at 20 Hz typical (27–75 ms period). Faster
-polling cannot recover unobserved magnetic transitions. Require stable readings
-across successive complete scans before reporting a move, with the final
-filter/latency chosen by prototype testing. This is magnetic/noise filtering,
-not mechanical-contact debounce. Button debounce remains a separate GPIO concern.
+| Step | Register | Value |
+|---|---|---|
+| Make all pins inputs | 0x03, configuration | write 0xFF |
+| Read levels as they are | 0x02, polarity | write 0x00 |
+| Read the eight sensors | 0x00, input | read |
 
-Each TCA9554 input has a **100 kΩ typical** internal pull-up to 3.3 V; this is
-not a precision or guaranteed maximum resistance. No external Hall pull-ups or
-RC filters are fitted. As an illustrative lumped estimate, 100 kΩ and 50 pF give
-5 µs RC and about 6 µs to 0.7 VCC. Actual trace/input capacitance, leakage,
-weak-pull-up variation, slow edges, and LED-coupled noise need measurement at the
-furthest channels; a typical estimate is not a worst-case guarantee. Keep the
-DRV5032FC 3.3 V open-drain output and local 100 nF bypassing.
+The firmware does the first two steps at the start and again after every failed read, and
+reads both registers back.
 
-The board has no SDA/SCL pull-ups (R1/R2 removed). The Pi's approximately
-1.8 kΩ to 3.3 V operates in parallel with the approved MC242GW's documented
-4.7 kΩ per line, giving 1.30 kΩ nominal. Verify the delivered module's resistors
-before fitting and measure the complete populated bus. The capacitance estimate
-now implies roughly 268 ns SDA rise time, but does not qualify 400 kHz operation;
-retain the Pi's default 100 kHz (see [bus assumptions](hardware.md#buses-and-led-lines-s5)).
-The retained stackup and local Hall routes do not prove signal integrity.
+**Never make an expander pin an output.** The sensors drive their outputs both high and
+low, so the two would work against each other. Register 0x01 is not used.
 
-`apps/firmware/src/hardware/hall/` implements this contract against scripted
-I²C fakes; that is unit-test evidence, not evidence of physical operation. Its
-two-scan stability filter and 25 ms period are starting values awaiting
-prototype measurement, adjustable on the device through
-`FIRMWARE_HALL_STABLE_SCANS` and `FIRMWARE_HALL_SCAN_INTERVAL_MS` in
-`/etc/default/firmware`.
+How a reading becomes a move of a piece:
 
-## Joining a WiFi network
+1. All eight expanders are read every 25 ms. This takes about 3 ms of bus time
+   (calculated).
+2. A change counts after two scans in a row agree on it.
+3. An expander that does not answer makes its squares **unknown, not empty**. When it
+   answers again, only real differences are reported.
 
-WPS is not an option. Raspberry Pi OS has used NetworkManager since Bookworm,
-NetworkManager has no client-side WPS enrollment, and WPA3 dropped WPS entirely.
+The sensors themselves look for a magnet about 20 times a second, so faster scans would
+find nothing more. The two values can be changed on the board:
+`FIRMWARE_HALL_SCAN_INTERVAL_MS` and `FIRMWARE_HALL_STABLE_SCANS`. See
+[tuning](../apps/firmware/README.md#tuning).
 
-Use access-point provisioning instead. On boot with no known network:
+The only pull-ups on this bus are those of the Pi. The board adds none.
 
-1. Raise a NetworkManager hotspot on `wlan0` with SSID `chess-XXXX`. The
-   firmware uses the typed `nmrs` D-Bus API rather than shelling out to `nmcli`.
-   NetworkManager's shared mode uses `dnsmasq` for DHCP and DNS.
-2. Advertise the portal with DHCP option 114, per RFC 8910, so phones open it
-   automatically.
-3. Serve a page listing scanned networks, take a passphrase, and ask
-   NetworkManager to persist the client profile.
-4. Drop the hotspot and join.
+## Screen and touch
 
-A single radio cannot be an access point and a client at the same time, so
-provisioning is strictly sequential. The player types the passphrase on their own
-phone keyboard, which is why the board needs no on-device text entry.
+The screen is a 3.5 inch touchscreen module with 320 × 480 pixels, connected by one flat
+cable.
 
-The firmware `connection` module implements the NetworkManager controller for
-status, scanning, WPA-protected hotspot lifecycle, and joining a selected client
-network. It does not yet serve the captive portal, advertise DHCP option 114, or
-coordinate those operations with startup and its menu items.
+| Part | Chip | Notes |
+|---|---|---|
+| Panel | ST7796S | Its shortest write cycle allows 15.15 MHz, so the firmware asks for 15 MHz |
+| Touch | FT6336U at address 0x38 | The firmware polls the interrupt line, then reads the position |
 
-## What the player sees
+- The firmware sends only the rows that changed. A full picture takes about 0.17 s
+  (calculated).
+- The screen shows a status bar and up to six rows, each about 10 mm high.
+- A tap counts when the finger lifts from the same row that it touched.
+- "Turn Screen" in the settings turns the picture and the touch positions for the other
+  player.
 
-The OLED shows boot state, the hotspot name during setup, the IP address once
-joined, and error text. Being a graphical display it can also render a QR code for
-the setup page, which a character LCD could not.
+The firmware has a driver for this touch chip only. The substitute module in the data
+sheet has another one, a GT911, and needs its own driver first.
 
-Twelve buttons, all the same part: five directions, OK, RESET, PASS and F1 to F5.
-A long press on RESET forgets the network and re-enters setup. Remapping any of
-them is a change here and nowhere else, because they are wired straight to GPIO
-rather than through an expander.
+## LEDs
 
-The 64 board LEDs are a second status surface — a red sweep for a fault, an amber
-pulse for no network — and are useful precisely when the display is the thing that
-has failed.
+The LEDs are one chain of 64. It starts at H1, runs along the file to H8, comes back from
+G8 to G1, and so on. It ends at A1.
 
-## Staying alive
+**Current.** The firmware calculates what each frame would draw and dims a frame that is
+above the limit:
 
-There is no second processor to notice a hung kernel. Enable the Pi's own SoC
-watchdog through systemd's `RuntimeWatchdogSec`. If LED animation ever looks
-uneven, put the render thread on `SCHED_FIFO`; because the LED protocol is
-clocked, scheduler jitter makes a frame late rather than corrupt.
+| Supply | Limit of one frame |
+|---|---|
+| Good | 398 mA, a fully white board at brightness 3 of 31 |
+| The Pi reports low voltage | 175 mA, a fully white board at brightness 1 of 31 |
 
-## TODO
+The limits are in [`current.rs`](../apps/firmware/src/hardware/leds/current.rs). They
+rest on the largest values of the LED data sheet. The full limit returns after the
+warning has stayed away for a while.
 
-The systemd-supervised process, Yocto packaging, display driver, button input,
-Hall-sensor acquisition, and NetworkManager control layer exist. LED output, the
-captive provisioning portal, runtime connectivity coordination, and game
-coordination are not implemented yet.
+**Colour order.** Makers of this LED disagree about the order of the three colours. The
+order is therefore a setting, `FIRMWARE_LED_COLOUR_ORDER`. The first lit LED shows whether
+it is right.
+
+**Power.** The chain has power only while something is lit. The order of switching is in
+[power](power.md#led-rail-switch).
+
+## Serial console
+
+Three plated holes beside the opening of the Pi sockets carry the console of the Pi: GND,
+TX, RX. TX is what the Pi sends. The kernel writes its messages there at 115200 baud. The
+image has no login.
+
+**The pads carry 3.3 V and lead straight to the Pi.** Use a 3.3 V serial adapter. A 5 V
+adapter can destroy the Pi. Do not connect the supply wire of the adapter.
+
+## When something fails
+
+| What | What the firmware does |
+|---|---|
+| One expander | Keeps the other squares working and tries it again in every scan |
+| Screen, touch or LEDs | Sets the device up again after growing waits. The rest keeps running |
+| Low voltage | Lowers the LED limit and shows "Weak supply" |
+| Settings cannot be stored | Keeps them in memory |
+| The firmware ends or hangs | systemd starts it again |
+| Linux itself hangs | The Pi's hardware watchdog resets the Pi |
+
+## Wi-Fi
+
+NetworkManager runs the radio. The firmware talks to it over D-Bus and can read the
+state, scan, open a protected hotspot and join a network.
+
+The plan for a board without a known network is a hotspot with a web page: the player
+opens it on a phone, picks a network and types the password there, so the board needs no
+keyboard. One radio cannot be a hotspot and a client at the same time, so the two steps
+follow each other. The hotspot start, the page and the menu entries for it are not
+written yet.
+
+## Not written yet
+
+- Game play. Nothing lights the LEDs yet.
+- Pairing, and the web page for joining a network.
+- Installing an update. The menu can only check for one.
