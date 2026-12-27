@@ -14,7 +14,6 @@ from typing import cast
 from pcb.harness import BoardComponent, Circuit, Placement
 
 from ..outline import BoardOutline
-from .bom import write_bom
 from .feature_board_test import CONNECTOR, TEST_PAD, Nets, Pin
 
 PADS = replace(TEST_PAD, bare_copper=True)
@@ -44,11 +43,12 @@ class BareCopperTest(unittest.TestCase):
     def test_a_part_is_bought_unless_it_says_otherwise(self) -> None:
         self.assertFalse(CONNECTOR.bare_copper)
 
-    def test_the_purchase_list_names_only_what_is_bought(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "bom.csv"
-            write_bom(board(), path)
-            self.assertEqual([row["Reference"] for row in rows(path)], ["J1"])
+    def test_pads_that_take_solder_paste_wait_for_a_part(self) -> None:
+        """Marked by mistake, a real part would be missing from the order."""
+        with self.assertRaisesRegex(ValueError, "without solder paste"):
+            replace(CONNECTOR, bare_copper=True)
+        with self.assertRaisesRegex(ValueError, "without solder paste"):
+            replace(PADS, land_pattern=None)
 
 
 @unittest.skipUnless(

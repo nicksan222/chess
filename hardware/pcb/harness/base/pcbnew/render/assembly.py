@@ -17,8 +17,10 @@ from ..pad import PadKind
 
 
 def write_assembly[BoardNet: Net](circuit: Circuit[BoardNet], directory: Path) -> None:
-    placed = (cast(BoardComponent[StrEnum], part) for part in circuit.components())
-    parts = {part.reference: part for part in placed if not part.definition.bare_copper}
+    parts = {
+        part.reference: cast(BoardComponent[StrEnum], part)
+        for part in circuit.components()
+    }
     path = directory / "positions.csv"
     with path.open(newline="") as file:
         reader = csv.DictReader(file)

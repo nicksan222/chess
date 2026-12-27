@@ -53,7 +53,8 @@ class ComponentDefinition[Pin: StrEnum]:
     ``pin_roles`` states what every terminal does electrically; a part without
     roles is drawn with unspecified pins, which KiCad's rule check cannot judge.
     ``bare_copper`` marks pads that belong to the board itself, such as test pads:
-    they have nets and a place, but nobody buys or mounts them.
+    they have nets and a place, but nobody buys or mounts them. Such pads take no
+    solder paste, so a real part cannot carry the mark by mistake.
     """
 
     product: Product
@@ -126,6 +127,15 @@ class ComponentDefinition[Pin: StrEnum]:
             raise ValueError("edge overhang must be finite and nonnegative")
         if self.land_pattern is not None:
             self.markings.require_clear_of(self.land_pattern.pads)
+        self._validate_bare_copper()
+
+    def _validate_bare_copper(self) -> None:
+        """Paste is printed for a part, and that part has to be bought."""
+        if self.bare_copper and (
+            self.land_pattern is None
+            or any(pad.paste for pad in self.land_pattern.pads)
+        ):
+            raise ValueError("bare copper needs pads without solder paste")
 
     def _validate_pin_roles(self) -> None:
         """Accept roles for every pin or for none, so no pin is silently unjudged."""

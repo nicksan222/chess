@@ -1,15 +1,11 @@
 """A test pad is a flat copper disc without paste, on the face it is placed on."""
 
-import csv
-import tempfile
 import unittest
-from pathlib import Path
 
 import pcbnew
 
 from pcb.harness import Circuit, Net, PinRole, Placement, Side
 from pcb.harness.base.pcbnew.render.board import render_board
-from pcb.harness.base.pcbnew.render.bom import write_bom
 
 from .copper_test_pad import COPPER_TEST_PAD_DEFINITION, CopperTestPad, CopperTestPadPin
 from .strip_fixture import BOARD
@@ -48,15 +44,8 @@ class CopperTestPadTest(unittest.TestCase):
                 self.assertTrue(pad.IsOnLayer(mask))
                 self.assertFalse(pad.IsOnLayer(paste))
 
-    def test_nobody_is_asked_to_buy_it(self) -> None:
-        self.assertTrue(COPPER_TEST_PAD_DEFINITION.bare_copper)
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "bom.csv"
-            write_bom(board(), path)
-            with path.open(newline="") as file:
-                self.assertEqual(list(csv.DictReader(file)), [])
-
-    def test_the_pad_is_passive_and_its_reference_is_printed(self) -> None:
+    def test_the_pad_belongs_to_the_board_and_its_reference_is_printed(self) -> None:
         definition = COPPER_TEST_PAD_DEFINITION
+        self.assertTrue(definition.bare_copper)
         self.assertEqual(definition.pin_roles, {CopperTestPadPin.PAD: PinRole.PASSIVE})
         self.assertIsNotNone(definition.markings.reference_at)

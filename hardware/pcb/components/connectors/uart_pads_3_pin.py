@@ -54,6 +54,7 @@ UART_PADS_DEFINITION = ComponentDefinition(
                 PadShape.RECTANGLE if pin is UartPadPin.GROUND else PadShape.CIRCLE,
                 HOLE_MM,
                 solder_mask_margin_mm=0.05,
+                paste=False,
             )
             for pin, x_mm in _X_MM.items()
         ),
