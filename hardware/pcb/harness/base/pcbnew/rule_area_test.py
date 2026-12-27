@@ -284,10 +284,12 @@ class NativeRuleAreaTest(unittest.TestCase):
         """KiCad tests a round track end as a polygon a little larger than it is."""
 
         def track(gap: float) -> Callable[[Circuit[Nets]], None]:
-            line = Trace(
-                Nets.POWER, Point(0.1 + gap, 0), Point(6, 3.4), CopperLayer.TOP, 0.2
-            )
-            return lambda circuit: circuit.trace(line)
+            start, end = Point(0.1 + gap, 0), Point(6, 3.4)
+
+            def copper(circuit: Circuit[Nets]) -> None:
+                circuit.trace(Trace(Nets.POWER, start, end, CopperLayer.TOP, 0.2))
+
+            return copper
 
         self.assertEqual(self.findings(track(0)), {"track_width": 1})
         self.assertEqual(self.findings(track(0.01)), {})

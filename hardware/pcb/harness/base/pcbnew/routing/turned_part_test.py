@@ -34,7 +34,7 @@ WIDE = (0.65, 0.7)
 class TurnedPartTest(unittest.TestCase):
     @staticmethod
     def gaps_mm(
-        degrees: float, side: Side = Side.TOP, land: tuple[float, float] = LONG
+        degrees: float, side: Side = Side.TOP, size: tuple[float, float] = LONG
     ) -> set[float]:
         """The distance from each power via to the land that it serves."""
         import pcbnew
@@ -51,7 +51,7 @@ class TurnedPartTest(unittest.TestCase):
                 courtyard=Courtyard(8, 2),
                 land_pattern=LandPattern(
                     Pin,
-                    (Pad(Pin.A, Point(-2, 0), *land), Pad(Pin.B, Point(2, 0), *land)),
+                    (Pad(Pin.A, Point(-2, 0), *size), Pad(Pin.B, Point(2, 0), *size)),
                 ),
             ),
             placement=Placement(0, 0, degrees, side),
@@ -87,7 +87,7 @@ class TurnedPartTest(unittest.TestCase):
         """The stub also covers the land's other side: 0.7 mm in place of 0.65 mm."""
         for degrees, expected in ((0, 0.2), (90, 0.225)):
             with self.subTest(degrees=degrees):
-                (gap,) = self.gaps_mm(degrees, land=WIDE)
+                (gap,) = self.gaps_mm(degrees, size=WIDE)
                 self.assertAlmostEqual(gap, expected, places=3)
 
 

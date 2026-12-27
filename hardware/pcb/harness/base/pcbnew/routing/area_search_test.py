@@ -233,13 +233,14 @@ class AreaSearchTest(unittest.TestCase):
             layers=(pcbnew.F_Cu,),
             allow_vias=False,
         )
-        tracks = tuple(board.GetTracks())
-        (ground,) = (track for track in tracks if track.GetNetname() == "GND")
-        self.assertGreater(len(tracks), 1)
-        for track in tracks:
-            if track is not ground:
-                gap = track.GetEffectiveShape().GetClearance(ground.GetEffectiveShape())
-                self.assertGreaterEqual(pcbnew.ToMM(gap), 0.15)
+        shapes: dict[str, list[pcbnew.SHAPE]] = {"GND": [], "+3V3": []}
+        for track in board.GetTracks():
+            shape = track.GetEffectiveShape(track.GetLayer())
+            shapes[track.GetNetname()].append(shape)
+        (ground,) = shapes["GND"]
+        self.assertTrue(shapes["+3V3"])
+        for shape in shapes["+3V3"]:
+            self.assertFalse(shape.Collide(ground, pcbnew.FromMM(0.15)))
 
 
 if __name__ == "__main__":
