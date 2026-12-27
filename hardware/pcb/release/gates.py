@@ -151,7 +151,8 @@ def _bench_gate(check: BenchCheck, findings: Callable[[], Iterable[str]]) -> Gat
         f"Bench: {check.question}",
         findings,
         met=f"recorded in {check.name}.json",
-        remedy="measure it as docs/bring-up.md describes and record the result",
+        remedy=f"measure it as docs/bring-up.md describes and add {check.name}.json to "
+        "hardware/pcb/board/evidence, with the fields named in release/bench.py",
     )
 
 

@@ -173,6 +173,11 @@ class ReleaseCommandTest(SmallExportCase):
                 )
             path.write_text(record)
 
+    def test_proven_stage_says_where_a_record_goes_and_how_far_it_reaches(self) -> None:
+        text = release(Stage.PROVEN, self.case, self.records).text
+        self.assertIn("add heat.json to hardware/pcb/board/evidence", text)
+        self.assertIn("They hold for the parts and boards that were measured", text)
+
     def test_prototype_results_count_only_for_their_revision(self) -> None:
         self._record_every_bench_check()
         for revision in ('"C"', "null"):

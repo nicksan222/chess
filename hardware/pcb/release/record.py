@@ -20,8 +20,9 @@ MEANING = {
         "This is no proof that the board works: nothing was measured."
     ),
     Stage.PROVEN: (
-        "Every bench check of the design is on record as passed for this board revision. "
-        "The records say what was measured, on which parts and by whom."
+        "Every bench check of the design is on record as passed, on loose parts or on a "
+        "board of this revision. They hold for the parts and boards that were measured, "
+        "not for every one that follows."
     ),
 }
 
