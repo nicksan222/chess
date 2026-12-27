@@ -1,9 +1,9 @@
 """Shared SN74AHCT125 pin semantics.
 
 Role: names every package pin by function so wiring code uses
-`Ahct125Pin.BUFFER_1_INPUT` instead of a bare number. U5 uses channels 1 and 2
-(SPI data and clock, 3.3 V in to 5 V out); channels 3-4 are unused. Pinout checked
-by `tests/board/test_land_patterns.py` against TI SCLS264R.
+`Ahct125Pin.BUFFER_1_INPUT` instead of a bare number. The board uses channels 1 and 2
+(LED data and clock, 3.3 V in to 5 V out); channels 3-4 are unused. Pinout from TI
+SCLS264R, written out once more in `tests/test_electronics.py`.
 """
 
 from enum import StrEnum

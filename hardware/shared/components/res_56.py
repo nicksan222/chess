@@ -1,18 +1,30 @@
-"""Approved product: Yageo 56 ohm 0603 resistor (LED data source termination, R9).
+"""Approved product: 56 ohm 0603 resistor, LED data and clock source termination.
 
-S5: U5's AHCT125 output (SCLS264R VOH/VOL slopes about 75/43 ohm) drives the first
-LED_DATA link on B.Cu (about 102 ohm, IPC-2141 on the PCBWay stackup). 56 ohm in
-series keeps U6's input inside SK9822 §7 -0.3..VDD+0.3 V at the edge-rate corners.
+The SN74AHCT125 output (SCLS264R VOH/VOL slopes about 75/43 ohm) drives the first LED
+link. 56 ohm in series keeps the first LED's inputs inside the SK9822 limit of -0.3 V to
+VDD + 0.3 V at the edge-rate corners.
 """
 
+from datetime import date
+
+from shared.sourcing import Distributor, Lifecycle, Source, Sourcing
+
+from .chips import RESISTOR_0603, UNIROYAL_RESISTORS, lcsc_datasheet
 from .spec import part
 
 RES_56 = part(
     "RES_56",
-    "56 ohm 1 % 0.1 W thick-film resistor",
-    "0603 (1608 metric)",
-    "Yageo",
-    "RC0603FR-0756RL",
-    (1.6, 0.8, 0.55),
-    datasheet="https://www.yageogroup.com/content/datasheet/asset/file/PYU-RC_GROUP_51_ROHS_L",
+    "56 ohm 1 % thick-film resistor",
+    RESISTOR_0603.package,
+    "UNI-ROYAL",
+    "0603WAF560JT5E",
+    RESISTOR_0603.body_mm,
+    lcsc_datasheet(UNIROYAL_RESISTORS, "C25196"),
+    envelope_mm=RESISTOR_0603.envelope_mm,
+    sourcing=Sourcing(
+        date(2026, 12, 24),
+        Lifecycle.NOT_STATED,
+        (Source(Distributor.LCSC, "C25196", 380_856),),
+        ("Yageo RC0603FR-0756RL (C126360, 90,686 at LCSC)",),
+    ),
 )
