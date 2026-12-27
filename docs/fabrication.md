@@ -101,7 +101,7 @@ All of them are in `hardware/pcb/generated/`.
 ## Order the circuit board
 
 The board is drawn for JLCPCB: the parts were looked up in its stock and the layer stack is one
-of its own. It needs the Standard assembly service, because parts stand on both sides.
+of its own.
 
 Upload `chess-board-fabrication.zip`. Then open `order-note.txt` from the archive and set the form
 to it. The names on the form can differ. If a value here differs from the note, the note is
@@ -115,13 +115,14 @@ right.
 | Thickness | 1.6 mm | The case, the screws and the Pi spacers fit this height |
 | Copper | 1 oz outside, 0.5 oz inside | Carries the 5 V current |
 | Surface finish | ENIG | Flat pads for the fine contacts, and bare test pads that do not tarnish |
-| Edge rails | On the two 400 mm sides | The front edge must stay free, because the USB-C socket stands over it |
+| Solder mask | Green | The contacts of the display connector leave 0.10 mm of mask between them. That is enough in green, but not in black or white |
+| Edge rails | On the two 400 mm sides, removed after assembly | The front edge must stay free, because the USB-C socket stands over it. A board with rails does not go into the case |
 | Overhang | J6 reaches 0.3 mm past the lower side | It is intended. Say so, or the maker may move the socket or cut it |
-| Assembly | Both sides | Six parts sit on the underside |
+| Assembly | Both sides, Standard service | Six parts sit on the underside |
 
 Also tell the assembler:
 
-- **Remove the edge rails** before shipping. A board with rails does not go into the case.
+- **Remove the edge rails** before shipping. JLCPCB leaves them on unless it is asked.
 - **Paste and stencil.** The paste layer opens every pad in full. Two parts need less, with a
   stencil of 0.1 mm:
 

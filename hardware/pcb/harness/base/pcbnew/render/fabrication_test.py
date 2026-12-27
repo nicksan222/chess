@@ -110,9 +110,11 @@ class OrderNoteTest(unittest.TestCase):
             "Layer stack: JLC06161H-7628",
             "Copper: 1 oz outside, 0.5 oz inside",
             "Surface finish: ENIG",
+            "Solder mask: green",
             "Edge rails: on the two 60 mm sides, left and right",
+            "Have the rails removed after assembly",
             "J2 (TYPE-C-31-M-12) reaches 0.3 mm past the lower side",
-            "Assembly: both sides",
+            "Assembly: both sides, Standard service",
             "underside: C1 (16ZLH470MEFC8X11.5), J1 (B2B-XH-A(LF)(SN)), J3 (2.54-2*20)",
             "underside with legs in holes: J2 (TYPE-C-31-M-12)",
         ):
@@ -164,7 +166,7 @@ class OrderNoteTest(unittest.TestCase):
             place(circuit, "J2", USB_C_AT_THE_EDGE, Placement(0, 0, 0, side))
             with self.subTest(side):
                 note = order_note(circuit, FabricationPackage("sample", ()))
-                self.assertIn(f"Assembly: {text}", note)
+                self.assertIn(f"Assembly: {text}\n", note)
                 self.assertNotIn("reaches", note)
                 self.assertIn("Through-hole parts on the underside: none", note)
 

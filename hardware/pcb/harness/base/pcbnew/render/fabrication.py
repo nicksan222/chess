@@ -208,6 +208,8 @@ def _board_lines[BoardNet: Net](
         f"Layer stack: {stack_name or NOT_DECLARED}",
         f"Copper: {_copper_weights(layout.stackup)}",
         f"Surface finish: {layout.stackup.finish if layout.stackup else NOT_DECLARED}",
+        # JLCPCB keeps 0.10 mm of green mask between two pads, of black or white 0.13 mm.
+        "Solder mask: green",
     )
 
 
@@ -262,6 +264,7 @@ def _edge_lines(
     length, pair = max(free)
     return (
         f"Edge rails: on the two {length:g} mm sides, {' and '.join(pair)} seen from above",
+        "Have the rails removed after assembly: JLCPCB leaves them on unless it is asked.",
         *(
             f"{_name(part)} reaches {distance:g} mm past the {side} side. That is "
             "intended: do not move it."
@@ -296,9 +299,12 @@ def _assembly_lines(parts: tuple[BoardComponent[StrEnum], ...]) -> tuple[str, ..
         part for part in underside if _solder_kinds(part) == {PadKind.THROUGH_HOLE}
     ]
     hybrid = [part for part in underside if len(_solder_kinds(part)) > 1]
-    where = "underside only" if underside else "top side only"
+    if len(sides) > 1:
+        where = "both sides, Standard service"  # The Economic one assembles one side.
+    else:
+        where = "underside only" if underside else "top side only"
     return (
-        f"Assembly: {'both sides' if len(sides) > 1 else where}",
+        f"Assembly: {where}",
         f"Through-hole parts on the underside: {_names(leaded)}",
         f"Surface parts on the underside with legs in holes: {_names(hybrid)}",
         "The assembly files, assembly-bom.csv and positions.csv, are not in this archive.",
