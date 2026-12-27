@@ -4,8 +4,8 @@ Role: every 0603 and 1206 part file takes its body and largest envelope from her
 so a size is written once. Resistors: Yageo RC_L sheet V.12 (2022-08-02), p4 Table 1
 (0603 1.60 +-0.10 x 0.80 +-0.10 x 0.45 +-0.10; 1206 3.10 +-0.10 x 1.60 +-0.10 x 0.55
 +-0.10). The Yageo RT 0603 resistors are the same size and tolerance. 0603 capacitors:
-Yageo X7R sheet, Table 1, 1.6 +-0.15 x
-0.8 +-0.15 x 0.8 +-0.15, the largest of the three makers used.
+Yageo X7R sheet V.26 (2024-11-19), p5 Table 3, 1.6 +-0.10 x 0.8 +-0.10 x 0.8 +-0.10 for
+all three values. Their envelope allows +0.15, which the Walsin substitute may use.
 """
 
 from dataclasses import dataclass
@@ -26,6 +26,8 @@ CAPACITOR_0603 = ChipSize("0603 (1608 metric)", (1.6, 0.8, 0.8), (1.75, 0.95, 0.
 
 # LCSC's document number of the Yageo RC_L chip resistor sheet, one for every value.
 YAGEO_RC_RESISTORS = "b426be3ce22c6de3e0c3a2248e49159e"
+# The same for the Yageo X7R capacitor sheet.
+YAGEO_X7R_CAPACITORS = "23ccee80ee542e7cf156a772bb589942"
 
 
 def lcsc_datasheet(document: str, order_code: str) -> str:

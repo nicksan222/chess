@@ -32,18 +32,14 @@ class Nets(Net):
 # Yageo MLCC general data V.25 (2020-03-04), p11 Table 10, reflow, first 0603 row: gap
 # B, pad length C, pad width D and overall length A.
 YAGEO_0603 = DrawnLand((0.55, 0.85), (0.65, 0.95), (0.75, 1.05), (2.15, 2.45))
-# Fenghua MLCC sheet, printed p26, reflow, 1.60 +-0.10 mm row: A, B and C. It gives no
-# overall length; the smallest and largest that A and B allow are used.
-FENGHUA_0603 = DrawnLand((0.6, 0.8), (0.6, 0.7), (0.6, 0.8), (1.8, 2.2))
 # Samsung MLCC product manual, section 5-4, reflow: a, b, c and a+2b, in the rows of the
-# chips' own tolerances: +-0.10 mm for the 0603, +-0.20 and +-0.15 mm for the 0805.
-SAMSUNG_0603 = DrawnLand((0.63, 0.73), (0.71, 0.81), (0.8, 0.9), (2.05, 2.35))
+# chips' own tolerances, +-0.20 and +-0.15 mm.
 SAMSUNG_0805_THICK = DrawnLand((0.83, 0.93), (0.91, 1.01), (1.35, 1.45), (2.65, 2.95))
 SAMSUNG_0805 = DrawnLand((0.81, 0.91), (0.9, 1.0), (1.3, 1.4), (2.61, 2.91))
 
 CAPACITORS: tuple[tuple[type[ChipCapacitor], str, float, float, DrawnLand], ...] = (
-    (Capacitor1Nanofarad, "CL10B102KB8NNNC", 1e-9, 50, SAMSUNG_0603),
-    (Capacitor10Nanofarad, "0603B103K500NT", 10e-9, 50, FENGHUA_0603),
+    (Capacitor1Nanofarad, "CC0603KRX7R9BB102", 1e-9, 50, YAGEO_0603),
+    (Capacitor10Nanofarad, "CC0603KRX7R9BB103", 10e-9, 50, YAGEO_0603),
     (Capacitor100Nanofarad, "CC0603KRX7R9BB104", 100e-9, 50, YAGEO_0603),
     (Capacitor4Point7Microfarad, "CL21A475KAQNNNE", 4.7e-6, 25, SAMSUNG_0805),
     (Capacitor10Microfarad, "CL21A106KAYNNNE", 10e-6, 25, SAMSUNG_0805_THICK),
@@ -64,9 +60,7 @@ def place(kind: type[ChipCapacitor]) -> tuple[Circuit[Nets], ChipCapacitor]:
 
 def farads_in_part_number(part_number: str) -> float:
     """The value in the order code: two digits and a power of ten, in picofarads."""
-    code = re.fullmatch(
-        r"(?:CC0603KRX7R9BB|0603B|CL(?:10B|21A))(\d\d)(\d)(?:K.*)?", part_number
-    )
+    code = re.fullmatch(r"(?:CC0603KRX7R9BB|CL21A)(\d\d)(\d)(?:K.*)?", part_number)
     assert code is not None, part_number
     return int(code[1]) * 10.0 ** (int(code[2]) - 12)
 

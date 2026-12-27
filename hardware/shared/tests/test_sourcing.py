@@ -13,7 +13,6 @@ _NO_PAGE_SAYS_ACTIVE = {
     "SK9822",
     "DISPLAY_CONNECTOR",
     "PI_SOCKET",
-    "CAP_10N",
     "TOUCH_ESD_ARRAY",
     "TOUCHSCREEN",
     "DISPLAY_CABLE",
@@ -74,9 +73,9 @@ class CatalogueSourcingTest(unittest.TestCase):
             "DISPLAY_CONNECTOR": ("C5213754", 14_820),
             "PI_SOCKET": ("C2977589", 23_970),
             "ROCKER_HEADER": ("C158012", 240_644),
-            "CAP_100N": ("C14663", 4_100),
-            "CAP_10N": ("C57112", 1_049_200),
-            "CAP_1N": ("C1588", 1_512_556),
+            "CAP_100N": ("C14663", 4_000),
+            "CAP_10N": ("C100042", 3_552_400),
+            "CAP_1N": ("C100040", 747_900),
             "CAP_10U": ("C15850", 1_999_980),
             "RES_1K": ("C22548", 7_911_900),
             "RES_10K": ("C98220", 6_606_400),
@@ -108,7 +107,8 @@ class CatalogueSourcingTest(unittest.TestCase):
             ("ROCKER_HEADER", "DigiKey"): ("455-B2B-XH-A-ND", 149_127),
             ("RES_47K_PRECISION", "DigiKey"): ("YAG1667CT-ND", 8_599),
             ("CAP_100N", "DigiKey"): ("311-1344-1-ND", 9_470_714),
-            ("CAP_1N", "DigiKey"): ("1276-1018-1-ND", 1_060_541),
+            ("CAP_10N", "DigiKey"): ("311-1085-1-ND", 3_020_652),
+            ("CAP_1N", "DigiKey"): ("311-1080-1-ND", 506_623),
             ("CAP_10U", "DigiKey"): ("1276-CL21A106KAYNNNECT-ND", 61_786),
             ("RES_10K", "DigiKey"): ("311-10.0KHRCT-ND", 429_881),
             ("RES_24K", "DigiKey"): ("311-24.0KHRCT-ND", 285_489),
@@ -144,7 +144,7 @@ class CatalogueSourcingTest(unittest.TestCase):
         self.assertEqual(actual, expected)
 
     def test_a_record_is_as_old_as_the_oldest_page_in_it(self) -> None:
-        # Data sheet section 1, column "Read". CAP_1N keeps LCSC's number of the first day.
+        # Data sheet section 1, column "Read".
         read_again = _NO_PAGE_SAYS_ACTIVE | {
             "EFUSE",
             "RES_43K",
@@ -164,6 +164,8 @@ class CatalogueSourcingTest(unittest.TestCase):
             "TVS_20V",
             "CAP_4U7",
             "CAP_100N",
+            "CAP_10N",
+            "CAP_1N",
             "CAP_10U",
             "POWER_SUPPLY",
             "ROCKER_LEAD",

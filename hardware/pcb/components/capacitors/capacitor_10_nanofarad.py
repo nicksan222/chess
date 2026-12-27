@@ -1,4 +1,4 @@
-"""Fenghua 0603B103K500NT: 10 nF 50 V X7R in 0603, eFuse slew rate and filter."""
+"""Yageo CC0603KRX7R9BB103: 10 nF 50 V X7R in 0603, eFuse slew rate and filter."""
 
 from pcb.components.capacitors.chip_capacitor import (
     ChipCapacitor,

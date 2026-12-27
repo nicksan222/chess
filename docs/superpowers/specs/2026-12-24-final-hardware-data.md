@@ -41,9 +41,9 @@ KiCad, Blender or SPICE; *bench* = still to be measured.
 | Display connector | 1 | HCTL HC-FPC-05-09-18RLTAG, 18-pin 0.5 mm, contacts both sides | C5213754 | 14,820 | 27 Dec | no | Hirose FH34SRJ-18S-0.5SH(50) (DigiKey 13,794, active). Makers number pin 1 from opposite ends: name pins by net |
 | Pi socket | 1 | 2.54-2*20 female, 8.5 mm high | C2977589 | 23,970 | 27 Dec | no | Megastar C7499354 (14,374); Sullins PPPC202LFBN-RC (C3322233, 50; DigiKey 47,349, active) |
 | Rocker header | 1 | JST B2B-XH-A | C158012 | 240,644 | 24 Dec | yes | DigiKey 149,127, same part |
-| 100 nF 0603 | about 138 | CC0603KRX7R9BB104 | C14663 | 4,100, down from 13,601,159 on 24 Dec | 27 Dec | DigiKey | DigiKey 9,470,714; any X7R 50 V |
-| 10 nF 0603 | 2 | Fenghua 0603B103K500NT | C57112 | 1,049,200 | 27 Dec | no | Yageo CC0603KRX7R9BB103 (C100042, 3,552,400; DigiKey 3,020,652, active); any X7R 50 V. DigiKey sells another maker's part under the approved number |
-| 1 nF 0603 | 1 | CL10B102KB8NNNC | C1588 | 1,512,556; only 50 on 27 Dec | 24 Dec | DigiKey | DigiKey 1,060,541; Yageo CC0603KRX7R9BB102 (C100040, 747,900; DigiKey 506,623, active); any X7R 50 V |
+| 100 nF 0603 | about 138 | CC0603KRX7R9BB104 | C14663 | 4,000, down from 13,601,159 on 24 Dec | 27 Dec | DigiKey | DigiKey 9,470,714; Walsin 0603B104K500CT (C314282, 1,344,000; DigiKey 4,767,218, active); any X7R 50 V. LCSC has none of Samsung CL10B104KB8NNNC (C1591) |
+| 10 nF 0603 | 2 | CC0603KRX7R9BB103 | C100042 | 3,552,400 | 27 Dec | DigiKey | DigiKey 3,020,652; Fenghua 0603B103K500NT (C57112, 1,049,200), not from DigiKey, which sells another maker's part under that number; any X7R 50 V |
+| 1 nF 0603 | 1 | CC0603KRX7R9BB102 | C100040 | 747,900 | 27 Dec | DigiKey | DigiKey 506,623; Samsung CL10B102KB8NNNC (C1588, only 50; DigiKey 1,060,541, active); any X7R 50 V |
 | 10 µF 0805 | 6 | CL21A106KAYNNNE | C15850 | 1,999,980 | 27 Dec | DigiKey | DigiKey 61,786; any X5R 25 V |
 | 1 k 0603 | recount | RC0603FR-071KL | C22548 | 7,911,900 | 27 Dec | DigiKey, sold out | UNI-ROYAL 0603WAF1001T5E (C21190, 5,571,000); Panasonic ERJ-3EKF1001V (C118155, 1,217,100; DigiKey 3,293,585, active); any |
 | 10 k 0603 | recount | RC0603FR-0710KL | C98220 | 6,606,400 | 27 Dec | DigiKey | DigiKey 429,881; UNI-ROYAL 0603WAF1002T5E (C25804, 12,653,300); any |

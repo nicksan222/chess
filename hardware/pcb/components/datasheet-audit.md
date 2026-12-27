@@ -11,9 +11,9 @@ belongs to the part, that its revision is the latest or that a delivered part ma
 |---|---|
 | AHCT125 | [www.ti.com](https://www.ti.com/lit/ds/symlink/sn74ahct125.pdf) |
 | CAP_100N | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663) |
-| CAP_10N | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/09fe2daf22580a99fa7fea93ccb20fb7.pdf?productCode=C57112) |
+| CAP_10N | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C100042) |
 | CAP_10U | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C15850) |
-| CAP_1N | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C1588) |
+| CAP_1N | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C100040) |
 | CAP_470U | [www.rubycon.co.jp](https://www.rubycon.co.jp/wp-content/uploads/catalog-aluminum/ZLH.pdf) |
 | CAP_4U7 | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C1779) |
 | DISPLAY_CABLE | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/217a3ce8f6390f83d52468294f1f922a.pdf?productCode=C2857498) |
