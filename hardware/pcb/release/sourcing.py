@@ -2,8 +2,7 @@
 
 The rule of the design: every part is active or standard hardware, has two shops or a
 named substitute, was in stock for ten boards, and its pages were read within 30 days. A
-part that one shop sells is therefore accepted once a substitute is named. A part that no
-page calls active waits until the owner accepts it in `accepted_parts.py`.
+part that one shop sells is therefore accepted once a substitute is named.
 """
 
 import re
@@ -58,7 +57,8 @@ def sourcing_findings(
 ) -> Iterator[str]:
     """Name every part that breaks the rule on the given day.
 
-    ``accepted`` holds the keys of the parts that need no page to call them active.
+    ``accepted`` holds the keys of the parts that the owner takes although no page calls
+    them active, as `accepted_parts.py` lists them.
     """
     for demand in demands:
         key = demand.spec.key
