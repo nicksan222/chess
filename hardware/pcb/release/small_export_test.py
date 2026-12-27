@@ -8,7 +8,6 @@ gates then breaks one thing.
 import json
 import tempfile
 import unittest
-from dataclasses import replace
 from datetime import date
 from pathlib import Path
 
@@ -148,6 +147,3 @@ class SmallExportCase(unittest.TestCase):
         content = path.read_bytes().decode()
         self.assertIn(old, content)
         path.write_bytes(content.replace(old, new).encode())
-
-    def with_case(self, **changes: object) -> ReleaseCase:
-        return replace(self.case, **changes)

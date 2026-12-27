@@ -1,6 +1,6 @@
 """The questions of each stage, in the order in which a person would settle them."""
 
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -57,10 +57,7 @@ def _prototype_gates(case: ReleaseCase) -> tuple[Gate, ...]:
     return (
         judge(
             "Committed output",
-            lambda: (
-                *freshness_findings(generated, case.source_digest),
-                *(f"{path}: not committed" for path in case.uncommitted),
-            ),
+            lambda: _output_findings(case),
             met="made from this source, unchanged since, and committed",
             remedy="run `just pcb` and commit the source together with its output",
         ),
@@ -92,13 +89,7 @@ def _prototype_gates(case: ReleaseCase) -> tuple[Gate, ...]:
         ),
         judge(
             "Sourcing",
-            lambda: sourcing_findings(
-                (
-                    *board_demands(placed_products(generated).values()),
-                    *kit_demands(),
-                ),
-                case.today,
-            ),
+            lambda: _part_findings(case),
             met=f"every part can be bought for {BOARDS} boards, "
             f"by pages of the last {MAX_AGE.days} days",
             remedy="read the shop's page again and update the part's file in "
@@ -111,6 +102,19 @@ def _prototype_gates(case: ReleaseCase) -> tuple[Gate, ...]:
             remedy=_GENERATE,
         ),
     )
+
+
+def _output_findings(case: ReleaseCase) -> Iterator[str]:
+    for path in case.uncommitted:
+        yield f"{path}: not committed"
+    yield from freshness_findings(case.generated, case.source_digest)
+
+
+def _part_findings(case: ReleaseCase) -> Iterator[str]:
+    """The loose parts first: their list needs no export that can be read."""
+    yield from sourcing_findings(kit_demands(), case.today)
+    products = placed_products(case.generated).values()
+    yield from sourcing_findings(board_demands(products), case.today)
 
 
 def _bench_gates(case: ReleaseCase) -> tuple[Gate, ...]:

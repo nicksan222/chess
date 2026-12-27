@@ -103,6 +103,26 @@ class ReleaseCommandTest(SmallExportCase):
         empty = replace(self.case, generated=self.root / "nowhere")
         self.assertEqual(self._open(Stage.PROTOTYPE, empty), PROTOTYPE_GATES)
 
+    def test_unreadable_file_does_not_hide_what_was_found_before(self) -> None:
+        (self.generated / "bom.csv").unlink()
+        (self.generated / "output-hashes.json").unlink()
+        case = replace(
+            self.case,
+            source_digest="other",
+            uncommitted=("board.py",),
+            today=self.case.today + timedelta(days=31),
+        )
+        details = {gate.name: gate.detail for gate in gates(Stage.PROTOTYPE, case)}
+        for name, finding in (
+            ("Committed output", "board.py: not committed"),
+            ("Committed output", "the source is now other"),
+            ("Committed output", "cannot be judged"),
+            ("Sourcing", "TOUCHSCREEN: its pages were read 31 days ago"),
+            ("Sourcing", "cannot be judged"),
+        ):
+            with self.subTest(finding):
+                self.assertIn(finding, details[name])
+
     def test_open_stage_says_what_would_meet_it_and_records_nothing(self) -> None:
         case = replace(self.case, uncommitted=("hardware/pcb/board/board.py",))
         verdict = release(Stage.PROTOTYPE, case, self.records)
