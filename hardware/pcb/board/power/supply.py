@@ -5,8 +5,10 @@
                                                  +-- LED switch -- LED_5V plane -- LED
 
 Each resistance is at its upper limit and includes the way back through ground, so the
-results are the low end of what to expect. Values marked "assumed" have no drawing or
-sheet behind them: a measurement on the first board has to confirm them.
+results are the low end of what to expect. The copper is the exception: it has its nominal
+thickness. `docs/pcb-assumptions.md` says what that and the smallest currents, which are left
+out, can take. Values marked "assumed" have no drawing or sheet behind them: a measurement on
+the first board has to confirm them.
 """
 
 from __future__ import annotations

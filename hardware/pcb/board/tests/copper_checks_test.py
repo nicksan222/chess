@@ -109,6 +109,24 @@ def test_every_supply_beyond_its_limit_is_reported(
     assert str(failure.value).count("mV of 0.5 mV allowed") == len(drops) == 6
 
 
+def test_no_supply_loses_much_less_than_the_voltages_count_with(
+    limits: tuple[CopperLimit, ...], routed_file: Path
+) -> None:
+    """A leg that is left out of a sum would only make the board look better.
+
+    The least part of any sum is a fifth of it. +3V3 is the one limit that the voltages
+    do not use.
+    """
+    counted = [
+        replace(limit, most_mv=0.8 * limit.most_mv)
+        for limit in limits
+        if isinstance(limit, DropLimit) and not limit.name.startswith("+3V3")
+    ]
+    with pytest.raises(ValueError, match="routed copper fails") as failure:
+        check_limits(tuple(counted), routed_file)
+    assert str(failure.value).count("mV allowed") == len(counted) == 5
+
+
 def test_five_volts_needs_its_pour(
     limits: tuple[CopperLimit, ...], routed_file: Path
 ) -> None:

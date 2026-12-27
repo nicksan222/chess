@@ -32,6 +32,7 @@ the code.
 | The LED switch fills its capacitor without a pause for heat | A model that does not know the temperature of the switch | `LED_5V` that rises in steps, or a fault after the time that the firmware ignores | - |
 | The rocker's contact stays clean at a few milliamperes | The load resistor. The maker states no smallest current | A contact resistance that grows with use | - |
 | The rocker bounces for at most 5 ms and a knock opens it for at most 0.2 ms | An estimate; the maker states neither. See [`rocker_threshold_test.py`](../hardware/pcb/board/tests/rocker_threshold_test.py) | A board that starts twice, or restarts when it is knocked | - |
+| Copper a little thinner than in the maker's table, and the few milliamperes of the rocker, the eFuse and the LED buffer, do not matter. The voltage table leaves them out | A calculation: together about 3 mV at the farthest LED. The table counts 1 mA per colour more than the LEDs' limit, which is worth more | Less than 4.5 V at the LED of A8 | `processor-load` |
 | Copper is at most 60 °C warm | An estimate for the closed case | A hotter board. The copper then loses more voltage | `heat` |
 
 ## LEDs

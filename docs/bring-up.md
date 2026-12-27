@@ -325,7 +325,7 @@ These points have little room in the calculation. Watch them on the first board.
 
 | What | How little |
 |---|---|
-| Voltage at the farthest LED, with the weakest allowed supply and the loss of its cable | 4.502 V, only 2 mV above the 4.5 V that the LEDs and their buffer need |
+| Voltage at the farthest LED, with the weakest allowed supply and the loss of its cable | 4.502 V, only 2 mV above the 4.5 V that the LEDs and their buffer need. What the calculation leaves out is in the [assumptions](pcb-assumptions.md#power-on-the-board) |
 | Restart after an over-voltage | A good supply may be above the restart point, see above |
 | A supply at the top of its tolerance | Dark LEDs could see about 5.33 V. Their recommended maximum is 5.3 V |
 | Loss in the copper from the eFuse to the Pi | About 33 mV at 2.82 A. The voltage table counts with 33.8 mV |
