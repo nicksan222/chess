@@ -77,6 +77,41 @@ _PLATE: tuple[Fault, ...] = (
         "support boss wall",
     ),
     (
+        validation.validate_printable_minimums,
+        {"CASE_FLOOR_MM": 0.8},
+        "case floor",
+    ),
+    (
+        validation.validate_printable_minimums,
+        {"CASE_RIM_WALL_MM": 0.6},
+        "case rim",
+    ),
+    (
+        validation.validate_printable_minimums,
+        {"CASE_FRAME_WIDTH_MM": 0.6},
+        "case frame",
+    ),
+    (
+        validation.validate_printable_minimums,
+        {"TILE_PLATE_THICKNESS_MM": 0.6},
+        "plate thickness",
+    ),
+    (
+        validation.validate_printable_minimums,
+        {"TILE_PLATE_GROOVE_WIDTH_MM": 0.6},
+        "plate groove",
+    ),
+    (
+        validation.validate_printable_minimums,
+        {"SCREEN_POST_DIAMETER_MM": 4.8},
+        "screen post wall",
+    ),
+    (
+        validation.validate_printable_minimums,
+        {"CASE_HATCH_COVER_THICKNESS_MM": 0.8},
+        "hatch cover",
+    ),
+    (
         validation.validate_plate,
         {"TILE_PLATE_LED_POCKET_MM": (5.5, 5.5, 1.0)},
         "largest LED package",
@@ -184,6 +219,21 @@ _SCREWS: tuple[Fault, ...] = (
     ),
     (
         validation.validate_screws,
+        {"TILE_PLATE_SCREW_SEAT_MM": 5.1},
+        "plate screw catches too little",
+    ),
+    (
+        validation.validate_screws,
+        {"CASE_HATCH_COVER_THICKNESS_MM": 5.1},
+        "hatch screw catches too little",
+    ),
+    (
+        validation.validate_screws,
+        {"CASE_HATCH_COVER_THICKNESS_MM": 0.9},
+        "hatch screw bottoms out",
+    ),
+    (
+        validation.validate_screws,
         {"PLATE_SCREW_LENGTH_MM": 10.0},
         "plate screw bottoms out",
     ),
@@ -209,8 +259,23 @@ _SCREWS: tuple[Fault, ...] = (
     ),
     (
         validation.validate_screws,
+        {"SCREEN_SCREW_ENGAGEMENT_MM": 2.4},
+        "module's standoffs",
+    ),
+    (
+        validation.validate_screws,
         {"SCREEN_POST_COUNTERBORE_DEPTH_MM": 2.0},
         "does not sink into the floor",
+    ),
+    (
+        validation.validate_screws,
+        {"SCREEN_POST_COUNTERBORE_DIAMETER_MM": 5.0},
+        "does not sink into the floor",
+    ),
+    (
+        validation.validate_screws,
+        {"TILE_PLATE_SCREW_POSITIONS_MM": CONTRACT.plate_screws[:-1]},
+        "12 plate screws",
     ),
     (
         validation.validate_screws,

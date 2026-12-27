@@ -22,6 +22,7 @@ class BoardTest(unittest.TestCase):
         self.assertEqual(d.PCB_OPENING_CORNER_RADIUS_MM, 1.5)
         self.assertEqual(d.PCB_COPPER_EDGE_CLEARANCE_MM, 0.5)
         self.assertEqual(d.PCB_PART_EDGE_CLEARANCE_MM, 2.5)
+        self.assertEqual(d.PCB_BOTTOM_EDGE_KEEPOUT_MM, 3.2)
         self.assertEqual(
             d.ANTENNA_KEEPOUTS_MM,
             (
@@ -171,6 +172,7 @@ class CaseTest(unittest.TestCase):
         self.assertEqual(d.CASE_HATCH_OPENING_MM, d.Rect(141.0, 170.5, -229.5, -200.5))
         self.assertEqual(d.CASE_HATCH_COVER_MM, d.Rect(138.0, 171.5, -237.0, -193.0))
         self.assertEqual(d.CASE_HATCH_COVER_THICKNESS_MM, 2.0)
+        self.assertEqual(d.CASE_HATCH_SCREW_HOLE_DIAMETER_MM, 3.4)
         self.assertEqual(
             d.CASE_HATCH_SCREW_POSITIONS_MM, ((165.2, -234.0), (165.2, -196.0))
         )
