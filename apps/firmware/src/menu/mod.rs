@@ -3,6 +3,6 @@
 mod definition;
 mod input;
 
-pub use definition::{MAIN_MENU, SETTINGS_MENU, Screen};
+pub use definition::MAIN_MENU;
 
 pub(crate) use input::input;

@@ -96,22 +96,6 @@ async fn user_journey_dispatches_every_menu_request() {
 }
 
 #[tokio::test]
-async fn empty_settings_menu_opens_and_closes_without_a_request() {
-    let mut firmware = FirmwareHarness::start().unwrap();
-    for _ in 0..4 {
-        press(&mut firmware, Button::Down).await;
-    }
-    assert_eq!(press(&mut firmware, Button::Right).await.menu_depth, 1);
-    let empty = press(&mut firmware, Button::Ok).await;
-    assert_eq!(empty.requested_action, None);
-    assert_eq!(empty.selected_index, 0);
-    let returned = press(&mut firmware, Button::Left).await;
-    assert_eq!(returned.menu_depth, 0);
-    assert_eq!(returned.selected_index, 4);
-    firmware.shutdown().await.unwrap();
-}
-
-#[tokio::test]
 async fn piece_events_are_observed_without_driving_the_menu() {
     let mut firmware = FirmwareHarness::start().unwrap();
     let piece = PieceEvent::Placed(Square::E4);

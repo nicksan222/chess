@@ -521,11 +521,13 @@ dependencies = [
  "menu",
  "mipidsi",
  "nmrs",
+ "persistence",
  "reqwest",
  "rustls",
  "semver",
  "serde_json",
  "tokio",
+ "zbus",
 ]
 
 [[package]]

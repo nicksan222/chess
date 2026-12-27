@@ -25,6 +25,8 @@ registry::modules! {
     pairing: Pairing,
     /// Piece presence on the board; it has no menu items.
     pieces: Pieces,
+    /// Brightness, the way the screen faces, and shutting down.
+    device: Device,
 }
 
 #[cfg(test)]
@@ -34,7 +36,7 @@ mod tests {
     use super::*;
     use crate::menu::MAIN_MENU;
 
-    fn leaves() -> Vec<&'static MenuItem<'static, Request>> {
+    fn leaves(menu: &'static Menu<'static, Request>) -> Vec<&'static MenuItem<'static, Request>> {
         fn walk(
             menu: &'static Menu<'static, Request>,
             found: &mut Vec<&'static MenuItem<'static, Request>>,
@@ -47,13 +49,13 @@ mod tests {
             }
         }
         let mut found = Vec::new();
-        walk(&MAIN_MENU, &mut found);
+        walk(menu, &mut found);
         found
     }
 
     #[test]
     fn a_blocking_item_is_cancelled_by_the_module_that_runs_it() {
-        for item in leaves() {
+        for item in leaves(&MAIN_MENU) {
             let request = item.as_action().expect("menu leaves are actions");
             if let Some(cancel) = item.escape_action() {
                 assert!(item.is_blocking(), "{request:?}");
@@ -64,7 +66,7 @@ mod tests {
 
     #[test]
     fn no_request_is_offered_twice() {
-        let mut offered: Vec<Request> = leaves()
+        let mut offered: Vec<Request> = leaves(&MAIN_MENU)
             .into_iter()
             .flat_map(|item| [item.as_action().copied(), item.escape_action().copied()])
             .flatten()
@@ -78,7 +80,8 @@ mod tests {
     #[test]
     fn the_registry_builds_every_module_offline_and_as_the_device() {
         // Building reaches no network: NetworkManager is lazy and the release
-        // feed is read only by a check.
+        // feed is read only by a check. Without the product's settings database
+        // the defaults apply.
         for config in [Config::offline(), Config::device()] {
             let (_, facades) = Modules::new(&config, &ModuleEventBus::new())
                 .unwrap_or_else(|error| panic!("{config:?}: {error}"));
@@ -107,8 +110,8 @@ mod tests {
                 "{}::MENU is not listed in menu/definition.rs",
                 module.name
             );
-            for item in menu.items() {
-                let request = item.as_action().expect("module menus hold actions");
+            for item in leaves(menu) {
+                let request = item.as_action().expect("menu leaves are actions");
                 assert_eq!(request.module(), module.name, "{request:?}");
             }
         }
