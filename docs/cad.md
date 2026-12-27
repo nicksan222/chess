@@ -138,24 +138,14 @@ A few sizes still need a real part. They are listed with their reason in
 [`unverified.py`](../hardware/shared/dimensions/unverified.py). `just pcb-release proven` stays
 open until each is measured.
 
-## Commands
-
-Run them in the development container.
-
-| Command | What it does | Needs |
-|---|---|---|
-| `just --justfile hardware/cad/justfile check-fast` | Lint, types and tests without Blender | |
-| `just --justfile hardware/cad/justfile test-native` | Tests of the real shapes on a stand-in circuit board | Blender |
-| `just --justfile hardware/cad/justfile test-native hatch` | Only the tests with that name | Blender |
-| `just --justfile hardware/cad/justfile generate` | All checks, print files and pictures | Blender |
-| `just cad` | `check-fast`, then `generate` | Blender |
-
-`generate` replaces [`hardware/cad/generated`](../hardware/cad/generated) only when every check
-has passed. Never edit that folder by hand.
-
 ## When you change something
 
-1. Change the size in `hardware/shared/dimensions` and run the summary above. It names every rule
-   that breaks.
-2. Run `test-native`.
+1. Change the size in `hardware/shared/dimensions` and run the [summary](#the-three-parts). It names
+   every rule that breaks.
+2. Run `just --justfile hardware/cad/justfile test-native`. It tests the real shapes on a stand-in
+   circuit board.
 3. Run `just cad`, and look at the pictures. A check does not notice what looks wrong.
+
+`just cad` replaces [`hardware/cad/generated`](../hardware/cad/generated) only when every check has
+passed. Never edit that folder by hand. All commands are in the
+[CAD README](../hardware/cad/README.md#commands).
