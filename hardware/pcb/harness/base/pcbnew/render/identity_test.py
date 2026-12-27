@@ -57,6 +57,31 @@ class IdentityTest(unittest.TestCase):
         assert existing is not None
         self.assertEqual(stable_uuid_map(changed)[existing.m_Uuid.AsString()], first)
 
+    def test_overlaid_tracks_get_the_same_ids_in_any_order(self) -> None:
+        """KiCad returns the tracks of a loaded board in the order of random IDs.
+
+        The router can lay one segment twice, once from each end. Which of the two
+        comes first must not decide which identifier each one gets.
+        """
+        import pcbnew
+
+        from pcb.harness.base.pcbnew.render.identity import stable_uuid_map
+
+        def ids_by_start(starts: tuple[int, int]) -> dict[int, str]:
+            board = pcbnew.BOARD()
+            for x in starts:
+                track = pcbnew.PCB_TRACK(board)
+                track.SetStart(pcbnew.VECTOR2I(x, 0))
+                track.SetEnd(pcbnew.VECTOR2I(sum(starts) - x, 0))
+                board.Add(track)
+            mapping = stable_uuid_map(board)
+            return {
+                track.GetStart().x: mapping[track.m_Uuid.AsString()]
+                for track in board.GetTracks()
+            }
+
+        self.assertEqual(ids_by_start((0, 1000)), ids_by_start((1000, 0)))
+
     def test_unmapped_uuid_is_rejected_before_normalizing(self) -> None:
         """An unsupported native item cannot retain a random serialized ID."""
         import pcbnew

@@ -49,7 +49,8 @@ def stable_uuid_map(board: pcbnew.BOARD) -> dict[str, str]:
             add(pad, f"{key}/pad:{pad.GetNumber()}")
         for shape in footprint.GraphicalItems():
             add(shape, f"{key}/{_shape_key(shape, footprint.GetPosition())}")
-    for track in board.GetTracks():
+    # One segment laid twice, once from each end, is told apart by its start.
+    for track in sorted(board.GetTracks(), key=_track_start):
         if isinstance(track, pcbnew.PCB_VIA):
             point = track.GetPosition()
             key = (
@@ -80,6 +81,11 @@ def stable_uuid_map(board: pcbnew.BOARD) -> dict[str, str]:
     for zone in sorted(board.Zones(), key=_corners):
         add(zone, _zone_key(zone))
     return identities
+
+
+def _track_start(track: pcbnew.PCB_TRACK) -> tuple[int, int]:
+    start = track.GetStart()
+    return start.x, start.y
 
 
 def _pad_place(pad: pcbnew.PAD) -> tuple[int, int]:
