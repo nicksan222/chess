@@ -150,7 +150,7 @@ def behind_series_resistor(signal: HostSignal) -> str:
 
 
 def led_link_nets(left: SquarePosition, right: SquarePosition) -> tuple[str, str]:
-    """Name the data and clock link by its two physical squares.
+    """Name the data and clock link between two LEDs, such as LED_DATA_H1_TO_H2.
 
     Each LED-to-LED hop needs its own pair of nets because the chain is
     daisy-chained: one LED's output is a different net from the next LED's input.
