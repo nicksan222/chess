@@ -34,6 +34,7 @@ GROUND_PLANE_OHMS = 0.0022
 # Header: 20 mohm per contact, two for the supply and eight for ground (assumed, from the
 # drawing of a similar header, Adafruit 1992).
 HEADER_OHMS = 0.020 / 2 + 0.020 / 8
+PI_BRANCH_OHMS = FIVE_VOLT_PLANE_OHMS + GROUND_PLANE_OHMS + HEADER_OHMS
 
 # Copper between the LED switch and the LED_5V plane: assumed.
 LED_SWITCH_COPPER_OHMS = 0.003
@@ -70,6 +71,11 @@ class SupplyCase:
     volts: float
     cable_ohms: float = 0.0
 
+    @property
+    def ohms_to_five_volts(self) -> float:
+        """From the supply through the eFuse, and back through ground."""
+        return self.cable_ohms + SOCKET_OHMS + INPUT_COPPER_OHMS + EFUSE_OHMS
+
 
 # Load regulation is 5 % and line regulation 2 % (15 W product brief). The brief does not
 # say whether the voltage is that of the plug, so the cable counts on top in most cases.
@@ -104,14 +110,13 @@ def rail_voltages(case: SupplyCase, pi_amps: float, led_amps: float) -> RailVolt
     header_amps = pi_amps + DISPLAY_AMPS + SENSOR_AMPS
     total = header_amps + led_amps
     socket = case.volts - total * (case.cable_ohms + SOCKET_OHMS)
-    five_volts = socket - total * (INPUT_COPPER_OHMS + EFUSE_OHMS)
-    to_pi = FIVE_VOLT_PLANE_OHMS + GROUND_PLANE_OHMS + HEADER_OHMS
+    five_volts = case.volts - total * case.ohms_to_five_volts
     to_led = LED_SWITCH_COPPER_OHMS + LED_SWITCH_OHMS + LED_PLANE_OHMS
     return RailVoltages(
         total_amps=total,
         socket=socket,
         five_volts=five_volts,
-        pi=five_volts - header_amps * to_pi,
+        pi=five_volts - header_amps * PI_BRANCH_OHMS,
         farthest_led=five_volts - led_amps * to_led,
     )
 

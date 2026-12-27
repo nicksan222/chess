@@ -46,3 +46,12 @@ def worst_case(quantity: Callable[..., float], *inputs: Spread) -> Spread:
     ]
     typical = quantity(*(limit.typical for limit in inputs))
     return Spread(min(corners), typical, max(corners))
+
+
+def total(*parts: Spread) -> Spread:
+    """The limits of a sum, for example of capacitors side by side."""
+    return Spread(
+        sum(part.minimum for part in parts),
+        sum(part.typical for part in parts),
+        sum(part.maximum for part in parts),
+    )

@@ -12,7 +12,7 @@ from pcb.board.power.efuse import (
     overvoltage_window,
     startup_amps,
 )
-from pcb.board.power.spread import Spread
+from pcb.board.power.spread import Spread, total
 from shared.components.power_supply import POWER_SUPPLY_OUTPUT_VOLTS
 from shared.electronics.base import ComponentReference as Ref
 from shared.electronics.sk9822 import SUPPLY_ABSOLUTE_MAX_VOLTS
@@ -104,20 +104,12 @@ def test_the_startup_current_is_that_of_the_data_sheet() -> None:
 def test_the_startup_current_with_the_tolerances_of_the_placed_parts() -> None:
     # The data sheet leaves out the tolerance of the 10 nF, and counts 20 uF more
     # ceramics than the board places on +5V. The two nearly cancel at the maximum.
-    ceramics = [
-        capacitance(reference)
-        for reference in (
-            Ref.EFUSE_OUTPUT_1,
-            Ref.EFUSE_OUTPUT_2,
-            Ref.EFUSE_OUTPUT_3,
-            Ref.LED_SWITCH_INPUT,
-        )
-    ]
-    bulk = capacitance(Ref.FIVE_VOLT_BULK)
-    load = Spread(
-        bulk.minimum + sum(part.minimum for part in ceramics),
-        bulk.typical + sum(part.typical for part in ceramics),
-        bulk.maximum + sum(part.maximum for part in ceramics),
+    load = total(
+        capacitance(Ref.FIVE_VOLT_BULK),
+        capacitance(Ref.EFUSE_OUTPUT_1),
+        capacitance(Ref.EFUSE_OUTPUT_2),
+        capacitance(Ref.EFUSE_OUTPUT_3),
+        capacitance(Ref.LED_SWITCH_INPUT),
     )
     current = startup_amps(output_slew(capacitance(Ref.EFUSE_SLEW_RATE)), load)
     assert digits(current, 2) == (0.03, 0.10, 0.23)

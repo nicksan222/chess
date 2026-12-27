@@ -6,7 +6,7 @@ import re
 import pytest
 
 from pcb.board.power.contract import capacitance, resistance
-from pcb.board.power.spread import Spread, worst_case
+from pcb.board.power.spread import Spread, total, worst_case
 from shared.dimensions import STRIP_PLACEMENTS
 from shared.electronics.base import ComponentReference as Ref
 
@@ -37,6 +37,10 @@ def test_the_worst_case_takes_the_opposite_ends_of_a_ratio() -> None:
     assert worst_case(ratio, Spread(9, 10, 11), Spread(4, 5, 8)) == Spread(
         9 / 8, 2, 11 / 4
     )
+
+
+def test_the_limits_of_a_sum_add_up() -> None:
+    assert total(Spread(1, 2, 3), Spread(10, 20, 30)) == Spread(11, 22, 33)
 
 
 @pytest.mark.parametrize(
