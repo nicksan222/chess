@@ -10,6 +10,7 @@ from pcb.board.nets import BoardNet
 from pcb.harness import Circuit, Placement, Point, Side
 from pcb.harness.base.component import RegisteredComponent
 from shared import dimensions
+from shared.electronics.base import ComponentReference
 
 
 def board_point(x_mm: float, y_mm: float) -> Point:
@@ -26,18 +27,19 @@ def board_placement(
 def place_on_strip[Part: RegisteredComponent](
     circuit: Circuit[BoardNet],
     constructor: Callable[..., Part],
-    reference: str,
+    reference: ComponentReference,
     **connections: object,
 ) -> Part:
-    """Place a part where the shared strip table puts its reference."""
-    strip = dimensions.PCB_STRIP_PLACEMENTS[reference]
+    """Place a part where the shared contract puts its reference."""
+    place = dimensions.STRIP_PLACEMENTS[reference]
     return circuit.place(
         constructor,
-        reference=reference,
+        reference=reference.value,
         placement=board_placement(
-            *strip.centre_mm,
-            strip.rotation_degrees,
-            Side.BOTTOM if strip.bottom else Side.TOP,
+            place.x_mm,
+            place.y_mm,
+            place.rotation_degrees,
+            Side.BOTTOM if place.bottom else Side.TOP,
         ),
         **connections,
     )

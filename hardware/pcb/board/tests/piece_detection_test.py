@@ -1,8 +1,9 @@
 """Piece events must reach the right input without changing other squares.
 
-These checks run ngspice with the board's actual Hall sensors, input banks and
-bypass capacitors. The component models are ideal sensing/pull-up models; this
-does not test magnetic margins, sampled sensor latency or I2C communication.
+These checks run ngspice with the board's actual Hall sensors, expanders and bypass
+capacitors. A sensor drives its line to both levels, and nothing else holds that line. The
+models are ideal: magnetic margins, the pauses between two samples of a sensor and the I2C
+transfer are not tested here.
 """
 
 import unittest

@@ -83,11 +83,10 @@ class PcbSnapshot:
 
     @classmethod
     def from_board(cls, board: Board) -> PcbSnapshot:
+        placed = cast("tuple[BoardComponent[StrEnum], ...]", board.components())
         return cls(
-            tuple(
-                _part(cast("BoardComponent[StrEnum]", component))
-                for component in board.components()
-            ),
+            # A test pad is only copper, so there is no body to draw.
+            tuple(_part(part) for part in placed if not part.definition.bare_copper),
             {name: part.reference for name, part in board.sensors.items()},
             {name: part.reference for name, part in board.leds.items()},
             board.host_header.reference,

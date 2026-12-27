@@ -10,7 +10,7 @@ from pcb.board.stackup import INNER_SIGNALS, SIGNALS
 from pcb.harness import NetRoute
 from shared import dimensions
 from shared.electronics.hall_sensor import HallSensorPin
-from shared.hall_banks import BANK_FILES, BANK_RANKS, HallBank
+from shared.hall_banks import BANK_COLUMNS, BANK_ROWS, HallBank
 
 if TYPE_CHECKING:
     from pcb.board.board import Board
@@ -55,8 +55,8 @@ def _bank_area(bank: HallBank) -> tuple[float, float, float, float]:
     centre = board_point(
         *bank.centre(dimensions.SQUARE_SIZE_MM, dimensions.PLAYING_SPAN_MM)
     )
-    half_width = BANK_FILES * dimensions.SQUARE_SIZE_MM / 2 - BANK_MARGIN_MM
-    half_height = BANK_RANKS * dimensions.SQUARE_SIZE_MM / 2 - BANK_MARGIN_MM
+    half_width = BANK_COLUMNS * dimensions.SQUARE_SIZE_MM / 2 - BANK_MARGIN_MM
+    half_height = BANK_ROWS * dimensions.SQUARE_SIZE_MM / 2 - BANK_MARGIN_MM
     return (
         centre.x_mm - half_width,
         centre.y_mm - half_height,
