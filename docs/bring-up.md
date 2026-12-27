@@ -492,12 +492,13 @@ lists them as a reminder.
 
 ### screen
 
-- **Question:** Screen: which end is pin 1, which side the cable contacts face, the screw thread,
-  and the current at 3.3 V.
+- **Question:** Screen: which end is pin 1, which side the cable contacts face, which end is the
+  top of the picture, the screw thread, and the current at 3.3 V.
 - **Why:** a wrong answer to the first two can destroy the screen or leave it dead. The Pi has to
   supply the current.
 - **You need:** the screen with both of its cables, the 50 mm cable, a multimeter, a bench supply,
-  an M2.5 screw, calipers.
+  an M2.5 screw, calipers, a loose Pi with its supply, and the project's own card from
+  [step 8](#step-8-screen-and-touch).
 
 1. Find contact 1 as described [above](#which-end-of-the-display-cable-is-pin-1), up to the mark
    on the cable.
@@ -507,13 +508,27 @@ lists them as a reminder.
    Measure the height and the places of the standoffs, and the size of the glass.
 4. Set the bench supply to 3.30 V, **never above 3.4 V**, with a limit of 0.2 A. Use the 15-pin
    cable: VCC and BL to 3.3 V, GND to ground. The backlight lights. Read the current.
+5. Take the bench supply off. With the Pi off, connect the same cable to its header, each wire to
+   the [pin of its signal](host.md#header-pins) and VCC to pin 1. Leave the wire that selects the
+   card socket open. Start the Pi with the project's card: the menu does not wait for the sensors.
+   The card must be freshly written, because it remembers Turn Screen. Note at which end of the
+   module the status bar is.
 
 - **Limits:** contact 1 is VCC at the end that the board expects. M2.5 goes in at least 3.1 mm.
   The current is at most 0.10 A, the value in
   [`supply.py`](../hardware/pcb/board/power/supply.py). The glass matches
-  [`touchscreen.py`](../hardware/shared/components/touchscreen.py).
+  [`touchscreen.py`](../hardware/shared/components/touchscreen.py). The status bar is at the end
+  that the 18-pin slot opens to. In the case that end lies away from White, who then reads the
+  menu upright.
 - **If it fails:** correct the pin order, the cable type or the sizes in `hardware/shared` first.
   The board and the plate depend on them.
+- **If only the status bar is at the other end:** the board and the plate stay as they are. Change
+  three places together: the two rotations in
+  [`st7796.rs`](../apps/firmware/src/hardware/display/st7796.rs), the orientation that
+  `Touch::seen_from` turns in [`touch/mod.rs`](../apps/firmware/src/hardware/touch/mod.rs), and the
+  direction of the picture in
+  [`display_picture.py`](../hardware/cad/components/electronics/display_picture.py). With the
+  rotations alone, every tap would land on the opposite point.
 
 ```json
 {
@@ -524,6 +539,7 @@ lists them as a reminder.
   "readings": [
     {"quantity": "VCC of the module to contact 1", "value": "0.3 ohm", "limit": "below 1 ohm"},
     {"quantity": "Side of the contacts in the slot", "value": "towards the glass", "limit": "makes contact with the 50 mm cable"},
+    {"quantity": "End of the status bar", "value": "where the 18-pin slot opens to", "limit": "where the 18-pin slot opens to"},
     {"quantity": "Depth of an M2.5 screw in the standoffs", "value": "3.8 mm", "limit": "at least 3.1 mm"},
     {"quantity": "Current at 3.30 V with full backlight", "value": "0.07 A", "limit": "at most 0.10 A"}
   ],

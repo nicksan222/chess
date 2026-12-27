@@ -39,6 +39,11 @@ while IFS= read -r -d '' file; do
     hardware/pcb/*)
         pcb=true
         ;;
+    # The release command of the PCB judges the print files with this CAD module.
+    hardware/cad/harness/base/provenance.py)
+        pcb=true
+        cad=true
+        ;;
     # CAD only: it reuses the checked-in PCB export.
     hardware/cad/*)
         cad=true

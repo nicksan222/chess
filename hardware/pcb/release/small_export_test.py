@@ -1,8 +1,8 @@
 """A small, complete export that every gate of the prototype stage accepts.
 
 It is built with the writers of the generator, so the gates are tested against the real
-file formats. Only what KiCad and the simulator write is made up. Each test of the
-gates then breaks one thing.
+file formats. Only what KiCad, Blender and the simulator write is made up. Each test
+of the gates then breaks one thing.
 """
 
 import json
@@ -12,6 +12,7 @@ from dataclasses import replace
 from datetime import date
 from pathlib import Path
 
+from cad.harness.base.provenance import record_provenance
 from pcb.harness.base.pcbnew.layout import BoardLayout
 from pcb.harness.base.pcbnew.render.assembly import write_assembly
 from pcb.harness.base.pcbnew.render.assembly_test import NATIVE
@@ -32,11 +33,16 @@ from pcb.harness.base.pcbnew.render.report import (
 )
 from pcb.harness.base.pcbnew.stackup import BoardIdentity
 from pcb.harness.base.pcbnew.stackup_test import six_layers
+from pcb.release.accepted_parts import Acceptance
 from pcb.release.gates import ReleaseCase
+from pcb.release.order_files import placed_products
+from pcb.release.sourcing import board_demands, kit_demands
+from shared.sourcing import Lifecycle
 
 NAME = "sample"
 DIGEST = "0123456789abcdef"
 LAYERS = 6
+PRINT_FILE = "board-case.stl"
 # The day on which the approved parts were looked up.
 TODAY = date(2026, 12, 27)
 OUTLINE = """\
@@ -127,6 +133,25 @@ def pack(generated: Path) -> None:
     )
 
 
+def _write_printed_parts(folder: Path) -> None:
+    """One print file, tied to the present CAD source as the real ones are."""
+    folder.mkdir()
+    (folder / PRINT_FILE).write_text("solid case\nendsolid case\n")
+    manifest: dict[str, object] = {"checks_passed": True, "outputs": [PRINT_FILE]}
+    record_provenance(folder, manifest)
+    write_json(folder / "manifest.json", manifest)
+
+
+def _accept_parts(generated: Path) -> dict[str, Acceptance]:
+    """Say yes to every part that no page calls active, as an owner could."""
+    soldered = board_demands(placed_products(generated).values())
+    return {
+        demand.spec.key: Acceptance("Enough spares are bought.", TODAY)
+        for demand in (*kit_demands(), *soldered)
+        if demand.spec.sourcing.lifecycle is Lifecycle.NOT_STATED
+    }
+
+
 class SmallExportCase(unittest.TestCase):
     """Give each test its own copy of the export and a case that describes it."""
 
@@ -140,15 +165,19 @@ class SmallExportCase(unittest.TestCase):
         tests.mkdir()
         (tests / "rail_test.py").touch()
         _write_export(self.generated, tests)
+        printed_parts = self.root / "printed-parts"
+        _write_printed_parts(printed_parts)
         self.case = ReleaseCase(
             name=NAME,
             generated=self.generated,
             tests=tests,
+            printed_parts=printed_parts,
             evidence=self.root / "evidence",
             today=TODAY,
             source_digest=DIGEST,
             uncommitted=(),
             erc_allowances=(),
+            accepted_parts=_accept_parts(self.generated),
             assumptions={},
         )
 

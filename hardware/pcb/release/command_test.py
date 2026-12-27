@@ -9,6 +9,7 @@ from typing import cast
 from unittest.mock import patch
 
 from pcb.harness.base.pcbnew.render.report import hash_outputs
+from pcb.release.accepted_parts import Acceptance, acceptance_notes
 from pcb.release.bench import BEFORE_ORDER, ON_PROTOTYPE
 from pcb.release.command import release
 from pcb.release.gate import Gate, Stage
@@ -16,7 +17,6 @@ from pcb.release.gates import ReleaseCase, gates
 from pcb.release.record import RECORDS, write_record
 from pcb.release.small_export_test import DIGEST, SmallExportCase, write_json
 from shared.components import COMPONENTS
-from shared.sourcing import Lifecycle
 
 PROTOTYPE_GATES = [
     "Committed output",
@@ -26,6 +26,7 @@ PROTOTYPE_GATES = [
     "Declared work",
     "Sourcing",
     "Order files",
+    "Printed parts",
 ]
 
 
@@ -41,16 +42,6 @@ class ReleaseCommandTest(SmallExportCase):
     def setUp(self) -> None:
         super().setUp()
         self.records = self.root / "records"
-        # No page states the future of many parts, which rightly keeps the real order
-        # open. These tests are about the command, so they take that answer as given.
-        active = {
-            key: replace(
-                spec, sourcing=replace(spec.sourcing, lifecycle=Lifecycle.ACTIVE)
-            )
-            for key, spec in COMPONENTS.items()
-            if spec.sourcing.lifecycle is Lifecycle.NOT_STATED
-        }
-        self.enterContext(patch.dict(COMPONENTS, active))
 
     def _open(self, stage: Stage, case: ReleaseCase) -> list[str]:
         return [gate.name for gate in gates(stage, case) if not gate.met]
@@ -83,6 +74,7 @@ class ReleaseCommandTest(SmallExportCase):
             ("Committed output", replace(self.case, uncommitted=("board.py",))),
             ("KiCad electrical check", replace(self.case, erc_allowances=None)),
             ("Sourcing", replace(self.case, today=later)),
+            ("Printed parts", replace(self.case, printed_parts=self.root / "no")),
         ):
             with self.subTest(name):
                 self.assertEqual(self._open(Stage.PROTOTYPE, case), [name])
@@ -117,8 +109,39 @@ class ReleaseCommandTest(SmallExportCase):
                 )
                 self.assertIn("then run `just pcb` again", details["Sourcing"])
 
+    def test_part_that_no_page_calls_active_waits_for_the_owner(self) -> None:
+        key, *others = self.case.accepted_parts
+        accepted = {other: self.case.accepted_parts[other] for other in others}
+        case = replace(self.case, accepted_parts=accepted)
+        self.assertEqual(self._open(Stage.PROTOTYPE, case), ["Sourcing"])
+        text = release(Stage.PROTOTYPE, case, self.records).text
+        self.assertIn(f"{key}: no page says that the part is active", text)
+        self.assertIn("Only the owner may accept a part", text)
+
+    def test_accepted_part_is_shown_in_every_answer_and_in_the_record(self) -> None:
+        later = replace(self.case, today=self.case.today + timedelta(days=31))
+        verdicts = [
+            release(Stage.PROTOTYPE, case, self.records) for case in (self.case, later)
+        ]
+        self.assertEqual([verdict.met for verdict in verdicts], [True, False])
+        (record,) = self.records.iterdir()
+        for note in acceptance_notes(self.case.accepted_parts):
+            for text in (*(verdict.text for verdict in verdicts), record.read_text()):
+                self.assertIn(note, text)
+
+    def test_acceptance_that_no_part_needs_opens_the_sourcing_gate(self) -> None:
+        useless = {"CAP_470U": Acceptance("It is cheap.", self.case.today)}
+        case = replace(
+            self.case, accepted_parts={**self.case.accepted_parts, **useless}
+        )
+        (gate,) = (
+            gate for gate in gates(Stage.PROTOTYPE, case) if gate.name == "Sourcing"
+        )
+        self.assertIn("CAP_470U: remove its acceptance", gate.detail)
+
     def test_missing_export_opens_every_gate_that_reads_it(self) -> None:
-        empty = replace(self.case, generated=self.root / "nowhere")
+        nowhere = self.root / "nowhere"
+        empty = replace(self.case, generated=nowhere, printed_parts=nowhere)
         self.assertEqual(self._open(Stage.PROTOTYPE, empty), PROTOTYPE_GATES)
 
     def test_damaged_file_opens_its_gate_and_does_not_end_the_command(self) -> None:
@@ -166,8 +189,8 @@ class ReleaseCommandTest(SmallExportCase):
         self.assertFalse(verdict.met)
         self.assertIn("OPEN  Committed output", verdict.text)
         self.assertIn("hardware/pcb/board/board.py: not committed", verdict.text)
-        self.assertIn("To meet it: run `just pcb`", verdict.text)
-        self.assertIn("1 of 7 gates are open", verdict.text)
+        self.assertIn("To meet it: run `just pcb` and then `just cad`", verdict.text)
+        self.assertIn("1 of 8 gates are open", verdict.text)
         self.assertFalse(self.records.exists())
 
     def test_met_stage_is_recorded_with_the_source_and_the_files(self) -> None:
@@ -180,7 +203,8 @@ class ReleaseCommandTest(SmallExportCase):
         self.assertEqual(record["source_digest"], DIGEST)
         self.assertEqual(record["date"], self.case.today.isoformat())
         self.assertEqual(record["outputs"], hash_outputs(self.generated))
-        self.assertEqual(len(cast(list[object], record["gates"])), 7)
+        self.assertEqual(record["printed_parts"], hash_outputs(self.case.printed_parts))
+        self.assertEqual(len(cast(list[object], record["gates"])), 8)
         self.assertIn("no proof that the board works", str(record["meaning"]))
 
     def test_prototype_stage_never_reads_as_proof(self) -> None:
@@ -191,6 +215,17 @@ class ReleaseCommandTest(SmallExportCase):
                 self.assertIn("Nothing was ordered, uploaded or published.", text)
                 for check in BEFORE_ORDER:
                     self.assertIn(check.question, text)
+
+    def test_prototype_stage_names_the_assumed_dimensions(self) -> None:
+        """They leave the stage met, so a person has to read them before the order."""
+        heading = "nobody has confirmed"
+        case = replace(self.case, assumptions={"PI_MODELS": "Measure the card."})
+        verdict = release(Stage.PROTOTYPE, case, self.records)
+        self.assertTrue(verdict.met)
+        self.assertIn(heading, verdict.text)
+        self.assertIn("- PI_MODELS: Measure the card.", verdict.text)
+        confirmed = release(Stage.PROTOTYPE, self.case, self.records)
+        self.assertNotIn(heading, confirmed.text)
 
     def test_proven_stage_needs_every_bench_record(self) -> None:
         checks = (*BEFORE_ORDER, *ON_PROTOTYPE)

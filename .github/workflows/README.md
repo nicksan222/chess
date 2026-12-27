@@ -21,7 +21,9 @@ the base branch never count). Documentation-only changes skip every job
 including the container prebuild. `apps/`, `crates/`, Cargo files, `clippy.toml`
 and `deny.toml` run Quality and Firmware checks without Hardware. In Hardware,
 `hardware/pcb` runs the PCB review and `hardware/cad` runs CAD against the
-checked-in PCB export; `hardware/shared` runs both. After a PCB-only change,
+checked-in PCB export; `hardware/shared` runs both, and so does
+`hardware/cad/harness/base/provenance.py`, which the PCB release command uses to
+judge the print files. After a PCB-only change,
 CAD (Blender) runs only if the review regenerated the export it consumes
 (`chess-board.glb`, `3d-models.json`, `pcb-components.json`,
 `chess-board.kicad_pcb`) differently from the merge base, and the PR report

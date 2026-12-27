@@ -8,6 +8,7 @@ from pcb.board.board import Board
 from pcb.board.generate import ERC_ALLOWANCES, GENERATED, NAME, generate
 from pcb.harness.base.pcbnew.model_export import source_digest
 from pcb.harness.checks.run import check, quality
+from pcb.release.accepted_parts import ACCEPTED_PARTS
 from pcb.release.bench import EVIDENCE
 from pcb.release.command import release
 from pcb.release.gate import Stage
@@ -17,9 +18,10 @@ from pcb.release.record import RECORDS
 from shared.dimensions import UNVERIFIED_DIMENSIONS
 
 PCB = Path(__file__).resolve().parent
-# Everything that decides what the export contains, and the export itself.
+# Everything that decides what is ordered, and the generated files themselves.
 RELEASED = (
     "hardware/pcb",
+    "hardware/cad",
     "hardware/shared",
     "hardware/build_support.py",
     ".devcontainer",
@@ -55,11 +57,13 @@ def _release_case() -> ReleaseCase:
         name=NAME,
         generated=GENERATED,
         tests=PCB / "board/tests",
+        printed_parts=PCB.parent / "cad/generated",
         evidence=EVIDENCE,
         today=datetime.now().astimezone().date(),
         source_digest=source_digest(),
         uncommitted=uncommitted_files(PCB.parents[1], RELEASED),
         erc_allowances=ERC_ALLOWANCES,
+        accepted_parts=ACCEPTED_PARTS,
         assumptions=UNVERIFIED_DIMENSIONS,
     )
 

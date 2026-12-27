@@ -9,9 +9,12 @@ from pathlib import Path
 from unittest.mock import patch
 
 from pcb.__main__ import main
+from pcb.release.accepted_parts import ACCEPTED_PARTS
 from pcb.release.command import Verdict
 from pcb.release.gate import Stage
 from pcb.release.gates import ReleaseCase
+
+HARDWARE = Path(__file__).resolve().parents[3]
 
 
 class CommandLineTest(unittest.TestCase):
@@ -83,7 +86,14 @@ class ReleaseTest(CommandLineTest):
 
         self.enterContext(patch("pcb.__main__.release", release))
         self.enterContext(patch("pcb.__main__.source_digest", return_value="digest"))
-        self.enterContext(patch("pcb.__main__.uncommitted_files", return_value=()))
+
+        self.asked_git: set[Path] = set()
+
+        def uncommitted_files(repository: Path, paths: tuple[str, ...]) -> tuple[()]:
+            self.asked_git.update(repository / path for path in paths)
+            return ()
+
+        self.enterContext(patch("pcb.__main__.uncommitted_files", uncommitted_files))
 
     def test_open_stage_is_explained_and_fails(self) -> None:
         self.verdict = Verdict(met=False, text="OPEN  Sourcing")
@@ -105,8 +115,16 @@ class ReleaseTest(CommandLineTest):
         self.assertIn(age.days, (0, 1), "midnight may pass during the test")
         self.assertEqual(case.source_digest, "digest")
         self.assertEqual(case.generated.parts[-2:], ("pcb", "generated"))
+        self.assertEqual(case.printed_parts, HARDWARE / "cad/generated")
         self.assertEqual(case.evidence, case.generated.parent / "board/evidence")
         self.assertTrue(any(case.tests.glob("*_test.py")))
+        self.assertIs(case.accepted_parts, ACCEPTED_PARTS)
+
+    def test_everything_that_is_ordered_must_be_committed(self) -> None:
+        self.call("release", "--stage", "prototype")
+        for folder in ("shared", "pcb", "cad"):
+            with self.subTest(folder):
+                self.assertIn(HARDWARE / folder, self.asked_git)
 
     def test_stage_must_be_named(self) -> None:
         """A bare `release` must not be read as either answer."""

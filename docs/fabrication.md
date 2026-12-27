@@ -11,8 +11,10 @@ part or board.
 
 1. Buy the loose parts and do the seven checks that need no board. They are the first group
    in [bring-up](bring-up.md#checks-before-the-boards-are-ordered). The prototype stage below
-   reminds you of them but cannot stop you: their records are asked for only later.
-2. Generate the board and run `just pcb-release prototype`. Close every gate it lists.
+   reminds you of them, and of the dimensions that are still assumed. It cannot stop you:
+   only the proven stage asks for the records.
+2. Generate the board, then the printed parts, and run `just pcb-release prototype`. Close
+   every gate it lists.
 3. Order a small batch: five boards, two of them assembled, and one set of printed parts.
    Get the total price first and have it approved by whoever pays.
 4. [Assemble](assembly.md) one board and do the five checks that need it.
@@ -47,8 +49,9 @@ which Git ignores.
 | KiCad electrical check | Does every finding have a written reason? |
 | Board checks | Did every circuit test pass, and is the result in the output? |
 | Declared work | Is the board's list of open work empty? |
-| Sourcing | Is every part still made, in stock, and seen on a shop page that was read recently? |
+| Sourcing | Is every part marked as active or accepted by the owner, in stock, and seen on a shop page that was read recently? |
 | Order files | Are they complete, and do they all describe the same board? |
+| Printed parts | Were the print files made from this source and around this board, and are they unchanged since? |
 
 **Proven: real parts were measured.** It asks the prototype questions again, and then for:
 
@@ -63,7 +66,21 @@ Two gates need more than a new generation:
   [engineering assumptions](pcb-assumptions.md). When it is done, remove the entry from
   `fabrication_pending` in [`board.py`](../hardware/pcb/board/board.py).
 - **Sourcing** needs a shop or the maker to say that a part is still made. For some parts, such as
-  the LED, no page says so. Ask the shop, or choose another part.
+  the LED, no page says so. Ask the shop, choose another part, or let the owner
+  [accept the risk](#parts-that-no-page-calls-active).
+
+### Parts that no page calls active
+
+Only the owner can accept such a part, and nobody else writes an entry in their name. It goes
+into `ACCEPTED_PARTS` in [`accepted_parts.py`](../hardware/pcb/release/accepted_parts.py), with
+their reason and the date of the decision. The list stays empty until they decide.
+
+- The gate prints every accepted part with its reason, also when it is met.
+- Stock, the substitute and the age of the shop pages still count for an accepted part.
+- When the part is no longer needed, or a page calls it active, the gate asks you to remove the
+  entry.
+
+An entry changes the source, so run `just pcb` and `just cad` again.
 
 ### The shop pages
 
@@ -75,7 +92,8 @@ Read them again:
 - before you take a substitute. The part's file states the check that a substitute needs.
 
 Write what you read, with the date, into the part's file in `hardware/shared/components/`, then
-run `just pcb` again. The lists are made from those files.
+run `just pcb` and `just cad` again. The lists are made from those files, and the release command
+wants both outputs from the same source.
 
 For a part on the board, one more page counts: the drawing in JLCPCB's library. JLCPCB places
 that drawing, so the part's file says how far it is turned (`LibraryTurn`), and the position file

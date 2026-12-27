@@ -77,6 +77,7 @@ LED clock to the buffer and the first LED.
 | Assumption | Rests on | Disproved by | Record |
 |---|---|---|---|
 | Pin 1 of the cable arrives at the pin that the board calls VCC | The maker's drawings; makers number the contacts from opposite ends. The connector touches both faces of the cable | A meter between the module's VCC and that pin | `screen` |
+| The top of the picture is at the end that the module's 18-pin slot opens to, so White reads the menu upright | Nothing. The maker does not say at which end the panel has its first row | A status bar at the other end | `screen` |
 | Tin-plated cable contacts work in the connector | One maker of the connector advises gold | Pixels or touches that fail after some months | - |
 
 ## Raspberry Pi and Wi-Fi
@@ -90,8 +91,8 @@ LED clock to the buffer and the first LED.
 ## Dimensions
 
 [`unverified.py`](../hardware/shared/dimensions/unverified.py) lists the dimensions that
-need a real part, with the reason for each. The stage `proven` of the release command
-stays open while an entry is left.
+need a real part, with the reason for each. The release command prints them in the stage
+`prototype`. The stage `proven` stays open while an entry is left.
 
 | Entry | What it is |
 |---|---|

@@ -20,6 +20,12 @@ class JudgeTest(unittest.TestCase):
         self.assertFalse(gate.met)
         self.assertEqual(gate.detail, "track\nvia\nTo meet it: fix them")
 
+    def test_notes_are_kept_whatever_the_answer_is(self) -> None:
+        for look in (lambda: (), lambda: ("track",)):
+            gate = judge("Parts", look, met="", remedy="", notes=("accepted",))
+            with self.subTest(met=gate.met):
+                self.assertEqual(gate.notes, ("accepted",))
+
     def test_missing_file_leaves_the_gate_open(self) -> None:
         """A check that could not look has not passed, and must not end the command."""
 

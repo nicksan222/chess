@@ -42,6 +42,7 @@ def write_record(
         "source_digest": case.source_digest,
         "gates": [asdict(gate) for gate in passed],
         "outputs": hash_outputs(case.generated),
+        "printed_parts": hash_outputs(case.printed_parts),
     }
     path.write_text(json.dumps(content, indent=2) + "\n")
     return path

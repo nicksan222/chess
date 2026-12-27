@@ -201,7 +201,7 @@ Each check below must also be shown to **fail** on a deliberately broken input.
 | Layout | No collisions between parts, openings, case and any of the five Pi models. No copper on top within 5.5 mm of a screw, none in the two antenna areas, and a ground via within 2 mm of every layer change on the two clocks. KiCad rule, connection and electrical-role checks are clean |
 | Case | STL files exist, are closed and have the right size. The parts can be assembled, not only fit in place |
 | Parts | Every part is active, has two sources or a named substitute, and at least ten boards' worth of stock on a recent date |
-| Freshness | Committed board files match the source. The release command lists this as open while they do not |
+| Freshness | Committed board and case files match the source. The release command lists this as open while they do not |
 
 The release command, `just pcb-release`, lists every unmet item and has two levels:
 `prototype`, ready to order a first small batch, and `proven`, physically proven. No test
@@ -219,7 +219,8 @@ supply, a few loose LEDs and sensors, magnets). They need a multimeter, an adjus
 supply and a 1.9 A load (a 2.7 Ω, 25 W resistor). [Bring-up](../../bring-up.md) describes the steps:
 
 1. LEDs stay dark at power-up with no data.
-2. Screen: which end is pin 1, which side the cable contacts face, screw thread, current at 3.3 V.
+2. Screen: which end is pin 1, which side the cable contacts face, which end is the top of the
+   picture, screw thread, current at 3.3 V.
 3. Pi: card position and socket heights.
 4. Supply voltage at the plug with no load and at 1.9 A.
 5. One sensor with a real magnet and the steel screw beside it.

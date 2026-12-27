@@ -16,8 +16,9 @@ X runs right, Y up and Z up from the outside of the case floor. The control stri
   fits and runs the model for every Pi. Both run on import. They calculate with the largest
   sizes the makers allow; they do not replace KiCad's rule check or a trial assembly.
 - `dimensions/track_plan.py` checks the planned tracks of the strip against the parts.
-- `dimensions/unverified.py` lists dimensions that still need a check on real parts; the
-  PCB release gate imports it.
+- `dimensions/unverified.py` lists dimensions that still need a check on real parts. The
+  release command prints them before the first order and needs an empty list to call the
+  board proven.
 - `components/<part>.py` owns each approved product: manufacturer, exact MPN, package,
   body, datasheet link, where it was seen on sale and how JLCPCB draws it (`sourcing.py`).
   The package registry enumerates them. `kit.py` counts the loose parts that one board takes.

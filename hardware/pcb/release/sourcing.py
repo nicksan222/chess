@@ -8,7 +8,7 @@ the board, the drawing in JLCPCB's library is one of those pages.
 
 import re
 from collections import Counter
-from collections.abc import Iterable, Iterator
+from collections.abc import Container, Iterable, Iterator
 from dataclasses import dataclass
 from datetime import date, timedelta
 
@@ -53,14 +53,21 @@ def kit_demands() -> tuple[Demand, ...]:
     )
 
 
-def sourcing_findings(demands: Iterable[Demand], today: date) -> Iterator[str]:
-    """Name every part that breaks the rule on the given day."""
+def sourcing_findings(
+    demands: Iterable[Demand], today: date, accepted: Container[str] = ()
+) -> Iterator[str]:
+    """Name every part that breaks the rule on the given day.
+
+    ``accepted`` holds the keys of the parts that the owner takes although no page calls
+    them active, as `accepted_parts.py` lists them.
+    """
     for demand in demands:
-        for finding in _part_findings(demand, today):
-            yield f"{demand.spec.key}: {finding}"
+        key = demand.spec.key
+        for finding in _part_findings(demand, today, accepted=key in accepted):
+            yield f"{key}: {finding}"
 
 
-def _part_findings(demand: Demand, today: date) -> Iterator[str]:
+def _part_findings(demand: Demand, today: date, *, accepted: bool) -> Iterator[str]:
     sourcing = demand.spec.sourcing
     if demand.assembled:
         shops = tuple(
@@ -75,7 +82,7 @@ def _part_findings(demand: Demand, today: date) -> Iterator[str]:
         shops = sourcing.sources
     if not shops:
         return  # The contract allows this for standard hardware only.
-    if sourcing.lifecycle is Lifecycle.NOT_STATED:
+    if sourcing.lifecycle is Lifecycle.NOT_STATED and not accepted:
         yield "no page says that the part is active"
     yield from _supply_findings(sourcing)
     yield from _stock_findings(demand, shops)

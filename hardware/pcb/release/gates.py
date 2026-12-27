@@ -8,6 +8,7 @@ from typing import cast
 
 from pcb.harness.checks.pcbnew.reports import ErcAllowance
 
+from .accepted_parts import Acceptance, acceptance_findings, acceptance_notes
 from .bench import (
     BEFORE_ORDER,
     ON_PROTOTYPE,
@@ -22,6 +23,7 @@ from .outputs import (
     declared_work_findings,
     electrical_rule_findings,
     freshness_findings,
+    printed_part_findings,
     rule_check_findings,
 )
 from .reading import read_object
@@ -37,11 +39,13 @@ class ReleaseCase:
     name: str
     generated: Path
     tests: Path  # The circuit tests whose results the export must hold.
+    printed_parts: Path
     evidence: Path
     today: date
     source_digest: str
     uncommitted: tuple[str, ...]
     erc_allowances: tuple[ErcAllowance, ...] | None  # None: nobody judged the report.
+    accepted_parts: Mapping[str, Acceptance]
     assumptions: Mapping[str, str]
 
 
@@ -59,7 +63,8 @@ def _prototype_gates(case: ReleaseCase) -> tuple[Gate, ...]:
             "Committed output",
             lambda: _output_findings(case),
             met="made from this source, unchanged since, and committed",
-            remedy="run `just pcb` and commit the source together with its output",
+            remedy="run `just pcb` and then `just cad`, and commit the source "
+            "together with its output",
         ),
         judge(
             "KiCad rule check",
@@ -95,13 +100,22 @@ def _prototype_gates(case: ReleaseCase) -> tuple[Gate, ...]:
             "hardware were not looked up",
             remedy="read the shop's page again and update the part's file in "
             "hardware/shared/components, or choose another part; then run `just pcb` "
-            "again, because the lists are made from these files",
+            "again, because the lists are made from these files. Only the owner may "
+            "accept a part that no page calls active: in "
+            "hardware/pcb/release/accepted_parts.py, with their reason and the date",
+            notes=acceptance_notes(case.accepted_parts),
         ),
         judge(
             "Order files",
             lambda: order_file_findings(generated, case.name),
             met="complete, and all of them describe the same board",
             remedy=_GENERATE,
+        ),
+        judge(
+            "Printed parts",
+            lambda: printed_part_findings(case.printed_parts),
+            met="made from this source, around this circuit board, and unchanged since",
+            remedy="run `just cad` and commit the output",
         ),
     )
 
@@ -114,9 +128,11 @@ def _output_findings(case: ReleaseCase) -> Iterator[str]:
 
 def _part_findings(case: ReleaseCase) -> Iterator[str]:
     """The loose parts first: their list needs no export that can be read."""
-    yield from sourcing_findings(kit_demands(), case.today)
-    products = placed_products(case.generated).values()
-    yield from sourcing_findings(board_demands(products), case.today)
+    loose = kit_demands()
+    yield from sourcing_findings(loose, case.today, case.accepted_parts)
+    soldered = board_demands(placed_products(case.generated).values())
+    yield from sourcing_findings(soldered, case.today, case.accepted_parts)
+    yield from acceptance_findings(case.accepted_parts, loose + soldered)
 
 
 def _bench_gates(case: ReleaseCase) -> tuple[Gate, ...]:
