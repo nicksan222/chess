@@ -70,7 +70,7 @@ def route_launched_nets(
             raise ValueError("launch receiver requires a land pattern")
         numbers = tuple(
             pad.number or str(pad.pin)
-            for pad in pattern.pads
+            for pad in pattern.contacts
             if str(pad.pin) == switch_node.pin
         )
         numbers = tuple(
