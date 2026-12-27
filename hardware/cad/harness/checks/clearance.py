@@ -27,7 +27,7 @@ from shared.dimensions.layout_bodies import (
     pi_bodies,
 )
 from shared.dimensions.shapes import gap, margin_inside
-from shared.electronics.base import ComponentReference
+from shared.electronics.references import ComponentReference
 
 # Room around a part that the shared model does not know, on every side.
 _AIR_MM = 0.5

@@ -46,7 +46,7 @@ from pcb.harness.checks.pcbnew.clock_ground import (
 from pcb.harness.checks.pcbnew.plane_gaps import check_plane_gaps
 from pcb.harness.checks.pcbnew.planes import check_planes
 from shared.dimensions import BOARD_SQUARES
-from shared.electronics.base import ComponentReference as Ref
+from shared.electronics.references import ComponentReference as Ref
 from shared.electronics.sk9822 import LED_FRAME_AMPS_MAX
 
 if TYPE_CHECKING:

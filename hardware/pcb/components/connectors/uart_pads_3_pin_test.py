@@ -3,7 +3,7 @@
 import unittest
 
 from pcb.harness import Circuit, Net, PinRole
-from shared.electronics.base import ComponentReference
+from shared.electronics.references import ComponentReference
 from shared.electronics.small_connectors import UartPadPin as Pin
 
 from .strip_fixture import BOARD, native_lands, strip_placement

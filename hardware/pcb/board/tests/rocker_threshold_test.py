@@ -28,7 +28,7 @@ from pcb.harness.base.spice.render.program import run_program
 from shared.components.chips import RESISTOR_0603, RESISTOR_1206
 from shared.components.power_supply import POWER_SUPPLY_OUTPUT_VOLTS
 from shared.dimensions import STRIP_PLACEMENTS
-from shared.electronics.base import ComponentReference
+from shared.electronics.references import ComponentReference
 from shared.electronics.sk9822 import LED_FRAME_AMPS_MAX
 
 APPROVED = RockerNetwork.approved()

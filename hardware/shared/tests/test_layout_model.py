@@ -20,7 +20,7 @@ from shared.dimensions.layout_bodies import (
 from shared.dimensions.layout_model import checks, violations
 from shared.dimensions.raspberry_pi import PI_TOP_FACE_Z_MM, PiBox, PiModel
 from shared.dimensions.shapes import Point
-from shared.electronics.base import ComponentReference
+from shared.electronics.references import ComponentReference
 
 # Subject | distance | smallest distance allowed. One line for each rule of the model, and
 # the tightest place where it has several. The distances are worked out from the data

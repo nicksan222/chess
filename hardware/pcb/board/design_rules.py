@@ -16,7 +16,7 @@ from pcb.harness import Net, Point, Via
 from pcb.harness.base.pcbnew.design_rules import DesignRules, RuleArea
 from pcb.harness.base.pcbnew.routing.settings import RoutingSettings
 from shared import dimensions
-from shared.electronics.base import ComponentReference
+from shared.electronics.references import ComponentReference
 
 if TYPE_CHECKING:
     from pcb.board.board import Board

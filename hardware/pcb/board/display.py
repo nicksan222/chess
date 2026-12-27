@@ -13,7 +13,7 @@ from pcb.components.resistors.resistor_1_kilohm import Resistor1Kilohm
 from pcb.components.resistors.resistor_10_kilohm import Resistor10Kilohm
 from pcb.components.resistors.resistor_56_ohm import Resistor56Ohm
 from pcb.components.tvs_diodes.touch_esd_array import TouchEsdArray
-from shared.electronics.base import ComponentReference as Ref
+from shared.electronics.references import ComponentReference as Ref
 
 if TYPE_CHECKING:
     from pcb.board.board import Board

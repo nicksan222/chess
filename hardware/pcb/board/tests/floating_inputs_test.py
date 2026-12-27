@@ -13,7 +13,7 @@ from pcb.board.tests.reading import pin_name, pins_on, placed_parts, rewire
 from pcb.harness import Circuit, Net, NoConnect, PinRole
 from pcb.harness.components.resistor import Resistor, ResistorPin
 from shared.electronics import Ahct125Pin, RaspberryPiHeaderPin, UsbCReceptaclePin
-from shared.electronics.base import ComponentReference as Ref
+from shared.electronics.references import ComponentReference as Ref
 
 # The Pi sets or pulls each of its pins, and the socket brings the supply and the ground.
 OUTSIDE = (RaspberryPiHeaderPin, UsbCReceptaclePin)

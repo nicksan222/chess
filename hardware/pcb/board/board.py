@@ -28,7 +28,7 @@ from pcb.board.wiring import routing_plan
 from pcb.harness import Circuit, SchematicSheet
 from shared import wiring
 from shared.electronics import Tca9554Pin
-from shared.electronics.base import ComponentReference
+from shared.electronics.references import ComponentReference
 
 if TYPE_CHECKING:
     from collections.abc import Callable

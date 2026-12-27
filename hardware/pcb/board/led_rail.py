@@ -21,7 +21,7 @@ from pcb.components.resistors.resistor_33_ohm import Resistor33Ohm
 from pcb.components.resistors.resistor_43_kilohm import Resistor43Kilohm
 from pcb.components.resistors.resistor_47_kilohm import Resistor47Kilohm
 from pcb.components.resistors.resistor_56_ohm import Resistor56Ohm
-from shared.electronics.base import ComponentReference as Ref
+from shared.electronics.references import ComponentReference as Ref
 
 if TYPE_CHECKING:
     from pcb.board.board import Board

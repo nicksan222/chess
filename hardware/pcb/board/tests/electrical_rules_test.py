@@ -15,9 +15,9 @@ from pcb.board.nets import UNUSED, BoardNet
 from pcb.board.tests.reading import rewire
 from pcb.harness.base.pcbnew.render.project import write_schematic_project
 from pcb.harness.checks.pcbnew.reports import GENERATED_FOOTPRINTS
-from shared.electronics.base import ComponentReference as Ref
 from shared.electronics.efuse import EfusePin
 from shared.electronics.hall_sensor import HallSensorPin
+from shared.electronics.references import ComponentReference as Ref
 
 
 def judge(board: Board, directory: Path) -> None:

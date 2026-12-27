@@ -6,8 +6,8 @@ from dataclasses import replace
 from pcb.harness import Circuit, Net, PadShape, PinRole, Placement
 from shared.dimensions import pi_header_pin_xy
 from shared.dimensions.track_plan import PI_HEADER_PAD_DIAMETER_MM
-from shared.electronics.base import ComponentReference
 from shared.electronics.raspberry_pi_header import RaspberryPiHeaderPin as Pin
+from shared.electronics.references import ComponentReference
 
 from .host_gpio_socket_40_pin import PI_SOCKET_DEFINITION, HostGpioSocket40Pin
 from .strip_fixture import BOARD, native_lands, pin_one_mark, strip_placement

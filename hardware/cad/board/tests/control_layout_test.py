@@ -5,7 +5,7 @@ import unittest
 from shared import dimensions as d
 from shared.components.power_supply import USB_C_PLUG_BODY_MM
 from shared.components.power_switch import ROCKER_FACE_MM
-from shared.electronics.base import ComponentReference
+from shared.electronics.references import ComponentReference
 
 # Room for a fingertip between the switch and the plug beside it.
 _FINGER_MM = 15.0

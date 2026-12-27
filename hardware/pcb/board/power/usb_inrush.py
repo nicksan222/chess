@@ -15,7 +15,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from pcb.harness.base.spice.render.program import SpiceProgram
-from shared.electronics.base import ComponentReference as Ref
+from shared.electronics.references import ComponentReference as Ref
 
 from .contract import capacitance, resistance
 from .efuse import ON_RESISTANCE_OHMS_MAX, current_limit_amps, output_slew

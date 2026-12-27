@@ -27,7 +27,7 @@ from pcb.harness.base.pcbnew.routing.run import route
 from pcb.harness.base.pcbnew.routing.settings import RoutingSettings
 from pcb.harness.base.pcbnew.rule_area_test import copper_findings
 from shared.components import USB_C_RECEPTACLE
-from shared.electronics.base import ComponentReference
+from shared.electronics.references import ComponentReference
 from shared.electronics.usb_c_receptacle import UsbCReceptaclePin as Pin
 
 from .strip_fixture import (

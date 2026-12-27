@@ -24,7 +24,7 @@ if TYPE_CHECKING:
     from pcb.board.board import Board
     from pcb.board.nets import BoardNet
     from pcb.harness import BoardComponent, Endpoint, Point
-    from shared.electronics.base import ComponentReference
+    from shared.electronics.references import ComponentReference
 
 # Board millimetres from the centre of the playing area, as in the shared contract.
 type Position = tuple[float, float]

@@ -26,8 +26,8 @@ from pcb.harness.base.pcbnew.rule_area_test import copper_findings
 from shared.components import DISPLAY_CONNECTOR
 from shared.dimensions import PCB_CENTER_OFFSET_Y_MM
 from shared.dimensions.track_plan import Copper, read_track_plan
-from shared.electronics.base import ComponentReference
 from shared.electronics.display_connector import DisplayConnectorPin as Pin
+from shared.electronics.references import ComponentReference
 
 from .display_connector_18_pin import (
     DISPLAY_CONNECTOR_DEFINITION,

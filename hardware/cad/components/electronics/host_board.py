@@ -15,7 +15,7 @@ from cad.components.outlines import circle, rounded_rectangle
 from cad.harness.base.component import Component
 from shared import dimensions as d
 from shared.dimensions.raspberry_pi import PiBox
-from shared.electronics.base import ComponentReference
+from shared.electronics.references import ComponentReference
 
 from . import references
 from .appearance import (

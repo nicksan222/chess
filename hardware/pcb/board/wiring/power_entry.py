@@ -32,7 +32,7 @@ from pcb.board.wiring.copper import (
     via,
 )
 from pcb.harness import RouteStage
-from shared.electronics.base import ComponentReference as Ref
+from shared.electronics.references import ComponentReference as Ref
 from shared.electronics.usb_c_receptacle import UsbCReceptaclePin
 
 if TYPE_CHECKING:

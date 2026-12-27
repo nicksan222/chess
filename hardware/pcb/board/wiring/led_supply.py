@@ -31,8 +31,8 @@ from pcb.board.wiring.copper import (
 from pcb.board.wiring.strip import LED_LANES
 from pcb.harness import RouteStage
 from shared.electronics.ahct125 import Ahct125Pin
-from shared.electronics.base import ComponentReference as Ref
 from shared.electronics.led_current_switch import LedCurrentSwitchPin
+from shared.electronics.references import ComponentReference as Ref
 from shared.electronics.sk9822 import Sk9822Pin
 from shared.wiring import HostSignal
 

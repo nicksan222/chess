@@ -8,7 +8,7 @@ from cad.board.tests.stand_in_board import stand_in_part, stand_in_snapshot
 from cad.harness.base.pcb import PcbPart, PcbSnapshot
 from shared import dimensions as d
 from shared.components import CAP_100N
-from shared.electronics.base import ComponentReference as Reference
+from shared.electronics.references import ComponentReference as Reference
 
 from .clearance import violations
 

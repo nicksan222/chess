@@ -17,7 +17,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from pcb.harness.base.spice.render.program import SpiceProgram
-from shared.electronics.base import ComponentReference as Ref
+from shared.electronics.references import ComponentReference as Ref
 from shared.electronics.sk9822 import SUPPLY_MIN_VOLTS
 
 from .contract import capacitance, resistance

@@ -14,7 +14,7 @@ from pcb.board.power.efuse import (
 )
 from pcb.board.power.spread import Spread, total
 from shared.components.power_supply import POWER_SUPPLY_OUTPUT_VOLTS
-from shared.electronics.base import ComponentReference as Ref
+from shared.electronics.references import ComponentReference as Ref
 from shared.electronics.sk9822 import SUPPLY_ABSOLUTE_MAX_VOLTS
 
 

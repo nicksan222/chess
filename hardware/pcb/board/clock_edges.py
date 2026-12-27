@@ -27,7 +27,7 @@ from math import sqrt
 from pcb.harness.base.spice.render.program import SpiceProgram
 from pcb.harness.checks.pcbnew.bus_timing import outer_track_pf_per_mm
 from shared.components.display_cable import DISPLAY_CABLE_LENGTH_MM
-from shared.electronics.base import ComponentReference as Ref
+from shared.electronics.references import ComponentReference as Ref
 
 from .power.contract import resistance
 from .power.spread import Spread

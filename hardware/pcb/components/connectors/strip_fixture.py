@@ -25,7 +25,7 @@ from shared.dimensions import (
     PCB_SIZE_MM,
     STRIP_PLACEMENTS,
 )
-from shared.electronics.base import ComponentReference
+from shared.electronics.references import ComponentReference
 
 BOARD = BoardOutline(PCB_SIZE_MM[0], PCB_SIZE_MM[1])
 

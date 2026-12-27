@@ -18,7 +18,7 @@ from shared.dimensions.layout_bodies import (
     pi_bodies,
 )
 from shared.dimensions.shapes import gap
-from shared.electronics.base import ComponentReference
+from shared.electronics.references import ComponentReference
 
 # Name | left, right | front, rear | bottom, top: the extent of each kind of body. For a
 # round one these are the ends of its diameters.

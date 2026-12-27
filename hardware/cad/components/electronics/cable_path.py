@@ -14,7 +14,7 @@ from shared import dimensions as d
 from shared.components.display_cable import DISPLAY_CABLE_LENGTH_MM
 from shared.components.touchscreen import TOUCHSCREEN_CABLE_SLOT
 from shared.dimensions.shapes import Point
-from shared.electronics.base import ComponentReference
+from shared.electronics.references import ComponentReference
 
 # Not in the contract, typical of 0.5 mm flat cables: 8 mm of stiffener at each end, of
 # which 3.5 mm sits in the connector.

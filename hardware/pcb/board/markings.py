@@ -13,7 +13,7 @@ from pcb.harness import Side
 from pcb.harness.base.pcbnew.layout import Label, Line
 from pcb.harness.base.pcbnew.stackup import BoardIdentity
 from shared import dimensions
-from shared.electronics.base import ComponentReference as Ref
+from shared.electronics.references import ComponentReference as Ref
 
 IDENTITY = BoardIdentity("CHESS BOARD", "A", "2026-12-27")
 SQUARE_NAME_OFFSET_MM = 12

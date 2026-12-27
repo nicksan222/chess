@@ -4,7 +4,7 @@ import unittest
 
 from pcb.harness import Circuit, Net, PadShape, PinRole
 from shared.dimensions import STRIP_PLACEMENTS
-from shared.electronics.base import ComponentReference
+from shared.electronics.references import ComponentReference
 from shared.electronics.small_connectors import RockerHeaderPin as Pin
 
 from .rocker_header_2_pin import ROCKER_HEADER_DEFINITION, RockerHeader2Pin

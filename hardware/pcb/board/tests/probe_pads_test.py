@@ -9,7 +9,7 @@ from pcb.board.nets import BoardNet
 from pcb.board.tests.reading import OPEN, nets_of, placed_parts, rewire
 from pcb.components.connectors.copper_test_pad import CopperTestPadPin
 from pcb.harness import Side
-from shared.electronics.base import RETIRED_REFERENCES
+from shared.electronics.references import RETIRED_REFERENCES
 
 BOARD = Board()
 

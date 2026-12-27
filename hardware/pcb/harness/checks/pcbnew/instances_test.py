@@ -5,8 +5,8 @@ from dataclasses import replace
 
 from pcb.board.board import Board
 from pcb.board.wiring.sensing import sense_copper
-from shared.electronics.base import ComponentReference
 from shared.electronics.hall_sensor import HallSensorPin
+from shared.electronics.references import ComponentReference
 
 
 class InstancesTest(unittest.TestCase):

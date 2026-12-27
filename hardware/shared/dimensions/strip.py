@@ -45,7 +45,7 @@ from shared.components import (
     ComponentSpec,
 )
 from shared.components.usb_c_receptacle import USB_C_EDGE_OVERHANG_MM
-from shared.electronics.base import ComponentReference
+from shared.electronics.references import ComponentReference
 
 from .board import PCB_OUTLINE_MM
 from .raspberry_pi import PI_HEADER_CENTER_MM

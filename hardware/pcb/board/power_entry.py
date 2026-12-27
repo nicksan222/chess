@@ -43,7 +43,7 @@ from pcb.components.tvs_diodes.unidirectional_tvs_20_volt import (
     UnidirectionalTvs20Volt,
 )
 from pcb.harness import NoConnect
-from shared.electronics.base import ComponentReference as Ref
+from shared.electronics.references import ComponentReference as Ref
 
 if TYPE_CHECKING:
     from pcb.board.board import Board

@@ -45,8 +45,8 @@ from shared.components.display_connector import (
     DISPLAY_CONTACT_PITCH_MM,
 )
 from shared.dimensions.raspberry_pi import PI_HEADER_CENTER_MM, PI_HEADER_PITCH_MM
-from shared.electronics.base import ComponentReference
 from shared.electronics.display_connector import DisplayConnectorPin
+from shared.electronics.references import ComponentReference
 from shared.wiring import (
     HEADER_NETS,
     SERIES_TERMINATED_SIGNALS,

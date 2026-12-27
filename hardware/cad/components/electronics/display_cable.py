@@ -8,7 +8,7 @@ from cad.components import solids
 from cad.harness.base.component import Component
 from shared import dimensions as d
 from shared.components.display_cable import DISPLAY_CABLE_WIDTH_MM
-from shared.electronics.base import ComponentReference
+from shared.electronics.references import ComponentReference
 
 from . import references
 from .appearance import WHITE_PLASTIC, dress

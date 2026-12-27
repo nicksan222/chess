@@ -22,7 +22,7 @@ from pcb.board.wiring.copper import (
 )
 from pcb.board.wiring.strip import SCREEN_LINES, WEST_COLUMNS_X
 from pcb.harness import RouteStage
-from shared.electronics.base import ComponentReference as Ref
+from shared.electronics.references import ComponentReference as Ref
 
 if TYPE_CHECKING:
     from pcb.board.board import Board

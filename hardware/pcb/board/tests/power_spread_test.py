@@ -8,7 +8,7 @@ import pytest
 from pcb.board.power.contract import capacitance, resistance
 from pcb.board.power.spread import Spread, total, worst_case
 from shared.dimensions import STRIP_PLACEMENTS
-from shared.electronics.base import ComponentReference as Ref
+from shared.electronics.references import ComponentReference as Ref
 
 
 def test_a_tolerance_spreads_to_both_sides() -> None:

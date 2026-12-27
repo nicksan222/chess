@@ -26,8 +26,8 @@ from pcb.harness import (
 from pcb.harness.base.pcbnew.render.board import render_board
 from shared.components import EFUSE
 from shared.dimensions.strip import STRIP_PLACEMENTS
-from shared.electronics.base import ComponentReference
 from shared.electronics.efuse import EfusePin
+from shared.electronics.references import ComponentReference
 
 
 class Nets(Net):

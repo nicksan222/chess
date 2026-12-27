@@ -10,7 +10,7 @@ from pcb.board.nets import BoardNet
 from pcb.harness import Circuit, Placement, Point, Side
 from pcb.harness.base.component import RegisteredComponent
 from shared import dimensions
-from shared.electronics.base import ComponentReference
+from shared.electronics.references import ComponentReference
 
 
 def board_point(x_mm: float, y_mm: float) -> Point:

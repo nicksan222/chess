@@ -37,7 +37,7 @@ from shared.components.touchscreen import (
     TOUCHSCREEN_STANDOFFS_MM,
 )
 from shared.components.usb_c_receptacle import USB_C_TAILS_MM, USB_C_TAILS_OFFSET_MM
-from shared.electronics.base import ComponentReference
+from shared.electronics.references import ComponentReference
 
 from .board import (
     BOARD_SQUARES,

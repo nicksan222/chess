@@ -14,7 +14,7 @@ from shared.dimensions.track_plan import (
     track_checks,
     track_violations,
 )
-from shared.electronics.base import ComponentReference
+from shared.electronics.references import ComponentReference
 from shared.wiring import HEADER_NETS, HOST_GPIO
 
 ROOT = Path(__file__).resolve().parents[3]

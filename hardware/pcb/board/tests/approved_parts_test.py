@@ -17,7 +17,7 @@ from pcb.board.tests.reading import placed_parts
 from pcb.components.resistors.resistor_33_ohm import Resistor33Ohm
 from pcb.harness import Circuit, Placement, Side
 from shared.dimensions import STRIP_PLACEMENTS
-from shared.electronics.base import ComponentReference as Ref
+from shared.electronics.references import ComponentReference as Ref
 
 BOARD = Board()
 READERS = {"resistance": resistance, "capacitance": capacitance}

@@ -10,7 +10,7 @@ from types import MappingProxyType
 
 from shared import dimensions
 from shared.dimensions import STRIP_PLACEMENTS
-from shared.electronics.base import RETIRED_REFERENCES, ComponentReference
+from shared.electronics.references import RETIRED_REFERENCES, ComponentReference
 from shared.wiring import HEADER_NETS
 
 # Reference, part, X, Y, rotation, underside: data sheet section 4.

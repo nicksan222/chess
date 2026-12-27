@@ -16,8 +16,8 @@ from math import hypot
 
 from shared.components.pi_spacer import PI_SPACER_OUTER_DIAMETER_MM
 from shared.components.pi_spacer_screw import PI_SPACER_SCREW_HEAD_DIAMETER_MM
-from shared.electronics.base import ComponentReference
 from shared.electronics.raspberry_pi_header import RaspberryPiHeaderPin
+from shared.electronics.references import ComponentReference
 from shared.wiring import (
     HEADER_NETS,
     SERIES_TERMINATED_SIGNALS,

@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 
 from shared.dimensions import STRIP_PLACEMENTS
-from shared.electronics.base import ComponentReference
+from shared.electronics.references import ComponentReference
 
 from .spread import Spread
 

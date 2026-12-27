@@ -40,7 +40,7 @@ from pcb.board.power.efuse import current_limit_amps
 from pcb.board.power.supply import FIVE_VOLT_PLANE_OHMS
 from pcb.board.wiring.stitching import CLOCK_GROUND_VIAS, FIVE_VOLT_VIAS
 from shared.dimensions import PCB_SIZE_MM
-from shared.electronics.base import ComponentReference as Ref
+from shared.electronics.references import ComponentReference as Ref
 
 TEST_CELL_MM = 1.0
 

@@ -8,7 +8,7 @@ from pcb.board.board import Board
 from pcb.board.nets import BoardNet
 from pcb.board.tests.reading import nets_of, pins_on
 from pcb.harness import NoConnect
-from shared.electronics.base import ComponentReference
+from shared.electronics.references import ComponentReference
 
 BOARD = Board()
 

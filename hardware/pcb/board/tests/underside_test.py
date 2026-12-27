@@ -9,7 +9,7 @@ import pytest
 from pcb.board.board import Board
 from pcb.board.tests.reading import placed_parts
 from pcb.harness import Side
-from shared.electronics.base import ComponentReference as Ref
+from shared.electronics.references import ComponentReference as Ref
 
 BOARD = Board()
 

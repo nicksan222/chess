@@ -14,7 +14,7 @@ from shared import dimensions as d
 from shared.components import CAP_100N, HALL_SENSOR, SK9822, TCA9554
 from shared.dimensions.layout_bodies import CONTRACT, fixed_bodies, on_board_face
 from shared.dimensions.shapes import Rect
-from shared.electronics.base import ComponentReference
+from shared.electronics.references import ComponentReference
 from shared.squares import BoardSquare
 
 # Soldered pins that stand out of the other face, by the part they belong to.

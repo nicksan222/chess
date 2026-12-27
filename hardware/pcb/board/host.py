@@ -9,8 +9,8 @@ from pcb.board.placement import place_on_strip
 from pcb.components.connectors.host_gpio_socket_40_pin import HostGpioSocket40Pin
 from pcb.components.connectors.uart_pads_3_pin import UartPads3Pin
 from pcb.harness import NoConnect
-from shared.electronics.base import ComponentReference as Ref
 from shared.electronics.raspberry_pi_header import RaspberryPiHeaderPin
+from shared.electronics.references import ComponentReference as Ref
 from shared.wiring import HEADER_NETS, ID_EEPROM_GPIO, SPI1_CLAIMED_GPIO
 
 if TYPE_CHECKING:

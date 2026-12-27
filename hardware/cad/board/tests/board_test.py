@@ -8,7 +8,7 @@ from cad.board.board import Board
 from cad.board.tests.stand_in_board import stand_in_snapshot
 from cad.components.electronics.off_board import off_board_parts
 from shared import dimensions
-from shared.electronics.base import ComponentReference
+from shared.electronics.references import ComponentReference
 
 
 class BoardTest(unittest.TestCase):

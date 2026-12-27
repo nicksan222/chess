@@ -23,7 +23,7 @@ from pcb.board.power.supply import (
     PI_4B_PEAK_AMPS,
     amps_with_shorted_leds,
 )
-from shared.electronics.base import ComponentReference as Ref
+from shared.electronics.references import ComponentReference as Ref
 from shared.electronics.sk9822 import LED_FRAME_AMPS_MAX
 
 LED_LIMIT = led_limit_amps(resistance(Ref.LED_SWITCH_LIMIT))
