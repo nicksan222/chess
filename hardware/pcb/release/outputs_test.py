@@ -1,12 +1,11 @@
 """Each question about the generated files is shown to reject a broken export."""
 
 import subprocess
-import tempfile
 import unittest
-from pathlib import Path
 
 from pcb.harness.base.pcbnew.render.report import hash_tests
 from pcb.harness.checks.pcbnew.reports import ErcAllowance
+from pcb.harness.checks.scratch_git import folder_outside_git, git
 from pcb.release.outputs import (
     board_check_findings,
     declared_work_findings,
@@ -49,33 +48,26 @@ class FreshnessTest(SmallExportCase):
 
 class UncommittedFilesTest(unittest.TestCase):
     def test_changed_and_new_files_are_listed_until_committed(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            repository = Path(directory)
-
-            def git(*arguments: str) -> None:
-                identity = ("-c", "user.name=test", "-c", "user.email=test@example.com")
-                subprocess.run(
-                    ("git", *identity, *arguments), cwd=repository, check=True
-                )
-
-            git("init", "--quiet")
+        with folder_outside_git() as repository:
+            git(repository, "init", "--quiet")
             (repository / "pcb").mkdir()
             (repository / "pcb/board.py").write_text("one")
             (repository / "notes.md").write_text("elsewhere")
-            git("config", "status.showUntrackedFiles", "no")  # Hides new files.
+            # Hides new files.
+            git(repository, "config", "status.showUntrackedFiles", "no")
             self.assertEqual(uncommitted_files(repository, ("pcb",)), ("pcb/board.py",))
-            git("add", "pcb")
-            git("commit", "--quiet", "--message", "first")
+            git(repository, "add", "pcb")
+            git(repository, "commit", "--quiet", "--message", "first")
             self.assertEqual(uncommitted_files(repository, ("pcb",)), ())
             (repository / "pcb/board.py").write_text("two")
             self.assertEqual(uncommitted_files(repository, ("pcb",)), ("pcb/board.py",))
 
     def test_folder_that_git_cannot_read_does_not_count_as_committed(self) -> None:
         with (
-            tempfile.TemporaryDirectory() as directory,
+            folder_outside_git() as folder,
             self.assertRaises(subprocess.CalledProcessError),
         ):
-            uncommitted_files(Path(directory), (".",))
+            uncommitted_files(folder, (".",))
 
 
 class RuleCheckTest(SmallExportCase):

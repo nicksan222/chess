@@ -18,6 +18,7 @@ from pcb.harness.base.pcbnew.render.report import write_report
 from pcb.harness.base.pcbnew.routing.settings import RoutingSettings
 
 from .pr_report import GENERATED, board_snapshot, build_report, design_rules
+from .scratch_git import folder_outside_git, git
 
 NAME = "chess-board"
 WEST = RuleArea("West", (-29, -19, -2, 19), 0.2, 0.2, 0.6, 0.3)
@@ -68,17 +69,12 @@ class ReportTest(unittest.TestCase):
     """A repository whose only commit holds one export, compared with a later one."""
 
     def setUp(self) -> None:
-        temporary = tempfile.TemporaryDirectory()
-        self.addCleanup(temporary.cleanup)
-        self.enterContext(contextlib.chdir(temporary.name))
+        repository = self.enterContext(folder_outside_git())
+        self.enterContext(contextlib.chdir(repository))
         self.export(RULES)
-        for command in (
-            ("init", "--quiet"),
-            ("add", "."),
-            ("commit", "--quiet", "--no-verify", "--message", "base"),
-        ):
-            identity = ("-c", "user.name=test", "-c", "user.email=test@example.invalid")
-            subprocess.run(("git", *identity, *command), check=True)
+        git(repository, "init", "--quiet")
+        git(repository, "add", ".")
+        git(repository, "commit", "--quiet", "--no-verify", "--message", "base")
 
     @staticmethod
     def export(rules: DesignRules) -> None:
