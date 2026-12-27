@@ -193,8 +193,8 @@ it is right.
 ## Serial console
 
 Three plated holes beside the opening of the Pi sockets carry the console of the Pi: GND,
-TX, RX. TX is what the Pi sends. The kernel writes its messages there at 115200 baud. The
-image has no login.
+TX, RX. TX is what the Pi sends. The kernel writes its messages there at 115200 baud, and
+the firmware its log. The image has no login, so this is the only place to read them.
 
 **The pads carry 3.3 V and lead straight to the Pi.** Use a 3.3 V serial adapter. A 5 V
 adapter can destroy the Pi. Do not connect the supply wire of the adapter.
@@ -208,7 +208,10 @@ adapter can destroy the Pi. Do not connect the supply wire of the adapter.
 | Low voltage | Lowers the LED limit and shows "Weak supply" |
 | Settings cannot be stored | Keeps them in memory |
 | The firmware ends or hangs | systemd starts it again |
+| A setting has a value that is not allowed | Ends at its start, again and again. The screen stays dark |
 | Linux itself hangs | The Pi's hardware watchdog resets the Pi |
+
+The log of the firmware names the cause. Read it at the [serial console](#serial-console).
 
 ## Wi-Fi
 

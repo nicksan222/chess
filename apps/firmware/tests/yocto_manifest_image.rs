@@ -257,6 +257,12 @@ fn the_firmware_is_always_restarted() {
     assert_settings(&watchdog, "[Manager]", &["RuntimeWatchdogSec=15"]);
 }
 
+/// The image has no login, so its journal cannot be read on the board.
+#[test]
+fn the_log_of_the_firmware_reaches_the_serial_console() {
+    assert_settings(SERVICE, "[Service]", &["StandardError=journal+console"]);
+}
+
 #[test]
 fn a_power_cut_finds_only_the_data_partition_open() {
     let image = read(IMAGE);
