@@ -144,11 +144,11 @@ screen, sensors and expanders comes from the Pi.
 
 | Supply case | Pi held to 0.75 A | 3B typical, 0.40 A | 3B peak, 1.34 A, no limit | 4B peak, 1.25 A, no limit |
 |---|---|---|---|---|
-| 5.10 V nominal, cable loss | 4.895 / 4.860 | 4.953 / 4.909 | 4.798 / 4.776 | 4.813 / 4.789 |
-| 4.845 V at the plug | 4.729 / 4.693 | 4.763 / 4.718 | 4.672 / 4.650 | 4.680 / 4.656 |
-| 4.845 V, cable loss on top | 4.640 / 4.605 | 4.698 / 4.654 | 4.543 / 4.521 | 4.558 / 4.534 |
-| 4.743 V, cable loss on top | 4.538 / 4.503 | 4.596 / 4.552 | 4.441 / 4.419 | 4.456 / 4.432 |
-| Same, 27 W supply | 4.571 / 4.535 | 4.620 / 4.576 | 4.488 / 4.467 | 4.501 / 4.477 |
+| 5.10 V nominal, cable loss | 4.888 / 4.859 | 4.948 / 4.908 | 4.786 / 4.775 | 4.802 / 4.788 |
+| 4.845 V at the plug | 4.721 / 4.692 | 4.758 / 4.718 | 4.659 / 4.649 | 4.669 / 4.655 |
+| 4.845 V, cable loss on top | 4.633 / 4.604 | 4.693 / 4.653 | 4.531 / 4.520 | 4.547 / 4.533 |
+| 4.743 V, cable loss on top | 4.531 / 4.502 | 4.591 / 4.551 | 4.429 / 4.418 | 4.445 / 4.431 |
+| Same, 27 W supply | 4.563 / 4.534 | 4.615 / 4.575 | 4.476 / 4.465 | 4.489 / 4.476 |
 
 Floors: 4.63 V Pi warning, 4.5 V LED buffer. Starting processor limits, to be confirmed on
 the prototype: `[pi3] arm_freq=800`, `[pi4] arm_freq=1000`. When the Pi reports low voltage,
