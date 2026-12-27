@@ -1,52 +1,57 @@
 # Board components
 
-Each component has one plainly named file beside its tests. Folders describe
-actual component types: `resistors`, `capacitors`, `mosfets`, `leds`,
-`hall_sensors`, `gpio_expanders`, `level_shifters`, `logic_gates`, `tvs_diodes`,
-`connectors`, `switches`, and `power`.
+One plainly named file per part, with its test beside it. The folders are the kinds of
+part: `resistors`, `capacitors`, `connectors`, `hall_sensors`, `gpio_expanders`, `leds`,
+`level_shifters`, `power` and `tvs_diodes`.
 
-PCB component constructors accept named electrical connections and own the
-mapping to physical pins. For example, `LedPowerMosfet` accepts `source`, `gate`
-and `drain`, then assigns all three internally joined source pins and all four
-drain pins itself. Callers do not write a separate pin map or wiring layer.
-References, purposes and placements belong to each instance; purchased part
-numbers, values and land patterns are fixed by its component file.
-`PackageRouting` beside the land pattern defines package escape distances,
-directions, power fanout, exact package paths and scoped clearance rules.
-Named package ports expose where board wiring resumes after an escape. The
-harness transforms this geometry through each instance’s placement and rotation.
+A component file fixes what is the same for every copy of the part: the product, its
+solder lands, the marks printed around it and the electrical kind of each pin. The
+module docstring names the maker's drawing and page that the lands come from, and every
+deviation from that drawing is explained beside the number. The reference, the purpose
+and the place belong to the copy on the board.
 
-`catalog.py` explicitly lists all 29 PCB declarations and directly references the
-12 shared `ComponentSpec` records for off-board assembly products, including the
-Raspberry Pi Zero 2 W, display, supply and microSD card. Off-board products have
-no PCB wrapper classes: their purchasing identities and known interfaces stay in
-the shared contracts without invented PCB lands or terminal order. Wire spools
-and harness assembly instructions likewise remain in the authoritative shared
-purchasing and harness contracts.
+The class takes one named connection per function and knows the pins behind it. The
+USB-C socket, for example, takes `vbus`, `ground`, `shell`, `cc1` and `cc2`; the four
+supply contacts, the four ground contacts and the reasons why the data contacts stay
+open are its own business. Callers never write a pin map.
 
-Shared products and pin identities remain authoritative. `board/board.py`
-composes these components using the harness; component and automatic catalog
-checks no longer depend on the removed implementation. The Pi socket's courtyard
-includes the shared body envelope. Capacitor land assumptions remain unverified
-as documented in `docs/pcb-assumptions.md`.
+`PackageRouting` beside the lands holds the copper that leaves the package: escape
+distances, exact paths, vias and clearances. Fine-pitch parts that need thinner tracks
+than the rest of the board offer them as a rule area, for example
+`DisplayConnector18Pin.escape_area()`. The harness turns all of this with the part.
 
-Resistors and capacitors have ideal simulation models. Hall sensors have an ideal
-occupancy-controlled open-drain model; GPIO expanders model their pulled-up
-sensing inputs. These do not model magnetic margins or I2C protocol behavior.
-Other unsupported components reject simulation explicitly.
+## Parts on the underside
 
-Harness behavior tests live beside their implementation. Component-specific
-checks live beside definitions; automatic catalog and native KiCad checks live
-in [harness/checks/](../harness/checks/README.md). Datasheet checks require network
-access and reject missing or unavailable documentation URLs.
+Lands are drawn as seen from the side the part is soldered on, and the harness mirrors
+them for the underside. The Pi socket is the exception: the Pi fixes its holes, so they
+are drawn as seen from above the board (`board_top_view`). A mirrored connector makes a
+board useless, so the connector tests place each one where `shared.dimensions` puts it
+and read the pads and the pin 1 mark back from the KiCad board, in board millimetres.
 
-## Current status
+## Pads without a part
 
-All PCB component instances and their connections are composed by `Board`.
-KiCad project, schematic, BOM, netlist and previews are generated from it.
-Every product now has a generated STEP model attached to its native footprint.
-Component-specific `model_3d` solids or dimension-based envelopes feed KiCad’s GLB
-assembly; fidelity is recorded explicitly. Detailed supplier models, manufacturing
-reassessment and electrical/physical validation remain pending. The old
-board/test implementation has been removed; its unresolved engineering assumptions
-were retained for reassessment.
+Test pads and the holes for a serial console are copper of the board itself. Their
+definitions say `bare_copper=True`: they have nets, places and checks, but take no
+solder paste, and KiCad leaves them out of its parts and position lists.
+
+## Catalogue
+
+`catalog.py` lists every definition, one line each. The automatic checks in
+[harness/checks/](../harness/checks/README.md) compare the list with
+`shared.components.BOARD_COMPONENTS` and test each footprint on both sides and in four
+rotations. What is bought besides the board stands in
+`shared.components.OFF_BOARD_COMPONENTS`, with the quantities in `shared/kit.py`; those
+parts have no class here.
+
+The contracts in `hardware/shared` stay the authority for products, pin names and
+places. Change them first.
+
+## Limits
+
+Resistors and capacitors have ideal simulation models, Hall sensors an ideal
+open-drain output, and expanders their pulled-up inputs. Magnetic margin and the I2C
+protocol are not modelled, and parts without a model refuse simulation.
+
+The tests compare footprints with drawings. They do not show that a delivered part
+matches its drawing, that it solders well or that a cable mates: check those on the
+first samples. [datasheet-audit.md](datasheet-audit.md) lists the documents.

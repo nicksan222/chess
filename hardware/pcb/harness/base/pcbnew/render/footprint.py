@@ -62,6 +62,8 @@ def render_footprint[Pin: StrEnum](
         (pcbnew.FP_SMD if PadKind.SURFACE in kinds else 0)
         | (pcbnew.FP_THROUGH_HOLE if PadKind.THROUGH_HOLE in kinds else 0)
     )
+    native.SetExcludedFromBOM(component.definition.bare_copper)
+    native.SetExcludedFromPosFiles(component.definition.bare_copper)
     native.SetReference(component.reference)
     native.SetValue(component.definition.product.key)
     native.Value().SetVisible(False)

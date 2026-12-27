@@ -16,8 +16,8 @@ There are three distinct suites:
 
 | Check | Entry point | Input |
 |---|---|---|
-| Catalog completeness and uniqueness | `test_catalog.py` | All PCB definitions and assembly products against the authoritative shared catalog |
-| Datasheet coverage and availability | `test_datasheets.py` | Every purchasing product, including wire spools, and every PCB product reference |
+| Catalog completeness and uniqueness | `test_catalog.py` | All PCB definitions against the board parts of the shared catalog; bare copper pads carry no approved name |
+| Datasheet coverage and availability | `test_datasheets.py` | Every approved part and every PCB product reference, except bare copper and hardware made to a public standard |
 | Native pad coverage, net assignments, copper, mask and paste layers, unplated holes, closed courtyards, copper containment and save/reload preservation | `pcbnew/test_components.py` | Every PCB definition rendered and reopened on both sides at 0°, 90°, 180° and 270° |
 
 `catalog.py` is the board-specific adapter. Reusable checks take explicit inputs:
