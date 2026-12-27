@@ -18,7 +18,7 @@ if TYPE_CHECKING:
     import bpy
 
 # A shallow recess shows where each rubber foot goes. Two printed layers are enough to
-# feel its edge, and the foot still stands far below the hatch cover and its screws.
+# feel its edge, and the foot still reaches lower than the screws of the hatch cover.
 FOOT_MARK_DEPTH_MM = 0.4
 FOOT_MARK_DIAMETER_MM = RUBBER_FOOT_DIAMETER_MM + 2.0 * shared.FDM_MIN_FIT_CLEARANCE_MM
 

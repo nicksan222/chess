@@ -18,6 +18,7 @@ from typing import TYPE_CHECKING, cast
 from cad.components.electronics.fasteners import PlateFasteners
 from cad.components.electronics.host_board import HostBoard
 from cad.components.electronics.off_board import off_board_parts
+from cad.components.printable.board_case import FOOT_MARK_DEPTH_MM
 from cad.harness.base.component import Component
 from shared import dimensions as d
 from shared.components import PI_SPACER_SCREW
@@ -27,7 +28,11 @@ from shared.components.pcb_screw import (
 )
 from shared.components.pcb_washer import PCB_WASHER_THICKNESS_MM
 from shared.components.pi_spacer_screw import PI_SPACER_SCREW_HEAD_HEIGHT_MM
-from shared.components.plate_screw import PLATE_SCREW_LENGTH_MM
+from shared.components.plate_screw import (
+    PLATE_SCREW_HEAD_HEIGHT_MM,
+    PLATE_SCREW_LENGTH_MM,
+)
+from shared.components.rubber_foot import RUBBER_FOOT_HEIGHT_MM
 from shared.components.screen_screw import (
     SCREEN_SCREW_LENGTH_MM,
     SCREEN_SCREW_THREAD_DIAMETER_MM,
@@ -619,7 +624,11 @@ class FastenerTest(unittest.TestCase):
         feet = {z for name, z in lowest.items() if name.startswith("Rubber_Foot")}
         self.assertEqual(len(feet), 1)
         others = [z for n, z in lowest.items() if not n.startswith("Rubber_Foot")]
-        self.assertLess(feet.pop(), min(others) - 1.0)
+        # The heads under the hatch cover hang lowest. The feet stick in their marks.
+        hanging = d.CASE_HATCH_COVER_THICKNESS_MM + PLATE_SCREW_HEAD_HEIGHT_MM
+        room = RUBBER_FOOT_HEIGHT_MM - FOOT_MARK_DEPTH_MM - hanging
+        self.assertAlmostEqual(min(others) - feet.pop(), room, places=3)
+        self.assertGreater(room, 0.9)
 
 
 if __name__ == "__main__":

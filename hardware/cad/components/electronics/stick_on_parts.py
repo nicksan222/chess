@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from cad.components import solids
+from cad.components.printable.board_case import FOOT_MARK_DEPTH_MM
 from cad.harness.base.component import Component
 from shared import dimensions as d
 from shared.components.led_diffuser import LED_DIFFUSER_SIDE_MM
@@ -34,10 +35,10 @@ def _foot_section() -> tuple[tuple[float, float], ...]:
 
 
 class RubberFeet(Fasteners):
-    """The board stands on these; they keep the hatch cover off the table."""
+    """Stuck into their marks; the board stands on them, clear of the hatch cover."""
 
     places = d.CASE_FOOT_POSITIONS_MM
-    stack = (Turned("Rubber_Foot", _foot_section(), 0.0, RUBBER),)
+    stack = (Turned("Rubber_Foot", _foot_section(), FOOT_MARK_DEPTH_MM, RUBBER),)
 
     def __init__(self) -> None:
         super().__init__(references.RUBBER_FEET)
