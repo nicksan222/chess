@@ -8,20 +8,31 @@ from __future__ import annotations
 
 import sys
 import unittest
+from collections import defaultdict
 from collections.abc import Generator, Iterable, Mapping
 from contextlib import contextmanager
+from dataclasses import dataclass
 from math import dist
 from typing import TYPE_CHECKING, cast
 
-from cad.components.electronics.fasteners import (
-    BoardFasteners,
-    HatchFasteners,
-    PlateFasteners,
-)
+from cad.components.electronics.fasteners import PlateFasteners
 from cad.components.electronics.host_board import HostBoard
 from cad.components.electronics.off_board import off_board_parts
 from cad.harness.base.component import Component
 from shared import dimensions as d
+from shared.components import PI_SPACER_SCREW
+from shared.components.pcb_screw import (
+    PCB_SCREW_LENGTH_MM,
+    PCB_SCREW_THREAD_DIAMETER_MM,
+)
+from shared.components.pcb_washer import PCB_WASHER_THICKNESS_MM
+from shared.components.pi_spacer_screw import PI_SPACER_SCREW_HEAD_HEIGHT_MM
+from shared.components.plate_screw import PLATE_SCREW_LENGTH_MM
+from shared.components.screen_screw import (
+    SCREEN_SCREW_LENGTH_MM,
+    SCREEN_SCREW_THREAD_DIAMETER_MM,
+)
+from shared.components.screen_washer import SCREEN_WASHER_THICKNESS_MM
 from shared.dimensions.layout_bodies import CONTRACT, Body, fixed_bodies, pi_bodies
 from shared.dimensions.shapes import Point, Span
 from shared.kit import OFF_BOARD_QUANTITIES
@@ -455,41 +466,131 @@ class FrontWallPartsTest(unittest.TestCase):
         self.assertLess(plug[2][1], z1)
 
 
-def screw_stack_faults(objects: Built) -> list[str]:
-    """Screws that do not bear on what they hold or do not reach into their insert."""
+@dataclass(frozen=True, slots=True)
+class Joint:
+    """One kind of screw, what its head bears on and the thread that it goes into."""
+
+    screw: str
+    nut: str
+    bearing_z: float
+    length_mm: float
+    # The least thread that holds: one diameter of the screw in brass.
+    least_mm: float
+    from_below: bool = False
+
+
+_M3_THREAD_MM, _M2_5_THREAD_MM = (
+    PCB_SCREW_THREAD_DIAMETER_MM,
+    SCREEN_SCREW_THREAD_DIAMETER_MM,
+)
+_PI_SCREW_MM = PI_SPACER_SCREW.require_body_mm()[2] - PI_SPACER_SCREW_HEAD_HEIGHT_MM
+JOINTS = (
+    Joint(
+        "Board_Screw",
+        "Board_Insert",
+        d.PCB_TOP_Z_MM + PCB_WASHER_THICKNESS_MM,
+        PCB_SCREW_LENGTH_MM,
+        _M3_THREAD_MM,
+    ),
+    Joint(
+        "Plate_Screw",
+        "Plate_Insert",
+        d.TILE_PLATE_UNDERSIDE_Z_MM + d.TILE_PLATE_SCREW_SEAT_MM,
+        PLATE_SCREW_LENGTH_MM,
+        _M3_THREAD_MM,
+    ),
+    Joint(
+        "Hatch_Screw",
+        "Hatch_Insert",
+        -d.CASE_HATCH_COVER_THICKNESS_MM,
+        PLATE_SCREW_LENGTH_MM,
+        _M3_THREAD_MM,
+        from_below=True,
+    ),
+    Joint(
+        "Screen_Screw",
+        f"{_SCREEN}_Standoff",
+        d.SCREEN_POST_COUNTERBORE_DEPTH_MM - SCREEN_WASHER_THICKNESS_MM,
+        SCREEN_SCREW_LENGTH_MM,
+        _M2_5_THREAD_MM,
+        from_below=True,
+    ),
+    Joint("Pi_Upper_Screw", "Pi_Spacer", d.PCB_TOP_Z_MM, _PI_SCREW_MM, _M2_5_THREAD_MM),
+    Joint(
+        "Pi_Lower_Screw",
+        "Pi_Spacer",
+        d.PI_TOP_FACE_Z_MM - d.PI_BOARD_THICKNESS_MM,
+        _PI_SCREW_MM,
+        _M2_5_THREAD_MM,
+        from_below=True,
+    ),
+)
+
+
+def numbered(objects: Built, kind: str) -> list[bpy.types.Object]:
+    """All parts of one kind, such as `Pi_Spacer_1` and the ones after it."""
+    return [p for p in every(objects) if base_name(p).rpartition("_")[0] == kind]
+
+
+def screw_faults(objects: Built) -> list[str]:
+    """Screws that do not bear on what they hold or do not sit well in their thread."""
     faults: list[str] = []
-    for kind, bearing, upwards in (
-        ("Board", d.PCB_TOP_Z_MM + 0.8, True),
-        ("Plate", d.TILE_PLATE_UNDERSIDE_Z_MM + d.TILE_PLATE_SCREW_SEAT_MM, True),
-        ("Hatch", -d.CASE_HATCH_COVER_THICKNESS_MM, False),
-    ):
-        count = sum(part.name.startswith(f"{kind}_Screw_") for part in every(objects))
-        for index in range(1, count + 1):
-            low, high = box_of(named(objects, f"{kind}_Screw_{index}"))[2]
-            insert = box_of(named(objects, f"{kind}_Insert_{index}"))[2]
-            tip = low if upwards else high
-            if abs(abs(bearing - tip) - 8.0) > _ROUNDING_MM:
-                faults.append(f"{kind} {index}: the head does not bear")
-            held = min(high, insert[1]) - max(low, insert[0])
-            # M3 in brass wants at least its own diameter of thread.
-            if held < 3.0:
-                faults.append(f"{kind} {index}: {held:.1f} mm of thread")
+    in_nut: dict[str, list[Span]] = defaultdict(list)
+    for joint in JOINTS:
+        for part in numbered(objects, joint.screw):
+            name = base_name(part)
+            nut = f"{joint.nut}_{name.rpartition('_')[2]}"
+            screw, thread = box_of(part), box_of(named(objects, nut))
+            low, high = screw[2]
+            tip = high if joint.from_below else low
+            if abs(abs(joint.bearing_z - tip) - joint.length_mm) > _ROUNDING_MM:
+                faults.append(f"{name}: the head does not bear")
+            if dist(_middle(screw), _middle(thread)) > _ROUNDING_MM:
+                faults.append(f"{name}: beside its thread")
+            shank = sorted((joint.bearing_z, tip))
+            held = (max(shank[0], thread[2][0]), min(shank[1], thread[2][1]))
+            if held[1] - held[0] < joint.least_mm:
+                faults.append(f"{name}: {held[1] - held[0]:.1f} mm of thread")
+            in_nut[nut].append(held)
+            # An insert is open below and its hole is deeper; the case is checked for that.
+            if (
+                not joint.nut.endswith("Insert")
+                and not thread[2][0] < tip < thread[2][1]
+            ):
+                faults.append(f"{name}: comes out of {nut}")
+    for nut, spans in in_nut.items():
+        if len(spans) > 1 and max(s[0] for s in spans) < min(s[1] for s in spans):
+            faults.append(f"{nut}: its screws meet")
     return faults
+
+
+def _middle(box: Box) -> Point:
+    return (sum(box[0]) / 2.0, sum(box[1]) / 2.0)
 
 
 @NEEDS_BLENDER
 class FastenerTest(unittest.TestCase):
     def test_every_screw_bears_and_holds(self) -> None:
-        parts = (BoardFasteners(), PlateFasteners(), HatchFasteners())
-        with built(parts) as objects:
-            self.assertEqual(screw_stack_faults(objects), [])
-            moved(named(objects, "Board_Screw_3"), (0.0, 0.0, 0.2))
-            moved(named(objects, "Hatch_Insert_1"), (0.0, 0.0, 5.0))
+        with built(off_board_parts()) as objects:
+            for joint in JOINTS:
+                self.assertGreaterEqual(len(numbered(objects, joint.screw)), 2)
+            self.assertEqual(screw_faults(objects), [])
+            for name, by in (
+                ("Board_Screw_3", (0.0, 0.0, 0.2)),
+                ("Hatch_Insert_1", (0.0, 0.0, 5.0)),
+                ("Plate_Insert_2", (0.0, 0.5, 0.0)),
+                (f"{_SCREEN}_Standoff_4", (0.0, 0.0, -1.0)),
+                ("Pi_Spacer_1", (0.0, 0.0, -2.0)),
+            ):
+                moved(named(objects, name), by)
             self.assertEqual(
-                screw_stack_faults(objects),
+                screw_faults(objects),
                 [
-                    "Board 3: the head does not bear",
-                    "Hatch 1: 1.0 mm of thread",
+                    "Board_Screw_3: the head does not bear",
+                    "Plate_Screw_2: beside its thread",
+                    "Hatch_Screw_1: 1.0 mm of thread",
+                    "Screen_Screw_4: comes out of Proxy_Display_Module_Standoff_4",
+                    "Pi_Upper_Screw_1: 2.4 mm of thread",
                 ],
             )
 
