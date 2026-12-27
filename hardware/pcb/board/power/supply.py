@@ -98,9 +98,7 @@ PI_4B_PEAK_AMPS = 1.25
 class RailVoltages:
     """What arrives at each stage of the path for one supply and one load."""
 
-    total_amps: float
     socket: float
-    five_volts: float
     pi: float
     farthest_led: float
 
@@ -113,9 +111,7 @@ def rail_voltages(case: SupplyCase, pi_amps: float, led_amps: float) -> RailVolt
     five_volts = case.volts - total * case.ohms_to_five_volts
     to_led = LED_SWITCH_COPPER_OHMS + LED_SWITCH_OHMS + LED_PLANE_OHMS
     return RailVoltages(
-        total_amps=total,
         socket=socket,
-        five_volts=five_volts,
         pi=five_volts - header_amps * PI_BRANCH_OHMS,
         farthest_led=five_volts - led_amps * to_led,
     )
