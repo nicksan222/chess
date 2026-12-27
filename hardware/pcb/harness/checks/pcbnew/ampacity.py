@@ -52,22 +52,6 @@ _WALL_POINTS = 8
 type _Copper = dict[int, pcbnew.SHAPE_POLY_SET]
 
 
-def rail_drop_mv(
-    board: pcbnew.BOARD,
-    net: Net,
-    source: Endpoint,
-    loads: Mapping[Endpoint, float],
-    copper: Mapping[CopperLayer, float],
-) -> float:
-    """The largest drop from the source pad to any load pad, in millivolts.
-
-    ``loads`` gives the current in amperes that each pad draws, all at once, and
-    ``copper`` the thickness in millimetres of every layer that carries the net.
-    ``RailModel`` states the other assumptions and can change them.
-    """
-    return RailModel(copper).drop_mv(board, net, source, loads)
-
-
 @dataclass(frozen=True)
 class RailModel:
     """The copper of a board, its temperature and how finely to look at it.

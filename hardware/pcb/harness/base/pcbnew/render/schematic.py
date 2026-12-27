@@ -111,7 +111,7 @@ _POWER_FLAG_SYMBOL = (
     '(symbol "Board:PWR_FLAG" (power) (pin_numbers (hide yes)) '
     "(pin_names (offset 0) (hide yes)) (in_bom no) (on_board no) "
     f"{_property('Reference', '#FLG', (0, 5.08), hidden=True)} "
-    f"{_property('Value', 'PWR_FLAG', (0, 2.54))} "
+    f"{_property('Value', 'PWR_FLAG', (0, 3.81))} "
     '(symbol "PWR_FLAG_0_1" (polyline (pts (xy 0 0) (xy 0 1.27) (xy -1.016 1.905) '
     "(xy 0 2.54) (xy 1.016 1.905) (xy 0 1.27)) (stroke (width 0) (type default)) "
     "(fill (type none)))) "
@@ -240,7 +240,7 @@ def _power_flag_sheet(pages: _Pages, flags: Sequence[Net]) -> str:
             f'(symbol (lib_id "Board:PWR_FLAG") (at {x:g} {y:g} 0) (unit 1) '
             f'(in_bom no) (on_board no) (dnp no) (uuid "{identifier(key)}") '
             f"{_property('Reference', reference, (x, y - 5.08), hidden=True)} "
-            f"{_property('Value', 'PWR_FLAG', (x, y - 2.54))} "
+            f"{_property('Value', 'PWR_FLAG', (x, y - 3.81))} "
             f"{pages.instance(POWER_FLAG_SHEET, reference)})"
         )
         content.append(_net_label(net, x, y, f"{key}/net"))

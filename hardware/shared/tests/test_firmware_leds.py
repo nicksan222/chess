@@ -17,6 +17,9 @@ from shared.electronics.sk9822 import (
     STATIC_AMPS,
 )
 
+# Data sheet, section 3: while the supply is weak, all LEDs at the lowest white.
+WEAK_SUPPLY_FRAME_AMPS_MAX = 0.175
+
 ROOT = Path(__file__).resolve().parents[3]
 LEDS = ROOT / "apps/firmware/src/hardware/leds"
 
@@ -39,6 +42,7 @@ class FirmwareLedsTest(unittest.TestCase):
         chain = (LEDS / "chain.rs").read_text()
         for source, name, board in (
             (current, "MAX_FRAME_CURRENT_MA", LED_FRAME_AMPS_MAX),
+            (current, "WEAK_SUPPLY_FRAME_CURRENT_MA", WEAK_SUPPLY_FRAME_AMPS_MAX),
             (current, "CHANNEL_MA", CHANNEL_AMPS_MAX),
             (current, "LED_STANDING_MA", STATIC_AMPS),
             (chain, "BLANKING_MS", LED_ENABLE_BLANKING_S),

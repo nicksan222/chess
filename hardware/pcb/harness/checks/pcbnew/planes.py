@@ -1,54 +1,29 @@
-"""Require every power or ground plane to be filled, and whole unless declared."""
+"""Require every power or ground plane to be filled, and whole."""
 
 from collections.abc import Iterable
-from dataclasses import dataclass
 
 import pcbnew
 
-from pcb.harness import CopperLayer, Net
 from pcb.harness.base.pcbnew.render.route import LAYER_IDS
 
 from .net_copper import ARC_ERROR_NM, layer_copper, place, pour_zones
 
 
-@dataclass(frozen=True)
-class SplitPlane:
-    """A plane that is in several pieces on purpose, and why that is harmless."""
-
-    net: Net
-    layer: CopperLayer
-    pieces: int
-    reason: str
-
-    def __post_init__(self) -> None:
-        if self.pieces < 2 or not self.reason.strip():
-            raise ValueError("a split plane needs two or more pieces and a reason")
-
-
-def check_planes(board: pcbnew.BOARD, split: tuple[SplitPlane, ...] = ()) -> None:
+def check_planes(board: pcbnew.BOARD) -> None:
     """Compare the pieces of each filled plane with the shapes that were drawn.
 
     A net may have any number of planes, on one layer or on several. Each drawn
     shape must be filled with one piece of copper. Two pieces that a pad, via or
     track of the net joins on that layer are one piece; two that are joined only
     through another layer are not, because the current has to leave the plane.
-    A declared split that is not there is an error too: it would hide a later one.
     """
-    allowed = {(plane.net.label, LAYER_IDS[plane.layer]): plane for plane in split}
-    if len(allowed) != len(split):
-        raise ValueError("each plane needs one split declaration")
     names = {number: layer for layer, number in LAYER_IDS.items()}
     drawn: dict[tuple[str, int], list[pcbnew.ZONE]] = {}
     for zone in pour_zones(board):
         drawn.setdefault((zone.GetNetname(), zone.GetLayer()), []).append(zone)
-    if missing := allowed.keys() - drawn.keys():
-        raise ValueError(f"split planes that do not exist: {sorted(missing)}")
     problems: list[str] = []
-    for key, zones in drawn.items():
-        net, layer = key
-        pieces = _pieces(board, zones)
-        plane = allowed.get(key)
-        expected = plane.pieces if plane is not None else _shapes(zones)
+    for (net, layer), zones in drawn.items():
+        pieces, expected = _pieces(board, zones), _shapes(zones)
         if len(pieces) != expected:
             where = ", ".join(place(board, piece) for piece in pieces[:5])
             problems.append(

@@ -5,7 +5,7 @@ declaration in a second, and name the module it is in.
 """
 
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 from itertools import combinations, pairwise
 from math import dist
@@ -203,3 +203,10 @@ def _to_line(point: _Place, a: _Place, b: _Place) -> float:
         along = ((point[0] - a[0]) * dx + (point[1] - a[1]) * dy) / length
         along = min(max(along, 0.0), 1.0)
     return dist(point, (a[0] + along * dx, a[1] + along * dy))
+
+
+def with_a_via_on_another_net(stage: RouteStage) -> RouteStage:
+    """A fault for the tests to find."""
+    first, *others = stage.vias
+    other = next(via.net for via in others if via.net is not first.net)
+    return replace(stage, vias=(replace(first, net=other), *others))

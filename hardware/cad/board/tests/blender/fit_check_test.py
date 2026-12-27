@@ -6,7 +6,8 @@ import sys
 import unittest
 from typing import TYPE_CHECKING
 
-from shared.dimensions import Circle, Rect, Shape
+from cad.board.tests.blender.scratch_solids import ScratchSolidsTestCase
+from shared.dimensions import Circle, Rect
 from shared.dimensions.shapes import Span
 
 if TYPE_CHECKING:
@@ -16,41 +17,8 @@ BLOCK = Rect(0.0, 10.0, 0.0, 10.0)
 HEIGHT: Span = (0.0, 10.0)
 
 
-class SolidsTestCase(unittest.TestCase):
-    """Makes prisms that are gone after the test."""
-
-    def setUp(self) -> None:
-        import bpy
-
-        from cad.harness.base.blender import modeling
-
-        self.collection = modeling.new_collection("Native_Fit_Checks")
-        self.addCleanup(bpy.data.collections.remove, self.collection)
-        self.addCleanup(self._remove_objects)
-
-    def _remove_objects(self) -> None:
-        import bpy
-
-        for obj in list(self.collection.objects):
-            bpy.data.objects.remove(obj, do_unlink=True)
-
-    def solid(
-        self, name: str, shape: Shape, z_mm: Span, *, owner: str = ""
-    ) -> bpy.types.Object:
-        import bpy
-
-        from cad.harness.base.blender import modeling
-
-        part = modeling.upright_solid(
-            name, modeling.Prism(shape, z_mm), self.collection
-        )
-        part["physical_reference"] = owner or name
-        bpy.context.view_layer.update()
-        return part
-
-
 @unittest.skipUnless("bpy" in sys.modules, "Executed by the Blender generation worker")
-class SeatedFitTest(SolidsTestCase):
+class SeatedFitTest(ScratchSolidsTestCase):
     def overlaps(self, *parts: bpy.types.Object) -> dict[tuple[str, str], float]:
         from cad.harness.base.blender.fit import seated_fit
 
@@ -112,7 +80,7 @@ class SeatedFitTest(SolidsTestCase):
 
 
 @unittest.skipUnless("bpy" in sys.modules, "Executed by the Blender generation worker")
-class MotionTest(SolidsTestCase):
+class MotionTest(ScratchSolidsTestCase):
     """A peg above a hole in a plate."""
 
     def setUp(self) -> None:

@@ -14,6 +14,7 @@ from pcb.board.tests.planned_copper import (
     pieces_of,
     separate_parts,
     too_close,
+    with_a_via_on_another_net,
 )
 from pcb.board.wiring.copper import joined
 from pcb.board.wiring.leds import chain_copper
@@ -88,13 +89,7 @@ def _on_one_side(stage: RouteStage) -> RouteStage:
     return replace(stage, paths=paths)
 
 
-def _on_one_net(stage: RouteStage) -> RouteStage:
-    first, *others = stage.vias
-    other = next(via.net for via in others if via.net is not first.net)
-    return replace(stage, vias=(replace(first, net=other), *others))
-
-
-@pytest.mark.parametrize("change", [_on_one_side, _on_one_net])
+@pytest.mark.parametrize("change", [_on_one_side, with_a_via_on_another_net])
 def test_copper_that_touches_is_found(
     change: Callable[[RouteStage], RouteStage],
 ) -> None:

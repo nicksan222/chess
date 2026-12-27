@@ -255,7 +255,7 @@ class RailDropTest(unittest.TestCase):
 
     def test_the_board_is_taken_to_be_warm(self) -> None:
         """Copper at 60 degrees resists 16 percent more than at 20."""
-        from .ampacity import RailModel, rail_drop_mv
+        from .ampacity import RailModel
 
         board = self.board(
             self.ends(Placement(-20, 0), Placement(20, 0)), strip((-20, 0), (20, 0))
@@ -263,7 +263,7 @@ class RailDropTest(unittest.TestCase):
         cold = RailModel(STACK, temperature_c=20).drop_mv(
             board, Rail.SUPPLY, SOURCE, {LOAD: 1}
         )
-        warm = rail_drop_mv(board, Rail.SUPPLY, SOURCE, {LOAD: 1}, STACK)
+        warm = RailModel(STACK).drop_mv(board, Rail.SUPPLY, SOURCE, {LOAD: 1})
         self.assertAlmostEqual(warm / cold, 1 + 40 * 0.00393, places=5)
 
     def test_a_finer_grid_changes_little(self) -> None:

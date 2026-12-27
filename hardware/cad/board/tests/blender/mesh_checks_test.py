@@ -5,6 +5,7 @@ import unittest
 from collections.abc import Iterable
 from typing import TYPE_CHECKING, cast
 
+from cad.board.tests.blender.scratch_solids import ScratchSolidsTestCase
 from cad.board.tests.blender.sections import Axis, Section
 from shared import dimensions as shared
 from shared.dimensions import Circle, Rect
@@ -16,24 +17,10 @@ BLOCK = Rect(-10.0, 10.0, -5.0, 5.0)
 
 
 @unittest.skipUnless("bpy" in sys.modules, "Executed by the Blender generation worker")
-class MeshChecksTest(unittest.TestCase):
+class MeshChecksTest(ScratchSolidsTestCase):
     def setUp(self) -> None:
-        import bpy
-
-        from cad.harness.base.blender import modeling
-
-        self.collection = modeling.new_collection("Native_Mesh_Checks")
-        self.block = modeling.upright_solid(
-            "Block", modeling.Prism(BLOCK, (2.0, 6.0)), self.collection
-        )
-        self.addCleanup(bpy.data.collections.remove, self.collection)
-        self.addCleanup(self._remove_objects)
-
-    def _remove_objects(self) -> None:
-        import bpy
-
-        for obj in list(self.collection.objects):
-            bpy.data.objects.remove(obj, do_unlink=True)
+        super().setUp()
+        self.block = self.solid("Block", BLOCK, (2.0, 6.0))
 
     def _validate(self, part: "bpy.types.Object") -> None:
         from cad.harness.base.blender import validation

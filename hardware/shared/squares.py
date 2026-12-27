@@ -51,11 +51,7 @@ class BoardSquare:
 
     @property
     def row(self) -> int:
-        """Row counted from the top of a drawing of the board (highest Y is row 0).
-
-        Beware: firmware's `BoardPosition.row` counts ranks instead
-        (row 0 = rank 1; see `apps/firmware/src/hardware/events/piece.rs`).
-        """
+        """Row counted from the top of a drawing of the board (highest Y is row 0)."""
         return self.grid_count - 1 - self.physical_row
 
     @property

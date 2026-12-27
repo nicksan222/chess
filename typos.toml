@@ -24,8 +24,6 @@ mis = "mis"
 Rsource = "Rsource"
 
 [default.extend-identifiers]
-# Grid index along y, beside `ix`.
-iy = "iy"
 # Plural of PNG.
 PNGs = "PNGs"
 # A Samsung capacitor, named to find its data sheet.

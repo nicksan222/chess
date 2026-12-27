@@ -19,6 +19,7 @@ from pcb.board.clock_edges import (
     TRACK_WIDTH_MM,
 )
 from pcb.board.nets import BoardNet
+from pcb.board.tests.planned_copper import with_a_via_on_another_net
 from pcb.board.wiring.copper import STRIP_COPPER
 from pcb.board.wiring.strip import strip_copper
 from pcb.harness import CopperLayer, CopperPath, Point, RouteStage
@@ -114,12 +115,6 @@ def _wider_track(stage: RouteStage) -> RouteStage:
     return replace(stage, paths=(replace(first, width_mm=0.31), *others))
 
 
-def _via_on_another_net(stage: RouteStage) -> RouteStage:
-    first, *others = stage.vias
-    other = next(via.net for via in others if via.net is not first.net)
-    return replace(stage, vias=(replace(first, net=other), *others))
-
-
 def _missing_via(stage: RouteStage) -> RouteStage:
     return replace(stage, vias=stage.vias[1:])
 
@@ -130,7 +125,7 @@ def _missing_via(stage: RouteStage) -> RouteStage:
         _moved_track,
         _track_on_the_other_side,
         _wider_track,
-        _via_on_another_net,
+        with_a_via_on_another_net,
         _missing_via,
     ],
 )

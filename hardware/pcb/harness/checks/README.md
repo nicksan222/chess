@@ -4,7 +4,8 @@ This folder states the checks that apply to every declared component. Component
 authors define products, lands and internal pin mappings in `pcb/components/`;
 they do not repeat these checks in each component file.
 
-There are three distinct suites:
+There are three kinds of tests here. The release command has its own beside its code, in
+`pcb/release/`:
 
 | Suite | Location | What it proves |
 |---|---|---|
@@ -58,7 +59,8 @@ every board feature; its tests read the file back and run KiCad's own rule check
 Local HTTP fixtures exercise redirect loops, missing redirect targets, invalid
 schemes, PDF-to-HTML redirects and error responses without external requests.
 
-The documentation gate requires an HTTP(S) URL for every component. It also
+The documentation gate requires an HTTP(S) URL for every component, except hardware made
+to a public standard. It also
 checks each unique URL once with redirects, bounded concurrency and timeouts.
 All availability or response failures produce warnings, regardless of cause;
 they do not fail CI or the commit gate. The standalone audit also exits
@@ -77,10 +79,12 @@ calls them with its own nets, limits and reasons.
 | Check | What it does | Model and limits |
 |---|---|---|
 | `pcbnew.reports.check_erc` | Fails on every KiCad ERC finding without an `ErcAllowance` that names all of its pins, and on an allowance that matches nothing | Needs `pin_roles` on the parts and `power_flags` on the circuit; without roles KiCad sees unspecified pins and reports every joint between them |
-| `pcbnew.planes.check_planes` | Requires each plane to be filled in one piece per drawn shape, or in the number a `SplitPlane` declares with a reason | Pieces that meet only through another layer count as split |
+| `pcbnew.planes.check_planes` | Requires each plane to be filled in one piece per drawn shape | Pieces that meet only through another layer count as split |
+| `pcbnew.plane_gaps.check_plane_gaps` | Rejects a gap in a plane that is narrower than a given width | Geometry only; a gap that tapers to a point is an inside corner |
 | `pcbnew.clock_ground.check_clock_return` | Requires ground beside a clock track, whole within reach, and a ground via at each layer change | Geometry only; no emissions or impedance |
+| `pcbnew.clock_ground.check_ground_beside` | Requires ground beside every other signal, whole within reach | Geometry only; does not ask for ground vias |
 | `pcbnew.bus_timing.rise_time_ns` | Estimates the 30 % to 70 % rise time of an open-drain bus from routed length, vias and pins | Microstrip and stripline formulas for thin copper; nothing plugged into the board is included |
-| `pcbnew.ampacity.rail_drop_mv` | Solves the voltage in fills, tracks, pads and hole walls of a rail under its loads | Resistive sheet of square cells, one temperature, evenly spaced layers; no contacts, solder, fuses or switches |
+| `pcbnew.ampacity.RailModel` | Solves the voltage in fills, tracks, pads and hole walls of a rail under its loads | Resistive sheet of square cells, one temperature, evenly spaced layers; no contacts, solder, fuses or switches |
 
 ## Commands
 
@@ -95,6 +99,7 @@ just --justfile hardware/pcb/justfile check
 ```
 
 The first two commands need no external network. `component-checks` includes live
-documentation requests. `check` runs the three suites, board-specific tests from `board/tests/`, lint/type checks and the
-composed board declaration; review, CI and the commit gate use it too.
+documentation requests. `check` runs the three kinds of tests, those of the release command, the board-specific ones
+from `board/tests/`, lint/type checks and the composed board declaration; review, CI and the
+commit gate use it too.
 The normal gate requires KiCad and ngspice from the devcontainer.

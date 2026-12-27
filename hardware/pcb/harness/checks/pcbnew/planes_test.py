@@ -1,4 +1,4 @@
-"""Planes may share a net; a plane in pieces must be declared and explained."""
+"""Planes may share a net; a plane in pieces is an error."""
 
 import importlib.util
 import tempfile
@@ -119,27 +119,6 @@ class PlanesTest(unittest.TestCase):
                 self.assertRaisesRegex(ValueError, f"1 declared: {first}"),
             ):
                 check_planes(self.board(cut(x)))
-
-    def test_a_declared_split_must_match(self) -> None:
-        from .planes import SplitPlane, check_planes
-
-        split = SplitPlane(Nets.GROUND, CopperLayer.INNER_1, 2, "test of a split")
-        check_planes(self.board(cut(0)), (split,))
-        with self.assertRaisesRegex(ValueError, "in 1 pieces, 2 declared"):
-            check_planes(self.board(), (split,))
-        with self.assertRaisesRegex(ValueError, "in 2 pieces, 3 declared"):
-            check_planes(self.board(cut(0)), (replace(split, pieces=3),))
-        with self.assertRaisesRegex(ValueError, "do not exist"):
-            check_planes(self.board(), (replace(split, layer=CopperLayer.TOP),))
-        with self.assertRaisesRegex(ValueError, "one split declaration"):
-            check_planes(self.board(), (split, split))
-
-    def test_a_split_needs_a_reason(self) -> None:
-        from .planes import SplitPlane
-
-        for pieces, reason in ((1, "one piece is no split"), (2, " ")):
-            with self.subTest(pieces=pieces), self.assertRaises(ValueError):
-                SplitPlane(Nets.GROUND, CopperLayer.INNER_1, pieces, reason)
 
     def test_pieces_that_a_pad_joins_are_one(self) -> None:
         """The cut stops at a ground pin, whose spokes reach both sides."""
