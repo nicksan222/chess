@@ -6,8 +6,8 @@ One line states one fact, so two versions can be compared with ``diff``:
 
 Nets appear by label, not by enum member name. Lengths are rounded to KiCad's own
 resolution of one nanometre. A field at its default is left out, so a new optional
-field in the harness does not count as a change to this board; the harness tests own
-the defaults.
+field in the harness does not count as a change to this board. `board_defaults` lists
+the defaults that this hides.
 """
 
 import sys
@@ -44,6 +44,20 @@ def describe(value: object) -> str:
         )
         return f"{type(value).__name__}({', '.join(chosen)})"
     raise ValueError(f"no stable text for {type(value).__name__}")
+
+
+def omitted_defaults(value: object) -> Iterator[tuple[str, str]]:
+    """Each field that `describe` leaves out, with the default that it stands for."""
+    if isinstance(value, tuple):
+        for item in cast(tuple[object, ...], value):
+            yield from omitted_defaults(item)
+    elif is_dataclass(value) and not isinstance(value, type):
+        for field in fields(value):
+            content = cast(object, getattr(value, field.name))
+            if content == field.default:
+                yield f"{type(value).__name__}.{field.name}", describe(content)
+            else:
+                yield from omitted_defaults(content)
 
 
 def component_facts[BoardNet: Net](circuit: Circuit[BoardNet]) -> Iterator[str]:
@@ -111,6 +125,22 @@ def board_facts(board: Board) -> dict[str, tuple[str, ...]]:
         "layout": tuple(layout_facts(board.layout)),
         "routing": tuple(routing_facts(routing_plan(board))),
     }
+
+
+def board_defaults(board: Board) -> dict[str, str]:
+    """The harness defaults that the facts of this board rely on."""
+    parts = tuple(
+        (part.placement, *(connection for _, connection in part.pin_connections()))
+        for part in cast(tuple[BoardComponent[StrEnum], ...], board.components())
+    )
+    declared = (
+        parts,
+        board.outline,
+        board.design_rules,
+        board.layout,
+        routing_plan(board),
+    )
+    return dict(omitted_defaults(declared))
 
 
 def digest(facts: Iterable[str]) -> str:
