@@ -30,12 +30,20 @@ class Distributor(StrEnum):
     PISHOP_CA = "PiShop.ca"
     THREE_D_JAKE = "3DJake"
     SUPERMAGNETE = "supermagnete"
+    HQONLINE = "HQonline"
+    WAVESHARE = "Waveshare"
+    LITTLE_BIRD = "Little Bird Electronics"
+    RUTHEX = "ruthex"
 
 
 # The shape of a real order code, for the shops that have a fixed one.
 _ORDER_CODES = {
     Distributor.LCSC: re.compile(r"C\d+"),
     Distributor.DIGIKEY: re.compile(r"\S+-ND"),
+    Distributor.HQONLINE: re.compile(r"[A-Z]{2}\d+"),
+    Distributor.WAVESHARE: re.compile(r"\d+"),
+    Distributor.LITTLE_BIRD: re.compile(r"[A-Z]+-\S+"),  # The maker's initials first.
+    Distributor.RUTHEX: re.compile(r"(\d+x)?GE-\S+"),  # "50x": fifty bags at once.
 }
 _ANY_ORDER_CODE = re.compile(r"\S+")
 

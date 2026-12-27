@@ -139,6 +139,10 @@ class SourcingRulesTest(unittest.TestCase):
             (Distributor.LCSC, "C"),
             (Distributor.DIGIKEY, "C140921"),
             (Distributor.ADAFRUIT, ""),
+            (Distributor.HQONLINE, "2500242159"),  # The number in the page's address.
+            (Distributor.WAVESHARE, "WS-29318"),
+            (Distributor.LITTLE_BIRD, "29318"),
+            (Distributor.RUTHEX, "RUT-GE-M3x57-001"),
         ):
             with (
                 self.subTest(code=code),
