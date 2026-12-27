@@ -37,6 +37,7 @@ check_scope crates/chess/src/example.rs $'pcb=false\ncad=false\nhardware=false\n
 check_scope rust-toolchain.toml $'pcb=false\ncad=false\nhardware=false\nrust=true\nquality=false'
 check_scope hardware/pcb/example.py $'pcb=true\ncad=false\nhardware=true\nrust=false\nquality=false'
 check_scope hardware/cad/example.py $'pcb=false\ncad=true\nhardware=true\nrust=false\nquality=false'
+check_scope hardware/cad/harness/base/provenance.py $'pcb=true\ncad=true\nhardware=true\nrust=false\nquality=false'
 check_scope hardware/shared/example.py $'pcb=true\ncad=true\nhardware=true\nrust=false\nquality=false'
 check_scope tooling/quality/justfile $'pcb=false\ncad=false\nhardware=false\nrust=false\nquality=true'
 check_scope pyproject.toml $'pcb=true\ncad=true\nhardware=true\nrust=false\nquality=false'
