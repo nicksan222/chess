@@ -23,8 +23,9 @@ FIRST_PAD_NUMBER = 8
 # In the order of the places in the shared contract.
 PROBED_NETS = (
     # A row at the front edge, from the left: the supplies, then the rocker's circuit.
-    BoardNet.GROUND,
+    # Ground lies between 3.3 V and 5 V: a probe that joins those two destroys the Pi.
     BoardNet.THREE_VOLTS_THREE,
+    BoardNet.GROUND,
     BoardNet.FIVE_VOLTS,
     BoardNet.ROCKER_ON,
     BoardNet.ROCKER_SUPPLY,

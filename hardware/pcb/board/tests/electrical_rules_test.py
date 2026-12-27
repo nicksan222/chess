@@ -11,10 +11,12 @@ import pytest
 
 from pcb.board.board import Board
 from pcb.board.generate import ERC_ALLOWANCES, NAME, check_electrical_rules
-from pcb.board.nets import BoardNet
+from pcb.board.nets import UNUSED, BoardNet
 from pcb.board.tests.reading import rewire
 from pcb.harness.base.pcbnew.render.project import write_schematic_project
 from pcb.harness.checks.pcbnew.reports import GENERATED_FOOTPRINTS
+from shared.electronics.base import ComponentReference as Ref
+from shared.electronics.efuse import EfusePin
 from shared.electronics.hall_sensor import HallSensorPin
 
 
@@ -36,6 +38,22 @@ def test_a_supply_without_a_source_is_found(tmp_path: Path) -> None:
     board = Board()
     board.power_flags = (BoardNet.GROUND, BoardNet.THREE_VOLTS_THREE)
     with pytest.raises(ValueError, match=r"power_pin_not_driven.*U74 Pin 5 \[INPUT"):
+        judge(board, tmp_path)
+
+
+def test_only_the_rails_that_come_from_outside_have_a_flag() -> None:
+    # A flag tells KiCad to take a net for driven, so any other flag would hide a fault.
+    assert set(Board().power_flags) == {
+        BoardNet.GROUND,
+        BoardNet.VBUS,
+        BoardNet.THREE_VOLTS_THREE,
+    }
+
+
+def test_an_efuse_without_an_output_is_found(tmp_path: Path) -> None:
+    board = Board()
+    rewire(board.strip_parts[Ref.INPUT_EFUSE], {EfusePin.OUTPUT: UNUSED})
+    with pytest.raises(ValueError, match=r"power_pin_not_driven.*U76 Pin 1 \[INPUT"):
         judge(board, tmp_path)
 
 

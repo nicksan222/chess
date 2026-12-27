@@ -32,10 +32,6 @@ class SpiceProgram:
     controls: list[str] = field(default_factory=list)
     expectations: dict[str, Limit] = field(default_factory=dict)
 
-    def clear_expectations(self) -> SpiceProgram:
-        self.expectations.clear()
-        return self
-
     def expect(self, name: str, minimum: float, maximum: float) -> SpiceProgram:
         key = f"result_{name}"
         if not re.fullmatch(r"result_[a-z0-9_]+", key):

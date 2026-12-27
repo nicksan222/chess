@@ -133,7 +133,7 @@ LED_CLOCK_BUFFER_NET = "LED_CLK_BUF"
 LED_DATA_NET = "LED_DATA_5V"
 LED_CLOCK_NET = "LED_CLK_5V"
 
-# Signals with 33 ohm in series at the Pi.
+# Signals with a series resistor at the Pi: 56 ohm for the screen, 33 ohm for the LEDs.
 SERIES_TERMINATED_SIGNALS = (
     HostSignal.LCD_SCLK,
     HostSignal.LCD_MOSI,

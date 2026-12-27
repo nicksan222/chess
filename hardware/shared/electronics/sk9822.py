@@ -37,8 +37,8 @@ STATIC_AMPS = 0.001
 # typical and TSETUP 10 ns max: the board contract is derated to 10 MHz, where
 # every link's data-to-clock skew leaves the setup time with margin.
 CLOCK_HZ_MAX = 10_000_000
-# Power sequence: the LED rail is off at boot, because the board's 100 kohm pull-down
-# holds LED_EN low. The LED buffer runs from the same rail, so no sequence can drive the
+# Power sequence: the LED rail is off at boot, because the board's pull-down holds
+# LED_EN low. The LED buffer runs from the same rail, so no sequence can drive the
 # chain's inputs above its supply. Firmware must:
 #   1. raise LED_EN and stream blank frames (start frame, 64 x BLANK_LED_FRAME, end
 #      frame) for at least LED_ENABLE_BLANKING_S while the rail rises, then send real
