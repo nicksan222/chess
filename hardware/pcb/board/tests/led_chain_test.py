@@ -7,7 +7,7 @@ import pytest
 
 from pcb.board.board import Board
 from pcb.board.nets import BoardNet
-from pcb.board.tests.reading import OPEN, nets_of, pins_on, square_under
+from pcb.board.tests.reading import OPEN, nets_of, pins_on, rewire, square_under
 from pcb.harness.components.capacitor import CapacitorPin
 from shared.electronics.sk9822 import Sk9822Pin as Pin
 
@@ -36,21 +36,26 @@ CHAIN = list(DEGREES)
 TURN_RESISTORS = {"R10": "G1_TO_F1", "R11": "E1_TO_D1", "R12": "C1_TO_B1"}
 
 
-def squares_passed(first: BoardNet, input_pin: Pin, output_pin: Pin) -> list[str]:
+def squares_passed(
+    board: Board, first: BoardNet, input_pin: Pin, output_pin: Pin
+) -> list[str]:
     """Follow one line of the chain from pin to pin, whatever its nets are called."""
     behind_resistor = {
-        nets_of(BOARD, reference)["2"]: nets_of(BOARD, reference)["1"]
+        nets_of(board, reference)["2"]: nets_of(board, reference)["1"]
         for reference in TURN_RESISTORS
     }
     squares: list[str] = []
     net = first.label
     while net != OPEN:
-        pins = pins_on(BOARD, BoardNet(behind_resistor.get(net, net)))
+        pins = pins_on(board, BoardNet(behind_resistor.get(net, net)))
         led = next(
-            led for led in BOARD.leds.values() if f"{led.reference}.{input_pin}" in pins
+            led for led in board.leds.values() if f"{led.reference}.{input_pin}" in pins
         )
-        squares.append(square_under(led.pin_position(Pin.CLOCK_IN)))
-        net = nets_of(BOARD, led.reference)[output_pin]
+        square = square_under(led.pin_position(Pin.CLOCK_IN))
+        if square in squares:
+            raise ValueError(f"the chain returns to {square}")
+        squares.append(square)
+        net = nets_of(board, led.reference)[output_pin]
     return squares
 
 
@@ -66,7 +71,14 @@ def test_the_chain_passes_all_squares_in_order(
     first: BoardNet, input_pin: Pin, output_pin: Pin
 ) -> None:
     assert len(CHAIN) == 64
-    assert squares_passed(first, input_pin, output_pin) == CHAIN
+    assert squares_passed(BOARD, first, input_pin, output_pin) == CHAIN
+
+
+def test_a_chain_without_an_end_is_found() -> None:
+    board = Board()
+    rewire(board.leds["A1"], {Pin.DATA_OUT: BoardNet.LED_DATA_5V})
+    with pytest.raises(ValueError, match="the chain returns to H1"):
+        squares_passed(board, BoardNet.LED_DATA_5V, Pin.DATA_IN, Pin.DATA_OUT)
 
 
 def test_references_count_along_the_chain() -> None:

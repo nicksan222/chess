@@ -1,0 +1,10 @@
+213 x plated 0.3 mm
+629 x plated 0.4 mm
+2 x plated 0.6 x 1.4 mm
+2 x plated 0.6 x 1.7 mm
+4 x plated 0.9 mm
+5 x plated 1 mm
+40 x plated 1.02 mm
+2 x unplated 0.6 mm
+6 x unplated 2.7 mm
+20 x unplated 4.2 mm

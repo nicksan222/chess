@@ -15,20 +15,30 @@ Seen from above, with the board's front edge at the bottom:
 - Sensor bus and console: straight back, between the header pins and the antenna areas.
 
 Positions are those of the shared contract, or lanes beside something in it. They are in
-its coordinates, from the centre of the playing area; `_track` and `_via` convert them.
+its coordinates, from the centre of the playing area; `track` and `via` convert them.
 """
 
 from __future__ import annotations
 
-from collections.abc import Iterable
 from dataclasses import dataclass
-from itertools import pairwise
-from math import dist
 from types import MappingProxyType
 
 from pcb.board.nets import BoardNet
-from pcb.board.placement import board_point
-from pcb.harness import CopperLayer, CopperPath, Net, RouteStage, Via
+from pcb.board.wiring.copper import (
+    BOTTOM,
+    TOP,
+    CopperSize,
+    Position,
+    joined,
+    track,
+    via,
+)
+from pcb.components.connectors.display_connector_18_pin import (
+    ESCAPE_TRACK_MM,
+    ESCAPE_VIA_DRILL_MM,
+    ESCAPE_VIA_MM,
+)
+from pcb.harness import RouteStage
 from shared import dimensions
 from shared.components.display_connector import (
     DISPLAY_CONTACT_COUNT,
@@ -44,25 +54,8 @@ from shared.wiring import (
     behind_series_resistor,
 )
 
-# Board millimetres from the centre of the playing area, as in the shared contract.
-type Position = tuple[float, float]
-
-TOP, BOTTOM = CopperLayer.TOP, CopperLayer.BOTTOM
-
-
-@dataclass(frozen=True)
-class CopperSize:
-    """Track width and via of one part of the plan."""
-
-    track_mm: float
-    via_mm: float
-    drill_mm: float
-
-
-# Data sheet section 4. It gives no drill for the finer via: 0.2 mm is the smallest that
-# the harness accepts, and leaves the widest copper ring.
-STRIP_COPPER = CopperSize(track_mm=0.20, via_mm=0.6, drill_mm=0.3)
-CONTACT_COPPER = CopperSize(track_mm=0.15, via_mm=0.5, drill_mm=0.2)
+# At the cable contact of the screen, where 0.20 mm tracks do not fit between two pads.
+CONTACT_COPPER = CopperSize(ESCAPE_TRACK_MM, ESCAPE_VIA_MM, ESCAPE_VIA_DRILL_MM)
 
 
 @dataclass(frozen=True)
@@ -161,7 +154,7 @@ RX_LANE_Y_MM = -165.0
 
 def strip_copper() -> RouteStage:
     """Every planned track and via of the strip."""
-    return _joined(
+    return joined(
         (
             *(
                 _screen_line(lane, signal, contact)
@@ -174,14 +167,6 @@ def strip_copper() -> RouteStage:
             _sensor_bus(),
             _console(),
         )
-    )
-
-
-def _joined(stages: Iterable[RouteStage]) -> RouteStage:
-    parts = tuple(stages)
-    return RouteStage(
-        paths=tuple(path for part in parts for path in part.paths),
-        vias=tuple(via for part in parts for via in part.vias),
     )
 
 
@@ -198,20 +183,20 @@ def _screen_line(
     landing = (west, pad[1])
     net = _net_after_resistor(signal)
     way_out, start = _to_front_lane(signal, front)
-    return _joined(
+    return joined(
         (
             way_out,
             RouteStage(
                 paths=(
-                    _track(net, TOP, start, (east, front)),
-                    _track(net, BOTTOM, (east, front), (east, rear)),
-                    _track(net, TOP, (east, rear), (west, rear), landing),
-                    _track(net, BOTTOM, landing, pad, size=CONTACT_COPPER),
+                    track(net, TOP, start, (east, front)),
+                    track(net, BOTTOM, (east, front), (east, rear)),
+                    track(net, TOP, (east, rear), (west, rear), landing),
+                    track(net, BOTTOM, landing, pad, size=CONTACT_COPPER),
                 ),
                 vias=(
-                    _via(net, (east, front)),
-                    _via(net, (east, rear)),
-                    _via(net, landing, size=CONTACT_COPPER),
+                    via(net, (east, front)),
+                    via(net, (east, rear)),
+                    via(net, landing, size=CONTACT_COPPER),
                 ),
             ),
         )
@@ -228,16 +213,14 @@ def _to_front_lane(signal: HostSignal, front_y: float) -> tuple[RouteStage, Posi
         at_pi, far_end = _resistor_ends(signal)
         start = (far_end[0], front_y)
         paths = (
-            _track(BoardNet(signal), TOP, _pin(signal), at_pi),
-            _track(_net_after_resistor(signal), TOP, far_end, start),
+            track(BoardNet(signal), TOP, _pin(signal), at_pi),
+            track(_net_after_resistor(signal), TOP, far_end, start),
         )
         return RouteStage(paths), start
     net = BoardNet(signal)
     escape = _leave_header(signal, front_y)
     start = (escape[-1][0], front_y)
-    return RouteStage(
-        (_track(net, BOTTOM, *escape, start),), (_via(net, start),)
-    ), start
+    return RouteStage((track(net, BOTTOM, *escape, start),), (via(net, start),)), start
 
 
 def _buffered_led_line(signal: HostSignal) -> RouteStage:
@@ -252,8 +235,8 @@ def _buffered_led_line(signal: HostSignal) -> RouteStage:
     corner = (lane.column_x_mm, lane.rear_y_mm)
     return RouteStage(
         paths=(
-            _track(BoardNet(signal), TOP, _pin(signal), at_pi),
-            _track(
+            track(BoardNet(signal), TOP, _pin(signal), at_pi),
+            track(
                 net,
                 TOP,
                 far_end,
@@ -261,9 +244,9 @@ def _buffered_led_line(signal: HostSignal) -> RouteStage:
                 (lane.column_x_mm, lane.front_y_mm),
                 corner,
             ),
-            _track(net, BOTTOM, corner, (lane.end_x_mm, lane.rear_y_mm)),
+            track(net, BOTTOM, corner, (lane.end_x_mm, lane.rear_y_mm)),
         ),
-        vias=(_via(net, corner),),
+        vias=(via(net, corner),),
     )
 
 
@@ -273,7 +256,7 @@ def _led_control_line(signal: HostSignal) -> RouteStage:
     escape = _leave_header(signal, lane.front_y_mm)
     return RouteStage(
         (
-            _track(
+            track(
                 BoardNet(signal),
                 BOTTOM,
                 *escape,
@@ -291,7 +274,7 @@ def _sensor_bus() -> RouteStage:
     sda, scl = _pin(HostSignal.I2C_SDA), _pin(HostSignal.I2C_SCL)
     return RouteStage(
         (
-            _track(
+            track(
                 BoardNet.I2C_SDA,
                 BOTTOM,
                 sda,
@@ -299,7 +282,7 @@ def _sensor_bus() -> RouteStage:
                 (SDA_COLUMN_X_MM, SDA_STEP_Y_MM),
                 (SDA_COLUMN_X_MM, PLAYING_AREA_FRONT_Y_MM),
             ),
-            _track(
+            track(
                 BoardNet.I2C_SCL,
                 BOTTOM,
                 scl,
@@ -320,7 +303,7 @@ def _console() -> RouteStage:
     rx = _leave_header(HostSignal.UART_RX, RX_STEP_Y_MM)
     return RouteStage(
         (
-            _track(
+            track(
                 BoardNet.UART_TX,
                 BOTTOM,
                 *tx,
@@ -328,7 +311,7 @@ def _console() -> RouteStage:
                 (middle_x, TX_LANE_Y_MM),
                 (middle_x, pads_y),
             ),
-            _track(
+            track(
                 BoardNet.UART_RX,
                 BOTTOM,
                 *rx,
@@ -389,22 +372,3 @@ def _net_after_resistor(signal: HostSignal) -> BoardNet:
     if signal in SERIES_TERMINATED_SIGNALS:
         return BoardNet(behind_series_resistor(signal))
     return BoardNet(signal)
-
-
-# --- Copper ------------------------------------------------------------------
-
-
-def _track(
-    net: BoardNet,
-    layer: CopperLayer,
-    *corners: Position,
-    size: CopperSize = STRIP_COPPER,
-) -> CopperPath:
-    # A corner on top of the one before it adds no track.
-    kept = (end for start, end in pairwise(corners) if dist(start, end) > 0.001)
-    points = tuple(board_point(*corner) for corner in (corners[0], *kept))
-    return CopperPath(net, points, layer, size.track_mm)
-
-
-def _via(net: BoardNet, at: Position, size: CopperSize = STRIP_COPPER) -> Via[Net]:
-    return Via(net, board_point(*at), size.via_mm, size.drill_mm)

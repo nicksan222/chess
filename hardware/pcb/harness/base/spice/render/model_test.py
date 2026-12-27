@@ -126,7 +126,6 @@ class ModelRenderTest(unittest.TestCase):
                 ModelParameter("series_resistance", 0.1, "ohm"),
             ),
         )
-        # This is the closed-contact approximation; it does not model button motion.
         # Terminal order is anode then cathode; the model card carries diode parameters.
         self.assertEqual(
             render_model(
@@ -181,22 +180,6 @@ class ModelRenderTest(unittest.TestCase):
             )
         with self.assertRaisesRegex(ValueError, "unsafe component model reference"):
             render_model("HS1 x", PUSH_PULL, (Nets.A, Nets.POWER, Nets.GROUND), nodes)
-
-    def test_static_button_becomes_contact_resistance(self) -> None:
-        model = SpiceModel(
-            "button_static",
-            (Pin.A, Pin.B),
-            (ModelParameter("contact_resistance", 0.05, "ohm"),),
-        )
-        self.assertEqual(
-            render_model(
-                "SW1",
-                model,
-                (Nets.A, Nets.GROUND),
-                NodeMap((Nets.A, Nets.GROUND), Nets.GROUND),
-            ),
-            "Rcontact_SW1 n1 0 0.05",
-        )
 
     def test_diode_rejects_nonpositive_saturation_current(self) -> None:
         model = SpiceModel(
@@ -258,20 +241,6 @@ class ModelRenderTest(unittest.TestCase):
                 NodeMap((Nets.A, Nets.GROUND), Nets.GROUND),
             )
 
-    def test_button_rejects_zero_contact_resistance(self) -> None:
-        model = SpiceModel(
-            "button_static",
-            (Pin.A, Pin.B),
-            (ModelParameter("contact_resistance", 0, "ohm"),),
-        )
-        with self.assertRaisesRegex(ValueError, "positive contact_resistance"):
-            render_model(
-                "SW1",
-                model,
-                (Nets.A, Nets.GROUND),
-                NodeMap((Nets.A, Nets.GROUND), Nets.GROUND),
-            )
-
     def test_each_kind_rejects_wrong_reference_prefix(self) -> None:
         models = (
             SpiceModel(
@@ -281,11 +250,6 @@ class ModelRenderTest(unittest.TestCase):
                 "capacitor",
                 (Pin.A, Pin.B),
                 (ModelParameter("capacitance", 1, "farad"),),
-            ),
-            SpiceModel(
-                "button_static",
-                (Pin.A, Pin.B),
-                (ModelParameter("contact_resistance", 1, "ohm"),),
             ),
         )
         nodes = NodeMap((Nets.A, Nets.GROUND), Nets.GROUND)

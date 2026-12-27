@@ -1,4 +1,4 @@
-"""Generate the chess board project and review outputs from its new circuit.
+"""Generate the KiCad project of the board and its review files from the circuit.
 
 Run: PYTHONPATH=hardware python3 -m pcb.board.generate.
 The harness owns conversion and checks; this file states their execution order.
@@ -10,11 +10,11 @@ import argparse
 import subprocess
 from pathlib import Path
 
-import pcbnew
 from build_support import staged_output
 
 from pcb.board.assembly import PcbSnapshot
 from pcb.board.board import Board
+from pcb.board.copper_checks import check_limits, copper_limits
 from pcb.harness.base.pcbnew.design_rules import write_rules
 from pcb.harness.base.pcbnew.model_export import source_digest
 from pcb.harness.base.pcbnew.render.assembly import write_assembly
@@ -34,7 +34,6 @@ from pcb.harness.base.pcbnew.render.project import write_schematic_project
 from pcb.harness.base.pcbnew.render.report import hash_tests, write_report
 from pcb.harness.base.spice.render.suite import run_suite
 from pcb.harness.checks.pcbnew.netlist import apply_netlist
-from pcb.harness.checks.pcbnew.planes import check_planes
 from pcb.harness.checks.pcbnew.reports import (
     GENERATED_FOOTPRINTS,
     ErcAllowance,
@@ -82,9 +81,13 @@ def check_electrical_rules(directory: Path, schematic: Path) -> None:
     check_erc(report, ERC_ALLOWANCES)
 
 
-def check_copper(board_path: Path) -> None:
-    """Judge what KiCad's own rules do not: the copper that routing left behind."""
-    check_planes(pcbnew.LoadBoard(str(board_path)))
+def check_copper(directory: Path, declaration: Board, board_path: Path) -> None:
+    """Judge what KiCad's own rules do not, and log the calculated values."""
+    readings = check_limits(copper_limits(declaration), board_path)
+    with (directory / "generation.log").open("a") as log:
+        log.writelines(
+            f"calculated from {board_path.name}: {line}\n" for line in readings
+        )
 
 
 def generate(destination: Path = GENERATED) -> Path:
@@ -135,7 +138,7 @@ def generate(destination: Path = GENERATED) -> Path:
         )
         check_schematic_parity(stage / "drc.json")
         check_routed_copper(stage / "drc.json")
-        check_copper(board_path)
+        check_copper(stage, declaration, board_path)
         run(
             stage,
             "kicad-cli",

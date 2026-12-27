@@ -144,11 +144,11 @@ screen, sensors and expanders comes from the Pi.
 
 | Supply case | Pi held to 0.75 A | 3B typical, 0.40 A | 3B peak, 1.34 A, no limit | 4B peak, 1.25 A, no limit |
 |---|---|---|---|---|
-| 5.10 V nominal, cable loss | 4.895 / 4.860 | 4.953 / 4.909 | 4.798 / 4.776 | 4.813 / 4.789 |
-| 4.845 V at the plug | 4.729 / 4.693 | 4.763 / 4.718 | 4.672 / 4.650 | 4.680 / 4.656 |
-| 4.845 V, cable loss on top | 4.640 / 4.605 | 4.698 / 4.654 | 4.543 / 4.521 | 4.558 / 4.534 |
-| 4.743 V, cable loss on top | 4.538 / 4.503 | 4.596 / 4.552 | 4.441 / 4.419 | 4.456 / 4.432 |
-| Same, 27 W supply | 4.571 / 4.535 | 4.620 / 4.576 | 4.488 / 4.467 | 4.501 / 4.477 |
+| 5.10 V nominal, cable loss | 4.888 / 4.859 | 4.948 / 4.908 | 4.786 / 4.775 | 4.802 / 4.788 |
+| 4.845 V at the plug | 4.721 / 4.692 | 4.758 / 4.718 | 4.659 / 4.649 | 4.669 / 4.655 |
+| 4.845 V, cable loss on top | 4.633 / 4.604 | 4.693 / 4.653 | 4.531 / 4.520 | 4.547 / 4.533 |
+| 4.743 V, cable loss on top | 4.531 / 4.502 | 4.591 / 4.551 | 4.429 / 4.418 | 4.445 / 4.431 |
+| Same, 27 W supply | 4.563 / 4.534 | 4.615 / 4.575 | 4.476 / 4.465 | 4.489 / 4.476 |
 
 Floors: 4.63 V Pi warning, 4.5 V LED buffer. Starting processor limits, to be confirmed on
 the prototype: `[pi3] arm_freq=800`, `[pi4] arm_freq=1000`. When the Pi reports low voltage,
@@ -166,7 +166,9 @@ Measure a real supply first.
 - Six layers, JLC06161H-7628, 1 oz outside, 0.5 oz inside: F.Cu signals; In1 GND; In2 power;
   In3 3V3; In4 GND; B.Cu signals.
 - In2 is split at y = −145 with a 0.5 mm gap: `+5V` below, `LED_5V` above. The LED switch
-  reaches `LED_5V` through a top pour at x −109..−98, with vias above y −144.
+  reaches `LED_5V` through a top pour at x −109..−96.6, with vias above y −144.2. A second top
+  pour carries `+5V` behind the openings and beside the Pi: x −94..138, y −162..−146, and
+  x 107..138 down to y −202.
 - Strip rules: 0.20 mm track and gap, 0.6/0.3 mm via. At the display connector 0.15 mm
   track and gap, 0.5 mm via. The current rules elsewhere stay, except at the eight TSSOP-16
   expanders. Their pads are 0.20 mm apart, so they need a local rule like the eFuse's (0.16 mm
@@ -181,6 +183,7 @@ Measure a real supply first.
 - The board goes to eight layers if, after one placement revision, any of these fails in KiCad:
   0 rule errors and 0 unrouted; `+5V` drop from eFuse to Pi at most 50 mV at 2.82 A; I²C rise
   time at most 500 ns; no ground gap under the display or LED clock.
+- **Decision: six layers.** None of the four fails, see "Routed board" below.
 
 **Holes**
 
@@ -206,14 +209,14 @@ Measure a real supply first.
 | Surge clamp, eFuse | (−75, −227.5), (−75, −220) |
 | Input capacitors 4.7 µF, 100 nF | (−80, −221), (−82.5, −221) |
 | Output capacitors 10 µF | x −70, −67.5, −65 at y −221 |
-| Limit, dVdt, ITIMER, OVLO capacitor, 47 k, 13 k | x −81 to −69 in steps of 2.4, y −216 |
+| OVLO 47 k, 13 k, OVLO capacitor, ITIMER, limit, dVdt | x −81 to −69 in steps of 2.4, y −216 |
 | EN 47 k, 24 k, 100 nF, FLT 100 k | x −81 to −73.8 in steps of 2.4, y −212.5 |
 | CC resistors | (−84, −229), (−66, −229) |
 | Rocker 220 Ω, 1 k | (−124, −218), (−124, −214.8) |
 | LED switch, its capacitors, limit | (−104, −172), (−108.5, −172) and (−99.5, −172), (−104, −176) |
 | LED enable 1 k, 47 k, FAULT 10 k | x −113.5, y −169.5, −172, −174.5 |
 | LED buffer, capacitor | (−127, −172), (−120.5, −172) |
-| 56 Ω data, clock; 10 k data, clock | (−133.5, −170.5), (−133.5, −173.5); (−133.5, −167.5), (−133.5, −176.5) |
+| 56 Ω clock, data; 10 k clock, data | (−133.5, −170.5), (−133.5, −173.5); (−133.5, −167.5), (−133.5, −176.5) |
 | Display 10 µF, 100 nF, backlight 1 k | (51.5, −209.5), (49, −209.5), (53, −191.5) |
 | Touch 10 k | (53, −189), (53, −186.5) |
 | 56 Ω display clock, data, both upright | (119.19, −226), (124.27, −226) |
@@ -223,9 +226,43 @@ Measure a real supply first.
 
 **Tracks.** The [track plan](2026-12-24-final-hardware-strip-tracks.csv) has 105 tracks and
 44 vias for the strip signals, with the display connector's pin 1 at y −204.25. The reversed
-pin order passes the same check with only the last leg of each display track moved. Still to be
-drawn: the last links to the LED switch, LED buffer and touch, backlight and pull resistors, the
-sensor bus above y −160, ground vias, power copper and plane gaps.
+pin order passes the same check with only the last leg of each display track moved.
+
+**Routed board** (calculated from the routed KiCad board; nothing here was measured)
+
+| What | Result | Limit |
+|---|---|---|
+| KiCad rule check, whole board | 0 errors, 0 open connections | 0, 0 |
+| `+5V`, eFuse to Pi pins 2 and 4, 2.82 A | 39.9 mV | 50 mV |
+| Ground, Pi to USB-C socket, 2.82 A | 11.9 mV | 12.4 mV, used in section 3 |
+| VBUS, USB-C socket to eFuse, 2.82 A | 9.8 mV | 10.2 mV, used in section 3 |
+| `LED_5V` to the farthest LED and back, 0.398 A | 3.1 mV | 3.6 mV, used in section 3 |
+| 3V3, Pi pin 1 to the farthest part, 0.15 A | 1.6 mV | 10 mV |
+| I²C rise time, SDA / SCL, 1.8 k + 5 % | 285 / 287 ns | 500 ns |
+| Touch bus rise time, SDA / SCL, 10 k | 469 / 465 ns | 1000 ns at 100 kHz |
+| Ground beside the display and LED clocks, 69 nets | no gap | 2 mm |
+| Ground via beside each of their layer changes | at every one | within 2 mm |
+
+Copper at 60 °C, 1 oz outside and 0.5 oz inside, in cells of 0.5 mm. Cells of 0.25 mm change the
+`+5V` result by less than 1 % and that of ground by 2 %, without another verdict. Rise times count
+9.5 pF for each pad (TCA9554 maximum) and leave out the touch module and its cable. The 5 %
+tolerance of the Pi's pull-ups is assumed.
+
+**What the shop makes** (JLCPCB's page of PCB capabilities, multilayer with 1 oz outside, read on
+2026-12-27 through a page summariser: read it again before an order)
+
+| Feature | Finest on this board | Shop's limit |
+|---|---|---|
+| Track / gap | 0.15 / 0.15 mm, only at the display connector | 0.09 / 0.09 mm |
+| Via hole / via | 0.3 / 0.5 mm, only at the display connector | 0.15 / 0.25 mm |
+| Via hole to other copper | rule 0.25 mm | 0.20 mm |
+| Ring around the hole of a part | 0.20 mm, legs of the USB-C shell | 0.15 mm, 0.20 mm advised |
+| Hole of a part to other copper | over 0.30 mm | 0.28 mm to a track, 0.30 mm inside |
+| Hole of a part to the next one | over 0.45 mm | 0.45 mm |
+| Plated slot, unplated hole | 0.6 mm, 0.6 mm | 0.35 mm, 0.50 mm |
+| Copper to a routed edge | 0.5 mm | 0.2 mm |
+| Print: height, line | 1.0 mm, 0.15 mm | 1.0 mm, 0.15 mm |
+| Board of six layers | 320 × 400 mm | 586 × 656 mm |
 
 ## 5. Case
 

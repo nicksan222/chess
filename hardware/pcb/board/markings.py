@@ -1,9 +1,21 @@
-"""Silkscreen: the board's title, square names and the dotted square borders."""
+"""Silkscreen: title, square names and borders, connector legends, names of test pads.
 
+Parts bring their own reference, pin one and polarity. The legends here say what a plug or
+a pad is for, in words that do not need the schematic.
+"""
+
+from dataclasses import dataclass
+
+from pcb.board.nets import BoardNet
 from pcb.board.placement import board_point
+from pcb.board.probe_pads import PROBED_NETS
+from pcb.harness import Side
 from pcb.harness.base.pcbnew.layout import Label, Line
+from pcb.harness.base.pcbnew.stackup import BoardIdentity
 from shared import dimensions
+from shared.electronics.base import ComponentReference as Ref
 
+IDENTITY = BoardIdentity("CHESS BOARD", "A", "2026-12-27")
 SQUARE_NAME_OFFSET_MM = 12
 
 DOT_PITCH_MM = 8
@@ -13,17 +25,111 @@ DOT_LENGTH_MM = 0.02
 SUPPORT_CLEARANCE_MM = 4
 
 
+# Small text names one pad, large text a connector.
+SMALL_MM, LARGE_MM = 1.0, 1.5
+# A thin stroke keeps small letters open; JLCPCB prints 0.15 mm and more.
+STROKE_MM = {SMALL_MM: 0.15, LARGE_MM: 0.2}
+# In the free strip between the last row of squares and the screen opening.
+TITLE_AT_MM = (0.0, -166.0)
+
+
+@dataclass(frozen=True)
+class Legend:
+    """Text beside a part of the strip, ``dx_mm`` and ``dy_mm`` from the part's middle."""
+
+    part: Ref
+    text: str
+    dx_mm: float
+    dy_mm: float
+    side: Side = Side.BOTTOM
+    height_mm: float = LARGE_MM
+
+
+# The connectors stand on the underside. The console pads are holes, open on both sides.
+LEGENDS = (
+    Legend(Ref.POWER_INPUT, "USB-C 5 V", -16.0, 1.6),
+    Legend(Ref.ROCKER_HEADER, "ROCKER SWITCH", 0.0, -6.0),
+    Legend(Ref.DISPLAY_CONNECTOR, "SCREEN", -7.0, -13.0),
+    Legend(Ref.DISPLAY_CONNECTOR, "VCC", 6.2, -6.6, height_mm=SMALL_MM),
+    Legend(Ref.HOST_GPIO_HEADER, "RASPBERRY PI", 0.0, 37.0),
+    Legend(Ref.HOST_GPIO_HEADER, "PIN 1", 24.1, 4.6, height_mm=SMALL_MM),
+    *(
+        legend
+        for side in Side
+        for legend in (
+            Legend(Ref.UART_PADS, "PI CONSOLE 3.3 V", 0.0, 3.7, side),
+            Legend(Ref.UART_PADS, "GND", -2.7, -2.2, side, SMALL_MM),
+            Legend(Ref.UART_PADS, "TX", 0.0, -2.2, side, SMALL_MM),
+            Legend(Ref.UART_PADS, "RX", 2.54, -2.2, side, SMALL_MM),
+        )
+    ),
+)
+
+# Shorter than the net where the name would not fit beside its pad.
+PAD_NAMES = {
+    BoardNet.ROCKER_SUPPLY: "ROCKER IN",
+    BoardNet.ROCKER_ON: "ROCKER ON",
+    BoardNet.EFUSE_FAULT_N: "FAULT",
+}
+# The pads of the front row are too close for text side by side: theirs is upright.
+PAD_NAME_GAP_MM = 1.6
+FRONT_ROW_Y_MM = min(y for _, y in dimensions.TEST_PAD_POSITIONS_MM)
+
+
 def labels() -> tuple[Label, ...]:
-    return (Label("CHESS BOARD", board_point(116, -165), 1.5), *_square_names())
+    title = _label(IDENTITY.legend(), TITLE_AT_MM, LARGE_MM)
+    return (title, *_square_names(), *_legends(), *_pad_names())
+
+
+def text_width_mm(text: str, height_mm: float) -> float:
+    """How far KiCad's own font reaches, slightly rounded up."""
+    return 0.95 * height_mm * len(text)
+
+
+def _label(
+    text: str,
+    at: tuple[float, float],
+    height_mm: float,
+    side: Side = Side.TOP,
+    rotation_degrees: float = 0.0,
+) -> Label:
+    stroke = STROKE_MM[height_mm]
+    return Label(text, board_point(*at), height_mm, stroke, side, rotation_degrees)
+
+
+def _legends() -> tuple[Label, ...]:
+    return tuple(
+        _label(
+            legend.text,
+            (place.x_mm + legend.dx_mm, place.y_mm + legend.dy_mm),
+            legend.height_mm,
+            legend.side,
+        )
+        for legend in LEGENDS
+        for place in (dimensions.STRIP_PLACEMENTS[legend.part],)
+    )
+
+
+def _pad_names() -> tuple[Label, ...]:
+    """The net of each test pad, in front of the front row and on the right elsewhere."""
+    names: list[Label] = []
+    for net, (x, y) in zip(PROBED_NETS, dimensions.TEST_PAD_POSITIONS_MM, strict=True):
+        text = PAD_NAMES.get(net, net.label)
+        away = PAD_NAME_GAP_MM + text_width_mm(text, SMALL_MM) / 2
+        if y == FRONT_ROW_Y_MM:
+            names.append(_label(text, (x, y - away), SMALL_MM, rotation_degrees=90))
+        else:
+            # The pad's via stands between the pad and its name.
+            names.append(_label(text, (x + away + 0.6, y), SMALL_MM))
+    return tuple(names)
 
 
 def _square_names() -> tuple[Label, ...]:
     return tuple(
-        Label(
+        _label(
             square.name,
-            board_point(
-                square.centre_mm[0] - SQUARE_NAME_OFFSET_MM, square.centre_mm[1]
-            ),
+            (square.centre_mm[0] - SQUARE_NAME_OFFSET_MM, square.centre_mm[1]),
+            LARGE_MM,
         )
         for square in dimensions.BOARD_SQUARES
     )

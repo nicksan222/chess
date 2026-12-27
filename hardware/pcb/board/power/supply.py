@@ -23,22 +23,23 @@ from .spread import Spread
 # contacts carry the supply and four carry ground.
 USB_CONTACT_OHMS = 0.050 / 4
 SOCKET_OHMS = 2 * USB_CONTACT_OHMS
-# Copper from the socket to the eFuse: assumed, a few squares of the top pour.
-INPUT_COPPER_OHMS = 0.003
 
-# +5V plane from the eFuse round the openings to the header, and both ground planes back.
-# From a finite-difference solution of the planned planes: 0.5 oz copper, 60 C, split at
-# y = -145 mm.
-FIVE_VOLT_PLANE_OHMS = 0.0092
-GROUND_PLANE_OHMS = 0.0022
+# The board's own copper at 60 C, calculated from the routed KiCad board and rounded up.
+# Every generation compares the board with these values again (`copper_checks.py`).
+#
+# From the socket over the surge clamp to the eFuse.
+INPUT_COPPER_OHMS = 0.0036
+# From the eFuse round the openings to the header, and through both ground planes back.
+FIVE_VOLT_PLANE_OHMS = 0.0144
+GROUND_PLANE_OHMS = 0.0044
 # Header: 20 mohm per contact, two for the supply and eight for ground (assumed, from the
 # drawing of a similar header, Adafruit 1992).
 HEADER_OHMS = 0.020 / 2 + 0.020 / 8
 PI_BRANCH_OHMS = FIVE_VOLT_PLANE_OHMS + GROUND_PLANE_OHMS + HEADER_OHMS
 
-# Copper between the LED switch and the LED_5V plane: assumed.
+# From the LED switch to the LED_5V plane, then that plane and ground to the farthest LED:
+# 2.4 mV at 0.398 A, spread over all LEDs. The routed board loses less than both together.
 LED_SWITCH_COPPER_OHMS = 0.003
-# LED_5V plane and ground to the farthest LED: 2.4 mV at 0.398 A, spread over all LEDs.
 LED_PLANE_OHMS = 0.0024 / 0.398
 
 # Loads on +3V3, which the Pi's regulator takes from its header pins. Both are estimates.
@@ -98,9 +99,7 @@ PI_4B_PEAK_AMPS = 1.25
 class RailVoltages:
     """What arrives at each stage of the path for one supply and one load."""
 
-    total_amps: float
     socket: float
-    five_volts: float
     pi: float
     farthest_led: float
 
@@ -113,9 +112,7 @@ def rail_voltages(case: SupplyCase, pi_amps: float, led_amps: float) -> RailVolt
     five_volts = case.volts - total * case.ohms_to_five_volts
     to_led = LED_SWITCH_COPPER_OHMS + LED_SWITCH_OHMS + LED_PLANE_OHMS
     return RailVoltages(
-        total_amps=total,
         socket=socket,
-        five_volts=five_volts,
         pi=five_volts - header_amps * PI_BRANCH_OHMS,
         farthest_led=five_volts - led_amps * to_led,
     )

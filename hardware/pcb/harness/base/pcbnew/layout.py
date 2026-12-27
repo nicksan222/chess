@@ -35,14 +35,16 @@ class ClearArea:
 class MountingHole:
     """An unplated screw hole.
 
-    ``keepout_diameter_mm`` is the circle on top that the screw head and washer
-    may touch. No copper goes there, because a metal washer would short it.
+    ``keepout_diameter_mm`` is the circle that the screw head and washer may touch.
+    No copper goes there, because a metal washer would short it. The circle is on top
+    unless ``keepout_layers`` names other faces, such as both for a metal spacer.
     """
 
     reference: str
     center: Point
     diameter_mm: float
     keepout_diameter_mm: float | None = None
+    keepout_layers: tuple[CopperLayer, ...] = (CopperLayer.TOP,)
 
     def __post_init__(self) -> None:
         """Reject a clear circle that would not reach past the hole."""
@@ -50,6 +52,8 @@ class MountingHole:
             self.diameter_mm < self.keepout_diameter_mm < math.inf
         ):
             raise ValueError(f"{self.reference}: clear circle must be larger than hole")
+        if not self.keepout_layers:
+            raise ValueError(f"{self.reference}: clear circle needs a copper layer")
 
 
 @dataclass(frozen=True)
@@ -190,7 +194,7 @@ class BoardLayout[BoardNet: Net]:
                 ClearArea(
                     f"{hole.reference} screw head",
                     Region.circle(hole.center, hole.keepout_diameter_mm),
-                    (CopperLayer.TOP,),
+                    hole.keepout_layers,
                 )
                 for hole in self.holes
                 if hole.keepout_diameter_mm is not None
