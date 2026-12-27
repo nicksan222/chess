@@ -6,9 +6,6 @@ TPS2552 has the same pins with the enable the other way round.
 
 from enum import StrEnum
 
-from shared.components import LED_CURRENT_SWITCH
-from shared.electronics.base import ElectronicComponent
-
 
 class LedCurrentSwitchPin(StrEnum):
     """SOT-23-6 pins by function."""
@@ -19,10 +16,3 @@ class LedCurrentSwitchPin(StrEnum):
     FAULT_N = "4"  # Open drain, active low.
     CURRENT_LIMIT = "5"
     OUTPUT = "6"
-
-
-class LedCurrentSwitchComponent(ElectronicComponent[LedCurrentSwitchPin]):
-    """Typed model of the LED supply switch."""
-
-    pin_type = LedCurrentSwitchPin
-    specs = (LED_CURRENT_SWITCH,)

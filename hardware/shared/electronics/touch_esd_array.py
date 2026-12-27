@@ -2,9 +2,6 @@
 
 from enum import StrEnum
 
-from shared.components import TOUCH_ESD_ARRAY
-from shared.electronics.base import ElectronicComponent
-
 
 class TouchEsdArrayPin(StrEnum):
     """SOT-23-6 pins; the four lines are interchangeable."""
@@ -15,10 +12,3 @@ class TouchEsdArrayPin(StrEnum):
     LINE_3 = "4"
     SUPPLY = "5"
     LINE_4 = "6"
-
-
-class TouchEsdArrayComponent(ElectronicComponent[TouchEsdArrayPin]):
-    """Typed model of the touch protection array."""
-
-    pin_type = TouchEsdArrayPin
-    specs = (TOUCH_ESD_ARRAY,)

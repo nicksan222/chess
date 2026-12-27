@@ -7,9 +7,6 @@ opposite ends, so the names decide and not the makers' numbers.
 
 from enum import StrEnum
 
-from shared.components import DISPLAY_CONNECTOR
-from shared.electronics.base import ElectronicComponent
-
 
 class DisplayConnectorPin(StrEnum):
     """Cable contacts by the signal the screen expects."""
@@ -32,10 +29,3 @@ class DisplayConnectorPin(StrEnum):
     UNUSED_16 = "16"
     UNUSED_17 = "17"
     UNUSED_18 = "18"
-
-
-class DisplayConnectorComponent(ElectronicComponent[DisplayConnectorPin]):
-    """Typed model of the screen cable connector."""
-
-    pin_type = DisplayConnectorPin
-    specs = (DISPLAY_CONNECTOR,)

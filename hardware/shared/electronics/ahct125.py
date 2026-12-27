@@ -8,9 +8,6 @@ SCLS264R, written out once more in `tests/test_electronics.py`.
 
 from enum import StrEnum
 
-from shared.components import AHCT125
-from shared.electronics.base import ElectronicComponent
-
 
 class Ahct125Pin(StrEnum):
     """Pin numbers of the 14-pin package; each buffer has input, output and an enable."""
@@ -29,10 +26,3 @@ class Ahct125Pin(StrEnum):
     BUFFER_4_INPUT = "12"
     BUFFER_4_OUTPUT_ENABLE = "13"
     SUPPLY = "14"
-
-
-class Ahct125Component(ElectronicComponent[Ahct125Pin]):
-    """KiCad-independent behavior of the approved level shifter."""
-
-    pin_type = Ahct125Pin
-    specs = (AHCT125,)

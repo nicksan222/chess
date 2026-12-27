@@ -1,16 +1,13 @@
 """Shared SK9822 pin semantics and chain direction.
 
-Role: pin names for the 5050 LED plus which pins are chain inputs and outputs. Data and
-clock flow in on pins 1-2 and out on pins 6-5 to the next LED.
+Role: pin names for the 5050 LED. Data and clock flow in on pins 1-2 and out on pins 6-5 to
+the next LED.
 
 The constants below are the firmware-facing contract for the approved Opsco SK9822-A
 (SPC/SK9822-A Rev 01).
 """
 
 from enum import StrEnum
-
-from shared.components import SK9822
-from shared.electronics.base import ElectronicComponent
 
 # §11(1) series data: a 32-bit start frame of zeros, then per LED "111" + 5-bit
 # global brightness followed by three colour bytes, then an end frame of ones. The
@@ -68,18 +65,3 @@ class Sk9822Pin(StrEnum):
     FIVE_VOLTS = "4"
     CLOCK_OUT = "5"
     DATA_OUT = "6"
-
-
-class Sk9822Component(ElectronicComponent[Sk9822Pin]):
-    pin_type = Sk9822Pin
-    specs = (SK9822,)
-
-    @classmethod
-    def input_pins(cls) -> frozenset[Sk9822Pin]:
-        """Pins that receive data/clock from the previous LED (or the buffer)."""
-        return frozenset((Sk9822Pin.DATA_IN, Sk9822Pin.CLOCK_IN))
-
-    @classmethod
-    def output_pins(cls) -> frozenset[Sk9822Pin]:
-        """Pins that forward data/clock to the next LED (unused on the last one)."""
-        return frozenset((Sk9822Pin.DATA_OUT, Sk9822Pin.CLOCK_OUT))

@@ -19,7 +19,9 @@ from types import MappingProxyType
 
 from .dimensions import HALL_BANKS
 from .electronics.raspberry_pi_header import (
-    RaspberryPiHeaderComponent,
+    FIVE_VOLT_PINS,
+    GROUND_PINS,
+    THREE_VOLT_PINS,
     RaspberryPiHeaderPin,
 )
 from .hall_banks import HallBank, SquarePosition
@@ -98,9 +100,9 @@ TOUCH_BUS = 7
 def _header_net(pin: RaspberryPiHeaderPin) -> str | None:
     """Net of one header pin, or None for a pin the board leaves open."""
     for net, pins in (
-        (THREE_VOLT_NET, RaspberryPiHeaderComponent.three_volt_pins()),
-        (FIVE_VOLT_NET, RaspberryPiHeaderComponent.five_volt_pins()),
-        (GROUND_NET, RaspberryPiHeaderComponent.ground_pins()),
+        (THREE_VOLT_NET, THREE_VOLT_PINS),
+        (FIVE_VOLT_NET, FIVE_VOLT_PINS),
+        (GROUND_NET, GROUND_PINS),
     ):
         if pin in pins:
             return net

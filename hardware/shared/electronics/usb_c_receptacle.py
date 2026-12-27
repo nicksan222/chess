@@ -6,9 +6,6 @@ shared pads: A1 with B12, A4 with B9, A9 with B4 and A12 with B1.
 
 from enum import StrEnum
 
-from shared.components import USB_C_RECEPTACLE
-from shared.electronics.base import ElectronicComponent
-
 
 class UsbCReceptaclePin(StrEnum):
     """Contacts by USB name. The data and side-band contacts stay open."""
@@ -30,31 +27,3 @@ class UsbCReceptaclePin(StrEnum):
     VBUS_B9 = "B9"
     GROUND_B12 = "B12"
     SHELL = "SH"  # To ground.
-
-
-class UsbCReceptacleComponent(ElectronicComponent[UsbCReceptaclePin]):
-    """Typed model of the board's power input."""
-
-    pin_type = UsbCReceptaclePin
-    specs = (USB_C_RECEPTACLE,)
-
-    @staticmethod
-    def supply_pins() -> tuple[UsbCReceptaclePin, ...]:
-        """Every VBUS contact; all four carry the supply current together."""
-        return (
-            UsbCReceptaclePin.VBUS_A4,
-            UsbCReceptaclePin.VBUS_A9,
-            UsbCReceptaclePin.VBUS_B4,
-            UsbCReceptaclePin.VBUS_B9,
-        )
-
-    @staticmethod
-    def ground_pins() -> tuple[UsbCReceptaclePin, ...]:
-        """Every ground contact and the shell."""
-        return (
-            UsbCReceptaclePin.GROUND_A1,
-            UsbCReceptaclePin.GROUND_A12,
-            UsbCReceptaclePin.GROUND_B1,
-            UsbCReceptaclePin.GROUND_B12,
-            UsbCReceptaclePin.SHELL,
-        )

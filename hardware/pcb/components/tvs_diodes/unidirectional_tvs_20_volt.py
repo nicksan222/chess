@@ -19,7 +19,7 @@ from pcb.harness import (
     Point,
 )
 from shared.components import TVS_20V
-from shared.electronics.passives import TvsDiodePin
+from shared.electronics.tvs_diode import TvsDiodePin
 
 # The MDD sheet draws the SMB case but no land. Littelfuse gives one for the same case
 # in its SMBJ sheet (JC.07/04/25 v4, p5): pads at least 2.16 long and 2.26 wide, at most
