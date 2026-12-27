@@ -61,13 +61,17 @@ Python 3.11, so all sources here must parse with it.
   collision model of `hardware/shared`, which also states the least distances.
 - **Seated fit** (`harness/base/blender/fit.py`): every body of the assembly against every
   other one, with the exact meshes that are printed.
+- **Seats and screws** (`board/tests/blender/seat_test.py`, `off_board_test.py`): from the case
+  a chain of touching parts leads to every other part, so none hangs beside its seat. Every
+  screw bears on what it holds and has at least its own diameter of thread.
 - **Way to the seat** (`harness/base/blender/motion.py`): `board/assembly_order.py` lists the
   steps of assembly. Each part moves to its seat in steps of half a millimetre and must meet
   nothing. Backwards this is the order for service, with the memory card out first. Parts are
   rigid and never tilt.
 - **Print files** (`harness/base/stl.py`): every STL file is read back without Blender. It
   must be closed, in one piece, have volume and the size of the contract, and the plate must
-  keep its thinnest skin over the whole playing area.
+  keep its thinnest skin over the whole playing area. The tests compare each file with the
+  seated part.
 - **Shapes** (`board/tests/blender`): sections through the real meshes, compared with the
   contract. The tests are also shown damaged parts, which they must refuse.
 
