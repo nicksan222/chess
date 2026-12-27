@@ -1,12 +1,12 @@
 //! Values reported by the physical hardware adapters.
 //!
-//! These events describe touches, piece presence and the supply without exposing
-//! the GPIO, I2C, or sensing technology used to observe them. Game rules and
-//! chess-piece identity belong outside the hardware layer.
+//! These events describe touches, piece presence and the state of the board without
+//! exposing the GPIO, I2C, or sensing technology used to observe them. Game rules
+//! and chess-piece identity belong outside the hardware layer.
 
 mod piece;
 
-use super::{supply::Supply, touch::Touch};
+use super::{health::Health, supply::Supply, touch::Touch};
 use crate::events::{Bus, Subscription};
 
 pub use piece::PieceEvent;
@@ -17,6 +17,8 @@ pub enum HardwareEvent {
     /// What touches the screen now; `None` when nothing does.
     Touch(Option<Touch>),
     Piece(PieceEvent),
+    /// Whether every square can be read.
+    Sensors(Health),
     Supply(Supply),
 }
 

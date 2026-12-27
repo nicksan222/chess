@@ -1,17 +1,32 @@
 //! From a finger on the glass to the menu.
 
+use std::{
+    sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+    },
+    time::Duration,
+};
+
 use chess::Square;
 use embedded_graphics::geometry::Point;
 use firmware::{
-    hardware::{HardwareEvent, PieceEvent, touch::Touch},
+    hardware::{
+        HardwareEvent, PieceEvent,
+        touch::{Touch, TouchError, TouchPanel, TouchReader},
+    },
     harness::FirmwareHarness,
-    modules::{Request, connection, play},
-    ui::{Body, Target},
+    modules::{Config, Request, connection, play},
+    runtime::Firmware,
+    system::Supervisor,
+    tuning::{RecoveryTuning, TouchTuning},
+    ui::{Body, Notice, Target},
 };
 
 use crate::{
     Navigator,
     navigator::{self, BACK, row},
+    shows,
 };
 
 const LOCAL_GAME: Request = Request::Play(play::Request::LocalGame);
@@ -154,4 +169,58 @@ async fn firmware_instances_are_isolated_and_restart_cleanly() {
     let restarted = FirmwareHarness::start().unwrap();
     assert_eq!(restarted.snapshot().view.title, "Main Menu");
     restarted.shutdown().await.unwrap();
+}
+
+/// A controller that nobody touches, and that answers while this is true.
+#[derive(Clone)]
+struct Controller(Arc<AtomicBool>);
+
+impl Controller {
+    fn answer<T>(&self, value: T) -> Result<T, TouchError> {
+        if self.0.load(Ordering::SeqCst) {
+            Ok(value)
+        } else {
+            Err(TouchError::Bus("no answer".to_owned()))
+        }
+    }
+}
+
+impl TouchReader for Controller {
+    fn restart(&mut self) -> Result<(), TouchError> {
+        self.answer(())
+    }
+
+    fn read(&mut self) -> Result<Option<Touch>, TouchError> {
+        self.answer(None)
+    }
+
+    fn check(&mut self) -> Result<(), TouchError> {
+        self.answer(())
+    }
+}
+
+#[tokio::test]
+async fn a_controller_that_does_not_answer_is_shown_until_it_does() {
+    let answering = Arc::new(AtomicBool::new(false));
+    let controller = Controller(Arc::clone(&answering));
+    let mut firmware = Firmware::start(&Config::offline(), Supervisor::default()).unwrap();
+    let recovery = RecoveryTuning {
+        retry_delay: Duration::from_millis(10),
+        ..RecoveryTuning::DEFAULT
+    };
+    let _panel = TouchPanel::start(
+        move || Ok(controller.clone()),
+        &firmware.events(),
+        TouchTuning::DEFAULT,
+        recovery,
+    )
+    .unwrap();
+    let warning = Some(Notice::Warning("Touch not working".to_owned()));
+    shows(&mut firmware, warning.clone()).await;
+
+    answering.store(true, Ordering::SeqCst);
+    shows(&mut firmware, None).await;
+    answering.store(false, Ordering::SeqCst);
+    shows(&mut firmware, warning).await;
+    firmware.shutdown().await.unwrap();
 }

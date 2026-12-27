@@ -4,10 +4,16 @@
 use embedded_hal::i2c::I2c;
 
 use super::{HallBank, filter::Filter, monitor::Monitor};
-use crate::{hardware::PieceEvent, tuning::HallTuning};
+use crate::{
+    hardware::{PieceEvent, health::Health},
+    tuning::HallTuning,
+};
 
 pub(super) struct Scanner {
     banks: [(Monitor, Filter); HallBank::COUNT],
+    /// How many scans in a row a bank has to fail before that is reported.
+    stable_scans: u8,
+    reported: Health,
 }
 
 impl Scanner {
@@ -15,7 +21,23 @@ impl Scanner {
         Self {
             banks: HallBank::all()
                 .map(|bank| (Monitor::new(bank), Filter::new(tuning.stable_scans))),
+            stable_scans: tuning.stable_scans,
+            reported: Health::Working,
         }
+    }
+
+    /// Whether every bank could be read, if that changed since the last call.
+    pub(super) fn health_change(&mut self) -> Option<Health> {
+        let failed = |(monitor, _): &(Monitor, Filter)| monitor.failures() >= self.stable_scans;
+        let health = if self.banks.iter().any(failed) {
+            Health::Failed
+        } else {
+            Health::Working
+        };
+        (health != self.reported).then(|| {
+            self.reported = health;
+            health
+        })
     }
 
     /// Scans every bank once, in address order, and returns the confirmed
@@ -155,5 +177,25 @@ mod tests {
                 PieceEvent::Removed(Square::H7)
             ]
         );
+    }
+
+    #[test]
+    fn the_sensors_have_failed_while_any_bank_keeps_failing() {
+        let mut expanders = Expanders::new();
+        let mut scanner = Scanner::new(TUNING);
+        let mut health_after_scan = |absent: &[usize]| {
+            expanders.absent = [false; HallBank::COUNT];
+            for &bank in absent {
+                expanders.absent[bank] = true;
+            }
+            scanner.scan(&mut expanders);
+            scanner.health_change()
+        };
+        assert_eq!(health_after_scan(&[]), None, "working is the start");
+        assert_eq!(health_after_scan(&[4]), None, "one scan proves nothing");
+        assert_eq!(health_after_scan(&[4]), Some(Health::Failed));
+        assert_eq!(health_after_scan(&[4, 6]), None);
+        assert_eq!(health_after_scan(&[6]), None, "another bank still fails");
+        assert_eq!(health_after_scan(&[]), Some(Health::Working));
     }
 }

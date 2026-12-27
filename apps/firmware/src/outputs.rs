@@ -93,7 +93,7 @@ fn present(snapshot: &Snapshot, screen: &Screen, leds: &Leds) {
 /// Tells the LEDs how bright they may be and how much current the supply spares.
 fn limit(snapshot: &Snapshot, leds: &Leds) {
     leds.set_brightness(snapshot.modules.device.preferences.brightness.leds());
-    leds.set_supply(snapshot.supply);
+    leds.set_supply(snapshot.health.supply);
 }
 
 #[cfg(test)]
@@ -155,7 +155,7 @@ mod tests {
             (Brightness::High, Supply::Weak, WEAK_SUPPLY_FRAME_CURRENT_MA),
         ] {
             snapshot.modules.device.preferences.brightness = brightness;
-            snapshot.supply = supply;
+            snapshot.health.supply = supply;
             limit(&snapshot, &leds);
 
             let order = ColourOrder::default();

@@ -115,8 +115,8 @@ tag is compared with the version of this program.
 ## The menu and the screen
 
 - `src/menu/definition.rs` decides which menus the product shows, and in which order.
-- `src/menu/view.rs` turns the state into a `View`: a title, one line of news,
-  and rows or a message.
+- `src/menu/view.rs` turns the state into a `View`: a title, one line of news or a
+  warning, and rows or a message. It decides which warning comes first.
 - `src/ui/` draws a `View` and finds out what a finger touches. Both use the same layout,
   so a tap lands on what is drawn there.
 

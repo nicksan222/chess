@@ -3,7 +3,10 @@
 use ::menu::{Menu, MenuItem, MenuState};
 
 use crate::{
-    hardware::supply::Supply,
+    hardware::{
+        health::{BoardHealth, Health},
+        supply::Supply,
+    },
     modules::{
         ModuleStatus, Request,
         device::{self, Power},
@@ -16,7 +19,7 @@ use crate::{
 pub(crate) fn view(
     menu: &MenuState<'static, Request>,
     modules: &ModuleStatus,
-    supply: Supply,
+    health: BoardHealth,
     pressed: Option<Target>,
 ) -> View {
     let (title, news, body) = if modules.device.power == Power::ShuttingDown {
@@ -29,13 +32,25 @@ pub(crate) fn view(
     };
     View {
         title,
-        notice: match supply {
-            Supply::Weak => Some(Notice::Warning("Weak supply".to_owned())),
-            Supply::Good => news,
-        },
+        notice: fault(health).or(news),
         body,
         pressed,
     }
+}
+
+/// The fault to deal with first. A weak supply can cause the others, and without
+/// touch the menu cannot be used.
+fn fault(health: BoardHealth) -> Option<Notice> {
+    let fault = if health.supply == Supply::Weak {
+        "Weak supply"
+    } else if health.touch == Health::Failed {
+        "Touch not working"
+    } else if health.sensors == Health::Failed {
+        "Sensors not working"
+    } else {
+        return None;
+    };
+    Some(Notice::Warning(fault.to_owned()))
 }
 
 fn farewell() -> Body {
@@ -137,7 +152,7 @@ mod tests {
     }
 
     fn show(menu: &MenuState<'static, Request>, modules: &ModuleStatus) -> View {
-        view(menu, modules, Supply::Good, None)
+        view(menu, modules, BoardHealth::default(), None)
     }
 
     fn device(brightness: Brightness, power: Power) -> ModuleStatus {
@@ -245,14 +260,31 @@ mod tests {
     }
 
     #[test]
-    fn a_weak_supply_is_reported_on_every_screen() {
-        for path in every_menu().into_iter().chain([vec![3, 0]]) {
-            let shown = view(&open(&path), &ModuleStatus::default(), Supply::Weak, None);
-            assert_eq!(
-                shown.notice,
-                Some(Notice::Warning("Weak supply".to_owned())),
-                "{path:?}"
-            );
+    fn the_fault_to_deal_with_first_is_shown_on_every_screen() {
+        let everything = BoardHealth {
+            supply: Supply::Weak,
+            touch: Health::Failed,
+            sensors: Health::Failed,
+        };
+        let touch_and_sensors = BoardHealth {
+            supply: Supply::Good,
+            ..everything
+        };
+        let sensors = BoardHealth {
+            touch: Health::Working,
+            ..touch_and_sensors
+        };
+        for (health, expected) in [
+            (everything, "Weak supply"),
+            (touch_and_sensors, "Touch not working"),
+            (sensors, "Sensors not working"),
+        ] {
+            for path in every_menu().into_iter().chain([vec![3, 0]]) {
+                let shown = view(&open(&path), &ModuleStatus::default(), health, None);
+                let warning = Notice::Warning(expected.to_owned());
+                assert_eq!(shown.notice, Some(warning), "{path:?}");
+                assert_eq!(clipped(&shown), <[&str; 0]>::default(), "{path:?}");
+            }
         }
     }
 
@@ -313,7 +345,8 @@ mod tests {
     #[test]
     fn the_pressed_target_is_passed_on() {
         let pressed = Some(Target::Row(2));
-        let shown = view(&open(&[]), &ModuleStatus::default(), Supply::Good, pressed);
+        let health = BoardHealth::default();
+        let shown = view(&open(&[]), &ModuleStatus::default(), health, pressed);
         assert_eq!(shown.pressed, pressed);
     }
 }

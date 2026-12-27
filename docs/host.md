@@ -203,13 +203,17 @@ adapter can destroy the Pi. Do not connect the supply wire of the adapter.
 
 | What | What the firmware does |
 |---|---|
-| One expander | Keeps the other squares working and tries it again in every scan |
-| Screen, touch or LEDs | Sets the device up again after growing waits. The rest keeps running |
 | Low voltage | Lowers the LED limit and shows "Weak supply" |
+| Touch | Resets the controller after growing waits and shows "Touch not working" |
+| One expander | Keeps the other squares working, tries it again in every scan and shows "Sensors not working" |
+| Screen or LEDs | Sets the device up again after growing waits. The rest keeps running |
 | Settings cannot be stored | Keeps them in memory |
 | The firmware ends or hangs | systemd starts it again |
 | A setting has a value that is not allowed | Ends at its start, again and again. The screen stays dark |
 | Linux itself hangs | The Pi's hardware watchdog resets the Pi |
+
+The screen shows one warning at a time, the one that stands higher in this table, until the
+part works again. A weak supply comes first because it can cause the other two.
 
 The log of the firmware names the cause. Read it at the [serial console](#serial-console).
 

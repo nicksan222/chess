@@ -276,8 +276,8 @@ The bench card has no program for the screen. Use the project's own card for thi
 2. Supply off. Put the card in, connect the screen as above, switch on.
 3. Read the log of the firmware at the console holes, with the adapter connected as in step 5. If
    the screen stays dark or does not react, the log names the part that does not answer.
-4. The screen shows a status bar and the main menu. Touch every row: the row under the finger must
-   react, and no other.
+4. The screen shows a status bar and the main menu. The status bar holds no warning, such as
+   "Sensors not working". Touch every row: the row under the finger must react, and no other.
 5. Open and close menus for some minutes, and use Settings, Turn Screen. Watch for single wrong
    pixels and shifted lines.
 
