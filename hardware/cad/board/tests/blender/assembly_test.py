@@ -12,6 +12,7 @@ import unittest
 from collections import defaultdict
 from collections.abc import Generator, Iterable
 from contextlib import contextmanager
+from dataclasses import replace
 from typing import TYPE_CHECKING
 from unittest.mock import patch
 
@@ -96,6 +97,23 @@ def met(move: Move, parts: Bundles) -> set[tuple[str, str]]:
     }
 
 
+def starts_apart(move: Move, parts: Bundles) -> bool:
+    """Whether a way begins in the open, beside everything that stands there already."""
+    from cad.harness.base.blender.contact import Solid
+    from cad.harness.base.blender.fit import fit_bodies
+
+    moving, standing = (
+        [Solid.of(part) for name in names for part in fit_bodies(parts[name])]
+        for names in (move.moving, move.standing)
+    )
+    return any(
+        min(s.low[axis] for s in moving) + start > max(s.high[axis] for s in standing)
+        or max(s.high[axis] for s in moving) + start
+        < min(s.low[axis] for s in standing)
+        for axis, start in enumerate(move.step.way[0])
+    )
+
+
 def step(name: str) -> Move:
     return next(m for m in moves(assembly_steps()) if m.step.bundle.name == name)
 
@@ -107,6 +125,16 @@ class AssemblyTest(unittest.TestCase):
         for move in moves(assembly_steps()):
             with self.subTest(step=move.step.bundle.name):
                 self.assertEqual(obstacles(move, parts), ())
+
+    def test_every_way_begins_outside(self) -> None:
+        """A way that begins half inside would not show what is met before."""
+        parts = seated()
+        for move in moves(assembly_steps()):
+            with self.subTest(step=move.step.bundle.name):
+                self.assertTrue(starts_apart(move, parts))
+        rocker = step("rocker")
+        short = replace(rocker.step, way=((0.0, -2.0, 0.0),))
+        self.assertFalse(starts_apart(replace(rocker, step=short), parts))
 
     def test_the_card_leaves_a_closed_board_first(self) -> None:
         """For service: everything else is still in place, only the cover is off."""
