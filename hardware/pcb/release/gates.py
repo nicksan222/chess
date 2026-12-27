@@ -63,7 +63,8 @@ def _prototype_gates(case: ReleaseCase) -> tuple[Gate, ...]:
             "Committed output",
             lambda: _output_findings(case),
             met="made from this source, unchanged since, and committed",
-            remedy="run `just pcb` and commit the source together with its output",
+            remedy="run `just pcb` and then `just cad`, and commit the source "
+            "together with its output",
         ),
         judge(
             "KiCad rule check",

@@ -189,7 +189,7 @@ class ReleaseCommandTest(SmallExportCase):
         self.assertFalse(verdict.met)
         self.assertIn("OPEN  Committed output", verdict.text)
         self.assertIn("hardware/pcb/board/board.py: not committed", verdict.text)
-        self.assertIn("To meet it: run `just pcb`", verdict.text)
+        self.assertIn("To meet it: run `just pcb` and then `just cad`", verdict.text)
         self.assertIn("1 of 8 gates are open", verdict.text)
         self.assertFalse(self.records.exists())
 
