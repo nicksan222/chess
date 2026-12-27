@@ -8,6 +8,7 @@ import pcbnew
 from pcb.harness import BoardComponent, BoardOutline, Circuit, NoConnect, Placement
 from pcb.harness.base.pcbnew.render.board import render_board
 from pcb.harness.base.pcbnew.render.board_test import Nets, Pin, sample_board
+from pcb.harness.base.pcbnew.render.feature_board_test import feature_board
 
 from .board import validate_board
 
@@ -152,3 +153,90 @@ class NativeBoardChecksTest(unittest.TestCase):
         edge.SetEnd(pcbnew.VECTOR2I(0, 0))
         with self.assertRaisesRegex(ValueError, "not closed"):
             validate_board(circuit, board)
+
+
+def layer_set(*layers: int) -> pcbnew.LSET:
+    chosen = pcbnew.LSET()
+    for layer in layers:
+        chosen.AddLayer(layer)
+    return chosen
+
+
+class DamagedFeatureTest(unittest.TestCase):
+    """Damage one native item of a board that uses every feature."""
+
+    def setUp(self) -> None:
+        self.circuit = feature_board()
+        self.board = render_board(self.circuit)
+
+    def footprint(self, reference: str) -> pcbnew.FOOTPRINT:
+        footprint = self.board.FindFootprintByReference(reference)
+        assert footprint is not None
+        return footprint
+
+    def assert_rejected(self, message: str) -> None:
+        with self.assertRaisesRegex(ValueError, message):
+            validate_board(self.circuit, self.board)
+
+    def test_paste_on_a_bare_test_pad_is_rejected(self) -> None:
+        pad = next(iter(self.footprint("TP1").Pads()))
+        pad.SetLayerSet(layer_set(pcbnew.B_Cu, pcbnew.B_Mask, pcbnew.B_Paste))
+        self.assert_rejected("TP1/.*copper, mask or paste")
+
+    def test_bottom_part_left_on_top_is_rejected(self) -> None:
+        for pad in self.footprint("TP1").Pads():
+            pad.SetLayerSet(pad.SMDMask())
+        self.assert_rejected("TP1/.*copper, mask or paste")
+
+    def test_moved_resized_or_missing_peg_hole_is_rejected(self) -> None:
+        def move(hole: pcbnew.PAD) -> None:
+            at = hole.GetPosition()
+            hole.SetPosition(pcbnew.VECTOR2I(at.x + pcbnew.FromMM(0.1), at.y))
+
+        def resize(hole: pcbnew.PAD) -> None:
+            size = pcbnew.FromMM(0.8)
+            hole.SetDrillSize(pcbnew.VECTOR2I(size, size))
+
+        def plate(hole: pcbnew.PAD) -> None:
+            hole.SetAttribute(pcbnew.PAD_ATTRIB_PTH)
+
+        for name, damage, message in (
+            ("moved", move, "unplated holes"),
+            ("resized", resize, "unplated holes"),
+            ("plated", plate, "pad coverage"),
+        ):
+            self.setUp()
+            damage(
+                next(
+                    pad
+                    for pad in self.footprint("J1").Pads()
+                    if pad.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH
+                )
+            )
+            with self.subTest(name):
+                self.assert_rejected(f"J1.*{message}")
+
+    def test_alignment_mark_with_paste_or_covered_by_mask_is_rejected(self) -> None:
+        for name, layers in (
+            ("covered", (pcbnew.F_Cu,)),
+            ("pasted", (pcbnew.F_Cu, pcbnew.F_Mask, pcbnew.F_Paste)),
+            ("wrong face", (pcbnew.B_Cu, pcbnew.B_Mask)),
+        ):
+            self.setUp()
+            (pad,) = self.footprint("FID1").Pads()
+            pad.SetLayerSet(layer_set(*layers))
+            with self.subTest(name):
+                self.assert_rejected("FID1.*alignment mark")
+
+    def test_reference_across_any_exposed_pad_is_rejected(self) -> None:
+        """The pad may belong to another part, or hide only its mask opening."""
+        text = self.footprint("C1").Reference()
+        for owner in ("C1", "J1", "FID1"):
+            text.SetPosition(next(iter(self.footprint(owner).Pads())).GetPosition())
+            with self.subTest(owner):
+                self.assert_rejected(f"C1: top reference text crosses pad {owner}/")
+
+    def test_reference_on_the_other_face_does_not_cover_a_pad(self) -> None:
+        bottom_pad = next(iter(self.footprint("TP1").Pads()))
+        self.footprint("C1").Reference().SetPosition(bottom_pad.GetPosition())
+        validate_board(self.circuit, self.board)

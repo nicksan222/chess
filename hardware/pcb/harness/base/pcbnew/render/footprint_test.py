@@ -7,11 +7,17 @@ containment guard, not KiCad's full clearance or electrical rule checking.
 
 import importlib.util
 import unittest
+from dataclasses import replace
+from itertools import product
 from typing import cast
 
-from pcb.harness import BoardComponent, Circuit, Placement
+from pcb.harness import BoardComponent, Circuit, Courtyard, Placement
 from pcb.harness.base.geometry import Side
-from pcb.harness.base.pcbnew.render.board_test import Pin, sample_board
+from pcb.harness.base.pcbnew.land_pattern import LandPattern
+from pcb.harness.base.pcbnew.markings import PackageMarkings
+from pcb.harness.base.pcbnew.pad import Pad, PadKind
+from pcb.harness.base.pcbnew.point import Point
+from pcb.harness.base.pcbnew.render.board_test import Nets, Pin, sample_board
 
 
 @unittest.skipUnless(importlib.util.find_spec("pcbnew"), "KiCad Python module required")
@@ -158,3 +164,75 @@ class RenderFootprintTest(unittest.TestCase):
                 "2": (pcbnew.FromMM(10), pcbnew.FromMM(4)),
             },
         )
+
+    def test_pads_and_marks_land_where_the_drawing_puts_them(self) -> None:
+        """Every side, turn and drawing convention agrees with ``drawing_point``.
+
+        The drawing has no symmetry, so a mirrored or turned mark cannot pass. A
+        header drawn from the board's top view must not be mirrored on the back.
+        """
+        import pcbnew
+
+        from pcb.harness.base.pcbnew.outline import BoardOutline
+        from pcb.harness.base.pcbnew.render.board import render_board
+        from pcb.harness.base.pcbnew.render.units import native_point
+
+        outline = BoardOutline(40, 40)
+        dot, text = Point(-3, 1.2), Point(1, 2.4)
+        surface = (Pad(Pin.A, Point(-1.5, 1), 1, 0.6), Pad(Pin.B, Point(2, -0.5), 1, 1))
+        drilled = tuple(
+            replace(
+                pad, height_mm=pad.width_mm, kind=PadKind.THROUGH_HOLE, drill_mm=0.5
+            )
+            for pad in surface
+        )
+        template = cast(BoardComponent[Pin], sample_board().components()[0])
+        for pads, side, rotation in product(
+            (surface, drilled), Side, (0, 30, 90, 180, 270)
+        ):
+            definition = replace(
+                template.definition,
+                courtyard=Courtyard(8, 7),
+                land_pattern=LandPattern(Pin, pads, board_top_view=pads is drilled),
+                markings=PackageMarkings(
+                    pin_one=dot, polarity=Point(3, 2), reference_at=text
+                ),
+            )
+            circuit = Circuit(Nets, outline=outline)
+            part = circuit.place(
+                BoardComponent,
+                reference="U1",
+                definition=definition,
+                placement=Placement(4, -3, rotation, side),
+                purpose="orientation fixture",
+                pins=template.pins,
+            )
+            footprint = render_board(circuit).FindFootprintByReference("U1")
+            assert footprint is not None
+            native = {pad.GetNumber(): pad.GetPosition() for pad in footprint.Pads()}
+            native["dot"] = next(
+                shape.GetCenter()
+                for shape in footprint.GraphicalItems()
+                if shape.GetShape() == pcbnew.SHAPE_T_CIRCLE
+            )
+            native["text"] = footprint.Reference().GetPosition()
+            expected = {"1": pads[0].center, "2": pads[1].center}
+            expected |= {"dot": dot, "text": text}
+            with self.subTest(top_view=pads is drilled, side=side, rotation=rotation):
+                for name, point in expected.items():
+                    at = native_point(part.drawing_point(point), outline)
+                    # KiCad rounds each turned coordinate to a nanometre.
+                    self.assertAlmostEqual(native[name].x, at.x, delta=2, msg=name)
+                    self.assertAlmostEqual(native[name].y, at.y, delta=2, msg=name)
+                silkscreen = pcbnew.F_SilkS if side is Side.TOP else pcbnew.B_SilkS
+                self.assertEqual(footprint.Reference().GetLayer(), silkscreen)
+                self.assertEqual(
+                    footprint.Reference().IsMirrored(), side is Side.BOTTOM
+                )
+                self.assertEqual(
+                    sum(
+                        shape.GetLayer() == silkscreen
+                        for shape in footprint.GraphicalItems()
+                    ),
+                    3,
+                )

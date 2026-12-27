@@ -2,13 +2,14 @@
 
 The harness keeps a product's pin map and land pattern in ordinary Python
 data. This adapter creates one ``pcbnew.FOOTPRINT``, one native ``PAD`` per
-land, and four ``PCB_SHAPE`` graphics for its rectangular courtyard. KiCad
-then owns the footprint's placement, orientation, side, and native object
-identity in the returned board.
+land, four ``PCB_SHAPE`` graphics for its rectangular courtyard and its
+silkscreen marks. KiCad then owns the footprint's placement, orientation,
+side, and native object identity in the returned board.
 """
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from enum import StrEnum
 from typing import cast
 
@@ -21,6 +22,7 @@ from ..outline import BoardOutline
 from ..pad import PadKind
 from ..point import Point
 from .pad import PadPlacement, render_pad
+from .silkscreen import render_markings
 from .units import native_point
 
 
@@ -35,7 +37,8 @@ def render_footprint[Pin: StrEnum](
     Each land-pattern pad becomes a native KiCad pad at component centre plus
     its package-local offset. Its logical pin selects the declared net or
     no-connect, and its physical number, shape, size and drill come from the
-    pad description. The courtyard is drawn as four footprint-owned lines.
+    pad description. The courtyard is drawn as four footprint-owned lines, and
+    the package marks on the silkscreen.
     Bottom-side placement flips the finished footprint across the left/right
     axis at its centre, moving copper to the back face; the final orientation
     sets its rotation around that centre. The package drawing remains the
@@ -49,7 +52,7 @@ def render_footprint[Pin: StrEnum](
     pattern = component.definition.land_pattern
     if pattern is None:
         raise ValueError(f"{component.reference}: no PCB land pattern")
-    if not outline.contains(component.placement, component.definition.courtyard):
+    if not component.fits(outline):
         raise ValueError(f"{component.reference}: courtyard exceeds board outline")
     centre = Point(component.placement.x_mm, component.placement.y_mm)
     native = pcbnew.FOOTPRINT(board)
@@ -61,10 +64,6 @@ def render_footprint[Pin: StrEnum](
     )
     native.SetReference(component.reference)
     native.SetValue(component.definition.product.key)
-    # KiCad centres new reference text on the footprint. On small packages it
-    # would cross solder pads if left on silkscreen; keep identity on F.Fab
-    # until the harness can declare a reviewed silkscreen text location.
-    native.Reference().SetLayer(pcbnew.F_Fab)
     native.Value().SetVisible(False)
     native.SetPosition(native_point(centre, outline))
     for pad in pattern.pads:
@@ -82,25 +81,51 @@ def render_footprint[Pin: StrEnum](
         centre,
         outline,
     )
+    render_markings(native, component, outline)
     board.Add(native)
     if component.placement.side is Side.BOTTOM:
-        positions = [
-            (pad, pcbnew.VECTOR2I(pad.GetPosition().x, pad.GetPosition().y))
-            for pad in native.Pads()
-        ]
+        restore_top_view = _top_view(native)
         native.Flip(native.GetPosition(), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
         # KiCad's flip leaves an unrotated mounting-side package at native
         # orientation 180°. A positive author rotation is counterclockwise
         # when viewing that mounting face, hence the opposite native sign.
         if pattern.board_top_view:
-            for pad, position in positions:
-                pad.SetPosition(position)
+            restore_top_view()
             native.SetOrientationDegrees(180 + component.placement.rotation_degrees)
         else:
             native.SetOrientationDegrees(180 - component.placement.rotation_degrees)
     else:
         native.SetOrientationDegrees(component.placement.rotation_degrees)
     return native
+
+
+def _top_view(footprint: pcbnew.FOOTPRINT) -> Callable[[], None]:
+    """Remember where pads and marks lie now, to put them back after a flip.
+
+    The courtyard is symmetrical, so it needs no correction.
+    """
+
+    def copy(point: pcbnew.VECTOR2I) -> pcbnew.VECTOR2I:
+        return pcbnew.VECTOR2I(point.x, point.y)
+
+    reference = footprint.Reference()
+    placed = [
+        (item, copy(item.GetPosition())) for item in (*footprint.Pads(), reference)
+    ]
+    drawn = [
+        (shape, copy(shape.GetStart()), copy(shape.GetEnd()))
+        for shape in footprint.GraphicalItems()
+        if shape.GetLayer() == pcbnew.F_SilkS
+    ]
+
+    def restore() -> None:
+        for item, position in placed:
+            item.SetPosition(position)
+        for shape, start, end in drawn:
+            shape.SetStart(start)
+            shape.SetEnd(end)
+
+    return restore
 
 
 def _courtyard(

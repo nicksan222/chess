@@ -29,3 +29,12 @@ class NativePointTest(unittest.TestCase):
         self.assertEqual((centre.x, centre.y), (pcbnew.FromMM(10), pcbnew.FromMM(5)))
         # The Y inversion and half-size shift place the design's top-left at page origin.
         self.assertEqual((corner.x, corner.y), (0, 0))
+
+    def test_drawing_point_undoes_the_conversion(self) -> None:
+        """A checked native item is reported where the author placed it."""
+        from pcb.harness.base.pcbnew.render.units import drawing_point, native_point
+
+        outline = BoardOutline(20, 10)
+        point = drawing_point(native_point(Point(-3.25, 4.5), outline), outline)
+        self.assertAlmostEqual(point.x_mm, -3.25)
+        self.assertAlmostEqual(point.y_mm, 4.5)

@@ -59,11 +59,11 @@ def _header(name: str, title: str, paper: str) -> str:
 
 
 def symbol_pins(component: BoardComponent[StrEnum]) -> tuple[tuple[str, StrEnum], ...]:
-    """Expose every physical pad, including several pads of one logical pin."""
+    """Expose every solder contact, including several pads of one logical pin."""
     pattern = component.definition.land_pattern
     if pattern is None:
         return tuple((str(pin), pin) for pin in component.definition.pin_type)
-    return tuple((pad.number or str(pad.pin), pad.pin) for pad in pattern.pads)
+    return tuple((pad.number or str(pad.pin), pad.pin) for pad in pattern.contacts)
 
 
 def _symbol(component: BoardComponent[StrEnum]) -> str:

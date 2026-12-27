@@ -44,7 +44,8 @@ def render_pad[Pin: StrEnum](
     Surface pads receive front/back surface-mount layers; through-hole pads
     receive plated-hole layers and a drill size. A ``NoConnect`` intentionally
     has no native net. A connected pad must receive the matching native net
-    from the board renderer. This creates geometry and metadata; it does not
+    from the board renderer, except a bare peg hole, which has no copper to
+    connect. This creates geometry and metadata; it does not
     prove the pad fits the physical component lead, clears neighbouring
     copper, or is connected by a routed track.
     """
@@ -91,14 +92,27 @@ def render_pad[Pin: StrEnum](
         native.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
     if pad.kind is PadKind.SURFACE:
         native.SetAttribute(pcbnew.PAD_ATTRIB_SMD)
-        native.SetLayerSet(native.SMDMask())
+        layers = native.SMDMask()
+        if not pad.paste:
+            layers.RemoveLayer(pcbnew.F_Paste)
+        native.SetLayerSet(layers)
     else:
-        native.SetAttribute(pcbnew.PAD_ATTRIB_PTH)
-        native.SetDrillSize(
-            pcbnew.VECTOR2I(pcbnew.FromMM(pad.drill_mm), pcbnew.FromMM(pad.drill_mm))
-        )
-        native.SetLayerSet(native.PTHMask())
-    if net is not None:
+        _render_hole(native, pad)
+    if net is not None and pad.plated:
         native.SetNet(net)
     footprint.Add(native)
     return native
+
+
+def _render_hole[Pin: StrEnum](native: pcbnew.PAD, pad: Pad[Pin]) -> None:
+    """Give a pad its round or oblong hole, plated or bare."""
+    width, height = pad.hole_mm
+    if pad.slot_mm is not None:
+        native.SetDrillShape(pcbnew.PAD_DRILL_SHAPE_OBLONG)
+    native.SetDrillSize(pcbnew.VECTOR2I(pcbnew.FromMM(width), pcbnew.FromMM(height)))
+    if pad.plated:
+        native.SetAttribute(pcbnew.PAD_ATTRIB_PTH)
+        native.SetLayerSet(native.PTHMask())
+    else:
+        native.SetAttribute(pcbnew.PAD_ATTRIB_NPTH)
+        native.SetLayerSet(native.UnplatedHoleMask())
