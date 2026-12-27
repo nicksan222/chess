@@ -1,64 +1,200 @@
-# PCB fabrication outputs
+# Making and ordering the hardware
 
-Run the single generator inside the devcontainer:
+This page takes you from the source to an order: the circuit board with its parts, the three
+printed parts, and the parts you buy yourself. No command in this repository orders,
+uploads or publishes anything. You do that, by hand, after the checks below.
 
-```sh
-just --justfile hardware/pcb/justfile generate
-```
+Every value in the output is calculated or simulated. Nothing has been measured on a real
+part or board.
 
-It writes everything under `hardware/pcb/generated/`: the KiCad project,
-schematics, BOM, component positions, previews, native check reports, and
-`chess-board-fabrication.zip`. The ZIP contains RS-274X Gerbers for every copper
-layer, both solder masks and silkscreens, the board outline and paste layers,
-plus separate plated and non-plated Excellon drill files. Gerber and drill
-coordinates use the same absolute origin. A layer-order note and drill report
-are included. BOM and placement CSV remain beside the archive for assembly review.
+## The order of things
 
-The generator fills copper zones and requires zero native DRC violations,
-unconnected pads and schematic parity mismatches, and runs the board-specific
-SPICE tests before exporting fabrication
-files. It checks that every expected layer and drill file is present and complete
-before replacing the previous generated output.
+1. Buy the loose parts and do the seven checks that need no board. They are the first group
+   in [bring-up](bring-up.md#checks-before-the-boards-are-ordered). The prototype stage below
+   reminds you of them but cannot stop you: their records are asked for only later.
+2. Generate the board and run `just pcb-release prototype`. Close every gate it lists.
+3. Order a small batch: five boards, two of them assembled, and one set of printed parts.
+   Get the total price first and have it approved by whoever pays.
+4. [Assemble](assembly.md) one board and do the five checks that need it.
+5. Run `just pcb-release proven`. Order more only when it is met.
 
-These exports follow [PCBWay's KiCad fabrication-file guide](https://www.pcbway.com/helpcenter/generate_gerber/How_to_Export_Gerber__BOM__and_Pick_and_Place_Files_in_KiCad_9_0.html).
+## Generate and check
 
-Manufacturing approval remains pending: electrical pin-role ERC, simulations
-beyond the modeled sensing and button paths, stackup/manufacturing reassessment and the retained
-[engineering assumptions](pcb-assumptions.md) still need review. `manifest.json`
-records this status. The `release` command continues to refuse approval.
+Run these inside the development container.
 
-The board definition owns its layout and design rules. Components own narrow
-package escapes and scoped local clearances. The harness renders the matching
-KiCad rules and restricts narrow copper to each package's courtyard margin.
+| Command | What it does |
+|---|---|
+| `just pcb` | Checks the board's source, then writes the board, its order files and its pictures to `hardware/pcb/generated/` |
+| `just cad` | Checks the enclosure, then writes the print files and pictures to `hardware/cad/generated/` |
+| `just pcb-release prototype` | Says what is still open before the first small order |
+| `just pcb-release proven` | Says what is still open before you rely on the design |
 
-## PCBWay handoff
+Commit the source together with its output. The release command refuses output that was made
+from other sources, was changed by hand, or is not committed.
 
-For **bare-board fabrication**, upload `chess-board-fabrication.zip` as a single
-Gerber/drill archive. The outline defines a 320 × 380 mm board, 8 copper layers,
-1.6 mm thickness, with copper order F.Cu, In1.Cu through In6.Cu, then B.Cu.
-Use the outline's contour, not the Gerber-job bounding box including stroke width.
-The drill report lists 870 plated holes (including 774 through vias) and 20
-non-plated 3.4 mm mounting holes. The smallest actual plated drill is 0.4 mm.
-Nominal routing is 0.31 mm width / 0.30 mm clearance; package escapes require
-0.20 mm width / 0.16 mm clearance. Have PCBWay review these fine-pitch areas.
+## The two release stages
 
-The archive contains every copper layer, front/back mask and silkscreen, outline,
-paste, separate PTH/NPTH drills and a Gerber job with layer mappings. No native
-KiCad files are needed to interpret that CAM set. Inspect all layers together in
-`gerbview` or `gerbv` before uploading and check PCBWay's parsed layer order and
-plated/non-plated holes before paying.
+The command prints `met` or `OPEN` for each gate, what is missing, and how to close it. When
+all gates of a stage are met it writes a local record to `hardware/pcb/release/records/`,
+which Git ignores.
 
-Ordering still requires choosing quantity, material/Tg, copper weights, solder
-mask and silkscreen colors, surface finish and via treatment. Those production
-choices and the exact dielectric stackup are **not approved by this refactor**;
-the Gerber job's `Finish: None` is an unset field, not a request for bare copper.
-The retained electrical calculations assume 1 oz copper and a PCBWay 8-layer
-stackup; confirm those assumptions with the fabricator before fabrication.
+**Prototype: the files are in order.** This says nothing about whether the board works.
 
-For assembly review, use `hardware/pcb/generated/assembly-bom.csv` with
-`assembly-smd.csv`; through-hole/hybrid placements are separated in
-`assembly-through-hole.csv`. Raw `bom.csv` and enriched `positions.csv` remain
-available for engineering review. The generated `assembly.md` records the native
-KiCad coordinate conventions. Confirm origin, bottom-side rotation and polarized
-pin orientation with the assembler before ordering. Harnesses are listed
-separately in `harness.md` and `harness-bom.csv`.
+| Gate | Question |
+|---|---|
+| Committed output | Were the files made from this source, unchanged since, and committed? |
+| KiCad rule check | No broken rule, no open connection, and the board equals its schematic? |
+| KiCad electrical check | Does every finding have a written reason? |
+| Board checks | Did every circuit test pass, and is the result in the output? |
+| Declared work | Has the board's source no open work on its list? |
+| Sourcing | Can every part be bought, by shop pages that were read recently? |
+| Order files | Are they complete, and do they all describe the same board? |
+
+**Proven: real parts were measured.** It asks the prototype questions again, and then for:
+
+- one record for each of the twelve [bench checks](bring-up.md#the-twelve-bench-checks);
+- an empty list of assumed dimensions in
+  [`unverified.py`](../hardware/shared/dimensions/unverified.py). Each entry says what to
+  measure.
+
+### When to read the shop pages again
+
+The Sourcing gate closes itself when the pages are too old or a part is short. The age and the
+number of boards it counts for are at the top of
+[`sourcing.py`](../hardware/pcb/release/sourcing.py). Read the pages again:
+
+- when that gate opens;
+- on the day you order, whatever the gate says;
+- before you take a substitute. The part's file states the check that a substitute needs.
+
+Write what you read, with the date, into the part's file in `hardware/shared/components/`, then
+run `just pcb` again. The lists are made from those files. The board maker's own limits are in
+section 4 of the
+[data sheet](superpowers/specs/2026-12-24-final-hardware-data.md). Read its capability page
+again before the order too.
+
+## The order files
+
+All of them are in `hardware/pcb/generated/`.
+
+| File | Who gets it | Content |
+|---|---|---|
+| `chess-board-fabrication.zip` | Board maker | Gerber and drill files, and `order-note.txt` with the settings |
+| `assembly-bom.csv` | Assembler | The parts on the board, one row per product, with its LCSC code |
+| `positions.csv` | Assembler | Place, side and rotation of every part |
+| `assembly.md` | You | How the two assembly files count positions and rotation |
+| `shopping-list.md` | You | Every part that is not soldered to the board, with shops and substitutes |
+
+`bom.csv`, the reports and the pictures are for review. Nobody needs them to build the board.
+
+## Order the circuit board
+
+The board is drawn for JLCPCB: the parts were looked up in its stock and the layer stack is one
+of its own. It needs the Standard assembly service, because parts stand on both sides.
+
+Upload `chess-board-fabrication.zip`. Then open `order-note.txt` from the archive and set the form
+to it. The names on the form can differ. If a value here differs from the note, the note is
+right.
+
+| Setting | Value | Why it matters |
+|---|---|---|
+| Size | 320 x 400 mm | Shows that the outline was read correctly |
+| Layers | 6 | The form must list them in the order of the note |
+| Layer stack | `JLC06161H-7628`, chosen by name | The current and signal calculations assume its copper and spacing. The default stack can be another one |
+| Thickness | 1.6 mm | The case, the screws and the Pi spacers fit this height |
+| Copper | 1 oz outside, 0.5 oz inside | Carries the 5 V current |
+| Surface finish | ENIG | Flat pads for the fine contacts, and bare test pads that do not tarnish |
+| Edge rails | On the two 400 mm sides | The front edge must stay free, because the USB-C socket stands over it |
+| Overhang | J6 reaches 0.3 mm past the lower side | It is intended. Say so, or the maker may move the socket or cut it |
+| Assembly | Both sides | Six parts sit on the underside |
+
+Also tell the assembler:
+
+- **Remove the edge rails** before shipping. A board with rails does not go into the case.
+- **Paste and stencil.** The paste layer opens every pad in full. Two parts need less, with a
+  stencil of 0.1 mm:
+
+  | Part | What its maker asks for |
+  |---|---|
+  | J5, display connector | Openings of 0.25 x 0.65 mm under the 18 contacts |
+  | U74, eFuse | The openings of the stencil drawing in TI SLVSFC9C, page 74: the two long pads in two halves with 82 % of the area, the four corner pads with 93 % |
+
+- **Moisture.** The LEDs (SK9822-A) are moisture level 5a: 24 hours from opening the bag to
+  soldering, or they must be baked first.
+
+If the note ends with "Do not order yet", do not order. The lines below it are the work that the
+Declared work gate asks for.
+
+### Check the placement preview
+
+The maker does not document from which side it reads the rotation of an underside part. Its
+library can also turn a part differently. So look at both sides of its preview before you
+pay, and compare it with `board-top.png` and `board-bottom.png`.
+
+The underside parts:
+
+| Part | Right when |
+|---|---|
+| J1, Pi socket | Its 40 legs lie on the 40 holes beside the text `PIN 1`, and its body stays inside the printed outline |
+| J5, display connector | The cable goes in from the side of the screen opening, and contact 1 is at the end marked `VCC` |
+| J6, USB-C socket | Its mouth faces the front edge and stands slightly over it |
+| J7, rocker header | Its two pins are in the holes and its outline equals the printed one |
+| C1 and C140, large capacitors | The plus leg is at the printed plus sign. A reversed one can burst |
+
+On the top side a printed dot marks pin 1 of every chip and LED. Every second row of LEDs is
+turned by half a turn, so check at least one LED in each of the eight rows. The dot beside the
+surge clamp D1 is its cathode, the end with the band. Turned around, D1 shorts the USB-C input.
+
+### Who fits what
+
+- **The assembler** fits everything in `assembly-bom.csv`. That includes the connectors on the
+  underside and the two large capacitors.
+- **Nobody** fits the test pads and the three holes marked `PI CONSOLE 3.3 V`. They are bare on
+  purpose.
+- **You** buy everything in
+  [`shopping-list.md`](../hardware/pcb/generated/shopping-list.md) and fit it as
+  [assembly](assembly.md) describes. It counts for one board, so multiply it. Buy a few spare
+  magnets and shims and one spare screen.
+
+## Order the printed parts
+
+The three parts are in `hardware/cad/generated/`. Case and plate are far larger than the bed
+of a common desktop printer. Order them together from one service, so that their size errors match.
+
+| What to ask for | Value |
+|---|---|
+| Files | `board-case.stl`, `tile-plate.stl` and `hatch-cover.stl`, one of each per board. Tell the service that the unit is millimetres |
+| Outer size | Case 346 x 426 x 30 mm, plate 339.6 x 419.6 x 3 mm, hatch cover 34 x 44 x 2 mm |
+| Process and material | FDM, dark ASA |
+| Position | As the files lie: every part on its flat side, not turned, not cut into pieces |
+| Tolerance | ±0.2 % of a length or better. With ±0.4 % the board or the plate may not go in |
+| Flatness | 1 mm over the full length of case and plate, confirmed in writing |
+| Colours of the plate | Dark first, then light for the top layers. `manifest.json` gives the height of the change above the bed under `colour_changes`. The layers must meet that height, as 0.2 mm layers do |
+
+PCBWay's FDM service was used as the reference for these values. It has not confirmed them for
+these parts.
+
+If the service cannot change the filament at a height, there are two other ways:
+
+- Send `tile-plate-dark.stl` and `tile-plate-light.stl` instead of `tile-plate.stl`. They are the
+  same plate, split where the colour changes.
+- Order the plate in dark and paint the raised areas light. The dark squares are lower, so the
+  border is easy to follow.
+
+**Before you print the whole parts**, print samples: one insert hole, one corner of the
+plate with both colours, and the front wall with the openings for the switch and the plug. Cut
+them out of the print files in the slicer. The check is
+[`printed-samples`](bring-up.md#printed-samples).
+
+**Before you order a second set**, measure the first one and assemble it. The check is
+[`printed-fit`](bring-up.md#printed-fit).
+
+## Before you pay
+
+- [ ] `just pcb-release prototype` says that all gates are met.
+- [ ] The seven checks that need no board are done.
+- [ ] The shop pages were read today.
+- [ ] The form equals the order note.
+- [ ] Both sides of the placement preview were compared with the board pictures.
+- [ ] Rails, overhang, paste and moisture are in the remark to the assembler.
+- [ ] The total price is approved.
