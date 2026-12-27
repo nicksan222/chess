@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import heapq
 import math
+from collections import defaultdict
 from collections.abc import Iterator
 from dataclasses import dataclass
 from itertools import pairwise
@@ -49,6 +50,8 @@ def position(cell: tuple[int, int]) -> pcbnew.VECTOR2I:
 
 # Extra margin around drilled pads: a via may not land where a drill already is.
 DRILL_KEEPOUT_MM = 0.25
+# How far a polygon may stray from a true arc, far below the 0.02 mm margin.
+ARC_ERROR_NM = 1000
 
 Cells = set[tuple[int, int]]
 CellBounds = tuple[int, int, int, int]
@@ -140,6 +143,41 @@ def _rasterize_segment(
         if math.hypot(ax + t * dx - px, ay + t * dy - py) <= reach:
             for cells in targets:
                 cells.add((ix, iy))
+
+
+def _rasterize_polygon(
+    area: pcbnew.SHAPE_POLY_SET,
+    targets: tuple[Cells, ...],
+    extra: float,
+    bounds: CellBounds,
+) -> None:
+    """Mark every cell within `extra` of a polygon, one grid row at a time.
+
+    A board opening covers a hundred thousand cells, so a row is filled between
+    the points where it crosses the grown polygon instead of testing each cell.
+    """
+    grown = pcbnew.SHAPE_POLY_SET(area)
+    grown.Inflate(
+        pcbnew.FromMM(extra), pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS, ARC_ERROR_NM
+    )
+    x0, y0, x1, y1 = bounds
+    for index in range(grown.OutlineCount()):
+        chain = grown.Outline(index)
+        points = [
+            (mm(point.x) / GRID_MM, mm(point.y) / GRID_MM)
+            for point in (chain.CPoint(i) for i in range(chain.PointCount()))
+        ]
+        rows: defaultdict[int, list[float]] = defaultdict(list)
+        for (ax, ay), (bx, by) in pairwise((*points, points[0])):
+            first, last = sorted((ay, by))
+            for iy in range(max(y0, math.ceil(first)), min(y1 + 1, math.ceil(last))):
+                rows[iy].append(ax + (iy - ay) / (by - ay) * (bx - ax))
+        for iy, crossings in rows.items():
+            crossings.sort()
+            for left, right in zip(crossings[::2], crossings[1::2], strict=True):
+                span = range(max(x0, math.ceil(left)), min(x1, math.floor(right)) + 1)
+                for cells in targets:
+                    cells.update((ix, iy) for ix in span)
 
 
 @dataclass(frozen=True, slots=True)
@@ -236,10 +274,46 @@ def _block_tracks(
             )
 
 
+def _block_closed_areas(
+    scan: GridScan, blocked: dict[int, Cells], via_forbidden: Cells
+) -> None:
+    """Board openings keep the edge clearance; rule areas forbid what they name.
+
+    A rule area bounds the copper itself, so only half the track or via width is
+    added around it.
+    """
+    settings = scan.settings
+    track_reach = settings.track_width_mm / 2 + 0.02
+    via_reach = settings.via_diameter_mm / 2 + 0.02
+    edges = pcbnew.SHAPE_POLY_SET()
+    scan.board.GetBoardPolygonOutlines(edges)
+    for board_index in range(edges.OutlineCount()):
+        for index in range(edges.HoleCount(board_index)):
+            opening = pcbnew.SHAPE_POLY_SET()
+            opening.AddOutline(edges.Hole(board_index, index))
+            clearance = settings.edge_clearance_mm
+            _rasterize_polygon(
+                opening, tuple(blocked.values()), clearance + track_reach, scan.bounds
+            )
+            _rasterize_polygon(
+                opening, (via_forbidden,), clearance + via_reach, scan.bounds
+            )
+    for zone in scan.board.Zones():
+        if not zone.GetIsRuleArea():
+            continue
+        if zone.GetDoNotAllowTracks():
+            targets = tuple(
+                blocked[layer] for layer in blocked if zone.IsOnLayer(layer)
+            )
+            _rasterize_polygon(zone.Outline(), targets, track_reach, scan.bounds)
+        if zone.GetDoNotAllowVias():
+            _rasterize_polygon(zone.Outline(), (via_forbidden,), via_reach, scan.bounds)
+
+
 def blocked_cells(
     scan: GridScan, additional_via_keepouts: frozenset[tuple[int, int]]
 ) -> tuple[dict[int, Cells], Cells]:
-    """Rasterize foreign copper separately for tracks and full-stack vias.
+    """Rasterize every obstacle separately for tracks and full-stack vias.
 
     Returns (blocked, via_forbidden). `blocked[layer]` holds cells where a track
     centre may not go on that layer. `via_forbidden` is layer-independent: a through
@@ -252,6 +326,7 @@ def blocked_cells(
     via_forbidden = set(additional_via_keepouts)
     _block_pads(scan, blocked, via_forbidden)
     _block_tracks(scan, blocked, via_forbidden)
+    _block_closed_areas(scan, blocked, via_forbidden)
     return blocked, via_forbidden
 
 

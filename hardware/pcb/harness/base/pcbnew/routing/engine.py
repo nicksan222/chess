@@ -68,6 +68,9 @@ def context(
         if footprint.GetReference() not in packages:
             continue
         for pad in footprint.Pads():
+            # A bare peg hole has no copper to route to.
+            if pad.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH:
+                continue
             pattern = packages[footprint.GetReference()].land_pattern
             if pattern is None:
                 raise ValueError("routing needs a land pattern")
