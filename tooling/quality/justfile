@@ -38,6 +38,7 @@ workflows:
     cd "{{ root }}" && actionlint
     cd "{{ root }}" && bash .github/scripts/changed-scopes-test.sh
     cd "{{ root }}" && bash apps/firmware/yocto/cache-test.sh
+    cd "{{ root }}" && bash apps/firmware/yocto/check-image-test.sh
 
 # Spelling in code, comments and docs (typos.toml).
 spelling:

@@ -76,7 +76,7 @@ image-check: _docker
         -v "{{ root }}:{{ root }}" -v "{{ cache }}:/build" -w "{{ root }}" \
         {{ kas_image }} shell -c 'bitbake -n firmware-image' "{{ config }}"
 
-# Build and collect the flashable Yocto image.
+# Build and collect the flashable Yocto image, once it holds what the recipes name.
 image: _docker
     #!/usr/bin/env bash
     set -euo pipefail
@@ -86,14 +86,17 @@ image: _docker
         -e KAS_WORK_DIR=/build -e "FIRMWARE_SOURCE_DIR={{ root }}" \
         -v "{{ root }}:{{ root }}" -v "{{ cache }}:/build" -w "{{ root }}" \
         {{ kas_image }} build "{{ config }}"
-    firmware="{{ deploy }}/firmware-image-{{ machine }}.rootfs.wic.xz"
-    bmap="{{ deploy }}/firmware-image-{{ machine }}.rootfs.wic.bmap"
+    image="firmware-image-{{ machine }}.rootfs"
+    firmware="{{ deploy }}/$image.wic.xz"
+    bmap="{{ deploy }}/$image.wic.bmap"
     [[ -e "$firmware" ]] || { echo "error: firmware image is absent from {{ deploy }}" >&2; exit 1; }
     [[ -e "$bmap" ]] || { echo "error: firmware block map is absent from {{ deploy }}" >&2; exit 1; }
+    bash "{{ root }}/apps/firmware/yocto/check-image.sh" "{{ deploy }}" "$image"
     rm -rf "{{ output }}"
     mkdir -p "{{ output }}"
     cp "$firmware" "{{ output }}/firmware-rpi.img.xz"
     cp "$bmap" "{{ output }}/firmware-rpi.bmap"
+    cp "{{ deploy }}/$image.manifest" "{{ output }}/firmware-rpi.manifest"
     (cd "{{ output }}" && sha256sum -- * > SHA256SUMS)
     xz --test "{{ output }}/firmware-rpi.img.xz"
     (cd "{{ output }}" && sha256sum --check SHA256SUMS)

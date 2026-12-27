@@ -178,7 +178,7 @@ not damage the system or the saved data**. That is a requirement on the image.
   *Brightness*.
 - One system image for all five Pi models.
 - The image names the drivers for Wi-Fi, the screen and the LEDs. Only the contents of a
-  built image prove that they are in it.
+  built image prove that they are in it, so every image build ends by checking them.
 - If the firmware crashes, its pins are released and the LEDs switch off. Nobody has seen
   this on a board yet.
 
