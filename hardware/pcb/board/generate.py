@@ -63,6 +63,21 @@ def run(directory: Path, *arguments: str) -> None:
         raise RuntimeError(f"{arguments[0]} failed: {result.stdout}{result.stderr}")
 
 
+def draw_board(
+    directory: Path, board_path: Path, side: str, layers: str, *, mirror: bool = False
+) -> None:
+    """Export these layers as `board-<side>.svg`; mirrored, as seen from below."""
+    run(
+        directory,
+        *("kicad-cli", "pcb", "export", "svg", "--mode-single"),
+        *("--page-size-mode", "2", "--fit-page-to-board", "--exclude-drawing-sheet"),
+        *(("--mirror",) if mirror else ()),
+        *("--layers", layers),
+        *("-o", str(directory / f"board-{side}.svg")),
+        str(board_path),
+    )
+
+
 def check_electrical_rules(directory: Path, schematic: Path) -> None:
     """Let KiCad compare the roles of all pins that share a net."""
     report = directory / "erc.json"
@@ -159,57 +174,12 @@ def generate(destination: Path = GENERATED) -> Path:
             str(stage / "schematic"),
             str(schematic_path),
         )
-        run(
-            stage,
-            "kicad-cli",
-            "pcb",
-            "export",
-            "svg",
-            "--mode-single",
-            "--page-size-mode",
-            "2",
-            "--fit-page-to-board",
-            "--exclude-drawing-sheet",
-            "--layers",
-            "F.Cu,F.SilkS,F.Fab,Edge.Cuts",
-            "-o",
-            str(stage / "board-top.svg"),
-            str(board_path),
+        draw_board(stage, board_path, "top", "F.Cu,F.SilkS,F.Fab,Edge.Cuts")
+        draw_board(
+            stage, board_path, "bottom", "B.Cu,B.SilkS,B.Fab,Edge.Cuts", mirror=True
         )
-        run(
-            stage,
-            "kicad-cli",
-            "pcb",
-            "export",
-            "svg",
-            "--mode-single",
-            "--page-size-mode",
-            "2",
-            "--fit-page-to-board",
-            "--exclude-drawing-sheet",
-            "--mirror",
-            "--layers",
-            "B.Cu,B.SilkS,B.Fab,Edge.Cuts",
-            "-o",
-            str(stage / "board-bottom.svg"),
-            str(board_path),
-        )
-        run(
-            stage,
-            "kicad-cli",
-            "pcb",
-            "export",
-            "svg",
-            "--mode-single",
-            "--page-size-mode",
-            "2",
-            "--fit-page-to-board",
-            "--exclude-drawing-sheet",
-            "--layers",
-            routing_picture_layers(declaration.layout),
-            "-o",
-            str(stage / "board-routing.svg"),
-            str(board_path),
+        draw_board(
+            stage, board_path, "routing", routing_picture_layers(declaration.layout)
         )
         for side in ("top", "bottom", "routing"):
             prepare_svg(stage / f"board-{side}.svg", side)
