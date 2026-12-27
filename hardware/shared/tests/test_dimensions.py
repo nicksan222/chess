@@ -134,6 +134,8 @@ class PlateTest(unittest.TestCase):
             (d.TILE_PLATE_GROOVE_WIDTH_MM, d.TILE_PLATE_GROOVE_DEPTH_MM), (1.0, 1.0)
         )
         self.assertEqual(d.TILE_PLATE_LED_WINDOW_MM, (4.6, 4.6))
+        self.assertEqual(d.LED_EMITTER_WINDOW_MM, (4.0, 4.0))
+        self.assertEqual(d.LED_PACKAGE_CLEARANCE_PER_SIDE_MM, 0.2)
         self.assertEqual(d.TILE_PLATE_LIGHT_SKIN_MM, 0.4)
         self.assertEqual(d.TILE_PLATE_DARK_SQUARE_DEPTH_MM, 0.4)
         self.assertEqual(d.TILE_PLATE_THINNEST_SKIN_MM, 1.6)
