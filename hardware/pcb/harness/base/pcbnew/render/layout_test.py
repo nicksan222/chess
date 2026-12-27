@@ -102,7 +102,7 @@ class RejectedFeatureTest(unittest.TestCase):
     def test_planes_that_leave_the_board_or_collide(self) -> None:
         ground = Plane(Nets.GROUND, CopperLayer.INNER_3)
         outside = (Point(0, 0), Point(31, 0), Point(31, 10))
-        crossed = (Point(0, 6), Point(9, 15), Point(9, 6), Point(0, 15))
+        crossed = (Point(0, 6), Point(9, 15), Point(9, 6), Point(0, 12))
         inside = (Point(0, 0), Point(9, 0), Point(9, 9))
         rival = replace(ground, net=Nets.POWER, polygon=inside)
         for message, planes in (
