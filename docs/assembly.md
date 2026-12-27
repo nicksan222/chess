@@ -1,94 +1,176 @@
-# Assembly
+# Putting the board together
 
-After assembly, follow the ordered first-article checklist in [bring-up](bring-up.md).
+This page builds one chess board from finished parts: the assembled circuit board, the three
+printed parts and the loose parts of the
+[shopping list](../hardware/pcb/generated/shopping-list.md). You need no soldering iron for
+wires, only one for the threaded inserts.
 
-## Before ordering
+**Is this the first board of a batch? Do [bring-up](bring-up.md) first.** It starts with the bare
+circuit board and ends with everything working on the bench. Come back here with a board
+that works.
 
-The SK9822-A LEDs are moisture-sensitivity level 5a: after opening the bag they have a
-24 hour floor life before they must be baked, and the TPS259474ARPWR (U74) is level 2.
-Plan the reflow accordingly.
+![The parts, pulled apart along the way they go together](../hardware/cad/generated/board-assembly-open.png)
 
-Build one DRV5032FC sensor, its 100 nF bypass capacitor, one SK9822-A, and one
-TCA9554DWR at the final CAD stack height. Verify reliable operate and release with
-both magnet poles, exercise a full eight-sensor bank while updating LEDs,
-and record the result in `hardware/pcb/board/evidence/`.
+The order below is checked with rigid 3D models: every part can reach its seat. Nobody has built
+one yet.
 
-Run `just --justfile hardware/pcb/justfile release` in the reproducible KiCad container. Manufacturing approval is
-withheld while electrical pin-role ERC, manufacturing reassessment, prototype
-evidence and open assumptions (`docs/pcb-assumptions.md`) remain unresolved.
-The generator exports fabrication files for review; it does not approve assembly. Also review the fabricator's rendering before payment.
+## Four mistakes that destroy something
 
-## What to order
+| Mistake | What happens |
+|---|---|
+| The memory card is in the Pi while the circuit board goes into the case or comes out | The card stands out past the Pi, under the edge of the case. The card or its socket breaks |
+| The display cable sits crooked, twisted or the wrong way round | Supply, ground and signals meet the wrong contacts. That can destroy the screen and the Pi's pins |
+| A screw is longer than listed | In the screen it goes through the standoff into the module. In the case it meets the bottom of its hole and pushes the insert out |
+| The Pi gets power through its own USB port while it is on the board | The current goes past the board's protection |
 
-`hardware/pcb/generated/assembly-bom.csv` lists grouped on-board parts. Use
-`assembly-smd.csv` and `assembly-through-hole.csv` for their separate placement lists.
-`harness-bom.csv` lists wire, housings, contacts, receptacles and the unique far-end
-parts (OLED module, panel jack and rocker). `harness.md` specifies each connection.
-The Pi Zero 2 W, its male header and GST18A05-P1J 5 V supply are separate catalog
-purchases; they are not included in these PCB/harness BOM exports.
+## Words used here
 
-You will also need the open-tub case, tile plate with its control bezel, and twelve printed button caps, a chess set with a king base no larger than 32 mm, and magnets for
-the pieces.
+- **Front** is the edge with the USB-C socket and the power switch. Left and right are as you see
+  them from above, with the front towards you.
+- **Board** is the circuit board. **Plate** is the printed cover with the squares.
 
-## Board notes
+## Tools
 
-- Eight copper layers, 1.6 mm finished thickness, 320 x 380 mm.
-- 0.31 mm signal traces, 1.5 mm input-power traces, and 0.30 mm clearance.
-- Dedicated GND, +5 V, and +3.3 V planes; three internal signal layers.
-- SMD assembly on the top side only. Through-hole parts: the TL1105CF100Q buttons on
-  top; on the bottom side the Pi socket (J1), the power header (J4) and the two
-  560 µF bulk capacitors (C1, C140).
+| Tool | For |
+|---|---|
+| Soldering iron with a tip for M3 inserts | Threaded inserts |
+| Hex key 2.0 mm | Plate, hatch and screen screws |
+| Hex key 2.5 mm | Board screws |
+| Cross-head screwdriver, size 1, and a 5 mm spanner | Pi spacers |
+| Calipers, straight edge, 0.2 mm feeler gauge | Checks |
+| Multimeter | Pin 1 of the display cable |
+| Tweezers and a little glue that stays soft for a minute | Diffusers and shims |
 
-## Suggested assembly order
+## Screws
 
-1. Solder the 0603/0805 passives, Hall sensors, SOIC ICs, SMD fuse/TVS, test
-   points, and SK9822 LEDs. Check orientation of every polarized or pin-1 part.
-2. Inspect fine-pitch joints and verify that +5 V, +3.3 V, and GND are not
-   shorted before fitting through-hole parts.
-3. Fit the buttons from the top, then turn the board over and fit the Pi socket,
-   the J4 power header and the two bulk capacitors (check capacitor polarity).
-   Build the power harness (panel jack and rocker to a VH housing) and the OLED
-   harness (four wires soldered to the module, SH housing) per the generated
-   [harness table](../hardware/pcb/generated/harness.md); the JST cavity number is
-   the header circuit it mates, so check cavity order before plugging in. Fit the
-   jack and rocker in the case's rear wall.
-4. Clean and inspect the board, then perform current-limited first power-up.
+| Where | Screw | Pieces |
+|---|---|---|
+| Pi spacers, from above and from below | M2.5 x 6 pan head | 8 |
+| Board to case | M3 x 8 socket head, each with a 9 mm washer | 20 |
+| Screen, from below | M2.5 x 20 socket head, each with a 6 mm washer | 4 |
+| Plate | M3 x 8 button head | 12 |
+| Hatch cover | M3 x 8 button head | 2 |
 
-## First power-up
+The quantities come from [`kit.py`](../hardware/shared/kit.py). Use stainless steel (A2) as listed:
+ordinary steel is magnetic, and some screws sit close to the sensors.
 
-1. Leave the Pi and display unplugged. Measure the supply's open-circuit output (it
-   must be below the eFuse's over-voltage lockout, 5.342-5.663 V, and ideally
-   at or below the LEDs' 5.3 V recommended maximum), then apply current-limited 5 V at the
-   panel jack and verify the protected +5 V rail with the rocker on. The rocker
-   enables the eFuse; it does not carry the load. The LED rail (`LED_5V`) stays off
-   until firmware sets `LED_EN` (BCM 26), so the LEDs are dark at this point. A 6, 7 or
-   12 V adapter is refused safely, but after any over-voltage event unplug and replug;
-   do not use a reversed 12 V adapter.
-2. Confirm +3.3 V is absent until the Pi is installed; it is supplied by the Pi
-   header.
-3. Before fitting the OLED module, measure its SDA and SCL to VCC with a meter: the
-   approved MC242GW has 4.7 kΩ pull-ups per its schematic, alongside the Pi's 1.8 kΩ
-   (the PCB has none). Verify the supplied variant before fitting. Power down, install the Pi, then verify TCA9554DWR addresses 0x20-0x27 and the
-   display at 0x3C. Follow [polled register setup](host.md#reading-the-board);
-   never configure a Hall input as an output. INT pin 13 is deliberately NC on
-   every bank; no IRQ pull-up/testpoint is fitted.
-4. With the LED rail enabled by firmware (`LED_EN` high, then blank frames for at
-   least 10 ms; see [power](power.md#led-rail-switch)), probe buffered LED clock/data (test points TP3/TP4 next to U5 and R9; scope the
-   left-turn data link LED_D16 as well) and verify all 64 active-low Hall outputs with a
-   magnet before mechanical assembly. Measure Hall release edges/noise and
-   SDA/SCL rise times at the furthest banks during LED updates (the bus is specified
-   for the Pi's default 100 kHz only; do not raise the I²C rate). Record real
-   D-PROTOTYPE evidence, including final CAD spacing; generated checks alone
-   do not qualify the weak pull-ups or bus timing.
+Turn every screw in by hand first and stop when its head sits. The threads are held by plastic,
+and no torque has been tested.
 
-Power the finished board from the panel jack only. **Never power the Pi from its own
-micro-USB port while it is fitted to the board:** its 5 V is tied to the board's `+5V`
-rail through the header, so USB power would feed all 64 LEDs with no fuse in the path.
-Use USB power only with the Pi removed from the board.
+## Before you start
 
-Protection: the harness's circuit 4 is the eFuse enable (`RUN`), not the switched rail;
-follow the generated harness table. See [power](power.md) for the protection design and
-what is still unverified. At first power-up also measure the board's over-voltage trip
-and restart points with a lab supply, check the rocker switches reliably at its roughly
-5 mA wetting load, and, if the Pi reports under-voltage at a low supply, check
-`vcgencmd get_throttled` (the Pi's 4.63 V level is not met at the worst corner).
+- [ ] The edge rails are off the board and its edges are smooth.
+- [ ] The microSD card is **not** in the Pi.
+- [ ] Lay the board into the empty case. It drops in by its own weight, and all 20 holes stand over
+      their posts.
+- [ ] Take the board out and lay the plate on. It lies flat in its frame with a gap all round.
+
+If the board or the plate does not go in, stop here. The print is out of tolerance, and it
+cannot go back to the shop once the inserts are in.
+
+## Step 1: case and plate
+
+1. **Inserts.** Melt 34 threaded inserts into the case: 20 into the posts, 12 into the frame
+   under the plate, 2 into the floor beside the hatch, from outside. An insert must end level
+   with the plastic or slightly below it, and stand straight.
+   *Before the first one:* try the iron's temperature on the printed sample. An insert cannot be
+   taken out without damage.
+2. **Power switch.** Push it into the front wall from outside until both clips hold.
+   *Before you push:* check that its frame faces the way you want to read it. The clips are not
+   made to be opened often.
+3. **Rubber feet.** Stick 14 feet into the shallow round marks under the case. Clean the plastic
+   first.
+4. **Diffusers.** Turn the plate over and stick one 6 x 6 mm square of white film into each of
+   the 64 pockets, flat against the roof, over the small window.
+
+## Step 2: circuit board and Pi
+
+1. **Display cable into the board.** Turn the board over. Lift the lock of the connector marked
+   `SCREEN`, push the cable straight in, and close the lock. Leave the other end free.
+2. **Spacers.** Screw four 11 mm spacers to the underside, with four M2.5 x 6 screws from above. The
+   board has six holes for them:
+
+   | Pi | Holes |
+   |---|---|
+   | 3B, 3B+, 4B, 3A+ | The outer four |
+   | Zero 2 WH | The front pair and the middle pair |
+
+3. **Pi, without its card.** Its parts face the board, and the end with the card socket points to
+   the right edge. On the large models the USB and network sockets stand in the smaller
+   opening. Push the 40 pins into the socket all the way.
+4. **Four screws from below.** Fit all four.
+   *If one does not find its spacer, stop:* the Pi sits one row or one column off. Power would then
+   destroy it.
+
+## Step 3: board into the case
+
+1. **Look at the Pi once more: the card must be out.**
+2. Push the two flat sockets of the switch lead onto the tabs of the power switch. It does not
+   matter which goes where.
+3. Hold the board over the case with its front low, and plug the lead into the connector marked
+   `ROCKER SWITCH`. The plug fits one way only.
+4. Lower the board straight down. The lead goes into the free space behind the switch, and the
+   loose end of the display cable comes up through the large opening.
+5. Look through the opening in the front wall: the USB-C socket stands in its middle.
+6. Put a washer and an M3 x 8 screw into each of the 20 holes. Start all of them, then tighten
+   from the middle outwards.
+
+## Step 4: screen
+
+The screen stands on four posts in the case, held from below. Rings on the posts (shims) set its
+height. The glass must end between level with the plate and 0.2 mm below it.
+
+1. **Stack the shims dry, without glue.** On each post: one of 0.5 mm, two of 0.2 mm, one of 0.1 mm.
+2. **Plug the cable into the screen.** The slot on its back points to the right, towards the Pi.
+   Do not twist the cable. Contact 1 (VCC) of the slot and the end marked `VCC` at the board's
+   connector both point to the front.
+   *Before the first power-on, prove it with a meter:* see
+   [which end is pin 1](bring-up.md#which-end-of-the-display-cable-is-pin-1).
+3. Lower the screen onto the posts. The slack of the cable hangs down in a loop.
+4. **Test the height.** Lay the plate on and put a straight edge over plate and glass. Take off or
+   add a 0.1 mm ring on every post until the glass is right.
+5. Take plate and screen off again. Fix each stack with one small dab of glue. Keep the glue out of
+   the hole.
+6. Put the screen back. Move the case until its front edge stands about 100 mm over the edge of
+   the bench. Keep it level, or the screen slides.
+7. Start the four M2.5 x 20 screws with their washers from below. **Leave them loose.**
+
+## Step 5: plate
+
+1. Lower the plate over the glass. Fit the 12 screws, start all of them, then tighten them.
+2. Centre the glass in its frame, with the same gap on all sides.
+3. Check the height again with the straight edge.
+4. Tighten the four screen screws from below.
+
+## Step 6: card and hatch
+
+1. Turn the board over on a soft cloth. The hatch is at the right front corner.
+2. Put the card in through the hatch. Its contacts face the Pi's circuit board. Move it up first and
+   then towards the Pi, straight, until it stops. There is only half a millimetre of room behind
+   it.
+3. Fit the hatch cover with two M3 x 8 screws.
+
+Now plug in the USB-C supply and switch on. The [software guide](host.md) says what you should
+see.
+
+## Pieces
+
+Each piece takes one magnet in the middle of its foot. Either pole may face down. Try one piece on a
+finished board before you glue all 32. The foot's measurements are in [cad.md](cad.md#pieces).
+
+## Taking it apart
+
+**Power plug out, hatch open, card out. Always in this order, before anything else.** Shut the
+board down from its menu first, so that nothing is being written.
+
+Pull the card to the right until it is free of the Pi, then down through the hatch. Then:
+
+| To reach | Take off |
+|---|---|
+| Memory card | Hatch cover |
+| Top of the board, LEDs, sensors | Hatch cover and card, then the 12 plate screws. Lift the plate at the two finger notches in the front |
+| Screen | The above. Move the front edge over the bench again, take out the four screws from below, lift the screen and open the lock of its cable |
+| Pi, underside of the board | The above, then the 20 board screws. Lift the front of the board a little and unplug the switch lead |
+
+Put it back together from step 3. The shims stay glued to their posts, so the height of the glass
+stays right.
