@@ -8,6 +8,29 @@ from shared.kit import OFF_BOARD_QUANTITIES
 from shared.sourcing import Distributor, Lifecycle, Source, Sourcing
 
 _DAY = date(2026, 12, 24)
+_SECOND_DAY = date(2026, 12, 27)
+_NO_PAGE_SAYS_ACTIVE = {
+    "SK9822",
+    "RES_43K",
+    "RES_220_0805",
+    "RES_1K_1206",
+    "RES_47K",
+    "RES_24K",
+    "RES_5K1",
+    "DISPLAY_CONNECTOR",
+    "PI_SOCKET",
+    "CAP_10N",
+    "RES_1K",
+    "RES_10K",
+    "RES_100K",
+    "RES_33",
+    "RES_56",
+    "TOUCH_ESD_ARRAY",
+    "TOUCHSCREEN",
+    "DISPLAY_CABLE",
+    "THREADED_INSERT",
+    "PIECE_MAGNET",
+}
 # The design asks for ten boards' worth of stock. No board part is used more often than
 # the 100 nF capacitor, about 138 times.
 _BOARDS = 10
@@ -38,41 +61,41 @@ class CatalogueSourcingTest(unittest.TestCase):
                         self.assertGreaterEqual(source.stock, needed)
 
     def test_order_codes_and_stock_match_the_data_sheet(self) -> None:
-        # Data sheet section 1, column "Stock at JLCPCB or LCSC", one line per part.
+        # Data sheet section 1, column "Stock", one line per part.
         expected = {
             "HALL_SENSOR": ("C140921", 139_686),
             "TCA9554": ("C477924", 4_063),
-            "SK9822": ("C5378730", 22_887),
+            "SK9822": ("C5378730", 21_235),
             "AHCT125": ("C155176", 6_976),
             "LED_CURRENT_SWITCH": ("C55266", 24_579),
-            "RES_43K": ("C23172", 169_391),
-            "EFUSE": ("C3662799", 5_824),
-            "RES_1K3": ("C125319", 174_123),
+            "RES_43K": ("C23172", 116_600),
+            "EFUSE": ("C3662799", 13_751),
+            "RES_1K3": ("C125319", 169_100),
             "RES_47K_PRECISION": ("C326725", 30_488),
-            "RES_13K_PRECISION": ("C861121", 12_123),
-            "RES_220_0805": ("C17557", 666_506),
-            "RES_1K_1206": ("C4410", 1_389_481),
-            "RES_47K": ("C25819", 3_928_686),
-            "RES_24K": ("C23352", 529_134),
-            "USB_C_RECEPTACLE": ("C165948", 167_562),
-            "RES_5K1": ("C23186", 10_500_000),
-            "TVS_20V": ("C364296", 148_566),
-            "CAP_4U7": ("C1779", 1_084_029),
+            "RES_13K_PRECISION": ("C861121", 20_920),
+            "RES_220_0805": ("C17557", 380_300),
+            "RES_1K_1206": ("C4410", 497_800),
+            "RES_47K": ("C25819", 1_887_600),
+            "RES_24K": ("C23352", 221_800),
+            "USB_C_RECEPTACLE": ("C165948", 153_415),
+            "RES_5K1": ("C23186", 6_327_100),
+            "TVS_20V": ("C364296", 146_010),
+            "CAP_4U7": ("C1779", 979_820),
             "CAP_470U": ("C109066", 88_719),
-            "DISPLAY_CONNECTOR": ("C5213754", 15_047),
-            "PI_SOCKET": ("C2977589", 25_040),
+            "DISPLAY_CONNECTOR": ("C5213754", 14_820),
+            "PI_SOCKET": ("C2977589", 23_970),
             "ROCKER_HEADER": ("C158012", 240_644),
-            "CAP_100N": ("C14663", 13_601_159),
-            "CAP_10N": ("C57112", 2_779_419),
+            "CAP_100N": ("C14663", 4_100),
+            "CAP_10N": ("C57112", 1_049_200),
             "CAP_1N": ("C1588", 1_512_556),
-            "CAP_10U": ("C15850", 7_082_322),
-            "RES_1K": ("C21190", 23_300_000),
-            "RES_10K": ("C25804", 34_700_000),
-            "RES_100K": ("C25803", 13_900_000),
-            "RES_33": ("C23140", 3_200_000),
-            "RES_56": ("C25196", 380_856),
-            "TOUCH_ESD_ARRAY": ("C7420376", 480_888),
-            "DISPLAY_CABLE": ("C2857498", 2_140),
+            "CAP_10U": ("C15850", 1_999_980),
+            "RES_1K": ("C21190", 5_571_000),
+            "RES_10K": ("C25804", 12_653_300),
+            "RES_100K": ("C25803", 6_841_800),
+            "RES_33": ("C23140", 1_337_400),
+            "RES_56": ("C25196", 332_200),
+            "TOUCH_ESD_ARRAY": ("C7420376", 480_020),
+            "DISPLAY_CABLE": ("C2857498", 2_130),
         }
         actual = {
             spec.key: (source.order_code, source.stock)
@@ -89,23 +112,35 @@ class CatalogueSourcingTest(unittest.TestCase):
             ("HALL_SENSOR", "DigiKey"): ("296-47765-1-ND", 15_384),
             ("TCA9554", "DigiKey"): ("296-30135-1-ND", 10_051),
             ("AHCT125", "DigiKey"): ("296-4652-1-ND", 4_998),
+            ("RES_1K3", "DigiKey"): ("311-1.30KHRCT-ND", 177_356),
+            ("USB_C_RECEPTACLE", "HQonline"): ("CO0889048", 21_569),
+            ("TVS_20V", "DigiKey"): ("3372-SMBJ20ATR-ND", 9_000),
             ("CAP_470U", "DigiKey"): ("1189-1859-ND", 19_539),
             ("ROCKER_HEADER", "DigiKey"): ("455-B2B-XH-A-ND", 149_127),
             ("RES_47K_PRECISION", "DigiKey"): ("YAG1667CT-ND", 8_599),
+            ("CAP_100N", "DigiKey"): ("311-1344-1-ND", 9_470_714),
+            ("CAP_1N", "DigiKey"): ("1276-1018-1-ND", 1_060_541),
+            ("CAP_10U", "DigiKey"): ("1276-CL21A106KAYNNNECT-ND", 61_786),
+            ("RES_1K", "HQonline"): ("RE0188033", 452_221),
+            ("RES_10K", "HQonline"): ("RE0188032", 802_898),
+            ("RES_100K", "HQonline"): ("RE0188058", 248_415),
             ("RASPBERRY_PI", "DigiKey"): ("2648-SC0022-ND", 9_004),
             ("RASPBERRY_PI", "PiShop.us"): ("Pi3B", 533),
-            ("POWER_SUPPLY", "PiShop.us"): ("1663", 1_740),
+            ("POWER_SUPPLY", "PiShop.us"): ("1663", 1_710),
             ("POWER_SUPPLY", "Adafruit"): ("4298", None),
             ("POWER_SUPPLY_27W", "DigiKey"): ("2648-SC1158-ND", 7_683),
             ("POWER_SUPPLY_27W", "PiShop.us"): ("1795-1", 1_867),
             ("TOUCHSCREEN", "PiShop.us"): ("1850-1", 40),
-            ("TOUCHSCREEN", "PiShop.ca"): ("1850-1", 14),
+            ("TOUCHSCREEN", "Waveshare"): ("29318", None),
+            ("TOUCHSCREEN", "Little Bird Electronics"): ("WS-29318", 24),
             ("POWER_SWITCH", "DigiKey"): ("EG5617-ND", 32_080),
             ("ROCKER_LEAD", "Adafruit"): ("3835", None),
-            ("THREADED_INSERT", "3DJake"): ("RUT-GE-M3x57-001", 415),
+            ("ROCKER_LEAD", "Little Bird Electronics"): ("AF-3835", 96),
+            ("THREADED_INSERT", "3DJake"): ("RUT-GE-M3x57-001", 402),
+            ("THREADED_INSERT", "ruthex"): ("GE-M3x57-001", None),
             ("PI_SPACER", "DigiKey"): ("R25-1001102-ND", 4_249),
             ("RUBBER_FOOT", "DigiKey"): ("SJ5003-0-ND", 139_440),
-            ("PIECE_MAGNET", "supermagnete"): ("S-10-02-N", 507_170),
+            ("PIECE_MAGNET", "supermagnete"): ("S-10-02-N", 506_750),
         }
         actual = {
             (spec.key, source.distributor.value): (source.order_code, source.stock)
@@ -115,10 +150,42 @@ class CatalogueSourcingTest(unittest.TestCase):
         }
         self.assertEqual(actual, expected)
 
-    def test_every_page_was_read_on_the_day_of_the_data_sheet(self) -> None:
+    def test_a_record_is_as_old_as_the_oldest_page_in_it(self) -> None:
+        # Data sheet section 1, column "Read". CAP_1N keeps LCSC's number of the first day.
+        read_again = _NO_PAGE_SAYS_ACTIVE | {
+            "EFUSE",
+            "RES_1K3",
+            "RES_13K_PRECISION",
+            "USB_C_RECEPTACLE",
+            "TVS_20V",
+            "CAP_4U7",
+            "CAP_100N",
+            "CAP_10U",
+            "POWER_SUPPLY",
+            "ROCKER_LEAD",
+        }
+        for spec in APPROVED_COMPONENTS:
+            with self.subTest(part=spec.key):
+                self.assertEqual(
+                    spec.sourcing.checked,
+                    _SECOND_DAY if spec.key in read_again else _DAY,
+                )
+
+    def test_a_part_is_active_only_where_a_page_says_so(self) -> None:
+        # Data sheet section 1, column "Marked active".
         self.assertEqual(
-            {spec.sourcing.checked for spec in APPROVED_COMPONENTS}, {_DAY}
+            {
+                spec.key
+                for spec in APPROVED_COMPONENTS
+                if spec.sourcing.lifecycle is Lifecycle.NOT_STATED
+            },
+            _NO_PAGE_SAYS_ACTIVE,
         )
+
+    def test_a_part_without_that_mark_names_a_substitute(self) -> None:
+        for key in _NO_PAGE_SAYS_ACTIVE:
+            with self.subTest(part=key):
+                self.assertTrue(COMPONENTS[key].sourcing.substitutes)
 
     def test_parts_with_a_known_trap_say_so_in_their_substitutes(self) -> None:
         for key, warning in {

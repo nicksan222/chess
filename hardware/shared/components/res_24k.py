@@ -21,9 +21,12 @@ RES_24K = part(
     lcsc_datasheet(UNIROYAL_RESISTORS, "C23352"),
     envelope_mm=RESISTOR_0603.envelope_mm,
     sourcing=Sourcing(
-        date(2026, 12, 24),
+        date(2026, 12, 27),
         Lifecycle.NOT_STATED,
-        (Source(Distributor.LCSC, "C23352", 529_134),),
-        ("any 24 kohm 1 % 0603",),
+        (Source(Distributor.LCSC, "C23352", 221_800),),
+        (
+            "Yageo AC0603FR-0724KL (C144677, DigiKey 58,956), marked active: 1 % 0.1 W 0603",
+            "any 24 kohm 1 % 0603",
+        ),
     ),
 )

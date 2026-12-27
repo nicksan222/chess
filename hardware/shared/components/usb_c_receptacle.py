@@ -22,11 +22,15 @@ USB_C_RECEPTACLE = part(
     lcsc_datasheet("9e56b777c022540fcce7c7f67825f55e", "C165948"),
     envelope_mm=(8.94, 7.35, 3.31),
     sourcing=Sourcing(
-        date(2026, 12, 24),
-        Lifecycle.NOT_STATED,
-        (Source(Distributor.LCSC, "C165948", 167_562),),
+        date(2026, 12, 27),
+        Lifecycle.ACTIVE,  # HQonline says so.
         (
-            "GCT USB4105-GF-A (DigiKey 282,933) on the same land, not the -060 version: its shell legs are too short",
+            Source(Distributor.LCSC, "C165948", 153_415),
+            # Listed under the maker's short name, HRO.
+            Source(Distributor.HQONLINE, "CO0889048", 21_569),
+        ),
+        (
+            "GCT USB4105-GF-A (DigiKey 275,480) on the same land, not the -060 version: its shell legs are too short",
         ),
     ),
 )

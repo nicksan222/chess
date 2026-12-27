@@ -21,9 +21,13 @@ CAP_10N = part(
     lcsc_datasheet("09fe2daf22580a99fa7fea93ccb20fb7", "C57112"),
     envelope_mm=CAPACITOR_0603.envelope_mm,
     sourcing=Sourcing(
-        date(2026, 12, 24),
+        # DigiKey sells another maker's part, Knowles Novacap, under the same number.
+        date(2026, 12, 27),
         Lifecycle.NOT_STATED,
-        (Source(Distributor.LCSC, "C57112", 2_779_419),),
-        ("any 10 nF X7R 50 V 0603",),
+        (Source(Distributor.LCSC, "C57112", 1_049_200),),
+        (
+            "Yageo CC0603KRX7R9BB103 (C100042, DigiKey 3,020,652), marked active: 10 nF 10 % 50 V X7R 0603",
+            "any 10 nF X7R 50 V 0603",
+        ),
     ),
 )

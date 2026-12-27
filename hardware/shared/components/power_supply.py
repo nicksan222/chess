@@ -18,10 +18,10 @@ POWER_SUPPLY = part(
     "SC0218",
     datasheet="https://datasheets.raspberrypi.com/power-supply/15w-usb-c-power-supply-product-brief.pdf",
     sourcing=Sourcing(
-        date(2026, 12, 24),
-        Lifecycle.NOT_STATED,
+        date(2026, 12, 27),
+        Lifecycle.ACTIVE,  # DigiKey says so, but does not stock it.
         (
-            Source(Distributor.PISHOP_US, "1663", 1_740),
+            Source(Distributor.PISHOP_US, "1663", 1_710),
             Source(Distributor.ADAFRUIT, "4298", None),
         ),
         (

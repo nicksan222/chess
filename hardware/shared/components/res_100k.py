@@ -20,9 +20,15 @@ RES_100K = part(
     lcsc_datasheet(UNIROYAL_RESISTORS, "C25803"),
     envelope_mm=RESISTOR_0603.envelope_mm,
     sourcing=Sourcing(
-        date(2026, 12, 24),
+        date(2026, 12, 27),
         Lifecycle.NOT_STATED,
-        (Source(Distributor.LCSC, "C25803", 13_900_000),),
-        ("any 100 kohm 1 % 0603",),
+        (
+            Source(Distributor.LCSC, "C25803", 6_841_800),
+            Source(Distributor.HQONLINE, "RE0188058", 248_415),
+        ),
+        (
+            "Panasonic ERJ-3EKF1003V (C189597, DigiKey 121,344), marked active: 1 % 0.1 W 0603",
+            "any 100 kohm 1 % 0603",
+        ),
     ),
 )

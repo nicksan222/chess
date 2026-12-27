@@ -20,9 +20,12 @@ THREADED_INSERT = part(
     "https://www.3djake.com/ruthex/threaded-insert-m3-100-pieces",
     purchase_unit="bag of 100",
     sourcing=Sourcing(
-        date(2026, 12, 24),
+        date(2026, 12, 27),
         Lifecycle.NOT_STATED,
-        (Source(Distributor.THREE_D_JAKE, "RUT-GE-M3x57-001", 415),),
+        (
+            Source(Distributor.THREE_D_JAKE, "RUT-GE-M3x57-001", 402),
+            Source(Distributor.RUTHEX, "GE-M3x57-001", None),
+        ),
         ("CNC Kitchen M3 x 5.7 (TC-M3x5.7)",),
     ),
 )

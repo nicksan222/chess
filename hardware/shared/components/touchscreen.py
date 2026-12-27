@@ -22,14 +22,16 @@ TOUCHSCREEN = part(
     (92.45, 61.01, 10.55),
     "https://www.waveshare.com/3.5inch-capacitive-touch-lcd.htm",
     sourcing=Sourcing(
-        date(2026, 12, 24),
+        date(2026, 12, 27),
         Lifecycle.NOT_STATED,
         (
             Source(Distributor.PISHOP_US, "1850-1", 40),
-            Source(Distributor.PISHOP_CA, "1850-1", 14),
+            Source(Distributor.WAVESHARE, "29318", None),
+            # At its supplier, 3 to 16 working days.
+            Source(Distributor.LITTLE_BIRD, "WS-29318", 24),
         ),
         (
-            "DFRobot DFR0669 (DigiKey 1738-DFR0669-ND, 34), with the 120 mm cable; its touch reset is not connected",
+            "DFRobot DFR0669 (DigiKey 1738-DFR0669-ND, 34), marked active, with the 120 mm cable; its touch reset is not connected",
         ),
     ),
 )

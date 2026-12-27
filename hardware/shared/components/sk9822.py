@@ -21,9 +21,9 @@ SK9822 = part(
     lcsc_datasheet("67720c5cc6abfd58bd021a2b86352a05", "C5378730"),
     envelope_mm=(5.5, 5.1, 1.7),
     sourcing=Sourcing(
-        date(2026, 12, 24),
+        date(2026, 12, 27),
         Lifecycle.NOT_STATED,
-        (Source(Distributor.LCSC, "C5378730", 22_887),),
-        ("APA102C-5050, only after its pinout is checked",),
+        (Source(Distributor.LCSC, "C5378730", 21_235),),
+        ("APA102C-5050 (SparkFun COM-24838), only after its pinout is checked",),
     ),
 )

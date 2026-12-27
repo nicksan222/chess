@@ -23,10 +23,13 @@ PI_SOCKET = part(
     lcsc_datasheet("3b14debf07a36a1891d4e7bca44d0f5d", "C2977589"),
     envelope_mm=(5.1, 51.3, 8.7),
     sourcing=Sourcing(
-        date(2026, 12, 24),
+        date(2026, 12, 27),
         Lifecycle.NOT_STATED,
-        (Source(Distributor.LCSC, "C2977589", 25_040),),
-        ("Megastar ZX-PM2.54-2-20PY (C7499354)", "Sullins PPPC202LFBN-RC"),
+        (Source(Distributor.LCSC, "C2977589", 23_970),),
+        (
+            "Megastar ZX-PM2.54-2-20PY (C7499354)",
+            "Sullins PPPC202LFBN-RC (C3322233, DigiKey 47,349), marked active",
+        ),
     ),
 )
 

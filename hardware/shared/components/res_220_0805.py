@@ -21,9 +21,12 @@ RES_220_0805 = part(
     lcsc_datasheet(UNIROYAL_RESISTORS, "C17557"),
     envelope_mm=RESISTOR_0805.envelope_mm,
     sourcing=Sourcing(
-        date(2026, 12, 24),
+        date(2026, 12, 27),
         Lifecycle.NOT_STATED,
-        (Source(Distributor.LCSC, "C17557", 666_506),),
-        ("any 220 ohm 1 % 0805",),
+        (Source(Distributor.LCSC, "C17557", 380_300),),
+        (
+            "Yageo RC0805FR-07220RL (C114519, DigiKey 190,405), marked active: 1 % 0.125 W 0805",
+            "any 220 ohm 1 % 0805",
+        ),
     ),
 )

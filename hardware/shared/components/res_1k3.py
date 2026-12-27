@@ -21,9 +21,12 @@ RES_1K3 = part(
     lcsc_datasheet("b426be3ce22c6de3e0c3a2248e49159e", "C125319"),
     envelope_mm=RESISTOR_0603.envelope_mm,
     sourcing=Sourcing(
-        date(2026, 12, 24),
-        Lifecycle.NOT_STATED,
-        (Source(Distributor.LCSC, "C125319", 174_123),),
+        date(2026, 12, 27),
+        Lifecycle.ACTIVE,  # DigiKey says so.
+        (
+            Source(Distributor.LCSC, "C125319", 169_100),
+            Source(Distributor.DIGIKEY, "311-1.30KHRCT-ND", 177_356),
+        ),
         ("UNI-ROYAL 0603WAF1301T5E (C22767)",),
     ),
 )

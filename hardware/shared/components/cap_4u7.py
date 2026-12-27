@@ -22,9 +22,12 @@ CAP_4U7 = part(
     lcsc_datasheet("02336ea48ea44ca18c72517dd3cb7b47", "C1779"),
     envelope_mm=(2.15, 1.4, 1.4),
     sourcing=Sourcing(
-        date(2026, 12, 24),
-        Lifecycle.NOT_STATED,
-        (Source(Distributor.LCSC, "C1779", 1_084_029),),
-        ("any 4.7 uF X5R 25 V 0805",),
+        date(2026, 12, 27),
+        Lifecycle.ACTIVE,  # DigiKey says so, with none in stock.
+        (Source(Distributor.LCSC, "C1779", 979_820),),
+        (
+            "TDK C2012X5R1E475K125AB (DigiKey 1,057,880), marked active: 4.7 uF 10 % 25 V X5R 0805, up to 1.45 mm high, not found at LCSC",
+            "any 4.7 uF X5R 25 V 0805",
+        ),
     ),
 )

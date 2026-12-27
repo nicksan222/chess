@@ -21,9 +21,9 @@ TOUCH_ESD_ARRAY = part(
     lcsc_datasheet("1c8725e4ffeaa7a7e8f53faf60864635", "C7420376"),
     envelope_mm=(3.0, 3.0, 1.3),
     sourcing=Sourcing(
-        date(2026, 12, 24),
+        date(2026, 12, 27),
         Lifecycle.NOT_STATED,
-        (Source(Distributor.LCSC, "C7420376", 480_888),),
-        ("ProTek SRV05-4-P-T7 (C85364)",),
+        (Source(Distributor.LCSC, "C7420376", 480_020),),
+        ("ProTek SRV05-4-P-T7 (C85364, HQonline 45,480), marked active",),
     ),
 )

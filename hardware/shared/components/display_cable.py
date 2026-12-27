@@ -19,12 +19,12 @@ DISPLAY_CABLE = part(
     "JS05A-18P-050-4-8",
     datasheet=lcsc_datasheet("217a3ce8f6390f83d52468294f1f922a", "C2857498"),
     sourcing=Sourcing(
-        date(2026, 12, 24),
+        date(2026, 12, 27),
         Lifecycle.NOT_STATED,
-        (Source(Distributor.LCSC, "C2857498", 2_140),),
+        (Source(Distributor.LCSC, "C2857498", 2_130),),
         (
-            "Wurth 687618050002",
-            "Molex 0151660185, only after its number is confirmed",
+            "Wurth 687618050002 (DigiKey 732-3563-ND, 20), marked active",
+            "Molex 0151660185 (DigiKey WM11332-ND, 1,022), marked active, 51 mm, only after 18 same-side contacts are confirmed",
             "JS05A-18P-120-4-8 (C5371216), 120 mm, for the DFR0669 screen",
         ),
     ),

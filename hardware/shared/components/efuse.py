@@ -21,11 +21,11 @@ EFUSE = part(
     "https://www.ti.com/lit/ds/symlink/tps25947.pdf",
     envelope_mm=(2.1, 2.1, 1.0),
     sourcing=Sourcing(
-        date(2026, 12, 24),
-        Lifecycle.NOT_STATED,
-        (Source(Distributor.LCSC, "C3662799", 5_824),),
+        date(2026, 12, 27),
+        Lifecycle.ACTIVE,  # TI and DigiKey say so, with none in stock.
+        (Source(Distributor.LCSC, "C3662799", 13_751),),
         (
-            "TPS259474LRPWR (C2864845, DigiKey 40,906) on the same land; it stays off after an overload until power is cycled",
+            "TPS259474LRPWR (C2864845, DigiKey 40,786) on the same land; it stays off after an overload until power is cycled",
         ),
     ),
 )
