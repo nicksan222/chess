@@ -171,6 +171,8 @@ class AssemblyTest(unittest.TestCase):
             ("other origin", "C1,native,,10.0,30.0,90.0,bottom"),
             ("other angle", "C1,native,,10.0,-30.0,270.0,bottom"),
             ("other side", "C1,native,,10.0,-30.0,90.0,top"),
+            ("slightly moved", "C1,native,,10.02,-30.0,90.0,bottom"),
+            ("slightly turned", "C1,native,,10.0,-30.0,90.02,bottom"),
             ("not a number", "C1,native,,10.0,-30.0,nan,bottom"),
         ):
             with self.subTest(name), self.assertRaisesRegex(ValueError, "C1.*board"):
