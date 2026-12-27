@@ -1,0 +1,121 @@
+"""Voltages along the supply path, from the USB-C plug to the Pi and to the last LED.
+
+    plug -- cable -- socket -- eFuse --+-- +5V plane -- header -- Pi
+                                       |
+                                       +-- LED switch -- LED_5V plane -- farthest LED
+
+Each resistance is at its upper limit and includes the way back through ground, so the
+results are the low end of what to expect. Values marked "assumed" have no drawing or
+sheet behind them: a measurement on the first board has to confirm them.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from shared.components.power_supply import POWER_SUPPLY_OUTPUT_VOLTS
+
+from .efuse import ON_RESISTANCE_OHMS_MAX as EFUSE_OHMS
+from .led_supply import ON_RESISTANCE_OHMS_MAX as LED_SWITCH_OHMS
+from .spread import Spread
+
+# USB-C: 50 mohm per contact at the end of its life (USB Type-C R2.0, 3.7.8.1). Four
+# contacts carry the supply and four carry ground.
+USB_CONTACT_OHMS = 0.050 / 4
+SOCKET_OHMS = 2 * USB_CONTACT_OHMS
+# Copper from the socket to the eFuse: assumed, a few squares of the top pour.
+INPUT_COPPER_OHMS = 0.003
+
+# +5V plane from the eFuse round the openings to the header, and both ground planes back.
+# From a finite-difference solution of the planned planes: 0.5 oz copper, 60 C, split at
+# y = -145 mm.
+FIVE_VOLT_PLANE_OHMS = 0.0092
+GROUND_PLANE_OHMS = 0.0022
+# Header: 20 mohm per contact, two for the supply and eight for ground (assumed, from the
+# drawing of a similar header, Adafruit 1992).
+HEADER_OHMS = 0.020 / 2 + 0.020 / 8
+
+# Copper between the LED switch and the LED_5V plane: assumed.
+LED_SWITCH_COPPER_OHMS = 0.003
+# LED_5V plane and ground to the farthest LED: 2.4 mV at 0.398 A, spread over all LEDs.
+LED_PLANE_OHMS = 0.0024 / 0.398
+
+# Loads on +3V3, which the Pi's regulator takes from its header pins. Both are estimates.
+DISPLAY_AMPS = 0.10
+SENSOR_AMPS = 0.05
+
+# The Pi reports a low supply here. Its detector may be off by 5 % in either direction
+# (Raspberry Pi documentation, power supplies), and the Zero 2 W has none.
+PI_WARNING_VOLTS = 4.63
+PI_WARNING_TOLERANCE = 0.05
+
+
+def _cable_ohms(length_m: float, ohms_per_metre: float) -> float:
+    """Both wires at about 40 C, where copper has 1.08 times its resistance at 20 C.
+
+    To a whole milliohm: the real length and temperature are not known any better.
+    """
+    return round(2 * length_m * ohms_per_metre * 1.08, 3)
+
+
+# Product briefs: 1.5 m of 18 AWG on the 15 W supply, 1.2 m of 17 AWG on the 27 W supply.
+CABLE_15W_OHMS = _cable_ohms(1.5, 0.02095)
+CABLE_27W_OHMS = _cable_ohms(1.2, 0.01661)
+
+
+@dataclass(frozen=True)
+class SupplyCase:
+    """One assumption about the supply: its voltage, and what the cable takes off it."""
+
+    volts: float
+    cable_ohms: float = 0.0
+
+
+# Load regulation is 5 % and line regulation 2 % (15 W product brief). The brief does not
+# say whether the voltage is that of the plug, so the cable counts on top in most cases.
+NOMINAL = SupplyCase(POWER_SUPPLY_OUTPUT_VOLTS, CABLE_15W_OHMS)
+LOW_AT_PLUG = SupplyCase(POWER_SUPPLY_OUTPUT_VOLTS * 0.95)
+LOW_BEHIND_CABLE = SupplyCase(POWER_SUPPLY_OUTPUT_VOLTS * 0.95, CABLE_15W_OHMS)
+LOWEST_BEHIND_CABLE = SupplyCase(POWER_SUPPLY_OUTPUT_VOLTS * 0.93, CABLE_15W_OHMS)
+LOWEST_27W = SupplyCase(POWER_SUPPLY_OUTPUT_VOLTS * 0.93, CABLE_27W_OHMS)
+
+# Currents of a bare Pi. Raspberry Pi documentation, power supplies: typical current of the
+# 3B, and the largest under a stress test. The first is the limit that the firmware's
+# processor setting has to hold.
+PI_LIMITED_AMPS = 0.75
+PI_3B_TYPICAL_AMPS = 0.40
+PI_3B_PEAK_AMPS = 1.34
+PI_4B_PEAK_AMPS = 1.25
+
+
+@dataclass(frozen=True)
+class RailVoltages:
+    """What arrives at each stage of the path for one supply and one load."""
+
+    total_amps: float
+    socket: float
+    five_volts: float
+    pi: float
+    farthest_led: float
+
+
+def rail_voltages(case: SupplyCase, pi_amps: float, led_amps: float) -> RailVoltages:
+    """Follow the current from the supply to both ends of the path."""
+    header_amps = pi_amps + DISPLAY_AMPS + SENSOR_AMPS
+    total = header_amps + led_amps
+    socket = case.volts - total * (case.cable_ohms + SOCKET_OHMS)
+    five_volts = socket - total * (INPUT_COPPER_OHMS + EFUSE_OHMS)
+    to_pi = FIVE_VOLT_PLANE_OHMS + GROUND_PLANE_OHMS + HEADER_OHMS
+    to_led = LED_SWITCH_COPPER_OHMS + LED_SWITCH_OHMS + LED_PLANE_OHMS
+    return RailVoltages(
+        total_amps=total,
+        socket=socket,
+        five_volts=five_volts,
+        pi=five_volts - header_amps * to_pi,
+        farthest_led=five_volts - led_amps * to_led,
+    )
+
+
+def amps_with_shorted_leds(pi_amps: float, led_limit: Spread) -> float:
+    """The most the board draws while the LED switch holds a short at its limit."""
+    return pi_amps + DISPLAY_AMPS + SENSOR_AMPS + led_limit.maximum
