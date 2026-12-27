@@ -241,6 +241,18 @@ class NativeRuleAreaTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Strip reaches past the board"):
             self.findings(self.pair(4, 14, 0.2, 0.2), areas=(shifted,))
 
+    def test_a_slanted_track_may_not_touch_the_border(self) -> None:
+        """KiCad tests a round track end as a polygon a little larger than it is."""
+
+        def track(gap: float) -> Callable[[Circuit[Nets]], None]:
+            line = Trace(
+                Nets.POWER, Point(0.1 + gap, 0), Point(6, 3.4), CopperLayer.TOP, 0.2
+            )
+            return lambda circuit: circuit.trace(line)
+
+        self.assertEqual(self.findings(track(0)), {"track_width": 1})
+        self.assertEqual(self.findings(track(0.01)), {})
+
     def test_the_area_has_its_own_floor(self) -> None:
         self.assertEqual(
             self.findings(self.pair(4, 14, 0.18, 0.17)),

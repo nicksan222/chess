@@ -66,6 +66,10 @@ class CopperRulesTest(unittest.TestCase):
         self.assertEqual(self.width((2, -7.88), (8, -7.88)), 0.2)
         self.assertEqual(self.width((2, -7.92), (8, -7.92)), 0.31)
 
+    def test_copper_that_only_touches_the_border_is_not_inside(self) -> None:
+        """`test_a_slanted_track_may_not_touch_the_border` shows KiCad's reason."""
+        self.assertEqual(self.width((2, -7.899), (8, -7.899)), 0.31)
+
     def test_a_deliberately_wide_net_keeps_its_width(self) -> None:
         wide = replace(BOARD, track_width_mm=1.0)
         self.assertEqual(self.width((2, -4), (8, -4), wide), 1.0)
