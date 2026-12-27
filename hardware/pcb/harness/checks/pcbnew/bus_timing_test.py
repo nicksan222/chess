@@ -15,11 +15,14 @@ from pcb.harness import (
     Via,
 )
 from pcb.harness.base.pcbnew.layout import BoardLayout
+from pcb.harness.base.pcbnew.stackup import Dielectric
 
 from .clock_ground_test import HEADER, Pin, Rail
 from .planes_test import saved_board
 
 SPEED_OF_LIGHT_MM_PER_NS = 299.792458
+# One sheet of 7628 prepreg, as below many outer tracks.
+PREPREG = Dielectric(0.2104, 4.4)
 
 
 @unittest.skipUnless(importlib.util.find_spec("pcbnew"), "KiCad Python module required")
@@ -44,7 +47,7 @@ class BusTimingTest(unittest.TestCase):
                 circuit.via(item)
             else:
                 circuit.trace(item)
-        return rise_time_ns(saved_board(circuit), Rail.CLOCK, 1000, pins_pf)
+        return rise_time_ns(saved_board(circuit), Rail.CLOCK, 1000, pins_pf, PREPREG)
 
     @staticmethod
     def track(
@@ -58,7 +61,7 @@ class BusTimingTest(unittest.TestCase):
         A line of impedance Z has sqrt(effective permittivity) / (c Z) of
         capacitance per length.
         """
-        from .bus_timing import Dielectric, inner_track_pf_per_mm, outer_track_pf_per_mm
+        from .bus_timing import inner_track_pf_per_mm, outer_track_pf_per_mm
 
         for actual, permittivity in (
             (outer_track_pf_per_mm(3.081, Dielectric(1, 2.20)), 1.87),
@@ -73,7 +76,7 @@ class BusTimingTest(unittest.TestCase):
 
         1 / K is the arithmetic-geometric mean of 1 and the other modulus, times 2 / pi.
         """
-        from .bus_timing import Dielectric, inner_track_pf_per_mm
+        from .bus_timing import inner_track_pf_per_mm
 
         def mean(first: float, second: float) -> float:
             while first - second > 1e-12:
@@ -89,7 +92,7 @@ class BusTimingTest(unittest.TestCase):
 
     def test_a_narrow_track_joins_the_wide_formula(self) -> None:
         """Both branches of each formula meet where one hands over to the other."""
-        from .bus_timing import Dielectric, inner_track_pf_per_mm, outer_track_pf_per_mm
+        from .bus_timing import inner_track_pf_per_mm, outer_track_pf_per_mm
 
         for density, width in (
             (outer_track_pf_per_mm, 1.0),
@@ -135,14 +138,14 @@ class BusTimingTest(unittest.TestCase):
     def test_inputs_must_be_physical(self) -> None:
         import pcbnew
 
-        from .bus_timing import Dielectric, rise_time_ns
+        from .bus_timing import rise_time_ns
 
         for pull_up, pins in ((0, 10), (1000, -1), (float("inf"), 10)):
             with (
                 self.subTest(pull_up=pull_up, pins=pins),
                 self.assertRaises(ValueError),
             ):
-                rise_time_ns(pcbnew.BOARD(), Rail.CLOCK, pull_up, pins)
+                rise_time_ns(pcbnew.BOARD(), Rail.CLOCK, pull_up, pins, PREPREG)
         for height, epsilon in ((0, 4.4), (0.2, 0.9)):
             with self.subTest(height=height), self.assertRaises(ValueError):
                 Dielectric(height, epsilon)

@@ -20,17 +20,18 @@ The models do not know:
 from __future__ import annotations
 
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from itertools import product
 from math import sqrt
 
 from pcb.harness.base.spice.render.program import SpiceProgram
-from pcb.harness.checks.pcbnew.bus_timing import Dielectric, outer_track_pf_per_mm
+from pcb.harness.checks.pcbnew.bus_timing import outer_track_pf_per_mm
 from shared.components.display_cable import DISPLAY_CABLE_LENGTH_MM
 from shared.electronics.base import ComponentReference as Ref
 
 from .power.contract import resistance
 from .power.spread import Spread
+from .stackup import OUTER_DIELECTRIC
 
 # Smallest and largest value.
 type Range = tuple[float, float]
@@ -79,13 +80,13 @@ class ClockLink:
 
 
 def track(length_mm: float, width_mm: float) -> Line:
-    """A track on an outer face, 7628 prepreg away from its ground plane.
+    """A track on an outer face, one sheet of prepreg away from its ground plane.
 
     Its capacitance with and without the prepreg gives both its speed and its impedance.
     Assumed: 15 % either way, because the board is ordered without controlled impedance.
     """
-    loaded = outer_track_pf_per_mm(width_mm, Dielectric())
-    in_air = outer_track_pf_per_mm(width_mm, Dielectric(epsilon_r=1.0))
+    loaded = outer_track_pf_per_mm(width_mm, OUTER_DIELECTRIC)
+    in_air = outer_track_pf_per_mm(width_mm, replace(OUTER_DIELECTRIC, epsilon_r=1.0))
     ohms = 1e12 / (LIGHT_MM_PER_SECOND * sqrt(loaded * in_air))
     seconds = length_mm * sqrt(loaded / in_air) / LIGHT_MM_PER_SECOND
     return Line((0.85 * ohms, 1.15 * ohms), seconds)

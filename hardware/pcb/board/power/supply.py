@@ -14,6 +14,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from shared.components.power_supply import POWER_SUPPLY_OUTPUT_VOLTS
+from shared.electronics.sk9822 import LED_FRAME_AMPS_MAX
 
 from .efuse import ON_RESISTANCE_OHMS_MAX as EFUSE_OHMS
 from .led_supply import ON_RESISTANCE_OHMS_MAX as LED_SWITCH_OHMS
@@ -38,9 +39,9 @@ HEADER_OHMS = 0.020 / 2 + 0.020 / 8
 PI_BRANCH_OHMS = FIVE_VOLT_PLANE_OHMS + GROUND_PLANE_OHMS + HEADER_OHMS
 
 # From the LED switch to the LED_5V plane, then that plane and ground to the farthest LED:
-# 2.4 mV at 0.398 A, spread over all LEDs. The routed board loses less than both together.
+# 2.4 mV with the brightest frame, spread over all LEDs. The routed board loses less than both together.
 LED_SWITCH_COPPER_OHMS = 0.003
-LED_PLANE_OHMS = 0.0024 / 0.398
+LED_PLANE_OHMS = 0.0024 / LED_FRAME_AMPS_MAX
 
 # Loads on +3V3, which the Pi's regulator takes from its header pins. Both are estimates.
 DISPLAY_AMPS = 0.10

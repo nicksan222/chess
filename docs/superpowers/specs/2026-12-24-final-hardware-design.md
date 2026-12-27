@@ -130,8 +130,8 @@ not damage the system or the saved data**. That is a requirement on the image.
   Pi's 4.63 V warning level. Two limits prevent that:
   - firmware works out each LED frame's current and keeps it at or below **0.398 A**;
   - the Pi is held to about **0.75 A** by a lower processor speed.
-- Inside both limits, the calculated voltages are at least 4.633 V at the Pi and 4.604 V at the
-  LEDs. If a further 2 % is lost on top, they are 4.531 V and
+- Inside both limits, the calculated voltages are at least 4.635 V at the Pi and 4.604 V at the
+  LEDs. If a further 2 % is lost on top, they are 4.533 V and
   4.502 V: the LEDs still work, but the Pi may log a low-voltage warning.
 - The Pi must never be powered through its own USB port while fitted.
 

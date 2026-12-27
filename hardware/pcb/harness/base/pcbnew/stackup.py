@@ -60,6 +60,18 @@ class StackLayer:
 
 
 @dataclass(frozen=True)
+class Dielectric:
+    """The insulation between a track and its reference plane."""
+
+    height_mm: float
+    epsilon_r: float
+
+    def __post_init__(self) -> None:
+        if not (0 < self.height_mm < math.inf and 1 <= self.epsilon_r < math.inf):
+            raise ValueError("dielectric needs a positive height and a real material")
+
+
+@dataclass(frozen=True)
 class Stackup:
     """Every layer from the top solder mask to the bottom one, and the finish.
 

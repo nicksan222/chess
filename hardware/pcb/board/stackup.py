@@ -10,20 +10,19 @@
 Both signal layers have ground right beside them, so the return current of a fast line
 always finds its way next to the line.
 
-Six layers are enough. Eight would be needed if one of these failed (data sheet, section
-4); the values are calculated from the routed KiCad board, not measured on a real one:
-
-    KiCad's rule check     0 errors, 0 open connections
-    +5V, eFuse to Pi       32.6 mV of 50 mV at 2.82 A and 60 C
-    I2C rise time          287 ns of 500 ns
-    ground at both clocks  no gap, a ground via beside every layer change
-
-KiCad judges the first in every generation, and `copper_checks.py` the others.
+Six layers are enough as long as KiCad's rule check finds nothing and the supply losses, the
+rise times and the ground beside the clocks keep the limits of `copper_checks.py`. Every
+generation calculates them from the routed copper and writes them to `generation.log`.
 """
 
 from pcb.board.nets import BoardNet
 from pcb.harness import CopperLayer
-from pcb.harness.base.pcbnew.stackup import StackKind, StackLayer, Stackup
+from pcb.harness.base.pcbnew.stackup import (
+    Dielectric,
+    StackKind,
+    StackLayer,
+    Stackup,
+)
 
 SIGNALS = (CopperLayer.TOP, CopperLayer.BOTTOM)
 # Every net that has a plane or a part of one.
@@ -40,6 +39,8 @@ OUTER_COPPER_MM = 0.035
 INNER_COPPER_MM = 0.0152
 _MASK = ("Solder mask", 3.8)
 _PREPREG = ("7628", 4.4)
+# The sheet between a track on an outer face and its ground plane, on both faces.
+OUTER_DIELECTRIC = Dielectric(height_mm=0.2104, epsilon_r=_PREPREG[1])
 _CORE = ("FR4", 4.6)
 
 
@@ -51,7 +52,9 @@ STACKUP = Stackup(
     (
         StackLayer("F.Mask", StackKind.SOLDER_MASK, 0.0305, *_MASK),
         _copper("F.Cu", OUTER_COPPER_MM),
-        StackLayer("Prepreg 1", StackKind.PREPREG, 0.2104, *_PREPREG),
+        StackLayer(
+            "Prepreg 1", StackKind.PREPREG, OUTER_DIELECTRIC.height_mm, *_PREPREG
+        ),
         _copper("In1.Cu"),
         StackLayer("Core 1", StackKind.CORE, 0.4, *_CORE),
         _copper("In2.Cu"),
@@ -59,7 +62,9 @@ STACKUP = Stackup(
         _copper("In3.Cu"),
         StackLayer("Core 2", StackKind.CORE, 0.4, *_CORE),
         _copper("In4.Cu"),
-        StackLayer("Prepreg 3", StackKind.PREPREG, 0.2104, *_PREPREG),
+        StackLayer(
+            "Prepreg 3", StackKind.PREPREG, OUTER_DIELECTRIC.height_mm, *_PREPREG
+        ),
         _copper("B.Cu", OUTER_COPPER_MM),
         StackLayer("B.Mask", StackKind.SOLDER_MASK, 0.0305, *_MASK),
     ),

@@ -34,7 +34,7 @@ from pcb.board.power.supply import (
     LED_SWITCH_COPPER_OHMS,
     SENSOR_AMPS,
 )
-from pcb.board.stackup import COPPER_MM
+from pcb.board.stackup import COPPER_MM, OUTER_DIELECTRIC
 from pcb.components.connectors.display_connector_18_pin import ESCAPE_GAP_MM
 from pcb.harness import Endpoint
 from pcb.harness.checks.pcbnew.ampacity import RailModel
@@ -73,7 +73,7 @@ THREE_VOLT_DROP_MV = 10.0
 
 # The Pi's own pull-ups on its I2C1. Assumed: their tolerance.
 PI_PULL_UP = Spread.within(1800.0, 0.05)
-# TCA9554 (SCPS233F, 5.5): at most 9.5 pF on SDA and 8 pF on SCL. The Pi, the clamps of the
+# TCA9554 (SCPS233E, table 6.5): at most 9.5 pF on SDA and 8 pF on SCL. The Pi, the clamps of the
 # touch bus and the resistors are below that. The touch module and its cable are left out.
 PIN_PF = 9.5
 
@@ -134,7 +134,9 @@ class RiseLimit:
     most_ns: float
 
     def check(self, board: pcbnew.BOARD) -> str:
-        rise_ns = rise_time_ns(board, self.net, self.pull_up.maximum, PIN_PF)
+        rise_ns = rise_time_ns(
+            board, self.net, self.pull_up.maximum, PIN_PF, OUTER_DIELECTRIC
+        )
         text = f"{self.net.label} rises in {rise_ns:.0f} ns of {self.most_ns:.0f} ns allowed"
         return _judge(text, holds=rise_ns <= self.most_ns)
 

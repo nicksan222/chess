@@ -155,7 +155,7 @@ resistor gets hot: switch on only while you read.
 | Between | At most | What it shows |
 |---|---|---|
 | TP13 and TP18 | 0.10 V | Loss in the eFuse |
-| TP18 and pin 2 of J1 | 0.05 V | Loss in the copper to the Pi. The calculation says about 27 mV here, and about 40 mV at 2.82 A |
+| TP18 and pin 2 of J1 | 0.05 V | Loss in the copper to the Pi. The calculation says about 22 mV here, and about 33 mV at 2.82 A |
 
 More loss than that eats the reserve that the LEDs need, see [narrow places](#narrow-places).
 
@@ -312,7 +312,7 @@ These points have little room in the calculation. Watch them on the first board.
 | Voltage at the farthest LED, with the weakest allowed supply and the loss of its cable | 4.502 V, only 2 mV above the 4.5 V that the LEDs and their buffer need |
 | Restart after an over-voltage | A good supply may be above the restart point, see above |
 | A supply at the top of its tolerance | Dark LEDs could see about 5.33 V. Their recommended maximum is 5.3 V |
-| Loss in the copper from the eFuse to the Pi | About 40 mV at 2.82 A. The design allows 50 mV |
+| Loss in the copper from the eFuse to the Pi | About 33 mV at 2.82 A. The design allows 50 mV |
 | Picture transfer at 15 MHz | The screen chip allows 15.15 MHz. The level shifter in front of it is untested |
 
 ## The bench card

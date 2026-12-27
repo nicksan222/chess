@@ -7,11 +7,11 @@ the reference plane.
 """
 
 import math
-from dataclasses import dataclass
 
 import pcbnew
 
 from pcb.harness import Net
+from pcb.harness.base.pcbnew.stackup import Dielectric
 
 from .net_copper import copper_stack, net_pads, net_tracks
 
@@ -21,21 +21,6 @@ _VACUUM_PF_PER_MM = 8.8541878128e-3
 # A 0.6 mm via through a 1.6 mm board is about 0.25 pF by the usual estimate for a
 # via in its plane holes. This allows twice that.
 VIA_PF = 0.5
-
-
-@dataclass(frozen=True)
-class Dielectric:
-    """The insulation between a track and its reference plane.
-
-    The default is one 7628 prepreg sheet of the JLC06161H-7628 stack.
-    """
-
-    height_mm: float = 0.2104
-    epsilon_r: float = 4.4
-
-    def __post_init__(self) -> None:
-        if not (0 < self.height_mm < math.inf and 1 <= self.epsilon_r < math.inf):
-            raise ValueError("dielectric needs a positive height and a real material")
 
 
 def outer_track_pf_per_mm(width_mm: float, dielectric: Dielectric) -> float:
@@ -66,7 +51,7 @@ def rise_time_ns(
     net: Net,
     pull_up_ohm: float,
     pin_capacitance_pf: float,
-    dielectric: Dielectric | None = None,
+    dielectric: Dielectric,
 ) -> float:
     """The 30 % to 70 % rise time of a net with one pull-up resistor.
 
@@ -78,7 +63,6 @@ def rise_time_ns(
     """
     if not (0 < pull_up_ohm < math.inf and 0 <= pin_capacitance_pf < math.inf):
         raise ValueError("rise time needs a pull-up and a pin capacitance")
-    material = dielectric or Dielectric()
     top, *_, bottom = copper_stack(board)
     total_pf, routed = 0.0, False
     for track in net_tracks(board, net.label):
@@ -90,7 +74,7 @@ def rise_time_ns(
         density = outer_track_pf_per_mm if outer else inner_track_pf_per_mm
         start, end = track.GetStart(), track.GetEnd()
         length_mm = pcbnew.ToMM(math.hypot(end.x - start.x, end.y - start.y))
-        total_pf += length_mm * density(pcbnew.ToMM(track.GetWidth()), material)
+        total_pf += length_mm * density(pcbnew.ToMM(track.GetWidth()), dielectric)
     if not routed:
         raise ValueError(f"{net.label} has no routed track to measure")
     total_pf += pin_capacitance_pf * sum(1 for _ in net_pads(board, net.label))
