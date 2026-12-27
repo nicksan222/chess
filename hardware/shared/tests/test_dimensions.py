@@ -9,6 +9,10 @@ tested in `test_layout_model.py` and `test_validation.py`.
 import unittest
 
 from shared import dimensions as d
+from shared.components.display_cable import DISPLAY_CABLE_WIDTH_MM
+from shared.components.pcb_screw import PCB_SCREW_THREAD_DIAMETER_MM
+from shared.components.pi_spacer import PI_SPACER_LENGTH_MM
+from shared.components.plate_screw import PLATE_SCREW_HEAD_DIAMETER_MM
 
 
 class BoardTest(unittest.TestCase):
@@ -207,6 +211,37 @@ class CaseTest(unittest.TestCase):
             ),
         )
         self.assertEqual(d.CASE_FINGER_NOTCH_BOTTOM_Z_MM, 25.0)
+
+
+class PartsInTheirPlacesTest(unittest.TestCase):
+    """A part of another size needs another recess, reserve or standing height."""
+
+    def test_a_plate_screw_head_fits_its_recess_and_not_its_slot(self) -> None:
+        width, length, _ = d.TILE_PLATE_SCREW_RECESS_MM
+        slot_width, slot_length = d.TILE_PLATE_SCREW_SLOT_MM
+        self.assertGreaterEqual(width - PLATE_SCREW_HEAD_DIAMETER_MM, 0.4)
+        self.assertGreater(PLATE_SCREW_HEAD_DIAMETER_MM, slot_length)
+        self.assertGreater(slot_width, PCB_SCREW_THREAD_DIAMETER_MM)
+        # Screw and plate move together, so the recess is as much longer as the slot.
+        self.assertAlmostEqual(length - width, slot_length - slot_width)
+
+    def test_the_spacers_are_as_long_as_the_socket_stands_high(self) -> None:
+        """Longer ones would keep the Pi's pins from reaching the end of the socket."""
+        slack = d.PI_BOARD_TO_BOARD_MM - PI_SPACER_LENGTH_MM
+        self.assertGreaterEqual(slack, 0.0)
+        self.assertLessEqual(slack, 0.1)
+
+    def test_the_display_cable_fits_its_reserve(self) -> None:
+        self.assertGreaterEqual(
+            d.SCREEN_CABLE_RESERVE_MM.size_mm[1], DISPLAY_CABLE_WIDTH_MM
+        )
+
+    def test_the_glass_corners_clear_the_plate_opening(self) -> None:
+        """The opening is 0.6 mm larger on every side, so its corners are as much rounder."""
+        self.assertEqual(d.SCREEN_GLASS_CORNER_RADIUS_MM, 6.0)
+        self.assertAlmostEqual(
+            d.TILE_PLATE_SCREEN_OPENING_RADIUS_MM - d.SCREEN_GLASS_CORNER_RADIUS_MM, 0.6
+        )
 
 
 class PrintingTest(unittest.TestCase):
