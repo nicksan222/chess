@@ -1,8 +1,7 @@
-"""Solids that Blender has no ready primitive for, built from measured outlines.
+"""Closed solids from measured outlines: boxes, prisms, turned parts and copies of them.
 
-`cad.harness.base.blender.modeling` makes boxes and cylinders and runs the booleans. These
-functions add prisms, turned parts and repeated copies. All are closed meshes whose origin
-is the middle of their extent, so an object's location says where the part is.
+The origin of each is the middle of its extent, so an object's location says where the part
+is. `cad.harness.base.blender.modeling` runs the booleans on them.
 """
 
 from __future__ import annotations
@@ -29,11 +28,19 @@ def box(
     name: str, rect: Rect, z_mm: Span, collection: bpy.types.Collection
 ) -> bpy.types.Object:
     """A sharp-edged box over a board rectangle."""
+    import bpy
+
     from cad.harness.base.blender import modeling
 
-    return modeling.box_between(
-        name, (rect.x0, rect.x1, rect.y0, rect.y1, *z_mm), collection
-    )
+    low, high = z_mm
+    bpy.ops.mesh.primitive_cube_add(location=(*rect.centre_mm, (low + high) / 2.0))
+    part = modeling.active_object(f"creating box {name}")
+    part.name = name
+    part.dimensions = (*rect.size_mm, high - low)
+    # Bake the scale into the mesh, so booleans see the real size.
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    modeling.move_to_collection(part, collection)
+    return part
 
 
 def prism(

@@ -1,10 +1,10 @@
 """Reusable Blender mesh, collection, boolean, and library helpers.
 
 Role: the typed wrapper around Blender's operator API that every generator uses to
-build parts: boxes and prisms defined by their physical extents, batched
-booleans, collections, and loading objects from another generated .blend. Several
-helpers exist to guard silent Blender failure modes (see `rounded_box` and
-`cut_batch`); the project README describes the two boolean traps.
+build parts: upright prisms at their place in the assembly, batched booleans,
+collections, and loading objects from another generated .blend. The boolean helpers
+guard against faults that Blender does not report (see `cut_prisms` and `cut_batch`);
+the README of `hardware/cad` describes the two traps.
 """
 
 from collections.abc import Iterable, Sequence
@@ -88,40 +88,6 @@ def move_to_collection(obj: bpy.types.Object, collection: bpy.types.Collection) 
     for source in list(obj.users_collection):
         source.objects.unlink(obj)
     collection.objects.link(obj)
-
-
-def rounded_box(  # noqa: PLR0913 -- runs only in Blender; call sites too numerous to regroup unverified
-    name: str,
-    dimensions: tuple[float, float, float],
-    location: tuple[float, float, float],
-    radius: float,
-    collection: bpy.types.Collection,
-    *,
-    bevel_segments: int = 4,
-) -> bpy.types.Object:
-    """A box of `dimensions` centred at `location`, edges rounded by `radius` (0 = sharp)."""
-    # A bevel wider than half the thinnest dimension folds through itself. The
-    # result is not an error in Blender, it is a silently invalid mesh that only
-    # surfaces later as a failed manifold check, so refuse it here instead.
-    if radius > 0.0 and radius >= min(dimensions) / 2.0:
-        raise ValueError(
-            f"{name}: bevel radius {radius} mm needs a dimension over "
-            f"{2.0 * radius} mm, but the box is {min(dimensions)} mm at its thinnest"
-        )
-    bpy.ops.mesh.primitive_cube_add(location=location)
-    obj = active_object(f"creating box {name}")
-    obj.name = name
-    obj.dimensions = dimensions
-    # Bake the scale into the mesh so later booleans and bevels see real dimensions.
-    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-    if radius > 0.0:
-        bevel = obj.modifiers.new(name="Rounded edges", type="BEVEL")
-        bevel.width = radius
-        bevel.segments = bevel_segments
-        bpy.context.view_layer.objects.active = obj
-        bpy.ops.object.modifier_apply(modifier=bevel.name)
-    move_to_collection(obj, collection)
-    return obj
 
 
 def upright_solid(
@@ -251,28 +217,6 @@ def _apart(first: Prism, second: Prism) -> bool:
     )
 
 
-def box_between(
-    name: str,
-    bounds: tuple[float, float, float, float, float, float],
-    collection: bpy.types.Collection,
-    radius: float = 0.0,
-) -> bpy.types.Object:
-    """A box defined by its own extents rather than a centre and a size.
-
-    A cutter that breaks a surface has to overhang it. Sizing from explicit
-    bounds is what keeps a cutter face from landing exactly on the face it
-    crosses, where a coplanar pair defeats the exact boolean solver.
-    """
-    x0, x1, y0, y1, z0, z1 = bounds
-    return rounded_box(
-        name,
-        (x1 - x0, y1 - y0, z1 - z0),
-        ((x0 + x1) / 2.0, (y0 + y1) / 2.0, (z0 + z1) / 2.0),
-        radius,
-        collection,
-    )
-
-
 def cut_batch(
     body: bpy.types.Object,
     cutters: list[bpy.types.Object],
@@ -301,7 +245,7 @@ def _boolean_batch(
     name: str,
     operation: str,
     *,
-    solver: str = "EXACT",
+    solver: str,
 ) -> None:
     """Join `operands`, apply them to `body` as one boolean, then discard them."""
     if not operands:
@@ -318,61 +262,18 @@ def _boolean_batch(
     bpy.data.objects.remove(combined, do_unlink=True)
 
 
-def cylinder(  # noqa: PLR0913 -- runs only in Blender; call sites too numerous to regroup unverified
-    name: str,
-    diameter: float,
-    height: float,
-    location: tuple[float, float, float],
-    collection: bpy.types.Collection,
-    *,
-    vertices: int = 64,
-) -> bpy.types.Object:
-    """A vertical cylinder of `diameter` and `height` centred at `location`."""
-    bpy.ops.mesh.primitive_cylinder_add(
-        vertices=vertices,
-        radius=diameter / 2.0,
-        depth=height,
-        location=location,
-    )
-    obj = active_object(f"creating cylinder {name}")
-    obj.name = name
-    move_to_collection(obj, collection)
-    return obj
-
-
-def cylinder_between(  # noqa: PLR0913, PLR0917 -- runs only in Blender; call sites too numerous to regroup unverified
-    name: str,
-    diameter: float,
-    position: tuple[float, float],
-    bottom: float,
-    top: float,
-    collection: bpy.types.Collection,
-    *,
-    vertices: int = 64,
-) -> bpy.types.Object:
-    """A vertical cylinder defined by its physical bottom and top faces."""
-    return cylinder(
-        name,
-        diameter,
-        top - bottom,
-        (*position, (bottom + top) / 2.0),
-        collection,
-        vertices=vertices,
-    )
-
-
 def boolean_apply(
     body: bpy.types.Object,
     operand: bpy.types.Object,
     operation: str,
     *,
-    solver: str = "EXACT",
+    solver: str,
 ) -> None:
-    """Apply one boolean (`DIFFERENCE`/`UNION`) of `operand` to `body`.
+    """Apply one boolean (`DIFFERENCE`, `UNION` or `INTERSECT`) of `operand` to `body`.
 
-    Uses the EXACT solver, which is robust for these parts but slow and fails badly
-    on self-intersecting operands (overlapping batch members) or faces coplanar with
-    the body (hence the batching rules above).
+    `MANIFOLD` is the solver for large bodies; `_boolean_prisms` says why. `EXACT` fails
+    badly on self-intersecting operands (overlapping batch members) and on faces coplanar
+    with the body (hence the batching rules above).
     """
     modifier = body.modifiers.new(
         name=f"{operation.title()} {operand.name}", type="BOOLEAN"
