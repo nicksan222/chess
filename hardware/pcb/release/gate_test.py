@@ -2,6 +2,7 @@
 
 import unittest
 from collections.abc import Iterator
+from pathlib import Path
 
 from pcb.release.gate import judge
 
@@ -36,6 +37,24 @@ class JudgeTest(unittest.TestCase):
                 "To meet it: generate",
             ],
         )
+
+    def test_missing_file_or_entry_is_named_in_plain_words(self) -> None:
+        def look_for_file() -> Iterator[str]:
+            yield Path("/nowhere/drc.json").read_text()
+
+        def look_for_entry() -> Iterator[str]:
+            yield {"part": "R1"}["Designator"]
+
+        for look, reason in (
+            (look_for_file, "cannot be judged: drc.json is missing"),
+            (
+                look_for_entry,
+                "cannot be judged: a file has no entry named 'Designator'",
+            ),
+        ):
+            gate = judge("Rule check", look, met="", remedy="generate")
+            with self.subTest(reason):
+                self.assertEqual(gate.detail.splitlines()[0], reason)
 
     def test_programming_error_is_not_hidden_as_a_finding(self) -> None:
         def look() -> Iterator[str]:

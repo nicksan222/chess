@@ -7,6 +7,7 @@ anything, and a question that could not be answered leaves it open.
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 from enum import StrEnum
+from pathlib import Path
 from zipfile import BadZipFile
 
 
@@ -45,4 +46,15 @@ def _answered(findings: Callable[[], Iterable[str]]) -> Iterator[str]:
     try:
         yield from findings()
     except _UNREADABLE as error:
-        yield f"cannot be judged: {type(error).__name__}: {error}"
+        yield f"cannot be judged: {_reason(error)}"
+
+
+def _reason(error: Exception) -> str:
+    """Say in plain words what an export that was never finished usually lacks."""
+    match error:
+        case FileNotFoundError(filename=str(path)):
+            return f"{Path(path).name} is missing"
+        case KeyError():
+            return f"a file has no entry named {error}"
+        case _:
+            return f"{type(error).__name__}: {error}"
