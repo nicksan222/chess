@@ -1,4 +1,4 @@
-"""Copper areas of the supplies: four inner planes, one of them split, and four pours.
+"""Copper areas of the supplies: four inner planes, one of them split, and five pours.
 
 Corners are those of the shared contract, from the centre of the playing area.
 """
@@ -48,6 +48,16 @@ FIVE_VOLTS_ON_TOP = (
     (-63.2, -221.0),
     (-63.2, -217.65),
     (-71.2, -217.65),
+)
+# The way of the Pi's current round the openings, in the empty space behind them and beside
+# the Pi. It has twice the thickness of the plane below, which alone would lose too much.
+FIVE_VOLTS_TO_THE_PI = (
+    (-94.0, -146.0),
+    (-94.0, -162.0),
+    (107.0, -162.0),
+    (107.0, -202.0),
+    (138.0, -202.0),
+    (138.0, -146.0),
 )
 # From the LED switch and its two capacitors over the split to the plane under the squares.
 LED_5V_ON_TOP = (
@@ -119,5 +129,6 @@ def board_planes() -> tuple[Plane[BoardNet], ...]:
         _pour(BoardNet.VBUS, CopperLayer.BOTTOM, *VBUS_BELOW),
         _pour(BoardNet.VBUS, CopperLayer.TOP, *VBUS_ON_TOP),
         _pour(BoardNet.FIVE_VOLTS, CopperLayer.TOP, *FIVE_VOLTS_ON_TOP),
+        _pour(BoardNet.FIVE_VOLTS, CopperLayer.TOP, *FIVE_VOLTS_TO_THE_PI),
         _pour(BoardNet.LED_5V, CopperLayer.TOP, *LED_5V_ON_TOP),
     )

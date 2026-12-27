@@ -17,6 +17,7 @@ from pcb.board.wiring.led_supply import led_supply_copper
 from pcb.board.wiring.leds import chain_copper
 from pcb.board.wiring.power_entry import power_entry_copper
 from pcb.board.wiring.sensing import bus_copper, sense_copper
+from pcb.board.wiring.stitching import stitching
 from pcb.board.wiring.strip import strip_copper
 from pcb.harness import RoutingPlan
 
@@ -42,5 +43,6 @@ def routing_plan(board: Board) -> RoutingPlan:
             chain_copper(board),
             sense_copper(board),
             bus_copper(board),
+            stitching(),
         ),
     )
