@@ -1,5 +1,5 @@
-//! The `firmware` executable's command line. Startup, logging and signal handling are
-//! not asserted here: their intended behaviour is not decided yet.
+//! The `firmware` executable's command line. Starting it for real needs the devices of
+//! the board; the parts it is made of have their own tests.
 
 #![allow(
     clippy::disallowed_types,
