@@ -97,11 +97,11 @@ hatch screw (165.2, -234) to the outside                               | 5.8    
 hatch screw (165.2, -234) to the cavity                                | 5.7    | 1.6
 hatch screw (165.2, -234) inside the cover                             | 1.0    | 1.0
 hatch cover over its opening                                           | 1.0    | 1.0
-hatch cover to the outside                                             | 1.5    | 1.0
-side wall beside the card pocket                                       | 2.5    | 2.0
+hatch cover to the outside                                             | 1.0    | 1.0
+side wall beside the card pocket                                       | 2.0    | 2.0
 ledge cut meets the cavity and the board pocket                        | 0.0    | 0.0
 card above and below in its pocket                                     | 4.16   | 1.0
-card tip to the end of its pocket                                      | 12.0   | 1.0
+card clear of the Pi in its pocket                                     | 0.5    | 0.5
 card beside its pocket                                                 | 1.5    | 1.0
 card tip to the end of the ledge cut                                   | 2.2    | 1.0
 card beside the ledge cut                                              | 2.0    | 1.0
@@ -508,6 +508,11 @@ class CaseFaultTest(LayoutTestCase):
         self.assert_caught(
             replace(CONTRACT, card_pocket_z_mm=(3.0, 9.0)),
             "card above and below in its pocket",
+        )
+        shallow_pocket = replace(CONTRACT.hatch_opening, x1=170.5)
+        self.assert_caught(
+            replace(CONTRACT, hatch_opening=shallow_pocket),
+            "card clear of the Pi in its pocket",
         )
         short_cut = replace(CONTRACT.card_ledge_cut, y0=-212.0)
         self.assert_caught(

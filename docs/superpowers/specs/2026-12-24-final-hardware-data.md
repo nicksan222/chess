@@ -248,9 +248,9 @@ sensor bus above y −160, ground vias, power copper and plane gaps.
 - USB-C opening 15 × 9.5 mm at x −82.5..−67.5, z 14.95..24.45. Rocker at x −110, z 11, opening
   19.6 × 13.2 mm. Both in the −Y wall. The rocker snaps into a 1.6 mm panel: inside pocket
   x −122.3..−97.7, z 3.0..18.9.
-- Card hatch in the floor: opening x 141..170.5, y −229.5..−200.5; flat cover 2.0 mm thick outside the floor, x 138..171.5,
-  y −237..−193; screws (165.2, −234) and (165.2, −196). Card pocket in the +X wall to x 170.5,
-  y −229.5..−200.5, z 3.0..13.5. Ledge cut away at x 157.5..160.7, y −230..−200, z 13.5..21.4, so a
+- Card hatch in the floor: opening x 141..171, y −229.5..−200.5; flat cover 2.0 mm thick outside the floor, x 138..172,
+  y −237..−193; screws (165.2, −234) and (165.2, −196). Card pocket in the +X wall to x 171,
+  y −229.5..−200.5, z 3.0..13.5: the card clears the Pi with 0.5 mm to spare and 2.0 mm of wall stay outside it. Ledge cut away at x 157.5..160.7, y −230..−200, z 13.5..21.4, so a
   card tip cannot catch.
 - Six floor vents 40 × 3 mm, x 96..136, from y −230 every 8 mm. Outlet slots in the −Y wall at
   x 48..66 and x 150..157, z 6..18. None at x 97.4..148.7: the 40-pin socket stands 3 mm inside

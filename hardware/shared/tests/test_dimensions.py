@@ -200,8 +200,8 @@ class CaseTest(unittest.TestCase):
         self.assertEqual(d.CASE_OUTLET_SLOT_Z_MM, (6.0, 18.0))
 
     def test_card_hatch(self) -> None:
-        self.assertEqual(d.CASE_HATCH_OPENING_MM, d.Rect(141.0, 170.5, -229.5, -200.5))
-        self.assertEqual(d.CASE_HATCH_COVER_MM, d.Rect(138.0, 171.5, -237.0, -193.0))
+        self.assertEqual(d.CASE_HATCH_OPENING_MM, d.Rect(141.0, 171.0, -229.5, -200.5))
+        self.assertEqual(d.CASE_HATCH_COVER_MM, d.Rect(138.0, 172.0, -237.0, -193.0))
         self.assertEqual(d.CASE_HATCH_COVER_THICKNESS_MM, 2.0)
         self.assertEqual(d.CASE_HATCH_SCREW_HOLE_DIAMETER_MM, 3.4)
         self.assertEqual(

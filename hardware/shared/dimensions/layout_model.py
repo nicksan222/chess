@@ -117,6 +117,7 @@ _FOOT_TO_EDGE_MM = 2.0
 _FOOT_TO_HATCH_MM = 1.0
 _FOOT_TO_HOLE_MM = 1.5
 _CARD_CLEARANCE_MM = 1.0
+_CARD_FREE_OF_PI_MM = 0.5
 
 
 class Check(NamedTuple):
@@ -539,10 +540,15 @@ def _card_way(layout: Layout, bodies: tuple[Body, ...]) -> Iterator[Check]:
     card = next(body for body in bodies if body.kind is BodyKind.CARD)
     outline = card.outline
     beside = (outline.y0, outline.y1)
+    pi_edge = max(body.outline.x1 for body in bodies if body.kind is BodyKind.PI)
+    held_by_pi = pi_edge - outline.x0
+    way_out = opening.x1 - outline.x1
+    yield Check(
+        "card clear of the Pi in its pocket", way_out - held_by_pi, _CARD_FREE_OF_PI_MM
+    )
     height = _play(card.z_mm, layout.card_pocket_z_mm)
     for subject, distance in (
         ("card above and below in its pocket", height),
-        ("card tip to the end of its pocket", opening.x1 - outline.x1),
         ("card beside its pocket", _play(beside, (opening.y0, opening.y1))),
         ("card tip to the end of the ledge cut", cut.x1 - outline.x1),
         ("card beside the ledge cut", _play(beside, (cut.y0, cut.y1))),

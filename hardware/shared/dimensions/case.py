@@ -118,14 +118,15 @@ CASE_OUTLET_SLOTS_X_MM = ((48.0, 66.0), (150.0, 157.0))
 CASE_OUTLET_SLOT_Z_MM = (6.0, 18.0)
 
 # --- Floor: card hatch ------------------------------------------------------
-# The microSD card leaves towards +X into a pocket in the wall, then down.
-CASE_HATCH_OPENING_MM = Rect(141.0, 170.5, -229.5, -200.5)
+# The microSD card leaves towards +X into a pocket in the wall, then down. The pocket is
+# as deep as the wall allows, so the card clears the Pi with half a millimetre to spare.
+CASE_HATCH_OPENING_MM = Rect(141.0, 171.0, -229.5, -200.5)
 CASE_CARD_POCKET_Z_MM = (CASE_FLOOR_MM, 13.5)
 # The ledge is cut away above the card, so its tip cannot catch while the board goes in.
 CASE_CARD_LEDGE_CUT_MM = Rect(157.5, 160.7, -230.0, -200.0)
 CASE_CARD_LEDGE_CUT_Z_MM = (CASE_CARD_POCKET_Z_MM[1], PCB_UNDERSIDE_Z_MM)
 # Flat cover on the outside of the floor, held by two plate screws.
-CASE_HATCH_COVER_MM = Rect(138.0, 171.5, -237.0, -193.0)
+CASE_HATCH_COVER_MM = Rect(138.0, 172.0, -237.0, -193.0)
 CASE_HATCH_COVER_THICKNESS_MM = 2.0
 CASE_HATCH_SCREW_POSITIONS_MM = ((165.2, -234.0), (165.2, -196.0))
 CASE_HATCH_SCREW_HOLE_DIAMETER_MM = 3.4
