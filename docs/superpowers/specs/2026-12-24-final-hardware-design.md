@@ -1,7 +1,7 @@
 # Final hardware design
 
-Status: **proposed, waiting for approval.** Nothing here has been built, ordered
-or tested on real parts. Approval starts the implementation plan. It does not
+Status: **written in code, not built.** The board, the case and the firmware of this design
+exist as source. Nothing has been ordered or tested on real parts. This design does not
 authorise an order, a flash or a fabrication release.
 
 Exact numbers are in the [data sheet](2026-12-24-final-hardware-data.md):
@@ -54,22 +54,20 @@ The owner decided:
 
 | | What it is | For | Against |
 |---|---|---|---|
-| **A. Side strip, 3.5" screen (chosen)** | Strip beside the players grows from 60 to 80 mm. The Pi moves into it. | Works with five Pi models. Everything stays in a 30 mm case. Cables leave on a side where nobody sits. | Needs two openings in the PCB. A full screen redraw takes about 0.17 s. |
+| **A. Side strip, 3.5" screen (chosen)** | A strip of 80 mm beside the players. The Pi is in it. | Works with five Pi models. Everything stays in a 30 mm case. Cables leave on a side where nobody sits. | Needs two openings in the PCB. A full screen redraw takes about 0.17 s. |
 | B. 5" Raspberry Pi display | Strip of about 100 mm. | Better, faster picture and very good stock. | Hole of about 145 × 93 mm in the PCB, an extra flat cable, and it rules out the Zero 2. |
-| C. Smallest change | Keep the 60 mm strip and swap the old display. | Fewest edits. | The 61 mm wide glass does not fit. Only the Zero 2 fits under the board, and it is the hard one to buy. |
+| C. Narrow strip | Strip of 60 mm. | Smallest board. | The 61 mm wide glass of the screen does not fit. Only the Zero 2 fits under the board, and it is the hard one to buy. |
 
-The owner handed over how to build it, so A is my pick. The screen position beside
-the players was announced earlier and not objected to, but it was never
-confirmed. It is the first thing to check when approving.
+The owner has not confirmed the place of the screen beside the players. It is the first
+thing to check when approving.
 
 ## The design
 
 ### Shape
 
-- The case is 346 × 426 × 30 mm and the PCB is 320 × 400 × 1.6 mm. Squares stay 40 mm.
-- White and Black now sit at the two ends **without** the strip. The strip is on
-  White's right. This turns the chessboard by 90 degrees on the same copper:
-  only square names, square colours and the LED rotation rule change.
+- The case is 346 × 426 × 30 mm and the PCB is 320 × 400 × 1.6 mm. Squares are 40 mm wide.
+- White and Black sit at the left and the right end, seen with the strip at the front. The
+  strip is on White's right.
 - The cover has no step between the squares and the strip. Only the dark squares sit 0.4 mm
   lower. The screen glass sits 0.1 mm below the cover.
 - The USB-C socket and the on/off switch are in the strip's outer wall. The two walls
@@ -80,7 +78,7 @@ confirmed. It is the first thing to check when approving.
 
 ### Raspberry Pi
 
-- First choice is the **Pi 3 Model B** ($35, in stock at eight shops when checked).
+- First choice is the **Pi 3 Model B**. Eight shops had it in stock when checked.
 - The 4B, 3B+, 3A+ and Zero 2 WH fit the same socket, screws, case and software image.
 - The maker promises the 3B until January 2028 and the 4B until January 2034, so the 4B is the
   long-term answer.
@@ -125,47 +123,39 @@ not damage the system or the saved data**. That is a requirement on the image.
 
 - USB-C with the Raspberry Pi 15 W supply (5.1 V, 3 A). The 27 W version is also
   approved and gives slightly more margin. Other chargers are not promised to work.
-- An input protection chip guards against over-voltage and overload. The old fuse,
-  barrel jack, wire harness and rear wiring go.
+- An input protection chip guards against over-voltage and overload.
 - A current-limited switch feeds the LEDs, so an LED fault cannot take
-  down the Pi. It replaces three parts.
+  down the Pi.
 - With a supply at its low limit and a Pi at full load, the voltage falls below the
   Pi's 4.63 V warning level. Two limits prevent that:
-  - firmware works out each LED frame's current and keeps it at or below **0.398 A**
-    (the same as today's brightness cap);
+  - firmware works out each LED frame's current and keeps it at or below **0.398 A**;
   - the Pi is held to about **0.75 A** by a lower processor speed.
-- Inside both limits, the calculated voltages are at least 4.640 V at the Pi and 4.605 V at the
-  LEDs. If a further 2 % is lost on top, they are 4.538 V and
-  4.503 V: the LEDs still work, but the Pi may log a low-voltage warning.
+- Inside both limits, the calculated voltages are at least 4.633 V at the Pi and 4.604 V at the
+  LEDs. If a further 2 % is lost on top, they are 4.531 V and
+  4.502 V: the LEDs still work, but the Pi may log a low-voltage warning.
 - The Pi must never be powered through its own USB port while fitted.
 
 ### Sensing and LEDs
 
-- All 64 sensors change to a sister part of the current one, with the same footprint
-  and sensitivity. The current one has no stock at the assembler.
-- The sensor expander chips change to a smaller package with better stock.
-- The 64 LEDs stay. Their colour order becomes a setting, because the maker's own
+- One Hall sensor per square, the DRV5032FA. It needs no resistor, and the assembler has it
+  in stock.
+- Eight expander chips read the sensors, in the package with the best stock.
+- One SK9822 LED per square. The colour order is a setting, because the maker's own
   datasheets disagree.
 
 ### PCB
 
-- **Six layers instead of eight.** Removing the buttons freed the two inner signal
-  layers. In a trial, the repo's own router connected all 223 signals, but only with the
-  display connector on the other side of the screen opening. With it where this design
-  needs it, every automatic run left 5 to 12 signals open. Six layers therefore
-  depends on the declared tracks below, and on moving 20 tracks that pass too close to the
-  screws under the squares.
-  Fallback: eight layers, if six fails any of the four conditions in the data sheet
-  after one placement revision.
+- **Six layers.** The routed board meets all four conditions that the data sheet sets for
+  them: no rule error or open connection, the `+5V` drop, the I²C rise time, and ground
+  beside the clocks.
 - Built and assembled by JLCPCB (Standard service, parts on both sides), because
   the stock figures were checked there.
-- Tracks around the screen are declared in the board code as explicit paths. The long runs were
-  worked out, are unbroken, and pass a clearance check. They are saved in the
-  [track plan](2026-12-24-final-hardware-strip-tracks.csv). Short links at the power end and
-  all power copper are still to be drawn.
-- Added for manufacturing: alignment marks, visible part names, pin-1 and polarity
+- The tracks of the strip, the power input, the sensors and the turns of the LED chain are
+  declared in the board code as explicit paths. The signals of the strip follow the
+  [track plan](2026-12-24-final-hardware-strip-tracks.csv).
+- For manufacturing: alignment marks, visible part names, pin-1 and polarity
   marks, board name with revision and date, declared layer stack and finish,
-  bare-copper test pads, and a copper-free area at the Pi's antenna.
+  bare-copper test pads, and two copper-free areas for the Pi's Wi-Fi antenna.
 
 ### Case
 
@@ -174,38 +164,31 @@ not damage the system or the saved data**. That is a requirement on the image.
 - **Square colours:** the cover's top 0.4 mm is printed in a light colour, by changing the material
   once near the end. The dark squares are cut 0.4 mm deep, so the dark body shows. If the
   service won't change colour, the same part is printed dark and its light areas are painted.
-  The shape is the same either way, and it is how the case code already works.
+  The shape is the same either way.
 - Prints this large can warp. The order asks for a flatness of 1 mm over the full length, and one case
   and cover are measured before any more are made.
-- Clearances grow to suit a print this large. Today's gaps are
-  too tight for parts over 300 mm.
-- Faults fixed on the way: a leftover lip around the rim, no support under the
-  middle of the plate, vents blocked because there are no feet, no way out for warm air,
-  nothing to lift the cover by, thin skins, and no printable STL files at all.
+- Clearances suit a print this large. Parts over 300 mm need wider gaps than small ones.
 - Standard M3 screws and press-in inserts, plus four M2.5 screws for the screen.
 - Pieces need a 10 × 2 mm magnet each. The chess set itself is not part of this design.
 
 ### Software this hardware needs
 
-- Remove the button code. Add drivers for the display, touch and LEDs. **There is
-  no LED driver today.**
-- Make menu rows tappable. Add three menu items the hardware needs: *Shut down*, *Turn screen* and
+- Drivers for the display, touch and LEDs.
+- Menu rows that react to a tap, and three menu items: *Shut down*, *Turn screen* and
   *Brightness*.
 - One system image for all five Pi models.
-- The current image appears to lack the drivers for Wi-Fi, the screen and the LEDs.
-  Add them, and prove it by listing the contents of a built image.
-- Make sure the LEDs switch off if the firmware crashes. The code comment that says this
-  already happens is wrong for the kernel in use.
+- The image names the drivers for Wi-Fi, the screen and the LEDs. Only the contents of a
+  built image prove that they are in it.
+- If the firmware crashes, its pins are released and the LEDs switch off. Nobody has seen
+  this on a board yet.
 
 ## Code quality
 
-- Split the 1,185-line `board.py` into one file per subject: nets, Pi, power, LEDs,
-  sensing, display, layout, markings.
-- Build the 64 sensor nets and 126 LED link nets from the square layout instead of typing them.
-- Keep dimensions, pins and parts in `hardware/shared` as the only source. Every
-  chosen part records its lifecycle, second source and date checked.
-- Delete button code, leftover code and references to files that no longer exist.
-- Correct the docs that are wrong today, including the LED colour order.
+- `board.py` only puts the board together. Each subject has its own file: nets, Pi, power,
+  LEDs, sensing, display, layout, markings.
+- The 64 sensor nets and 126 LED link nets come from the square layout. Nobody types them.
+- `hardware/shared` is the only source of dimensions, pins and parts. Every chosen part
+  records its lifecycle, second source and date checked.
 
 ## Proof
 
@@ -218,33 +201,22 @@ Each check below must also be shown to **fail** on a deliberately broken input.
 | Layout | No collisions between parts, openings, case and any of the five Pi models. No copper on top within 5.5 mm of a screw, none in the two antenna areas, and a ground via within 2 mm of every layer change on the two clocks. KiCad rule, connection and electrical-role checks are clean |
 | Case | STL files exist, are closed and have the right size. The parts can be assembled, not only fit in place |
 | Parts | Every part is active, has two sources or a named substitute, and at least ten boards' worth of stock on a recent date |
-| Freshness | Committed board files match the source. **They do not today: nobody should order from the current ZIP** |
+| Freshness | Committed board files match the source. The release command lists this as open while they do not |
 
-A release command replaces today's hard-coded refusal. It lists every unmet item
-and has two levels: *ready to order a prototype* and *physically proven*. No test
+The release command, `just pcb-release`, lists every unmet item and has two levels:
+`prototype`, ready to order a first small batch, and `proven`, physically proven. No test
 can create the measurement records the second level needs.
 
 ## Order of work
 
-Each step is reviewed on its own.
-
-1. Fix the failing pull-request and firmware builds. Regenerate the current board, and add the
-   freshness check. **The owner buys the bench parts now**, so later steps use measured values.
-2. Split the board code with no change to the result.
-3. Teach the generator what it lacks: openings, part-layer copper, bottom-side parts,
-   declared tracks, markings and electrical roles.
-4. Change the shared contracts and firmware pins together: strip, orientation, no buttons, Pi position.
-5. Change parts and circuits, each with its own electrical test.
-6. Place and route the strip. Decide six or eight layers. The bench checks must be done by now.
-7. Update the case, export printable files, and check assembly.
-8. Write the drivers, touch menus, recovery and image.
-9. Add the parts rule and the release command. Update the docs.
+The [implementation plan](../plans/2026-12-24-final-hardware.md) has the steps and what each
+of them must prove.
 
 ## Before and after ordering
 
 **Bench checks before ordering boards**, with a few cheap parts (one screen, one Pi 3B, one
 supply, a few loose LEDs and sensors, magnets). They need a multimeter, an adjustable bench
-supply and a 1.9 A load (a 2.7 Ω, 25 W resistor), and will come as a written step-by-step list:
+supply and a 1.9 A load (a 2.7 Ω, 25 W resistor). [Bring-up](../../bring-up.md) describes the steps:
 
 1. LEDs stay dark at power-up with no data.
 2. Screen: which end is pin 1, which side the cable contacts face, screw thread, current at 3.3 V.
@@ -273,8 +245,8 @@ Please check these while reading:
 1. The strip sits on White's right, and the screen faces White until turned in the menu.
 2. The Pi 3B and the 15 W supply are first choices, although both are promised only until
    January 2028. The 4B and the 27 W supply last longer.
-3. Six layers, with eight as the fallback.
-4. JLCPCB for the board and PCBWay for the print. The repo's notes assumed PCBWay for the board.
+3. Six layers.
+4. JLCPCB for the board and PCBWay for the print.
 5. Only the Raspberry Pi 15 W and 27 W supplies are promised to work.
 6. The Pi runs slower than its maximum to protect the voltage.
 7. With a dead screen the only control is the power switch, until the screen is swapped.

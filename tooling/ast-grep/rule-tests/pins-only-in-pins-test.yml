@@ -7,7 +7,7 @@ valid:
   - |
     warn!("GPIO 5 failed");
   - |
-    impl<const BCM: u8> ButtonPin<BCM> {}
+    impl<const BCM: u8, Capability> Pin<BCM, Capability> {}
   - |
     #[cfg(test)]
     mod tests { const G: GPIO = GPIO::new(5); }
@@ -21,4 +21,4 @@ invalid:
   - |
     const GPIO26: u8 = 26;
   - |
-    let pin: ButtonPin<5> = todo!();
+    let pin: Pin<5, Input> = todo!();

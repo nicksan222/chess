@@ -75,9 +75,9 @@ Python 3.11, so all sources here must parse with it.
 - **Shapes** (`board/tests/blender`): sections through the real meshes, compared with the
   contract. The tests are also shown damaged parts, which they must refuse.
 
-The checks compare numbers and meshes. They do not show that a print fits, that a screwdriver
-reaches a screw, how light spreads, or whether a sensor sees its magnet. Those need a
-calibrated print and a measurement.
+Every part is rigid and exact in these checks. What they cannot see is listed in
+[the case](../../docs/cad.md#known-limits), which also explains the design.
+[Bring-up](../../docs/bring-up.md) has the measurements that settle it.
 
 ## What is published
 

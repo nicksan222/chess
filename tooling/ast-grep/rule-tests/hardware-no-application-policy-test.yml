@@ -3,14 +3,14 @@ valid:
   - |
     use tokio::{runtime::Handle, time::Instant};
   - |
-    use crate::{events::Bus, tuning::ButtonTuning};
+    use crate::{events::Bus, tuning::TouchTuning};
   - |
     use chess::Square;
     enum PieceEvent { Placed(Square), Removed(Square) }
   - |
-    use super::{HardwareEventBus, pins::Button};
+    use super::{HardwareEventBus, pins::BoardPins};
   - |
-    fn read(button: Button) -> ButtonEvent { ButtonEvent::Pressed(button) }
+    fn read(square: Square) -> PieceEvent { PieceEvent::Placed(square) }
   - |
     #[cfg(test)]
     mod tests { use crate::runtime::Firmware; }
@@ -31,8 +31,8 @@ invalid:
   - |
     use crate::runtime::Snapshot;
   - |
-    use crate::{hardware::pins::Button, menu::{MAIN_MENU, Screen}};
+    use crate::{hardware::pins::BoardPins, menu::{MAIN_MENU, view}};
   - |
-    use crate::{modules as product, tuning::ButtonTuning};
+    use crate::{modules as product, tuning::TouchTuning};
   - |
     fn apply() { crate::modules::report(); }
