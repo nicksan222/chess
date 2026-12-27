@@ -4,6 +4,7 @@
     "board",
     "harness",
     "components",
+    "release",
     "../shared/components",
     "../shared/electronics"
   ],

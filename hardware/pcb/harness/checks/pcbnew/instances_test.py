@@ -4,6 +4,7 @@ import unittest
 from dataclasses import replace
 
 from pcb.board.board import Board
+from shared.electronics.base import ComponentReference
 from shared.electronics.hall_sensor import HallSensorPin
 
 
@@ -21,9 +22,10 @@ class InstancesTest(unittest.TestCase):
         self.assertIn(first, board.components())
         self.assertIn(last, board.components())
         self.assertIsNot(board.sensor_bypasses["A1"], board.sensor_bypasses["H8"])
-        self.assertNotEqual(
-            board.input_bulk_capacitor.reference, board.host_bulk_capacitor.reference
-        )
+        five_volts = board.strip_parts[ComponentReference.FIVE_VOLT_BULK]
+        leds = board.strip_parts[ComponentReference.LED_BULK]
+        self.assertIs(five_volts.definition, leds.definition)
+        self.assertNotEqual(five_volts.reference, leds.reference)
 
     def test_one_sensor_can_have_its_own_route_choice(self) -> None:
         board = Board()
