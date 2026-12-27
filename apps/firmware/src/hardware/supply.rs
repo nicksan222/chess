@@ -191,4 +191,14 @@ mod tests {
             .unwrap();
         assert_eq!(event, HardwareEvent::Supply(Supply::Weak));
     }
+
+    #[tokio::test]
+    async fn a_monitor_that_is_missing_is_not_a_weak_supply() {
+        let events = HardwareEventBus::new();
+        let mut received = events.subscribe();
+        let class = TempDir::new();
+        let _monitor = SupplyMonitor::start(class.path(), &events, TUNING).unwrap();
+        tokio::time::sleep(10 * TUNING.poll_interval).await;
+        assert_eq!(received.try_recv(), Ok(None));
+    }
 }
