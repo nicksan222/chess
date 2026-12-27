@@ -34,6 +34,14 @@ multilayer router. Exact paths use `CopperPath` through named component pins.
 `RoutingPlan` orders power connections, LED links and signal routes; execution lives entirely
 in the harness. Package escape geometry and local clearance rules belong to each
 component definition. There is no native routing implementation under `board/`.
+
+A `RuleArea` in the board's `DesignRules` gives a named rectangle finer tracks, gaps
+and vias. The router and KiCad's rule file both read it, and it counts only for
+copper wholly inside it. Copper with a fixed course (escapes, package paths and
+declared paths) that comes too close to other copper stops routing with an error
+that names both. Pin roles belong to the component definition, and `power_flags` to
+the circuit; `ERC_ALLOWANCES` in `board/generate.py` turns the electrical-rule gate
+on and explains each accepted finding by its exact pins.
 Connections come from the components' pin maps. Generation checks native routed connectivity
 and exports full-board copper SVGs and matching PNGs (using `rsvg-convert`).
 `board-connections.svg` remains a separate logical airwire view.
