@@ -19,6 +19,20 @@ from shared.wiring import HEADER_NETS, HOST_GPIO
 
 ROOT = Path(__file__).resolve().parents[3]
 PLAN_FILE = ROOT / "docs/superpowers/specs/2026-12-24-final-hardware-strip-tracks.csv"
+# Subject | distance | smallest distance allowed: the tightest place of each rule, worked
+# out from the coordinates in the file and the data sheet.
+_MEASURED = """
+LED_DATA_R track at (101.41, -238) to R28 RES_33                    | 0.7   | 0.2
+TOUCH_INT_N track at (104, -172.8) to the board screw (110, -170)   | 1.021 | 0.0
+TOUCH_INT_N via at (104, -172.8) to the board screw (110, -170)     | 0.821 | 0.0
+LCD_BL_PWM track at (98, -221.5) to the Pi spacer (94, -209)        | 1.01  | 0.2
+LCD_BL_PWM track at (98, -178.8) to the Pi spacer (94, -183)        | 1.6   | 0.2
+TOUCH_SCL track at (128.08, -232) to header pin 15                  | 0.32  | 0.2
+LED_DATA_R track at (101.41, -238) to the board edge                | 1.9   | 0.5
+LED_CLK_R track at (-50, -237.1) to the screen opening              | 3.9   | 0.5
+LED_EN track at (102.68, -236) to the Pi opening                    | 0.9   | 0.5
+I2C_SDA track at (144.59, -230.73) to the antenna area (151.5, -220.5) | 0.25 | 0.0
+"""
 _HEADER = "kind,net,layer,x0_mm,y0_mm,x1_mm,y1_mm,width_or_via_mm\n"
 
 _TOP = (False,)
@@ -46,6 +60,17 @@ class CommittedPlanTest(unittest.TestCase):
 
     def test_the_plan_is_clear_of_parts_screws_openings_and_pins(self) -> None:
         self.assertEqual(track_violations(self.plan), ())
+
+    def test_each_rule_measures_the_distance_and_asks_for_the_one_it_should(
+        self,
+    ) -> None:
+        measured = {check.subject: check for check in track_checks(self.plan)}
+        for line in _MEASURED.strip().splitlines():
+            subject, distance, required = (cell.strip() for cell in line.split("|"))
+            with self.subTest(subject=subject):
+                check = measured[subject]
+                self.assertAlmostEqual(check.distance_mm, float(distance), places=3)
+                self.assertEqual(check.required_mm, float(required))
 
     def test_every_track_and_via_is_read(self) -> None:
         vias = [copper for copper in self.plan if len(copper.sides) == 2]
