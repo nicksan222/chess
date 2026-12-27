@@ -113,8 +113,13 @@ _CLEARANCE = PackageClearance(
 )
 _SETTING_WIDTH_MM, _NECK_WIDTH_MM = 0.31, 0.35
 _NORTH_WIDTH_MM, _SOUTH_WIDTH_MM = 0.8, 1.5
-_OUTPUT_VIA_X_MM = (2.0, 3.1, 4.2)
 _NORTH_Y_MM, _SOUTH_Y_MM = 1.95, -3.9
+# The upper row keeps clear of the name between the bars, the lower one of the ground
+# vias of the output capacitors to the right.
+_OUTPUT_VIAS_MM = (
+    *((x_mm, _NORTH_Y_MM) for x_mm in (2.0, 3.1, 4.2)),
+    *((x_mm, _SOUTH_Y_MM) for x_mm in (0.8, 1.95, 3.1)),
+)
 
 
 def _path(
@@ -174,7 +179,7 @@ _SUPPLIES = {
         EfusePin.OUTPUT, _NORTH_WIDTH_MM, (0.81, _NORTH_Y_MM), (4.2, _NORTH_Y_MM)
     ),
     "output_south": _path(
-        EfusePin.OUTPUT, _SOUTH_WIDTH_MM, (0.96, _SOUTH_Y_MM), (4.2, _SOUTH_Y_MM)
+        EfusePin.OUTPUT, _SOUTH_WIDTH_MM, (0.96, _SOUTH_Y_MM), (3.1, _SOUTH_Y_MM)
     ),
 }
 _NECKS = tuple(
@@ -196,9 +201,8 @@ EFUSE_DEFINITION = ComponentDefinition(
     routing=PackageRouting(
         paths=(*_NECKS, *_SUPPLIES.values(), *chain(*_SETTINGS.values())),
         vias=tuple(
-            PackageVia(EfusePin.OUTPUT, Point(x, y))
-            for y in (_NORTH_Y_MM, _SOUTH_Y_MM)
-            for x in _OUTPUT_VIA_X_MM
+            PackageVia(EfusePin.OUTPUT, Point(x_mm, y_mm))
+            for x_mm, y_mm in _OUTPUT_VIAS_MM
         ),
         ports=(
             *((name, path.points[-1]) for name, path in _SUPPLIES.items()),
