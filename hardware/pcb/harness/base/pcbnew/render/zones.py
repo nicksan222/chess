@@ -35,6 +35,8 @@ def render_planes[BoardNet: Net](
             or plane.clearance_mm <= 0
         ):
             raise ValueError("plane inset and clearance must fit the board")
+        if not 0 < plane.minimum_width_mm < math.inf:
+            raise ValueError("plane needs a real width as its minimum")
         zone = pcbnew.ZONE(board)
         net = board.FindNet(plane.net.label)
         if net is None:
@@ -42,6 +44,7 @@ def render_planes[BoardNet: Net](
         zone.SetNet(net)
         zone.SetLayer(LAYER_IDS[plane.layer])
         zone.SetLocalClearance(pcbnew.FromMM(plane.clearance_mm))
+        zone.SetMinThickness(pcbnew.FromMM(plane.minimum_width_mm))
         if plane.priority:
             zone.SetAssignedPriority(plane.priority)
         _draw_polygon(zone, _plane_corners(plane, outline), outline)
