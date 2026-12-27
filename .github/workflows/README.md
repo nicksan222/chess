@@ -18,12 +18,14 @@ This directory owns GitHub Actions workflow definitions:
 `.github/scripts/changed-scopes.sh` on the files the pull request changes since
 it branched (a three-dot diff from the merge base, so commits that later land on
 the base branch never count). Documentation-only changes skip every job
-including the container prebuild. `apps/`, `crates/`, Cargo files, `clippy.toml`
-and `deny.toml` run Quality and Firmware checks without Hardware. In Hardware,
+including the container prebuild, except for the track plan of the board, a CSV file
+in `docs/superpowers/specs/`: tests read it, so it counts like `hardware/shared`. `apps/`, `crates/`, Cargo files, `clippy.toml`
+and `deny.toml` run Quality and Firmware checks without Hardware. Only the picture of the
+main menu also runs CAD, which shows it on the glass. In Hardware,
 `hardware/pcb` runs the PCB review and `hardware/cad` runs CAD against the
 checked-in PCB export; `hardware/shared` runs both, and so does
-`hardware/cad/harness/base/provenance.py`, which the PCB release command uses to
-judge the print files. After a PCB-only change,
+`provenance.py`, `pcb_export.py` and `pcb.py` in `hardware/cad/harness/base`, which the
+PCB release command uses to judge the print files. After a PCB-only change,
 CAD (Blender) runs only if the review regenerated the export it consumes
 (`chess-board.glb`, `3d-models.json`, `pcb-components.json`,
 `chess-board.kicad_pcb`) differently from the merge base, and the PR report

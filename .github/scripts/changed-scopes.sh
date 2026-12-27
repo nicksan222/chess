@@ -26,9 +26,19 @@ git diff --name-only -z "$base...$head" > "$changes"
 
 while IFS= read -r -d '' file; do
     case "$file" in
-    # Inert: prose and repository metadata that no job reads.
+    # The track plan of the board: tests of the PCB and of the shared code read it.
+    docs/superpowers/specs/*.csv)
+        pcb=true
+        cad=true
+        ;;
+    # Inert: prose and repository metadata that decide no result.
     *.md | docs/* | LICENSE | .github/CODEOWNERS | .github/ISSUE_TEMPLATE/* | \
         .agents/* | .claude/* | .codex/*) ;;
+    # The firmware's picture of the menu, which the CAD pictures show on the glass.
+    apps/firmware/tests/display/screenshots/main-menu.png)
+        rust=true
+        cad=true
+        ;;
     # Rust workspace and its lint and dependency policy only.
     apps/* | crates/* | Cargo.toml | Cargo.lock | rust-toolchain.toml | \
         clippy.toml | deny.toml)
@@ -39,8 +49,9 @@ while IFS= read -r -d '' file; do
     hardware/pcb/*)
         pcb=true
         ;;
-    # The release command of the PCB judges the print files with this CAD module.
-    hardware/cad/harness/base/provenance.py)
+    # The release command of the PCB judges the print files with these CAD modules.
+    hardware/cad/harness/base/provenance.py | hardware/cad/harness/base/pcb_export.py | \
+        hardware/cad/harness/base/pcb.py)
         pcb=true
         cad=true
         ;;
