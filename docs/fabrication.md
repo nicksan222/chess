@@ -46,8 +46,8 @@ which Git ignores.
 | KiCad rule check | No broken rule, no open connection, and the board equals its schematic? |
 | KiCad electrical check | Does every finding have a written reason? |
 | Board checks | Did every circuit test pass, and is the result in the output? |
-| Declared work | Has the board's source no open work on its list? |
-| Sourcing | Can every part be bought, by shop pages that were read recently? |
+| Declared work | Is the board's list of open work empty? |
+| Sourcing | Is every part still made, in stock, and seen on a shop page that was read recently? |
 | Order files | Are they complete, and do they all describe the same board? |
 
 **Proven: real parts were measured.** It asks the prototype questions again, and then for:
@@ -57,21 +57,28 @@ which Git ignores.
   [`unverified.py`](../hardware/shared/dimensions/unverified.py). Each entry says what to
   measure.
 
-### When to read the shop pages again
+Two gates need more than a new generation:
 
-The Sourcing gate closes itself when the pages are too old or a part is short. The age and the
-number of boards it counts for are at the top of
-[`sourcing.py`](../hardware/pcb/release/sourcing.py). Read the pages again:
+- **Declared work** names the review of the
+  [engineering assumptions](pcb-assumptions.md). When it is done, remove the entry from
+  `fabrication_pending` in [`board.py`](../hardware/pcb/board/board.py).
+- **Sourcing** needs a shop or the maker to say that a part is still made. For some parts, such as
+  the LED, no page says so. Ask the shop, or choose another part.
 
-- when that gate opens;
+### The shop pages
+
+Read them again:
+
+- when the Sourcing gate is open. The age and the stock it accepts are at the top of
+  [`sourcing.py`](../hardware/pcb/release/sourcing.py);
 - on the day you order, whatever the gate says;
 - before you take a substitute. The part's file states the check that a substitute needs.
 
 Write what you read, with the date, into the part's file in `hardware/shared/components/`, then
-run `just pcb` again. The lists are made from those files. The board maker's own limits are in
-section 4 of the
-[data sheet](superpowers/specs/2026-12-24-final-hardware-data.md). Read its capability page
-again before the order too.
+run `just pcb` again. The lists are made from those files.
+
+Read the capability page of the board maker again too, and compare it with section 4 of the
+[data sheet](superpowers/specs/2026-12-24-final-hardware-data.md#4-pcb).
 
 ## The order files
 
