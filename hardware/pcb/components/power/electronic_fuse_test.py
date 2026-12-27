@@ -199,6 +199,18 @@ class ElectronicFuseTest(unittest.TestCase):
             },
         )
 
+    def test_copper_that_misses_its_pad_is_found(self) -> None:
+        """The planes would hide a missing neck: they join what is behind it."""
+        routing = EFUSE_DEFINITION.routing
+        for pin in (EfusePin.INPUT, EfusePin.OUTPUT, EfusePin.ENABLE_UVLO):
+            first = next(path for path in routing.paths if str(path.pin) == str(pin))
+            paths = tuple(path for path in routing.paths if path is not first)
+            broken = replace(EFUSE_DEFINITION, routing=replace(routing, paths=paths))
+            with self.subTest(pin=pin):
+                self.assertEqual(
+                    fan_out(board_with(broken)), {"copper without a pad": 1}
+                )
+
     def test_the_output_copper_clears_the_capacitor_beside_it(self) -> None:
         """At the planned distance the capacitor's ground via drops next to the bar."""
         fuse = STRIP_PLACEMENTS[ComponentReference.INPUT_EFUSE]
