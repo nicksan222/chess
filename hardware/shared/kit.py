@@ -71,7 +71,7 @@ OFF_BOARD_QUANTITIES: Mapping[str, int] = MappingProxyType(
         SCREEN_WASHER.key: _SCREEN_POSTS,
         SCREEN_SHIM.key: _SHIMS_PER_POST * _SCREEN_POSTS,
         RUBBER_FOOT.key: len(CASE_FOOT_POSITIONS_MM),
-        LED_DIFFUSER.key: len(tuple(BOARD_SQUARES)),
+        LED_DIFFUSER.key: len(BOARD_SQUARES),
         PIECE_MAGNET.key: _CHESS_PIECES,
     }
 )
