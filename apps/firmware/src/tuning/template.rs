@@ -8,9 +8,10 @@ const HEADER: &str = "\
 # Firmware tuning, read by firmware.service when the firmware starts.
 #
 # Every value is commented out at its built-in default. To override one,
-# uncomment it, change the value, then run `systemctl restart firmware`.
+# uncomment it and change the value. The board has no login and cannot write
+# this file itself: edit it with the memory card in another computer.
 # A value that is not a whole number or is outside its range stops the
-# firmware; `journalctl -u firmware` names the variable and its range.
+# firmware; its log names the variable and its range.
 ";
 
 /// The env file listing every variable at its default, grouped and documented.

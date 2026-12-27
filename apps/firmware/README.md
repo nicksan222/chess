@@ -241,10 +241,10 @@ is out of range fails startup with an error naming the variable and its range.
 
 The image installs `yocto/meta-firmware/recipes-firmware/firmware/files/firmware.env`
 as `/etc/default/firmware`, a conffile that `firmware.service` reads with
-`EnvironmentFile=`. It lists every variable commented out at its default. On the
-device, uncomment a line, change the value and run `systemctl restart firmware`;
-`journalctl -u firmware` shows the overrides or the rejection. The file is
-rendered from `Tuning::VARIABLES` (`tuning::env_file`), and a test fails with the
+`EnvironmentFile=`. It lists every variable commented out at its default. The
+board has no login and mounts its system read-only, so change a value with the
+memory card in another computer. The firmware's log shows the overrides or the
+rejection. The file is rendered from `Tuning::VARIABLES` (`tuning::env_file`), and a test fails with the
 expected text when the shipped copy differs, so a new variable needs that file
 updated too.
 
