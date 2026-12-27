@@ -1,0 +1,177 @@
+"""Check that the return current of a fast signal can follow its track.
+
+The return current of a clock flows in the ground plane right beside its track. A
+gap in that copper forces it round the gap, and the wider loop radiates and picks
+up noise. A round hole under a track is harmless and a slot across it is not, so
+the width of a gap says little. What counts is the detour: the ground must join up
+again within ``reach_mm`` of the track.
+"""
+
+import math
+from collections.abc import Iterator
+from dataclasses import dataclass
+
+import pcbnew
+
+from pcb.harness import Net
+
+from .net_copper import (
+    ARC_ERROR_NM,
+    copper_stack,
+    layer_copper,
+    net_pads,
+    net_tracks,
+    place,
+)
+
+
+def check_clock_return(
+    board: pcbnew.BOARD, clocks: tuple[Net, ...], ground: Net, reach_mm: float = 2.0
+) -> None:
+    """Reject a clock whose ground is missing, cut, or not carried along.
+
+    On a layer next to the track, no more than ``reach_mm`` in a row may lack ground
+    copper, and the ground under one stretch of track must be a single piece within
+    ``reach_mm`` of it. Where the clock changes layer, a ground via or plated ground
+    hole must stand within ``reach_mm``, centre to centre. This is geometry only: it
+    does not predict emissions or signal quality.
+    """
+    if not math.isfinite(reach_mm) or reach_mm <= 0:
+        raise ValueError("clock return needs a positive reach")
+    stack = copper_stack(board)
+    planes = {layer: layer_copper(board, ground.label, layer) for layer in stack}
+    ground_holes = tuple(_plated_holes(board, ground.label))
+    problems: list[str] = []
+    for clock in clocks:
+        tracks = _straight_tracks(board, clock.label)
+        if not tracks:
+            problems.append(f"{clock.label} has no routed track")
+        for index, layer in enumerate(stack):
+            beside = [
+                planes[stack[other]]
+                for other in (index - 1, index + 1)
+                if 0 <= other < len(stack)
+            ]
+            on_layer = [track for track in tracks if track.GetLayer() == layer]
+            problems.extend(
+                f"{clock.label} on {board.GetLayerName(layer)} at "
+                f"{place(board, gap.at)}: {gap.text}"
+                for gap in _gaps(on_layer, beside, reach_mm)
+            )
+        problems.extend(
+            f"{clock.label} changes layer at {place(board, at)}: "
+            f"no {ground.label} via within {reach_mm} mm"
+            for at in _layer_changes(board, clock.label)
+            if all(_distance_mm(at, hole) > reach_mm for hole in ground_holes)
+        )
+    if problems:
+        raise ValueError("clock return is broken: " + "; ".join(problems))
+
+
+@dataclass(frozen=True)
+class _Gap:
+    """What is wrong with the ground beside one stretch of track, and where."""
+
+    bare_mm: float
+    text: str
+    at: pcbnew.VECTOR2I
+
+
+def _gaps(
+    tracks: list[pcbnew.PCB_TRACK],
+    planes: list[pcbnew.SHAPE_POLY_SET],
+    reach_mm: float,
+) -> Iterator[_Gap]:
+    """The stretches of track without a sound ground plane on either side.
+
+    One neighbour is enough. If both fail, the one with more ground is reported.
+    """
+    if not tracks:
+        return
+    copper = pcbnew.SHAPE_POLY_SET()
+    for track in tracks:
+        track.TransformShapeToPolygon(
+            copper, track.GetLayer(), 0, ARC_ERROR_NM, pcbnew.ERROR_INSIDE
+        )
+    copper.Simplify()
+    width_mm = min(pcbnew.ToMM(track.GetWidth()) for track in tracks)
+    for index in range(copper.OutlineCount()):
+        stretch = copper.UnitSet(index)
+        gaps = [_gap(stretch, width_mm, plane, reach_mm) for plane in planes]
+        found = [gap for gap in gaps if gap is not None]
+        if len(found) == len(planes):
+            yield min(found, key=lambda gap: gap.bare_mm)
+
+
+def _gap(
+    stretch: pcbnew.SHAPE_POLY_SET,
+    width_mm: float,
+    plane: pcbnew.SHAPE_POLY_SET,
+    reach_mm: float,
+) -> _Gap | None:
+    """Judge connected track copper against one ground layer."""
+    bare = pcbnew.SHAPE_POLY_SET(stretch)
+    bare.BooleanSubtract(plane)
+    at, bare_mm = pcbnew.VECTOR2I(stretch.Outline(0).CPoint(0)), 0.0
+    for index in range(bare.OutlineCount()):
+        outline = bare.Outline(index)
+        # Area over width is the length along the track, round any bend.
+        length_mm = outline.Area() / 1e12 / width_mm
+        if length_mm > bare_mm:
+            at, bare_mm = outline.BBox().GetCenter(), length_mm
+    if bare_mm > reach_mm:
+        return _Gap(bare_mm, f"{bare_mm:.1f} mm of track without ground", at)
+    near = pcbnew.SHAPE_POLY_SET(stretch)
+    near.Inflate(
+        pcbnew.FromMM(reach_mm), pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS, ARC_ERROR_NM
+    )
+    near.BooleanIntersection(plane)
+    pieces = 0
+    for index in range(near.OutlineCount()):
+        under = near.UnitSet(index)
+        under.BooleanIntersection(stretch)
+        pieces += under.Area() > 0
+    if pieces > 1:
+        text = f"the ground under it is cut and does not join within {reach_mm} mm"
+        return _Gap(bare_mm, text, at)
+    return None
+
+
+def _straight_tracks(board: pcbnew.BOARD, net: str) -> list[pcbnew.PCB_TRACK]:
+    return [
+        track
+        for track in net_tracks(board, net)
+        if not isinstance(track, pcbnew.PCB_VIA)
+    ]
+
+
+def _plated_holes(
+    board: pcbnew.BOARD, net: str
+) -> Iterator[pcbnew.PAD | pcbnew.PCB_VIA]:
+    """Everything that carries a net from one face of the board to the other."""
+    for pad in net_pads(board, net):
+        if pad.GetAttribute() == pcbnew.PAD_ATTRIB_PTH:
+            yield pad
+    for track in net_tracks(board, net):
+        if isinstance(track, pcbnew.PCB_VIA):
+            yield track
+
+
+def _layer_changes(board: pcbnew.BOARD, net: str) -> Iterator[pcbnew.VECTOR2I]:
+    """The holes at which tracks of more than one layer meet."""
+    tracks = _straight_tracks(board, net)
+    for hole in _plated_holes(board, net):
+        layers = {
+            track.GetLayer()
+            for track in tracks
+            if hole.GetEffectiveShape(track.GetLayer()).Collide(
+                track.GetEffectiveShape(track.GetLayer()), 0
+            )
+        }
+        if len(layers) > 1:
+            yield hole.GetPosition()
+
+
+def _distance_mm(at: pcbnew.VECTOR2I, hole: pcbnew.PAD | pcbnew.PCB_VIA) -> float:
+    centre = hole.GetPosition()
+    return pcbnew.ToMM(math.hypot(centre.x - at.x, centre.y - at.y))
