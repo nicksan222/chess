@@ -179,7 +179,7 @@ class CatalogueSourcingTest(unittest.TestCase):
                 )
 
     def test_every_board_part_was_compared_with_the_drawing_at_jlcpcb(self) -> None:
-        """A part left out here would be placed as if both drawings agreed."""
+        """A turn of 0 is a reading like any other, so it is written down as well."""
         turned = {
             "HALL_SENSOR": 180,
             "LED_CURRENT_SWITCH": 180,

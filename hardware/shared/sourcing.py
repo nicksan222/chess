@@ -55,9 +55,13 @@ class LibraryTurn:
 
     JLCPCB places the drawing that its parts library holds under the LCSC code. To read a
     turn, compare pad 1 and the outline of both drawings, seen from above the component.
+    The origin of JLCPCB's drawing must be the middle of its pads, because `positions.csv`
+    names that point.
+
     The library is EasyEDA's: ``packageDetail`` in the answer of
-    https://easyeda.com/api/products/<LCSC code>/components. Its drawings change, so a
-    turn is only as good as the day it was read.
+    https://easyeda.com/api/products/<LCSC code>/components. It counts from ``head.x`` and
+    ``head.y`` in steps of 0.254 mm, with Y downwards. Its drawings change, so a turn is
+    only as good as the day it was read.
     """
 
     degrees: int  # Counterclockwise, from JLCPCB's drawing to our land pattern.
