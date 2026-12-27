@@ -166,7 +166,7 @@ resistor gets hot: switch on only while you read.
 | Between | At most | What it shows |
 |---|---|---|
 | TP13 and TP18 | 0.10 V | Loss in the eFuse |
-| TP18 and pin 2 of J1 | 0.05 V | Loss in the copper to the Pi. The calculation says about 22 mV here, and about 33 mV at 2.82 A. The voltage table counts with 23 mV here. Write down a clearly higher reading |
+| TP18 and pin 2 of J1 | 0.05 V | Loss in the copper to the Pi, read at the solder joint of pin 2 on top of the board. The calculation says about 17 mV with warm copper, a little less on a cold board. Write down a reading above 20 mV |
 
 More loss in the eFuse lowers the LEDs and the Pi, see [narrow places](#narrow-places). More loss
 on the way to J1 lowers the Pi, which then warns earlier.
@@ -404,7 +404,7 @@ from shared.wiring import HOST_GPIO, HostSignal
 CHAIN = 64
 count, level, red, green, blue = map(int, sys.argv[1:])
 count = min(count, CHAIN)
-level = min(level, 3)  # 64 white LEDs at level 3 are the most that the design allows.
+level = min(level, 3)  # All white then draws 0.40 A. The firmware stops at 0.37 A.
 colours = {"red": red, "green": green, "blue": blue}
 lit = bytes([0xE0 | level, *(colours[name] for name in FRAME_COLOUR_ORDER)])
 
@@ -765,7 +765,8 @@ game.
 
 1. Fix one probe beside the eFuse U74 and one beside the LED switch U76. Lead the wires out under
    the plate and close the case.
-2. Light all LEDs: `python3 leds.py 64 3 255 255 255`. In a second login load the processor:
+2. Light all LEDs, a little brighter than the firmware can: `python3 leds.py 64 3 255 255 255`. In
+   a second login load the processor:
    `stress-ng --cpu 4 --timeout 1h`.
 3. Every ten minutes read both probes and `vcgencmd measure_temp`. After an hour run
    `vcgencmd get_throttled`.

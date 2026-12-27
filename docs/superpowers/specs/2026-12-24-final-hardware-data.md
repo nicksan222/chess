@@ -236,7 +236,7 @@ pin order passes the same check with only the last leg of each display track mov
 | Ground, Pi to USB-C socket, 2.82 A | 11.8 mV | 12.4 mV, used in section 3 |
 | VBUS, USB-C socket to eFuse, 2.82 A | 9.6 mV | 10.2 mV, used in section 3 |
 | eFuse to the farthest LED and back, 0.370 A, without the switch itself | 5.0 mV | 5.2 mV, used in section 3 |
-| The way that the Pi and the LEDs share, 2.82 A: what one takes off the other | 16.6 mV | 17.5 mV, used in section 3 |
+| The way that the Pi and the LEDs share, 2.82 A: what one takes off the other | 16.8 mV | 17.5 mV, used in section 3 |
 | 3V3, Pi pin 1 to the farthest part, 0.15 A | 1.5 mV | 10 mV |
 | I²C rise time, SDA / SCL, 1.8 k + 5 % | 285 / 287 ns | 500 ns |
 | Touch bus rise time, SDA / SCL, 10 k | 469 / 465 ns | 1000 ns at 100 kHz |
