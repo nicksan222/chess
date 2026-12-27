@@ -64,7 +64,7 @@ class StlSolidTest(unittest.TestCase):
         self.assertEqual(block.bounds_mm, ((0.0, 0.0, 0.0), (10.0, 20.0, 3.0)))
         self.assertEqual(block.size_mm, (10.0, 20.0, 3.0))
         self.assertAlmostEqual(block.volume_mm3, 600.0)
-        self.assertEqual((block.open_edges, block.shells), (0, 1))
+        self.assertEqual((block.open_edges, len(block.pieces)), (0, 1))
         self.assertEqual(block.faults((10.0, 20.0, 3.0)), ())
 
     def assert_refused(self, solid: StlSolid, reason: str) -> None:
@@ -83,8 +83,18 @@ class StlSolidTest(unittest.TestCase):
     def test_a_loose_piece_is_refused_unless_it_is_expected(self) -> None:
         pieces = StlSolid((*BLOCK, *box((4.0, 4.0, 1.0), (5.0, 5.0, 2.0))))
         self.assert_refused(pieces, "2 shells instead of 1")
-        for allowed in (2, None):
-            self.assertEqual(pieces.faults((10.0, 20.0, 3.0), shells=allowed), ())
+        self.assertEqual(pieces.faults((10.0, 20.0, 3.0), shells=2), ())
+
+    def test_a_layer_of_many_pieces_may_hold_no_sliver(self) -> None:
+        """What rounding leaves along a cut is a piece without any height."""
+        size = (30.0, 20.0, 3.0)
+        layer = (*BLOCK, *box((20.0, 0.0, 0.0), (30.0, 20.0, 3.0)))
+        self.assertEqual(StlSolid(layer).faults(size, shells=None), ())
+        sliver = box((12.0, 0.0, 0.0), (18.0, 20.0, 0.00001))
+        self.assertEqual(
+            StlSolid((*layer, *sliver)).faults(size, shells=None),
+            ("1 pieces lower than the others",),
+        )
 
     def test_blocks_that_share_an_edge_are_refused(self) -> None:
         """No printer can make a wall that is a line."""

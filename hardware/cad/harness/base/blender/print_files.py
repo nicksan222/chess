@@ -7,7 +7,7 @@ per colour, which fit together without moving them.
 
 from __future__ import annotations
 
-from collections.abc import Generator, Iterator
+from collections.abc import Generator, Iterable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from math import ceil
@@ -17,7 +17,6 @@ from typing import cast
 import bpy
 from mathutils import Matrix
 
-from cad.components import solids
 from cad.harness.base.blender import modeling, validation
 from cad.harness.base.component import ColourChange, PrintableComponent, Skin
 from cad.harness.base.stl import SIZE_TOLERANCE_MM, Corner, StlSolid
@@ -28,6 +27,8 @@ from shared.dimensions.shapes import Point, Span
 _PROBE_PITCH_MM = 0.9
 # What the two colours may differ from the whole: rounding along the cut.
 _VOLUME_TOLERANCE_MM3 = 1.0
+# Of a mesh coordinate after it has been moved to the bed.
+_ROUNDING_MM = 0.001
 
 
 @dataclass(frozen=True, slots=True)
@@ -77,9 +78,10 @@ def _write_colours(
     """The part below the change of colour, then the part above it."""
     width, depth, height = component.size_mm
     past = 1.0
+    _level(lying, change.above_bed_mm)
     for colour, (low, high), cut, shells in (
         (change.below, (0.0, change.above_bed_mm), (-past, change.above_bed_mm), 1),
-        # Light squares and the frame around them are pieces on the dark body.
+        # Light squares and the frame around them are one layer of separate pieces.
         (
             change.above,
             (change.above_bed_mm, height),
@@ -122,7 +124,7 @@ def _described(name: str, solid: StlSolid) -> PrintFile:
         (x, y, z),
         round(solid.volume_mm3, 2),
         len(solid.triangles),
-        solid.shells,
+        len(solid.pieces),
     )
 
 
@@ -151,14 +153,21 @@ def _lying_on_the_bed(part: bpy.types.Object) -> Generator[bpy.types.Object]:
         yield copy
 
 
+def _level(part: bpy.types.Object, height: float) -> None:
+    """Put faces that lie at a height exactly there, so that a cut leaves no slivers."""
+    mesh = modeling.require_object_data(part, bpy.types.Mesh)
+    for corner in cast(Iterable[bpy.types.MeshVertex], mesh.vertices):
+        if abs(corner.co.z - height) < _ROUNDING_MM:
+            corner.co.z = height
+
+
 @contextmanager
 def _between_heights(part: bpy.types.Object, z_mm: Span) -> Generator[bpy.types.Object]:
     with _copy_of(part) as copy:
         x_mm, y_mm, _ = validation.world_aabb(copy)
-        slab = solids.box(
+        slab = modeling.upright_solid(
             "Colour_Slab",
-            Rect(*x_mm, *y_mm).grown(1.0),
-            z_mm,
+            modeling.Prism(Rect(*x_mm, *y_mm).grown(1.0), z_mm),
             bpy.context.scene.collection,
         )
         modeling.boolean_apply(copy, slab, "INTERSECT", solver="MANIFOLD")

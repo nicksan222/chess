@@ -99,30 +99,40 @@ class StlSolid:
         return sum(uses[a, b] != 1 or uses[b, a] != 1 for a, b in uses)
 
     @cached_property
-    def shells(self) -> int:
+    def pieces(self) -> tuple[StlSolid, ...]:
         """Pieces of surface that share no corner: loose bodies and sealed voids."""
-        parent: dict[Corner, Corner] = {}
+        above: dict[Corner, Corner] = {}
 
         def root(corner: Corner) -> Corner:
-            while (above := parent.setdefault(corner, corner)) != corner:
-                parent[corner] = corner = parent[above]
+            while (higher := above.setdefault(corner, corner)) != corner:
+                above[corner] = corner = above[higher]
             return corner
 
         for a, b, c in self.triangles:
-            parent[root(b)] = parent[root(c)] = root(a)
-        return sum(corner == above for corner, above in parent.items())
+            above[root(b)] = above[root(c)] = root(a)
+        pieces: dict[Corner, list[Triangle]] = {}
+        for triangle in self.triangles:
+            pieces.setdefault(root(triangle[0]), []).append(triangle)
+        return tuple(StlSolid(tuple(piece)) for piece in pieces.values())
 
     def faults(self, size_mm: Corner, shells: int | None = 1) -> tuple[str, ...]:
         """Why this file must not be sent out; empty for a sound solid of that size.
 
-        Without a number of shells the solid may have any: the light skin of a chessboard
-        is many pieces, which lie on the dark body.
+        Without a number of shells it may have any, as long as each is as high as the whole:
+        the light skin of a chessboard is one layer of many pieces.
         """
         found: list[str] = []
         if self.open_edges:
             found.append(f"{self.open_edges} open edges")
-        if shells is not None and self.shells != shells:
-            found.append(f"{self.shells} shells instead of {shells}")
+        if shells is None:
+            flat = sum(
+                abs(piece.size_mm[2] - self.size_mm[2]) > SIZE_TOLERANCE_MM
+                for piece in self.pieces
+            )
+            if flat:
+                found.append(f"{flat} pieces lower than the others")
+        elif len(self.pieces) != shells:
+            found.append(f"{len(self.pieces)} shells instead of {shells}")
         if self.volume_mm3 <= 0.0:
             found.append("no volume")
         if any(
