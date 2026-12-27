@@ -105,6 +105,7 @@ class ReleaseTest(CommandLineTest):
         self.assertIn(age.days, (0, 1), "midnight may pass during the test")
         self.assertEqual(case.source_digest, "digest")
         self.assertEqual(case.generated.parts[-2:], ("pcb", "generated"))
+        self.assertEqual(case.evidence, case.generated.parent / "board/evidence")
         self.assertTrue(any(case.tests.glob("*_test.py")))
 
     def test_stage_must_be_named(self) -> None:

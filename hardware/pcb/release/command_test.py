@@ -115,6 +115,7 @@ class ReleaseCommandTest(SmallExportCase):
                 self.assertIn(
                     f"{key}: its pages were read 31 days ago", details["Sourcing"]
                 )
+                self.assertIn("then run `just pcb` again", details["Sourcing"])
 
     def test_missing_export_opens_every_gate_that_reads_it(self) -> None:
         empty = replace(self.case, generated=self.root / "nowhere")
@@ -212,6 +213,8 @@ class ReleaseCommandTest(SmallExportCase):
     def test_proven_stage_says_where_a_record_goes_and_how_far_it_reaches(self) -> None:
         text = release(Stage.PROVEN, self.case, self.records).text
         self.assertIn("add heat.json to hardware/pcb/board/evidence", text)
+        self.assertIn("listed at the top of hardware/pcb/release/bench.py", text)
+        self.assertIn("What a met proven stage says", text)
         self.assertIn("They hold for the parts and boards that were measured", text)
 
     def test_prototype_results_count_only_for_their_revision(self) -> None:

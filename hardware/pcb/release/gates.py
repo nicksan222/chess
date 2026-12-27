@@ -91,9 +91,11 @@ def _prototype_gates(case: ReleaseCase) -> tuple[Gate, ...]:
             "Sourcing",
             lambda: _part_findings(case),
             met=f"every part can be bought for {BOARDS} boards, "
-            f"by pages of the last {MAX_AGE.days} days",
+            f"by pages of the last {MAX_AGE.days} days; screws and other standard "
+            "hardware were not looked up",
             remedy="read the shop's page again and update the part's file in "
-            "hardware/shared/components, or choose another part",
+            "hardware/shared/components, or choose another part; then run `just pcb` "
+            "again, because the lists are made from these files",
         ),
         judge(
             "Order files",
@@ -152,7 +154,8 @@ def _bench_gate(check: BenchCheck, findings: Callable[[], Iterable[str]]) -> Gat
         findings,
         met=f"recorded in {check.name}.json",
         remedy=f"measure it as docs/bring-up.md describes and add {check.name}.json to "
-        "hardware/pcb/board/evidence, with the fields named in release/bench.py",
+        "hardware/pcb/board/evidence, with the fields that are listed at the top of "
+        "hardware/pcb/release/bench.py",
     )
 
 
