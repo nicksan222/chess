@@ -154,17 +154,6 @@ sheet under "Routed board", and in the log of each generation.
 
 ## What a bench test must settle
 
-[Bring-up](bring-up.md) has the steps.
-
-| Question | Why no calculation answers it |
-|---|---|
-| Voltage at the plug, without load and at full load | The brief gives tolerances, not where they count |
-| LEDs stay dark when their supply rises without data | The data sheet of the LED does not say |
-| The LED switch fills its capacitor without a pause | It gets hot for some milliseconds, and its data sheet gives no value for so short a time |
-| Input voltage while a cable is plugged in | The inductance of the cable is an estimate |
-| Current of the screen and the sensors at 3.3 V | Both are estimates |
-| Voltage at the Pi and the LEDs while a game is played | It shows whether the processor limits are low enough |
-| Heat of the eFuse, the LED switch and the Pi in the closed case | No model of the closed case exists |
-
 The estimates behind the calculations are listed in
-[engineering assumptions](pcb-assumptions.md).
+[engineering assumptions](pcb-assumptions.md), each with the measurement that would disprove
+it. [Bring-up](bring-up.md) has the steps.
