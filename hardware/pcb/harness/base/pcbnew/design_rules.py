@@ -17,6 +17,7 @@ from ..circuit import Circuit
 from ..component import BoardComponent
 from ..geometry import Side
 from ..net import Net
+from .outline import BoardOutline
 from .routing.settings import RoutingSettings
 
 
@@ -60,6 +61,19 @@ class RuleArea:
     @property
     def via_ring_mm(self) -> float:
         return (self.via_diameter_mm - self.via_drill_mm) / 2
+
+    def require_on(self, outline: BoardOutline) -> None:
+        """Reject an area that reaches past the board.
+
+        Its rules would silently miss the copper they were meant for, most likely
+        because the area was given in coordinates of another origin.
+        """
+        left, bottom, right, top = self.area
+        if (
+            max(-left, right) > outline.width_mm / 2
+            or max(-bottom, top) > outline.height_mm / 2
+        ):
+            raise ValueError(f"rule area {self.name} reaches past the board edge")
 
 
 @dataclass(frozen=True)

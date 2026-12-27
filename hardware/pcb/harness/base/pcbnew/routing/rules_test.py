@@ -49,6 +49,10 @@ class CopperRulesTest(unittest.TestCase):
         (strip,) = self.rules(STRIP).areas
         self.assertEqual(strip.box, (20_000_000, 2_000_000, 38_000_000, 18_000_000))
 
+    def test_an_area_off_the_board_is_not_followed(self) -> None:
+        with self.assertRaisesRegex(ValueError, "Strip reaches past the board"):
+            self.rules(replace(STRIP, area=(0, 32, 18, 48)))
+
     def test_a_track_takes_the_width_of_the_area_that_encloses_it(self) -> None:
         self.assertEqual(self.width((2, -4), (8, -4)), 0.2)
         self.assertEqual(self.width((11, 3), (15, 3)), 0.15)

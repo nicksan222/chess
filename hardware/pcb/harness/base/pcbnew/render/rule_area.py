@@ -25,6 +25,7 @@ def draw_rule_areas[BoardNet: Net](
         raise ValueError("rule areas need a board outline")
     board = pcbnew.LoadBoard(str(path))
     for area in areas:
+        area.require_on(outline)
         left, bottom, right, top = area.area
         zone = pcbnew.ZONE(board)
         zone.SetIsRuleArea(True)

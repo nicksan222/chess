@@ -80,6 +80,20 @@ class RuleAreaTest(unittest.TestCase):
             ):
                 DesignRules(RoutingSettings(), areas=(area,))
 
+    def test_an_area_may_touch_the_board_edge_but_not_pass_it(self) -> None:
+        outline = BoardOutline(40, 20)
+        whole = RuleArea("Whole", (-20, -10, 20, 10), 0.2, 0.2, 0.6, 0.3)
+        whole.require_on(outline)
+        for side in range(4):
+            area = list(whole.area)
+            area[side] *= 1.01
+            with (
+                self.subTest(area=area),
+                self.assertRaisesRegex(ValueError, "Whole reaches past the board"),
+            ):
+                left, bottom, right, top = area
+                replace(whole, area=(left, bottom, right, top)).require_on(outline)
+
     def test_names_must_be_unique(self) -> None:
         with self.assertRaisesRegex(ValueError, "unique"):
             DesignRules(RoutingSettings(), areas=(STRIP, STRIP))
@@ -221,6 +235,11 @@ class NativeRuleAreaTest(unittest.TestCase):
             self.findings(self.pair(-4, 14, 0.2, 0.2)),
             {"clearance": 1, "track_width": 2},
         )
+
+    def test_an_area_off_the_board_is_not_written(self) -> None:
+        shifted = replace(STRIP, area=(0, 32, 18, 48))
+        with self.assertRaisesRegex(ValueError, "Strip reaches past the board"):
+            self.findings(self.pair(4, 14, 0.2, 0.2), areas=(shifted,))
 
     def test_the_area_has_its_own_floor(self) -> None:
         self.assertEqual(

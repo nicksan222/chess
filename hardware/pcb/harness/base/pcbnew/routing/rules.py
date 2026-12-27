@@ -85,6 +85,7 @@ class CopperRules:
         """Place board-centred areas on KiCad's page."""
         placed: list[AreaCopper] = []
         for area in areas:
+            area.require_on(outline)
             left, bottom, right, top = area.area
             near = native_point(Point(left, top), outline)
             far = native_point(Point(right, bottom), outline)
