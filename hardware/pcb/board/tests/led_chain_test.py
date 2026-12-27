@@ -27,7 +27,11 @@ def test_outputs_face_the_next_led_in_the_row() -> None:
 def test_turn_resistors_sit_outside_the_leds_that_they_serve() -> None:
     board = Board()
     leftmost = min(led.placement.x_mm for led in board.leds.values())
-    assert set(board.led_turn_terminations) == {"A2", "A4", "A6"}
+    rows = sorted({led.placement.y_mm for led in board.leds.values()})
+    served_rows: list[int] = []
     for square, resistor in board.led_turn_terminations.items():
-        assert board.leds[square].placement.x_mm == leftmost
+        led = board.leds[square]
+        assert led.placement.x_mm == leftmost
         assert resistor.placement.x_mm < leftmost
+        served_rows.append(rows.index(led.placement.y_mm) + 1)
+    assert served_rows == [2, 4, 6], "rows count from the strip"
