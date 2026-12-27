@@ -9,6 +9,7 @@ from pathlib import Path
 from pcb.harness import (
     Circuit,
     CopperLayer,
+    Courtyard,
     Net,
     NoConnect,
     PinRole,
@@ -22,6 +23,7 @@ from pcb.harness.base.pcbnew.design_rules import DesignRules, RuleArea
 from pcb.harness.base.pcbnew.routing.run import route
 from pcb.harness.base.pcbnew.routing.settings import RoutingSettings
 from pcb.harness.base.pcbnew.rule_area_test import copper_findings
+from shared.components import DISPLAY_CONNECTOR
 from shared.dimensions import PCB_CENTER_OFFSET_Y_MM
 from shared.dimensions.track_plan import Copper, read_track_plan
 from shared.electronics.base import ComponentReference
@@ -31,7 +33,13 @@ from .display_connector_18_pin import (
     DISPLAY_CONNECTOR_DEFINITION,
     DisplayConnector18Pin,
 )
-from .strip_fixture import BOARD, native_lands, pin_one_mark, strip_placement
+from .strip_fixture import (
+    BOARD,
+    courtyard_margin_mm,
+    native_lands,
+    pin_one_mark,
+    strip_placement,
+)
 
 J5 = ComponentReference.DISPLAY_CONNECTOR
 PLAN = (
@@ -170,6 +178,15 @@ class DisplayConnector18PinTest(unittest.TestCase):
         circuit = Circuit(Nets, outline=BOARD)
         place_connector(circuit)
         self.assertEqual(pin_one_mark(circuit, J5), (56.5, -206.0))
+
+    def test_the_courtyard_leaves_room_around_the_open_lever(self) -> None:
+        envelope_mm = DISPLAY_CONNECTOR.require_envelope_mm()
+        definition = DISPLAY_CONNECTOR_DEFINITION
+        self.assertGreaterEqual(courtyard_margin_mm(definition, envelope_mm), 0.25)
+        for tight in (Courtyard(11.4, 5.5), Courtyard(11.65, 4.9)):
+            with self.subTest(courtyard=tight):
+                narrow = replace(definition, courtyard=tight)
+                self.assertLess(courtyard_margin_mm(narrow, envelope_mm), 0.25)
 
     def test_the_fine_area_covers_the_lands_and_the_planned_vias(self) -> None:
         area = place_connector(Circuit(Nets)).escape_area()

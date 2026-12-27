@@ -11,6 +11,7 @@ from pcb.harness import (
     BoardOutline,
     Circuit,
     CopperLayer,
+    Courtyard,
     Net,
     NoConnect,
     PackageRouting,
@@ -25,12 +26,14 @@ from pcb.harness.base.pcbnew.design_rules import DesignRules, RuleArea
 from pcb.harness.base.pcbnew.routing.run import route
 from pcb.harness.base.pcbnew.routing.settings import RoutingSettings
 from pcb.harness.base.pcbnew.rule_area_test import copper_findings
+from shared.components import USB_C_RECEPTACLE
 from shared.electronics.base import ComponentReference
 from shared.electronics.usb_c_receptacle import UsbCReceptaclePin as Pin
 
 from .strip_fixture import (
     BOARD,
     bare_holes,
+    courtyard_margin_mm,
     native_lands,
     pin_one_mark,
     strip_placement,
@@ -203,6 +206,15 @@ class UsbCReceptacle16PinTest(unittest.TestCase):
         place = strip_placement(J6)
         further = replace(place, y_mm=place.y_mm - 0.01)
         self.assertFalse(place_socket(Circuit(Nets), further).fits(BOARD))
+
+    def test_the_courtyard_leaves_room_for_assembly(self) -> None:
+        envelope_mm = USB_C_RECEPTACLE.require_envelope_mm()
+        definition = USB_C_RECEPTACLE_DEFINITION
+        self.assertGreaterEqual(courtyard_margin_mm(definition, envelope_mm), 0.25)
+        for tight in (Courtyard(9.7, 9.0), Courtyard(10.15, 8.6)):
+            with self.subTest(courtyard=tight):
+                narrow = replace(definition, courtyard=tight)
+                self.assertLess(courtyard_margin_mm(narrow, envelope_mm), 0.25)
 
     def test_shell_and_ground_contacts_need_one_net(self) -> None:
         with self.assertRaisesRegex(ValueError, "joined to the shell"):

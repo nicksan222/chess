@@ -6,10 +6,18 @@ millimetres and seen from the top, instead of repeating the harness's arithmetic
 """
 
 from dataclasses import dataclass
+from enum import StrEnum
 
 import pcbnew
 
-from pcb.harness import BoardOutline, Circuit, Net, Placement, Side
+from pcb.harness import (
+    BoardOutline,
+    Circuit,
+    ComponentDefinition,
+    Net,
+    Placement,
+    Side,
+)
 from pcb.harness.base.pcbnew.render.board import render_board
 from pcb.harness.base.pcbnew.render.units import drawing_point
 from shared.dimensions import (
@@ -89,6 +97,27 @@ def pin_one_mark[BoardNet: Net](
         and mark.GetLayer() in (pcbnew.F_SilkS, pcbnew.B_SilkS)
     )
     return _place(dot.GetCenter())
+
+
+def courtyard_margin_mm[Pin: StrEnum](
+    definition: ComponentDefinition[Pin], envelope_mm: tuple[float, float, float]
+) -> float:
+    """The least room between the courtyard and the lands or the centred envelope.
+
+    The definition only asks that both fit inside. Assembly needs some room as well.
+    """
+    pattern = definition.land_pattern
+    if pattern is None:
+        raise ValueError(f"{definition.product.key} has no land pattern")
+    reach_x = [abs(pad.center.x_mm) + pad.width_mm / 2 for pad in pattern.pads]
+    reach_y = [abs(pad.center.y_mm) + pad.height_mm / 2 for pad in pattern.pads]
+    return round(
+        min(
+            definition.courtyard.width_mm / 2 - max(*reach_x, envelope_mm[0] / 2),
+            definition.courtyard.height_mm / 2 - max(*reach_y, envelope_mm[1] / 2),
+        ),
+        4,
+    )
 
 
 def _footprint[BoardNet: Net](
