@@ -2,9 +2,8 @@
 
 Role: the typed wrapper around Blender's operator API that every generator uses to
 build parts: upright prisms at their place in the assembly, batched booleans,
-collections, and loading objects from another generated .blend. The boolean helpers
-guard against faults that Blender does not report (see `cut_prisms` and `cut_batch`);
-the README of `hardware/cad` describes the two traps.
+collections, and loading objects from another generated .blend. The README of
+`hardware/cad` describes the two traps in Blender's booleans.
 """
 
 from collections.abc import Iterable, Sequence
@@ -272,8 +271,8 @@ def boolean_apply(
     """Apply one boolean (`DIFFERENCE`, `UNION` or `INTERSECT`) of `operand` to `body`.
 
     `MANIFOLD` is the solver for large bodies; `_boolean_prisms` says why. `EXACT` fails
-    badly on self-intersecting operands (overlapping batch members) and on faces coplanar
-    with the body (hence the batching rules above).
+    badly on an operand that crosses itself (see `cut_batch`) and on one with a face in the
+    plane of a face of the body (see the overlaps in `shared/dimensions/printing.py`).
     """
     modifier = body.modifiers.new(
         name=f"{operation.title()} {operand.name}", type="BOOLEAN"

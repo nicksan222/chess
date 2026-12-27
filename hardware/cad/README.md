@@ -106,5 +106,6 @@ STL files carry no unit; tell the print service millimetres.
    `board/assembly_order.py`. A part without a step fails the tests.
 
 Two traps in Blender's booleans: cutters of one batch must not overlap each other, and a
-cutter must reach past the face it opens. `harness/base/blender/modeling.py` refuses the
-first; the overlap lengths of the contract take care of the second.
+cutter must reach past the face it opens. In `harness/base/blender/modeling.py`, `cut_prisms`
+and `add_prisms` refuse the first; `cut_batch` leaves it to its caller. The overlap lengths of
+the contract take care of the second.
