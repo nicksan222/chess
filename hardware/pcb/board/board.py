@@ -13,16 +13,17 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, cast
 
+from pcb.board.design_rules import design_rules
 from pcb.board.display import add_display
 from pcb.board.host import add_host
-from pcb.board.layout import DESIGN_RULES, OUTLINE, board_layout
+from pcb.board.layout import OUTLINE, board_layout
 from pcb.board.led_chain import add_led_chain
 from pcb.board.led_rail import add_led_rail
 from pcb.board.nets import BoardNet
 from pcb.board.power_entry import add_power_entry
 from pcb.board.probe_pads import add_probe_pads
 from pcb.board.sensing import add_sensing
-from pcb.board.wiring import routing_plan, signal_routes
+from pcb.board.wiring import routing_plan
 from pcb.harness import Circuit
 from shared import wiring
 from shared.electronics import Tca9554Pin
@@ -37,7 +38,7 @@ if TYPE_CHECKING:
     from pcb.components.hall_sensors.hall_sensor import HallSensor
     from pcb.components.leds.clocked_rgb_led import ClockedRgbLed
     from pcb.components.resistors.resistor_56_ohm import Resistor56Ohm
-    from pcb.harness import BoardComponent, NetRoute
+    from pcb.harness import BoardComponent
 
 
 # These enter through connectors, whose pins KiCad cannot recognise as a source.
@@ -51,7 +52,6 @@ SUPPLIED_FROM_OUTSIDE = (
 class Board(Circuit[BoardNet]):
     """The composed board: real component instances and their one pin map."""
 
-    design_rules = DESIGN_RULES
     fabrication_pending = (
         "Reassess manufacturing constraints and stackup for physical release.",
         "Review the engineering assumptions in docs/pcb-assumptions.md.",
@@ -81,9 +81,9 @@ class Board(Circuit[BoardNet]):
         add_led_chain(self)
         add_sensing(self)
         add_probe_pads(self)
+        self.design_rules = design_rules(self)
         self.layout = board_layout(self)
         self.validate()
-        self.wiring: tuple[NetRoute, ...] = signal_routes(self)
 
     def route(self) -> None:
         """Lay out copper from the components' declared pin maps."""

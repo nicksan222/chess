@@ -2,8 +2,10 @@
 
 from pcb.board.placement import board_point
 from pcb.harness.base.pcbnew.layout import Label, Line
+from pcb.harness.base.pcbnew.stackup import BoardIdentity
 from shared import dimensions
 
+IDENTITY = BoardIdentity("CHESS BOARD", "A", "2026-12-27")
 SQUARE_NAME_OFFSET_MM = 12
 
 DOT_PITCH_MM = 8
@@ -14,7 +16,7 @@ SUPPORT_CLEARANCE_MM = 4
 
 
 def labels() -> tuple[Label, ...]:
-    return (Label("CHESS BOARD", board_point(116, -165), 1.5), *_square_names())
+    return (Label(IDENTITY.legend(), board_point(116, -165), 1.5), *_square_names())
 
 
 def _square_names() -> tuple[Label, ...]:
