@@ -117,7 +117,8 @@ grep 'calculated from' hardware/pcb/generated/generation.log
 
 ## The output
 
-`generated/README.md` lists every file. The most useful ones:
+`generated/README.md` explains the output, and `output-hashes.json` lists every file. The most
+useful ones:
 
 | File | For |
 |---|---|

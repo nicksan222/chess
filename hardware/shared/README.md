@@ -25,10 +25,10 @@ X runs right, Y up and Z up from the outside of the case floor. The control stri
 - `electronics/` names the pins of the chips, the connectors and the surge clamp. `references.py`
   has the references of the parts that are addressed one by one, and `sk9822.py` the figures
   of the LED chain that the firmware keeps to.
-- `squares.py` turns the chess names onto the physical board. `hall_banks.py` owns bank
-  membership, P-port order, labels and address straps.
+- `squares.py` turns the chess names onto the physical board and owns the order of the LED
+  chain. `hall_banks.py` owns bank membership, P-port order, labels and address straps.
 - `wiring.py` owns net names, the Raspberry Pi header, the square-to-sensor mapping and
-  the LED chain order.
+  the names of the links between the LEDs.
 
 The firmware keeps its own pin declarations, bus numbers, Hall-bank table and LED limits.
 `tests/test_firmware_*.py` read them and fail when either side moves alone.

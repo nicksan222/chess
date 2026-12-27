@@ -30,7 +30,7 @@ measured. Section 9 says which checks run in the repository.
 | Over-voltage divider, 13 k | 1 | 0.1 % 0603, RT0603BRD0713KL | C861121 | 20,920 | 27 Dec | DigiKey, sold out | any 0.1 % thin film of the same value |
 | Rocker, 220 Ω 1206 | 1 | RC1206FR-07220RL | C137353 | 282,000 | 27 Dec | DigiKey | DigiKey 140,865; UNI-ROYAL 1206W4F2200T5E (C17957, 60,100); any 1 % of 0.25 W. Not 0805: a grounded lead puts 0.14 W on it |
 | Rocker, 1 k 1206 | 1 | RC1206FR-071KL | C131398 | 2,617,000 | 27 Dec | DigiKey | DigiKey 442,748; UNI-ROYAL 1206W4F1001T5E (C4410, 497,800); any 1 % |
-| Enable, 47 k 0603 | 1 | RC0603FR-0747KL | C105579 | 9,995,200 | 27 Dec | DigiKey, sold out | UNI-ROYAL 0603WAF4702T5E (C25819, 1,887,600); Panasonic ERJ-3EKF4702V (C278626, 22,600; DigiKey 466,288, active); any 1 % |
+| Enable of the eFuse, pull-down of the LED enable, 47 k 0603 | 2 | RC0603FR-0747KL | C105579 | 9,995,200 | 27 Dec | DigiKey, sold out | UNI-ROYAL 0603WAF4702T5E (C25819, 1,887,600); Panasonic ERJ-3EKF4702V (C278626, 22,600; DigiKey 466,288, active); any 1 % |
 | Enable, 24 k 0603 | 1 | RC0603FR-0724KL | C137760 | 844,100 | 27 Dec | DigiKey | DigiKey 285,489; UNI-ROYAL 0603WAF2402T5E (C23352, 221,800); Yageo AC0603FR-0724KL (C144677, 16,500; DigiKey 58,956, active); any 1 % |
 | USB-C socket | 1 | TYPE-C-31-M-12 | C165948 | 153,415 | 27 Dec | HQonline | HQonline 21,569. GCT USB4105-GF-A on the same land (DigiKey 275,480, active). Not the -060 version |
 | CC resistors | 2 | 5.1 k 1 % 0603, RC0603FR-075K1L | C105580 | 4,257,600 | 27 Dec | DigiKey | DigiKey 1,104,801; UNI-ROYAL 0603WAF5101T5E (C23186, 6,327,100); any |

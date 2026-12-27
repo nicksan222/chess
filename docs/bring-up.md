@@ -67,6 +67,17 @@ Other nets are read at the Pi socket J1. It opens to the underside, and its sold
 top. Pin 1 has the square pad. The pins are listed in [host](host.md#header-pins). **Pin 1 (3.3 V)
 and pin 2 (5 V) are neighbours. Never join them.**
 
+The small resistors and capacitors have no printed name. Zoom into
+[`board-top.svg`](../hardware/pcb/generated/board-top.svg) in a browser to read all of them. The
+ones on this page, with the front edge towards you:
+
+| Part | Place |
+|---|---|
+| R21, R20 | Left and right of D1, behind the USB-C socket |
+| R4, R5 | First and second from the left in the row behind U74 |
+| R19, R8 | Right of the rocker header J7, the front one and the back one |
+| R14 | Left of U76, the middle one of three |
+
 ## Step 1: look
 
 Without power, Pi, screen or power switch.
@@ -155,7 +166,7 @@ resistor gets hot: switch on only while you read.
 | Between | At most | What it shows |
 |---|---|---|
 | TP13 and TP18 | 0.10 V | Loss in the eFuse |
-| TP18 and pin 2 of J1 | 0.05 V | Loss in the copper to the Pi. The calculation says about 22 mV here, and about 33 mV at 2.82 A |
+| TP18 and pin 2 of J1 | 0.05 V | Loss in the copper to the Pi. The calculation says about 22 mV here, and about 33 mV at 2.82 A. The limit leaves room for the probes and the socket |
 
 More loss than that eats the reserve that the LEDs need, see [narrow places](#narrow-places).
 
@@ -314,7 +325,7 @@ These points have little room in the calculation. Watch them on the first board.
 | Voltage at the farthest LED, with the weakest allowed supply and the loss of its cable | 4.502 V, only 2 mV above the 4.5 V that the LEDs and their buffer need |
 | Restart after an over-voltage | A good supply may be above the restart point, see above |
 | A supply at the top of its tolerance | Dark LEDs could see about 5.33 V. Their recommended maximum is 5.3 V |
-| Loss in the copper from the eFuse to the Pi | About 33 mV at 2.82 A. The design allows 50 mV |
+| Loss in the copper from the eFuse to the Pi | About 33 mV at 2.82 A. The voltage table counts with 33.8 mV |
 | Picture transfer at 15 MHz | The screen chip allows 15.15 MHz. The level shifter in front of it is untested |
 
 ## The bench card

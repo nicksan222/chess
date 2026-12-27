@@ -14,7 +14,8 @@ calculation or by simulation.
 | Fact | Home |
 |---|---|
 | Sizes, places and heights | [`hardware/shared/dimensions`](../hardware/shared/dimensions) |
-| Signal names, header pins, LED order | [`wiring.py`](../hardware/shared/wiring.py) |
+| Signal names, header pins | [`wiring.py`](../hardware/shared/wiring.py) |
+| Where each square lies, and the order of the LEDs | [`squares.py`](../hardware/shared/squares.py) |
 | Which expander reads which square | [`hall_banks.py`](../hardware/shared/hall_banks.py) |
 | Every approved part, its sources and its substitutes | [`hardware/shared/components`](../hardware/shared/components) |
 | The circuit | [`hardware/pcb/board`](../hardware/pcb/board), composed in [`board.py`](../hardware/pcb/board/board.py) |
