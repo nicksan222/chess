@@ -1,9 +1,18 @@
-"""2.7-23 V 5.5 A eFuse, reverse polarity, OVLO, circuit breaker (TPS259474ARPWR).
+"""TI TPS259470ARPWR: the eFuse between the USB-C input and the 5 V supply.
 
-Package geometry follows the reviewed production definition for EFUSE.
-Electrical simulation is unavailable unless a model is explicitly declared.
+It limits the current, switches on slowly, blocks reverse current and cuts off a supply
+that is too high. Pin 3 stays open. Pin 4 reports a fault and goes to nothing but its
+pull-up and a test pad, so the substitute part fits as well, where pin 4 is an input.
+
+Every setting leaves the package through a via, because its parts stand in rows beside
+it. Copper leaves the two supply bars at both ends: TI asks for wide, short connections
+and for many vias, which spread the current over the bars and carry the heat away
+(SLVSFC9C section 8.4.1).
 """
 
+from itertools import chain
+
+from pcb.components.approved_product import approved_product
 from pcb.harness import (
     BoardComponent,
     BoardRegistry,
@@ -13,206 +22,214 @@ from pcb.harness import (
     Net,
     NoConnect,
     PackageClearance,
+    PackageMarkings,
     PackagePath,
     PackageRouting,
     PackageVia,
     Pad,
     PadShape,
+    PinRole,
     Placement,
     Point,
-    Product,
 )
 from shared.components import EFUSE
 from shared.electronics.efuse import EfusePin
 
-# Bar contacts require two necks; bias contacts escape through narrow pin gaps.
-# All points are package-local, so every placed fuse carries its own geometry.
-PACKAGE_PATHS = (
-    *(
-        PackagePath(EfusePin.INPUT, tuple(Point(x, y) for x, y in points), 0.35)
-        for points in (
-            ((-0.26, 1.05), (-0.26, 1.4), (-0.96, 2.1), (-0.96, 3.1)),
-            ((-0.26, -1.05), (-0.26, -1.4), (-0.96, -2.1), (-0.96, -2.22)),
-        )
-    ),
-    *(
-        PackagePath(EfusePin.OUTPUT, tuple(Point(x, y) for x, y in points), 0.35)
-        for points in (
-            ((0.26, 1.05), (0.26, 1.4), (0.96, 2.1), (0.96, 3.9)),
-            ((0.26, -1.05), (0.26, -1.4), (0.96, -2.1), (0.96, -3.9)),
-        )
-    ),
-    PackagePath(EfusePin.ENABLE_UVLO, (Point(-0.9, 0.7), Point(-1.6, 0.7)), 0.2),
-    PackagePath(
-        EfusePin.ENABLE_UVLO, (Point(-1.6, 0.7), Point(-2.4, 1.5)), 0.31, via=True
-    ),
-    PackagePath(EfusePin.OVERCURRENT_TIMER, (Point(0.9, 0.7), Point(1.4, 0.7)), 0.2),
-    PackagePath(EfusePin.CURRENT_LIMIT, (Point(0.9, 0.225), Point(1.4, 0.225)), 0.2),
-    PackagePath(EfusePin.GROUND, (Point(0.9, -0.225), Point(1.4, -0.225)), 0.2),
-    PackagePath(EfusePin.SLEW_RATE, (Point(0.9, -0.7), Point(1.4, -0.7)), 0.2),
-    PackagePath(
-        EfusePin.OVERVOLTAGE_LOCKOUT, (Point(-0.9, 0.225), Point(-2.0, 0.225)), 0.2
-    ),
-    PackagePath(
-        EfusePin.POWER_GOOD_THRESHOLD, (Point(-0.9, -0.7), Point(-1.5, -0.7)), 0.2
-    ),
-    PackagePath(
-        EfusePin.POWER_GOOD_THRESHOLD, (Point(-1.5, -0.7), Point(-2.0, 0.225)), 0.31
+# --- Land: TI SLVSFC9C p73, "Example board layout" RPW0010A, 4225183/A -----
+_SIDE_X_MM = 0.9
+_INNER_Y_MM, _CORNER_Y_MM = 0.225, 0.7
+_SIDE_LENGTH_MM, _INNER_WIDTH_MM, _CORNER_WIDTH_MM = 0.6, 0.25, 0.3
+# The bars of the supply pins reach further up and down than the corner pads.
+_BAR_X_MM, _BAR_WIDTH_MM, _BAR_LENGTH_MM = 0.25, 0.3, 2.4
+_COURTYARD_MARGIN_MM = 0.25
+# The mask opens exactly over the copper: the gaps are only 0.2 mm wide, and the board
+# house needs 0.10 to 0.13 mm of mask between two openings.
+_MASK_MARGIN_MM = 0.0
+
+
+def _corner_pad(pin: EfusePin, across: int, up: int) -> Pad[EfusePin]:
+    """An L: the bar of the pin and an arm on its inner end, away from the middle."""
+    inner, outer = -0.3 * across, -0.05 * across
+    return Pad(
+        pin,
+        Point(across * _SIDE_X_MM, up * _CORNER_Y_MM),
+        _SIDE_LENGTH_MM,
+        _CORNER_WIDTH_MM,
+        shape=PadShape.CUSTOM,
+        solder_mask_margin_mm=_MASK_MARGIN_MM,
+        polygon=(
+            Point(inner, 0),
+            Point(outer, 0),
+            Point(outer, 0.5 * up),
+            Point(inner, 0.5 * up),
+        ),
+    )
+
+
+def _plain_pad(
+    pin: EfusePin, x_mm: float, y_mm: float, width_mm: float, height_mm: float
+) -> Pad[EfusePin]:
+    return Pad(
+        pin,
+        Point(x_mm, y_mm),
+        width_mm,
+        height_mm,
+        solder_mask_margin_mm=_MASK_MARGIN_MM,
+    )
+
+
+def _inner_pad(pin: EfusePin, across: int, up: int) -> Pad[EfusePin]:
+    """A pin beside the middle of the package, between two corner pads."""
+    return _plain_pad(
+        pin,
+        across * _SIDE_X_MM,
+        up * _INNER_Y_MM,
+        _SIDE_LENGTH_MM,
+        _INNER_WIDTH_MM,
+    )
+
+
+_LAND = LandPattern(
+    EfusePin,
+    (
+        _corner_pad(EfusePin.ENABLE_UVLO, -1, 1),
+        _inner_pad(EfusePin.OVERVOLTAGE_LOCKOUT, -1, 1),
+        _inner_pad(EfusePin.AUXILIARY_OFF, -1, -1),
+        _corner_pad(EfusePin.FAULT_N, -1, -1),
+        _plain_pad(EfusePin.INPUT, -_BAR_X_MM, 0, _BAR_WIDTH_MM, _BAR_LENGTH_MM),
+        _plain_pad(EfusePin.OUTPUT, _BAR_X_MM, 0, _BAR_WIDTH_MM, _BAR_LENGTH_MM),
+        _corner_pad(EfusePin.SLEW_RATE, 1, -1),
+        _inner_pad(EfusePin.GROUND, 1, -1),
+        _inner_pad(EfusePin.CURRENT_LIMIT, 1, 1),
+        _corner_pad(EfusePin.OVERCURRENT_TIMER, 1, 1),
     ),
 )
 
+# --- Copper that belongs to the package ------------------------------------
+# Between the pads there is room for 0.20 mm tracks 0.16 mm apart, up to 0.60 mm outside
+# the courtyard. The four supply necks are as wide as the gap between the bars allows.
+_CLEARANCE = PackageClearance(
+    clearance_mm=0.16, track_width_mm=0.2, escape_margin_mm=0.6
+)
+_SETTING_WIDTH_MM, _NECK_WIDTH_MM = 0.31, 0.35
+_NORTH_WIDTH_MM, _SOUTH_WIDTH_MM = 0.8, 1.5
+_NORTH_Y_MM, _SOUTH_Y_MM = 1.95, -3.9
+# The upper row keeps clear of the name between the bars, the lower one of the ground
+# vias of the output capacitors to the right.
+_OUTPUT_VIAS_MM = (
+    *((x_mm, _NORTH_Y_MM) for x_mm in (2.0, 3.1, 4.2)),
+    *((x_mm, _SOUTH_Y_MM) for x_mm in (0.8, 1.95, 3.1)),
+)
+
+
+def _path(
+    pin: EfusePin, width_mm: float, *points: tuple[float, float], via: bool = False
+) -> PackagePath:
+    return PackagePath(pin, tuple(Point(x, y) for x, y in points), width_mm, via)
+
+
+def _setting(pin: EfusePin, *points: tuple[float, float]) -> tuple[PackagePath, ...]:
+    """A track from a side pad to its own via, narrow only between the pads."""
+    return (
+        _path(pin, _CLEARANCE.track_width_mm, *points[:-1]),
+        _path(pin, _SETTING_WIDTH_MM, *points[-2:], via=True),
+    )
+
+
+_SETTINGS = {
+    "enable": _setting(EfusePin.ENABLE_UVLO, (-0.9, 0.7), (-1.7, 0.7), (-2.2, 0.75)),
+    "overvoltage": _setting(
+        EfusePin.OVERVOLTAGE_LOCKOUT,
+        (-0.9, 0.225),
+        (-1.45, 0.225),
+        (-1.85, -0.17),
+        (-3.2, -0.17),
+    ),
+    "fault": _setting(
+        EfusePin.FAULT_N, (-0.9, -0.7), (-1.4, -0.7), (-1.8, -0.98), (-2.15, -1.2)
+    ),
+    "timer": _setting(EfusePin.OVERCURRENT_TIMER, (0.9, 0.7), (1.7, 0.7), (2.2, 0.75)),
+    "current_limit": _setting(
+        EfusePin.CURRENT_LIMIT,
+        (0.9, 0.225),
+        (1.45, 0.225),
+        (1.85, -0.17),
+        (3.2, -0.17),
+    ),
+    "ground": _setting(
+        EfusePin.GROUND, (0.9, -0.225), (1.3, -0.225), (1.9, -0.88), (2.1, -1.1)
+    ),
+    "slew_rate": _setting(
+        EfusePin.SLEW_RATE,
+        (0.9, -0.7),
+        (1.05, -0.85),
+        (1.05, -1.3),
+        (1.75, -2.0),
+        (2.2, -2.3),
+    ),
+}
+_SUPPLIES = {
+    "input_north": _path(
+        EfusePin.INPUT, _NORTH_WIDTH_MM, (-0.81, _NORTH_Y_MM), (-3.6, _NORTH_Y_MM)
+    ),
+    "input_south": _path(
+        EfusePin.INPUT, _SOUTH_WIDTH_MM, (-0.96, -2.3), (-0.96, _SOUTH_Y_MM)
+    ),
+    "output_north": _path(
+        EfusePin.OUTPUT, _NORTH_WIDTH_MM, (0.81, _NORTH_Y_MM), (4.2, _NORTH_Y_MM)
+    ),
+    "output_south": _path(
+        EfusePin.OUTPUT, _SOUTH_WIDTH_MM, (0.96, _SOUTH_Y_MM), (3.1, _SOUTH_Y_MM)
+    ),
+}
+_NECKS = tuple(
+    _path(pin, _NECK_WIDTH_MM, *((across * x, y) for x, y in points))
+    for pin, across in ((EfusePin.INPUT, -1), (EfusePin.OUTPUT, 1))
+    for points in (
+        ((0.26, 1.05), (0.26, 1.4), (0.81, _NORTH_Y_MM)),
+        ((0.26, -1.05), (0.26, -1.4), (0.96, -2.1), (0.96, _SOUTH_Y_MM)),
+    )
+)
+
 EFUSE_DEFINITION = ComponentDefinition(
-    product=Product(
-        key=EFUSE.key,
-        manufacturer=EFUSE.manufacturer,
-        part_number=EFUSE.mpn,
-        package=EFUSE.package,
-        body_mm=EFUSE.require_body_mm(),
-        datasheet=EFUSE.datasheet,
+    product=approved_product(EFUSE),
+    pin_type=EfusePin,
+    courtyard=Courtyard(
+        2 * (_SIDE_X_MM + _SIDE_LENGTH_MM / 2 + _COURTYARD_MARGIN_MM),
+        _BAR_LENGTH_MM + 2 * _COURTYARD_MARGIN_MM,
     ),
     routing=PackageRouting(
-        paths=(
-            *PACKAGE_PATHS,
-            *(
-                PackagePath(EfusePin.OUTPUT, (Point(0.96, y), Point(4.05, y)), 1.5)
-                for y in (3.9, -3.9)
-            ),
-        ),
+        paths=(*_NECKS, *_SUPPLIES.values(), *chain(*_SETTINGS.values())),
         vias=tuple(
-            PackageVia(EfusePin.OUTPUT, Point(x, y))
-            for y in (3.9, -3.9)
-            for x in (1.65, 2.85, 4.05)
+            PackageVia(EfusePin.OUTPUT, Point(x_mm, y_mm))
+            for x_mm, y_mm in _OUTPUT_VIAS_MM
         ),
         ports=(
-            ("input_north", Point(-0.96, 3.1)),
-            ("input_south", Point(-0.96, -2.22)),
-            ("output_north", Point(0.96, 3.9)),
-            ("output_south", Point(0.96, -3.9)),
-            ("enable", Point(-2.4, 1.5)),
-            ("timer", Point(1.4, 0.7)),
-            ("current_limit", Point(1.4, 0.225)),
-            ("ground", Point(1.4, -0.225)),
-            ("slew_rate", Point(1.4, -0.7)),
-            ("overvoltage", Point(-2.0, 0.225)),
+            *((name, path.points[-1]) for name, path in _SUPPLIES.items()),
+            *((name, paths[-1].points[-1]) for name, paths in _SETTINGS.items()),
         ),
-        clearance=PackageClearance(0.16, 0.2, 0.6),
+        clearance=_CLEARANCE,
     ),
-    pin_type=EfusePin,
-    courtyard=Courtyard(2.9, 2.9),
-    land_pattern=LandPattern(
-        EfusePin,
-        (
-            Pad(
-                EfusePin.OVERCURRENT_TIMER,
-                Point(0.9, 0.7),
-                0.6,
-                0.3,
-                shape=PadShape.CUSTOM,
-                solder_mask_margin_mm=0.0,
-                polygon=(
-                    Point(-0.3, 0.0),
-                    Point(-0.05, 0.0),
-                    Point(-0.05, 0.5),
-                    Point(-0.3, 0.5),
-                ),
-            ),
-            Pad(
-                EfusePin.CURRENT_LIMIT,
-                Point(0.9, 0.225),
-                0.6,
-                0.25,
-                shape=PadShape.RECTANGLE,
-                solder_mask_margin_mm=0.0,
-            ),
-            Pad(
-                EfusePin.GROUND,
-                Point(0.9, -0.225),
-                0.6,
-                0.25,
-                shape=PadShape.RECTANGLE,
-                solder_mask_margin_mm=0.0,
-            ),
-            Pad(
-                EfusePin.SLEW_RATE,
-                Point(0.9, -0.7),
-                0.6,
-                0.3,
-                shape=PadShape.CUSTOM,
-                solder_mask_margin_mm=0.0,
-                polygon=(
-                    Point(-0.3, -0.0),
-                    Point(-0.05, -0.0),
-                    Point(-0.05, -0.5),
-                    Point(-0.3, -0.5),
-                ),
-            ),
-            Pad(
-                EfusePin.OUTPUT,
-                Point(0.25, -0.0),
-                0.3,
-                2.4,
-                shape=PadShape.RECTANGLE,
-                solder_mask_margin_mm=0.0,
-            ),
-            Pad(
-                EfusePin.INPUT,
-                Point(-0.25, -0.0),
-                0.3,
-                2.4,
-                shape=PadShape.RECTANGLE,
-                solder_mask_margin_mm=0.0,
-            ),
-            Pad(
-                EfusePin.POWER_GOOD_THRESHOLD,
-                Point(-0.9, -0.7),
-                0.6,
-                0.3,
-                shape=PadShape.CUSTOM,
-                solder_mask_margin_mm=0.0,
-                polygon=(
-                    Point(0.05, -0.0),
-                    Point(0.3, -0.0),
-                    Point(0.3, -0.5),
-                    Point(0.05, -0.5),
-                ),
-            ),
-            Pad(
-                EfusePin.POWER_GOOD,
-                Point(-0.9, -0.225),
-                0.6,
-                0.25,
-                shape=PadShape.RECTANGLE,
-                solder_mask_margin_mm=0.0,
-            ),
-            Pad(
-                EfusePin.OVERVOLTAGE_LOCKOUT,
-                Point(-0.9, 0.225),
-                0.6,
-                0.25,
-                shape=PadShape.RECTANGLE,
-                solder_mask_margin_mm=0.0,
-            ),
-            Pad(
-                EfusePin.ENABLE_UVLO,
-                Point(-0.9, 0.7),
-                0.6,
-                0.3,
-                shape=PadShape.CUSTOM,
-                solder_mask_margin_mm=0.0,
-                polygon=(
-                    Point(0.05, 0.0),
-                    Point(0.3, 0.0),
-                    Point(0.3, 0.5),
-                    Point(0.05, 0.5),
-                ),
-            ),
-        ),
-    ),
+    land_pattern=_LAND,
+    markings=PackageMarkings(pin_one=Point(-1.65, 1.4), reference_at=Point(0, 2.1)),
+    pin_roles={
+        EfusePin.ENABLE_UVLO: PinRole.INPUT,
+        EfusePin.OVERVOLTAGE_LOCKOUT: PinRole.INPUT,
+        EfusePin.AUXILIARY_OFF: PinRole.OPEN_DRAIN,
+        EfusePin.FAULT_N: PinRole.OPEN_DRAIN,
+        EfusePin.INPUT: PinRole.POWER_INPUT,
+        EfusePin.OUTPUT: PinRole.POWER_OUTPUT,
+        # Analog outputs: each sends a set current into its own resistor or capacitor.
+        EfusePin.SLEW_RATE: PinRole.OUTPUT,
+        EfusePin.CURRENT_LIMIT: PinRole.OUTPUT,
+        EfusePin.OVERCURRENT_TIMER: PinRole.OUTPUT,
+        EfusePin.GROUND: PinRole.POWER_INPUT,
+    },
 )
 
 
 class ElectronicFuse(BoardComponent[EfusePin]):
-    """Place the approved TPS259474ARPWR with explicitly named terminals."""
+    """Place the eFuse; the type of ``auxiliary_off`` keeps pin 3 open."""
 
     def __init__(
         self,
@@ -221,16 +238,16 @@ class ElectronicFuse(BoardComponent[EfusePin]):
         reference: str,
         placement: Placement,
         purpose: str,
-        enable_uvlo: Net | NoConnect,
-        overvoltage_lockout: Net | NoConnect,
-        power_good: Net | NoConnect,
-        power_good_threshold: Net | NoConnect,
-        input: Net | NoConnect,
-        output: Net | NoConnect,
-        slew_rate: Net | NoConnect,
-        ground: Net | NoConnect,
-        current_limit: Net | NoConnect,
-        overcurrent_timer: Net | NoConnect,
+        enable_uvlo: Net,
+        overvoltage_lockout: Net,
+        auxiliary_off: NoConnect,
+        fault_n: Net | NoConnect,
+        input: Net,
+        output: Net,
+        slew_rate: Net,
+        ground: Net,
+        current_limit: Net,
+        overcurrent_timer: Net,
     ) -> None:
         super().__init__(
             registry=registry,
@@ -241,8 +258,8 @@ class ElectronicFuse(BoardComponent[EfusePin]):
             pins={
                 EfusePin.ENABLE_UVLO: enable_uvlo,
                 EfusePin.OVERVOLTAGE_LOCKOUT: overvoltage_lockout,
-                EfusePin.POWER_GOOD: power_good,
-                EfusePin.POWER_GOOD_THRESHOLD: power_good_threshold,
+                EfusePin.AUXILIARY_OFF: auxiliary_off,
+                EfusePin.FAULT_N: fault_n,
                 EfusePin.INPUT: input,
                 EfusePin.OUTPUT: output,
                 EfusePin.SLEW_RATE: slew_rate,

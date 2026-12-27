@@ -1,6 +1,7 @@
 """Tests beside conversion of supported component models to circuit elements."""
 
 import unittest
+from dataclasses import replace
 from enum import StrEnum
 
 from pcb.harness.base.net import Net
@@ -18,6 +19,22 @@ class Nets(Net):
 class Pin(StrEnum):
     A = "1"
     B = "2"
+
+
+class SensorPin(StrEnum):
+    SUPPLY = "1"
+    OUTPUT = "2"
+    GROUND = "3"
+
+
+PUSH_PULL = SpiceModel(
+    "push_pull_sensor",
+    (SensorPin.OUTPUT, SensorPin.SUPPLY, SensorPin.GROUND),
+    (
+        ModelParameter("low_side_resistance", 300, "ohm"),
+        ModelParameter("high_side_resistance", 350, "ohm"),
+    ),
+)
 
 
 class ModelRenderTest(unittest.TestCase):
@@ -120,6 +137,50 @@ class ModelRenderTest(unittest.TestCase):
             ),
             "D1 n1 0 D_D1\n.model D_D1 D(Is=1e-12 N=1.5 Rs=0.1)",
         )
+
+    def test_push_pull_sensor_joins_its_output_to_one_rail_at_a_time(self) -> None:
+        """An active sensor reaches ground, an inactive one its supply."""
+        self.assertEqual(
+            render_model(
+                "HS1",
+                PUSH_PULL,
+                (Nets.A, Nets.POWER, Nets.GROUND),
+                NodeMap((Nets.A, Nets.POWER, Nets.GROUND), Nets.GROUND),
+            ),
+            "Slow_HS1 n2 0 state_HS1 0 SWL_HS1\n"
+            ".model SWL_HS1 SW(Ron=300 Roff=1e12 Vt=0.5 Vh=0)\n"
+            "Shigh_HS1 n2 n1 0 state_HS1 SWH_HS1\n"
+            ".model SWH_HS1 SW(Ron=350 Roff=1e12 Vt=-0.5 Vh=0)",
+        )
+
+    def test_push_pull_sensor_rejects_a_model_that_cannot_drive_both_ways(self) -> None:
+        nodes = NodeMap((Nets.A, Nets.POWER, Nets.GROUND), Nets.GROUND)
+        low, high = PUSH_PULL.parameters
+        for broken, reason in (
+            (replace(PUSH_PULL, parameters=(low,)), "needs 2 parameters"),
+            (
+                replace(PUSH_PULL, parameters=(low, replace(high, value=0))),
+                "positive high_side_resistance",
+            ),
+            (
+                replace(PUSH_PULL, parameters=(low, replace(high, unit="volt"))),
+                "high_side_resistance in ohm",
+            ),
+        ):
+            with (
+                self.subTest(reason=reason),
+                self.assertRaisesRegex(ValueError, reason),
+            ):
+                render_model("HS1", broken, (Nets.A, Nets.POWER, Nets.GROUND), nodes)
+        with self.assertRaisesRegex(ValueError, "output, supply and ground"):
+            render_model(
+                "HS1",
+                replace(PUSH_PULL, terminals=(Pin.A, Pin.B)),
+                (Nets.A, Nets.GROUND),
+                nodes,
+            )
+        with self.assertRaisesRegex(ValueError, "unsafe component model reference"):
+            render_model("HS1 x", PUSH_PULL, (Nets.A, Nets.POWER, Nets.GROUND), nodes)
 
     def test_static_button_becomes_contact_resistance(self) -> None:
         model = SpiceModel(
