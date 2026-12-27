@@ -117,15 +117,20 @@ class ClosedAreasTest(unittest.TestCase):
                 with self.subTest(window=window):
                     self.assertEqual(closed(window), seen)
 
-    def test_edge_with_a_gap_stops_the_search(self) -> None:
+    def test_missing_or_open_edge_stops_the_search(self) -> None:
         """KiCad then finds no opening at all, and a track would cross each one."""
         import pcbnew
 
         from .paths import GridScan, blocked_cells
 
-        for index, name in ((0, "outer edge"), (-1, "opening")):
+        for name, missing in (
+            ("gap in the outer edge", slice(1)),
+            ("gap in the opening", slice(-1, None)),
+            ("no edge", slice(None)),
+        ):
             board = self.board(BoardLayout())
-            board.Remove(list(board.GetDrawings())[index])
+            for edge in list(board.GetDrawings())[missing]:
+                board.Remove(edge)
             scan = GridScan(board, 0, (0, 0, 240, 160), (pcbnew.F_Cu,), SETTINGS)
             with self.subTest(name), self.assertRaisesRegex(ValueError, "closed loops"):
                 blocked_cells(scan, frozenset())

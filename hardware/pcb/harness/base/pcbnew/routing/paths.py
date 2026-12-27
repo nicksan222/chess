@@ -295,9 +295,7 @@ def _block_closed_areas(
     track_reach = settings.track_width_mm / 2 + 0.02
     via_reach = settings.via_diameter_mm / 2 + 0.02
     edges = pcbnew.SHAPE_POLY_SET()
-    if not scan.board.GetBoardPolygonOutlines(edges) and any(
-        item.GetLayer() == pcbnew.Edge_Cuts for item in scan.board.GetDrawings()
-    ):
+    if not scan.board.GetBoardPolygonOutlines(edges):
         # KiCad still returns a rectangle, but without a single opening.
         raise ValueError("board edges must form closed loops")
     for board_index in range(edges.OutlineCount()):
