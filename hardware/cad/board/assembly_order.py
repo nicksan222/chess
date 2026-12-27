@@ -41,8 +41,10 @@ class Step:
     way: tuple[Offset, ...]
 
 
-CASE = Bundle("case", ("Printable_Board_Case", "Board_Insert", "Plate_Insert"))
-HATCH_INSERTS = Bundle("hatch inserts", ("Hatch_Insert",))
+# The threaded inserts are melted into the case before anything else happens.
+CASE = Bundle(
+    "case", ("Printable_Board_Case", "Board_Insert", "Plate_Insert", "Hatch_Insert")
+)
 PLATE = Bundle("plate", ("Printable_Tile_Plate",))
 CIRCUIT_BOARD = Bundle("circuit board", ("PCB_",))
 CARD = Bundle("memory card", (f"{names.HOST_BOARD}_card",))
@@ -59,7 +61,6 @@ def assembly_steps(model: d.PiModel = d.PI_REFERENCE_MODEL) -> tuple[Step, ...]:
     """Every step for a board with one Pi model; three groups grow and end in the case."""
     return (
         # 1. Case and plate on their own.
-        Step(HATCH_INSERTS, "case", _FROM_BELOW),
         Step(Bundle("feet", ("Rubber_Foot",)), "case", _FROM_BELOW),
         Step(Bundle("rocker", (names.POWER_SWITCH,)), "case", _FROM_THE_FRONT),
         Step(Bundle("diffusers", ("LED_Diffuser",)), "plate", _FROM_BELOW),
