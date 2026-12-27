@@ -1,8 +1,7 @@
 # Final hardware design: data sheet
 
-Numbers for the [design](2026-12-24-final-hardware-design.md). Stock and prices
-were read on 2026-12-24 or, where the tables say so, on 2026-12-27. Read them again on
-the day of an order.
+Numbers for the [design](2026-12-24-final-hardware-design.md). Stock was read on 2026-12-24
+or, where the tables say so, on 2026-12-27. Read it again on the day of an order.
 
 **Coordinates** are board millimetres: origin at the centre of the playing area,
 X right, Y up, Z up from the outside of the case floor, all seen from above.
@@ -52,20 +51,17 @@ measured. Section 9 says which checks run in the repository.
 | 56 Ω 0603 | 7 | RC0603FR-0756RL | C126360 | 90,900 | 27 Dec | DigiKey | DigiKey 96,013; UNI-ROYAL 0603WAF560JT5E (C25196, 332,200); any |
 | Touch ESD array | 0 or 1 | ProTek SRV05-4-P-T7, footprint placed, fitting optional | C85364 | 174,870 | 27 Dec | HQonline | HQonline 45,480; R+O SRV05-4 on the same land (C7420376, 480,000) |
 
-Removed: 12 switches, OLED and its connector, barrel jack, fuse, Q1, Q2, U75 and
-their parts, the VH and SH wire harness, bought test points.
-
 ### Off the board
 
 | Part | Qty | Choice | Seen in stock | Read | Marked active |
 |---|---|---|---|---|---|
-| Computer | 1 | Raspberry Pi 3 Model B (SC0022), $35 | DigiKey 9,004; PiShop.us 533; Adafruit; The Pi Hut; BerryBase; Welectron; Kubii; Vilros | 24 Dec | yes |
+| Computer | 1 | Raspberry Pi 3 Model B (SC0022) | DigiKey 9,004; PiShop.us 533; Adafruit; The Pi Hut; BerryBase; Welectron; Kubii; Vilros | 24 Dec | yes |
 | Computer, substitutes | | 4B 1 to 4 GB, 3B+, Zero 2 WH, 3A+ | 4B 2 GB: DigiKey 9,778. 3A+: none found | 24 Dec | |
-| Touchscreen | 1 + spare | Waveshare SKU 29318, $18.99 to $24.95 | Waveshare, no number; PiShop.us 40; Little Bird 24 at its supplier. PiShop.ca is down to 2 | 27 Dec | no |
-| Touchscreen, substitute | | DFRobot DFR0669, $25.90, with a 120 mm cable JS05A-18P-120-4-8 (C5371216, 1,250). Its pin 12 (touch reset) is not connected | DigiKey 34 | 27 Dec | DigiKey |
+| Touchscreen | 1 + spare | Waveshare SKU 29318 | Waveshare, no number; PiShop.us 40; Little Bird 24 at its supplier. PiShop.ca is down to 2 | 27 Dec | no |
+| Touchscreen, substitute | | DFRobot DFR0669, with a 120 mm cable JS05A-18P-120-4-8 (C5371216, 1,250). Its pin 12 (touch reset) is not connected | DigiKey 34 | 27 Dec | DigiKey |
 | Display cable | 1 | 18-pin 0.5 mm, 50 mm, same-side contacts, JS05A-18P-050-4-8 (C2857498) | LCSC 2,130. Würth 687618050002 (DigiKey 20, active). Molex 0151660185, 51 mm (DigiKey 1,022, active; confirm 18 same-side contacts). JS05A contacts are tin plated and Hirose recommends gold: check the sample | 27 Dec | no |
-| Supply | 1 | Raspberry Pi 15 W USB-C (SC0218), $8.80 | PiShop.us 1,710; Adafruit, no number | 27 Dec | DigiKey, which does not stock it |
-| Supply, also approved | | Raspberry Pi 27 W (SC1158), $12 | DigiKey 7,683; PiShop.us 1,867 | 24 Dec | yes |
+| Supply | 1 | Raspberry Pi 15 W USB-C (SC0218) | PiShop.us 1,710; Adafruit, no number | 27 Dec | DigiKey, which does not stock it |
+| Supply, also approved | | Raspberry Pi 27 W (SC1158) | DigiKey 7,683; PiShop.us 1,867 | 24 Dec | yes |
 | Rocker | 1 | E-Switch RA11131121 | DigiKey 32,080, marked active. Two parts-search sites call it obsolete | 24 Dec | DigiKey |
 | Rocker lead | 1 | Adafruit 3835, ready made, 212 mm | Adafruit, bag of 10 pairs, no number; Little Bird 96 at its supplier; DigiKey 1 | 27 Dec | DigiKey |
 | Pi spacers | 4 | M2.5 × 11 mm, Harwin R25-1001102, plus 8 screws M2.5 × 6 | DigiKey 4,249 | 24 Dec | yes |
@@ -244,7 +240,7 @@ pin order passes the same check with only the last leg of each display track mov
 | Ground via beside each of their layer changes | at every one | within 2 mm |
 
 Copper at 60 °C, 1 oz outside and 0.5 oz inside, in cells of 0.5 mm. Cells of 0.25 mm change the
-`+5V` result by less than 1 % and that of ground by 2 %, without another verdict. Rise times count
+`+5V` result by less than 1 % and that of ground by 2 to 3 %, without another verdict. Rise times count
 9.5 pF for each pad (TCA9554 maximum) and leave out the touch module and its cable. The 5 %
 tolerance of the Pi's pull-ups is assumed.
 
@@ -315,8 +311,8 @@ For service: card out first, always.
 
 ## 6. Chess orientation
 
-New rank = old file number. New file = H for old rank 1 through A for old rank 8. Corners:
-A1→H1, H1→H8, H8→A8, A8→A1. Every physical square changes colour. No copper changes.
+Seen from above, with the strip at the front, the ranks run from 1 at the left to 8 at the right.
+The h-file lies next to the strip, the a-file at the rear.
 
 | Expander | P0 to P7 |
 |---|---|
@@ -329,7 +325,7 @@ A1→H1, H1→H8, H8→A8, A8→A1. Every physical square changes colour. No cop
 | 0x26 | B1 B2 A1 A2 B3 B4 A3 A4 |
 | 0x27 | B5 B6 A5 A6 B7 B8 A7 A8 |
 
-The LED chain becomes H1–H8, G8–G1, F1–F8 and so on, ending at A1.
+The LED chain runs H1–H8, G8–G1, F1–F8 and so on, ending at A1.
 
 Each LED is turned by the row in which the chain passes it, not by its rank: rank runs
 along X. `hardware/pcb/board/led_chain.py` owns this rule.
@@ -343,22 +339,10 @@ along X. `hardware/pcb/board/led_chain.py` owns this rule.
 - Install by name, so a missing package fails the build: the I²C, SPI, spidev, PWM, i2c-gpio and
   Wi-Fi kernel modules, and the Wi-Fi firmware for all five models. Ship the `spi0-1cs`,
   `spi1-1cs` and `pwm` overlay files.
-- Boot lines, in this order:
-
-```text
-dtoverlay=
-dtparam=strict_gpiod
-force_eeprom_read=0
-dtoverlay=spi0-1cs
-dtoverlay=spi1-1cs
-dtoverlay=pwm,pin=13,func=4
-dtoverlay=i2c-gpio,bus=7,i2c_gpio_sda=23,i2c_gpio_scl=24
-dtoverlay=
-dtparam=audio=off
-gpio=23,24=pu
-```
-
-- Bus 7, because the 4B already uses the names of buses 3 to 6. `strict_gpiod` releases the pins
+- The boot lines and their order are in
+  [`firmware.yml`](../../../apps/firmware/yocto/kas/firmware.yml). [Host](../../host.md#boot-settings)
+  explains them.
+- Touch is bus 7, because the 4B already uses the names of buses 3 to 6. `strict_gpiod` releases the pins
   when the firmware stops, so the LEDs go off.
 - Devices: `/dev/spidev0.0` screen, `/dev/spidev1.0` LEDs, `/dev/i2c-1` sensors, `/dev/i2c-7` touch.
 - Display clock 15 MHz requested; the chip's limit is 15.15 MHz. A full redraw takes 167 to
@@ -368,7 +352,7 @@ gpio=23,24=pu
 - `firmware.service` has `WatchdogSec`, `StartLimitIntervalSec=0` and `Restart=always`. The Pi's
   hardware watchdog is on.
 - `crates/menu` can activate a row by its index. The crate stays unaware of screens.
-- Expander pins that read sensors must always stay inputs: the new sensors drive their
+- Expander pins that read sensors must always stay inputs: the sensors drive their
   output both high and low.
 
 ## 8. What the generator offers
@@ -420,6 +404,4 @@ Stock was read by hand. A second reviewer read most lines again on 2026-12-24.
 - Building the complete image. Its recipes are read and its build is planned, without
   running it.
 - Any measurement on a real part.
-- A price from JLCPCB. PCBWay's calculator showed $498 for five bare six-layer
-  boards of this size with ENIG, and $630 with eight layers. No copy
-  of the page was kept, so read both again before an order.
+- A price for the boards with their assembly.
