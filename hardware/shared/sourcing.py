@@ -27,7 +27,6 @@ class Distributor(StrEnum):
     DIGIKEY = "DigiKey"
     ADAFRUIT = "Adafruit"
     PISHOP_US = "PiShop.us"
-    PISHOP_CA = "PiShop.ca"
     THREE_D_JAKE = "3DJake"
     SUPERMAGNETE = "supermagnete"
     HQONLINE = "HQonline"

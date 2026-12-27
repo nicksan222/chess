@@ -31,7 +31,6 @@ from shared.components.threaded_insert import INSERT_LENGTH_MM, INSERT_MIN_WALL_
 from shared.components.touchscreen import TOUCHSCREEN_STANDOFF_HEIGHT_MM
 
 from .board import (
-    BOARD_FORMAT,
     BOARD_SQUARES,
     COMPACT_BOARD_MAX_HEIGHT_MM,
     COMPACT_BOARD_MAX_SPAN_MM,
@@ -155,8 +154,6 @@ def validate_board_format() -> None:
     """An eight-by-eight compact board whose printed parts fit the print service."""
     if GRID_COUNT != 8 or not isclose(PLAYING_SPAN_MM, SQUARE_SIZE_MM * GRID_COUNT):
         raise ValueError("The playing area must be eight squares by eight")
-    if BOARD_FORMAT != "compact electronic":
-        raise ValueError("Review all scale guardrails when changing the board format")
     if not COMPACT_SQUARE_MIN_MM <= SQUARE_SIZE_MM <= COMPACT_SQUARE_MAX_MM:
         raise ValueError("Square size is outside the compact-board design range")
     if any(

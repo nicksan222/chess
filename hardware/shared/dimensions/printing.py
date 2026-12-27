@@ -2,8 +2,6 @@
 
 from math import isclose
 
-from shared.components.rubber_foot import RUBBER_FOOT_HEIGHT_MM
-
 from .case import (
     CASE_HATCH_COVER_MM,
     CASE_HATCH_COVER_THICKNESS_MM,
@@ -40,12 +38,6 @@ PRINTED_PART_SIZES_MM = (
     CASE_OUTER_SIZE_MM,
     TILE_PLATE_SIZE_MM,
     (*CASE_HATCH_COVER_MM.size_mm, CASE_HATCH_COVER_THICKNESS_MM),
-)
-LONGEST_PRINTED_PART_MM = max(max(part) for part in PRINTED_PART_SIZES_MM)
-# Nothing stands proud of the case; the hatch cover and the feet add to the underside.
-BOARD_ASSEMBLED_ENVELOPE_MM = (
-    *CASE_OUTER_SIZE_MM[:2],
-    CASE_OUTER_SIZE_MM[2] + RUBBER_FOOT_HEIGHT_MM,
 )
 
 

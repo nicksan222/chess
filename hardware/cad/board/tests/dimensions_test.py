@@ -34,8 +34,7 @@ class UnitContractTest(unittest.TestCase):
 
 
 class ProductScaleTest(unittest.TestCase):
-    def test_board_is_explicitly_compact(self) -> None:
-        self.assertEqual(cad.BOARD_FORMAT, "compact electronic")
+    def test_squares_are_smaller_than_on_a_tournament_board(self) -> None:
         self.assertLess(cad.SQUARE_SIZE_MM, cad.FIDE_REFERENCE_SQUARE_MIN_MM)
 
     def test_forty_millimetre_squares_suit_an_ordinary_chess_set(self) -> None:

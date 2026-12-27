@@ -28,5 +28,3 @@ ROCKER_LEAD = part(
         ("two wires soldered to the rocker tabs",),
     ),
 )
-
-ROCKER_LEAD_LENGTH_MM = 212.0

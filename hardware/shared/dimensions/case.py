@@ -44,7 +44,6 @@ PCB_POCKET_RADIUS_MM = 0.0
 # How far the ledge reaches in under the centred board edge.
 CASE_PCB_LEDGE_OVERLAP_MM = 2.5
 CASE_CAVITY_OUTLINE_MM = PCB_OUTLINE_MM.grown(-CASE_PCB_LEDGE_OVERLAP_MM)
-CASE_CAVITY_SIZE_MM = CASE_CAVITY_OUTLINE_MM.size_mm
 # The plate rests on a rim outboard of the board pocket, and its screws land there.
 CASE_PLATE_REBATE_OUTLINE_MM = TILE_PLATE_OUTLINE_MM.grown(TILE_PLATE_GAP_PER_SIDE_MM)
 CASE_PLATE_REBATE_MM = CASE_PLATE_REBATE_OUTLINE_MM.size_mm

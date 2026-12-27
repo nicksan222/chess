@@ -31,13 +31,11 @@ from shared.components import (
     cap_470u,
     display_cable,
     display_connector,
-    micro_sd,
     pcb_screw,
     pcb_washer,
     pi_spacer,
     plate_screw,
     power_supply,
-    rocker_lead,
     rubber_foot,
     screen_screw,
     screen_washer,
@@ -256,10 +254,8 @@ class ComponentsTest(unittest.TestCase):
         self.assertEqual(display_cable.DISPLAY_CABLE_LENGTH_MM, 50.0)
         self.assertEqual(display_cable.DISPLAY_CABLE_WIDTH_MM, 9.5)
         self.assertEqual(cap_470u.CAP_470U_LEAD_PITCH_MM, 3.5)
-        self.assertEqual(rocker_lead.ROCKER_LEAD_LENGTH_MM, 212.0)
         self.assertEqual(power_supply.POWER_SUPPLY_OUTPUT_VOLTS, 5.1)
         self.assertEqual(power_supply.POWER_SUPPLY_RATED_AMPERES, 3.0)
-        self.assertEqual(micro_sd.MICRO_SD_CAPACITY_GIGABYTES, 32)
         self.assertEqual(
             (
                 touchscreen.TOUCHSCREEN_WIDTH_PIXELS,

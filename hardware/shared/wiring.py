@@ -86,8 +86,6 @@ HOST_GPIO: Mapping[HostSignal, int] = MappingProxyType(
         HostSignal.UART_RX: 15,
     }
 )
-# Every GPIO used by the board.
-ASSIGNED_GPIO = tuple(HOST_GPIO.values())
 # The SPI1 driver claims these two as chip select and MISO, so nothing else may use them.
 SPI1_CLAIMED_GPIO = (18, 19)
 # The Pi reads an add-on board's EEPROM on these at boot; the board never connects them.
@@ -115,13 +113,6 @@ def _header_net(pin: RaspberryPiHeaderPin) -> str | None:
 HEADER_NETS: Mapping[RaspberryPiHeaderPin, str | None] = MappingProxyType(
     {pin: _header_net(pin) for pin in RaspberryPiHeaderPin}
 )
-
-# --- Sensor bus -------------------------------------------------------------
-# Eight compact Hall banks have the bus to themselves. Acquisition is polled.
-# One expander per bank, so the count follows the bank layout rather than a literal.
-EXPANDER_COUNT = len(HALL_BANKS)
-SDA_NET = HostSignal.I2C_SDA.value
-SCL_NET = HostSignal.I2C_SCL.value
 
 # --- LED chain --------------------------------------------------------------
 # The Pi drives 3.3 V SPI into a buffer; the chain itself runs at 5 V from LED_5V, which

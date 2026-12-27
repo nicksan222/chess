@@ -70,9 +70,10 @@ class HeaderTest(unittest.TestCase):
                 self.assertEqual(nets.count(signal.value), 1)
 
     def test_assigned_gpio_are_unique_and_leave_the_reserved_ones_alone(self) -> None:
-        self.assertEqual(len(set(wiring.ASSIGNED_GPIO)), len(wiring.ASSIGNED_GPIO))
+        assigned = set(wiring.HOST_GPIO.values())
+        self.assertEqual(len(assigned), len(wiring.HOST_GPIO))
         reserved = {*wiring.SPI1_CLAIMED_GPIO, *wiring.ID_EEPROM_GPIO}
-        self.assertFalse(reserved & set(wiring.ASSIGNED_GPIO))
+        self.assertFalse(reserved & assigned)
 
     def test_touch_has_a_bus_of_its_own(self) -> None:
         self.assertEqual((wiring.SENSOR_BUS, wiring.TOUCH_BUS), (1, 7))

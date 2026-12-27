@@ -21,5 +21,3 @@ MICRO_SD = part(
         date(2026, 12, 24), Lifecycle.STANDARD, (), ("Samsung PRO Endurance 64 GB",)
     ),
 )
-
-MICRO_SD_CAPACITY_GIGABYTES = 32
