@@ -3,7 +3,103 @@
 import unittest
 
 from shared import dimensions, wiring
+from shared.electronics import RaspberryPiHeaderComponent, RaspberryPiHeaderPin
 from shared.hall_banks import FILES, SquarePosition
+from shared.wiring import HostSignal
+
+# Data sheet section 2, pin by pin: GPIO number and net. A missing net stays open.
+_HEADER_TABLE: dict[int, tuple[int | None, str | None]] = {
+    1: (None, "+3V3"),
+    2: (None, "+5V"),
+    3: (2, "I2C_SDA"),
+    4: (None, "+5V"),
+    5: (3, "I2C_SCL"),
+    6: (None, "GND"),
+    7: (4, "TOUCH_INT_N"),
+    8: (14, "UART_TX"),
+    9: (None, "GND"),
+    10: (15, "UART_RX"),
+    11: (17, "TOUCH_RST_N"),
+    12: (18, None),
+    13: (27, "LCD_RST_N"),
+    14: (None, "GND"),
+    15: (22, None),
+    16: (23, "TOUCH_SDA"),
+    17: (None, "+3V3"),
+    18: (24, "TOUCH_SCL"),
+    19: (10, "LCD_MOSI"),
+    20: (None, "GND"),
+    21: (9, "LCD_MISO"),
+    22: (25, "LCD_DC"),
+    23: (11, "LCD_SCLK"),
+    24: (8, "LCD_CS_N"),
+    25: (None, "GND"),
+    26: (7, None),
+    27: (0, None),
+    28: (1, None),
+    29: (5, None),
+    30: (None, "GND"),
+    31: (6, None),
+    32: (12, None),
+    33: (13, "LCD_BL_PWM"),
+    34: (None, "GND"),
+    35: (19, None),
+    36: (16, "LED_FAULT_N"),
+    37: (26, "LED_EN"),
+    38: (20, "LED_DATA"),
+    39: (None, "GND"),
+    40: (21, "LED_CLK"),
+}
+
+
+class HeaderTest(unittest.TestCase):
+    def test_header_pins_match_the_data_sheet_table(self) -> None:
+        self.assertEqual(
+            {
+                int(pin.value): (pin.gpio, wiring.HEADER_NETS[pin])
+                for pin in RaspberryPiHeaderPin
+            },
+            _HEADER_TABLE,
+        )
+
+    def test_every_signal_reaches_exactly_one_header_pin(self) -> None:
+        nets = list(wiring.HEADER_NETS.values())
+        self.assertEqual(set(wiring.HOST_GPIO), set(HostSignal))
+        for signal in HostSignal:
+            with self.subTest(signal=signal):
+                self.assertEqual(nets.count(signal.value), 1)
+
+    def test_assigned_gpio_are_unique_and_leave_the_reserved_ones_alone(self) -> None:
+        self.assertEqual(len(set(wiring.ASSIGNED_GPIO)), len(wiring.ASSIGNED_GPIO))
+        reserved = {*wiring.SPI1_CLAIMED_GPIO, *wiring.ID_EEPROM_GPIO}
+        self.assertFalse(reserved & set(wiring.ASSIGNED_GPIO))
+
+    def test_touch_has_a_bus_of_its_own(self) -> None:
+        self.assertEqual((wiring.SENSOR_BUS, wiring.TOUCH_BUS), (1, 7))
+
+    def test_a_pin_name_that_carries_a_signal_agrees_with_its_net(self) -> None:
+        for pin, net in wiring.HEADER_NETS.items():
+            if pin.gpio is not None and net is not None:
+                with self.subTest(pin=pin.name):
+                    self.assertEqual(pin.name, f"{net}_GPIO{pin.gpio}")
+
+    def test_only_series_terminated_signals_have_a_far_side_net(self) -> None:
+        self.assertEqual(
+            wiring.behind_series_resistor(HostSignal.LCD_SCLK), "LCD_SCLK_R"
+        )
+        with self.assertRaisesRegex(ValueError, "LCD_DC has no series resistor"):
+            wiring.behind_series_resistor(HostSignal.LCD_DC)
+
+    def test_legend_names_every_connected_pin_once(self) -> None:
+        self.assertEqual(
+            RaspberryPiHeaderComponent.silkscreen_pinout_lines(),
+            (
+                "J1 PI: 3 SDA  5 SCL  7 T-INT  8 TX  10 RX  11 T-RST",
+                "13 LCD-RST  16 T-SDA  18 T-SCL  19 MOSI  21 MISO  22 DC  23 SCLK  24 CS",
+                "33 BL  36 LED-FLT  37 LED-EN  38 LED-DATA  40 LED-CLK",
+                "1/17 3V3 | 2/4 5V | 6/9/14/20/25/30/34/39 GND",
+            ),
+        )
 
 
 class WiringTest(unittest.TestCase):
