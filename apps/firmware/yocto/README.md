@@ -13,6 +13,26 @@ Build the image from the repository root:
 just --justfile apps/firmware/justfile image
 ```
 
+It takes hours. `just --justfile apps/firmware/justfile image-check` reads the
+recipes and plans the same build without running it.
+
+## The image
+
+One 64-bit image is built for the Raspberry Pi 3B (the reference), 3B+, 3A+, 4B
+and Zero 2 W.
+
+### Adding hardware support
+
+- Name kernel modules and Wi-Fi firmware in `firmware-image.bb`. The image build
+  stops on a name that has no package. A dry run does not know which kernel
+  modules exist, so only a full build finds a wrong module name.
+- Name overlays in `kas/firmware.yml`, next to the `config.txt` lines that use
+  them. The kernel build stops on one it does not have.
+- Add drivers that are built into the kernel to its `.bbappend`. They have no
+  package.
+- `../tests/yocto_manifest_image.rs` lists all of these. It fails when one is no
+  longer named, or when the `config.txt` lines change their order.
+
 ## Crate metadata
 
 BitBake fetches crates offline from the list in `firmware-crates.inc`, which is
