@@ -2,12 +2,22 @@
 Description=Firmware
 Wants=NetworkManager.service
 After=NetworkManager.service network.target
+# The screen is the board's only control, so never give up on restarting it.
+StartLimitIntervalSec=0
 
+# Runs as root: without polkit, systemd and NetworkManager let nobody else switch
+# the Pi off or change a connection.
 [Service]
+# Ready once the firmware says so. From then on its event loop has to feed the
+# watchdog; a firmware that hangs is killed and started again.
+Type=notify
+TimeoutStartSec=30
+WatchdogSec=15
 # Tuning overrides; the leading "-" keeps the service working without it.
 EnvironmentFile=-/etc/default/firmware
 ExecStart=/usr/bin/firmware
-Restart=on-failure
+Restart=always
+RestartSec=1
 
 [Install]
 WantedBy=multi-user.target

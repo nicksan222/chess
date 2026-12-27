@@ -1,0 +1,10 @@
+# short-description: SD card with a read-only system and a data partition
+# long-description: The board's power switch cuts the power without a shutdown,
+# so only the last partition is ever written. Its journal keeps it consistent.
+
+part /boot --source bootimg-partition --ondisk mmcblk0 --fstype=vfat --label boot --active --align 4096 --size 100 --fsoptions "ro,nofail"
+part / --source rootfs --ondisk mmcblk0 --fstype=ext4 --label root --align 4096
+
+# "nofail" lets the board start without its settings when this partition is
+# beyond repair. The start would otherwise stop at a prompt nobody can see.
+part /var/lib --ondisk mmcblk0 --fstype=ext4 --label data --align 4096 --fixed-size 256 --fsoptions "noatime,nodev,noexec,nosuid,nofail" --fspassno 2
