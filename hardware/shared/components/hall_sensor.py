@@ -7,7 +7,7 @@ SOT-23 over the leads: 2.64 mm across, 3.04 mm along the body.
 
 from datetime import date
 
-from shared.sourcing import Distributor, Lifecycle, Source, Sourcing
+from shared.sourcing import Distributor, LibraryTurn, Lifecycle, Source, Sourcing
 
 from .spec import part
 
@@ -24,7 +24,12 @@ HALL_SENSOR = part(
         date(2026, 12, 24),
         Lifecycle.ACTIVE,
         (
-            Source(Distributor.LCSC, "C140921", 139_686),
+            Source(
+                Distributor.LCSC,
+                "C140921",
+                139_686,
+                LibraryTurn(180, date(2026, 12, 27)),
+            ),
             Source(Distributor.DIGIKEY, "296-47765-1-ND", 15_384),
         ),
         (

@@ -17,7 +17,7 @@ from shared.components import (
     ComponentSpec,
 )
 from shared.kit import ALTERNATIVES, OFF_BOARD_QUANTITIES
-from shared.sourcing import Distributor
+from shared.sourcing import Distributor, Source
 
 from ...circuit import Circuit
 from ...component import BoardComponent
@@ -66,12 +66,17 @@ def _is_bare_copper(part: BoardComponent[StrEnum]) -> bool:
     return pattern is not None and not any(pad.paste for pad in pattern.pads)
 
 
-def lcsc_code(spec: ComponentSpec) -> str:
-    """The code JLCPCB takes the part by, because it assembles from LCSC's shelves."""
+def lcsc_source(spec: ComponentSpec) -> Source:
+    """Where JLCPCB takes the part from, because it assembles from LCSC's shelves."""
     for source in spec.sourcing.sources:
         if source.distributor is Distributor.LCSC:
-            return source.order_code
+            return source
     raise ValueError(f"{spec.key}: a part on the board needs an LCSC code")
+
+
+def lcsc_code(spec: ComponentSpec) -> str:
+    """The code that names the part in both files for the assembler."""
+    return lcsc_source(spec).order_code
 
 
 def write_bom[BoardNet: Net](circuit: Circuit[BoardNet], path: Path) -> None:
@@ -106,7 +111,7 @@ def write_bom[BoardNet: Net](circuit: Circuit[BoardNet], path: Path) -> None:
 
 
 def shopping_list() -> str:
-    """Everything one board takes that is not soldered to it, as a Markdown table."""
+    """Every loose part to buy for one board, as a Markdown table."""
     keys = [
         key for part in OFF_BOARD_QUANTITIES for key in (part, *_alternatives(part))
     ]
@@ -114,7 +119,9 @@ def shopping_list() -> str:
     return (
         "# Shopping list for the parts off the board\n\n"
         "Quantities are for one board. The assembler buys the parts on the board from "
-        "`assembly-bom.csv`; they are not repeated here.\n\n"
+        "`assembly-bom.csv`; they are not repeated here. Not on this list either: the "
+        "three printed parts, a little glue for the shims and the magnets, and the "
+        "tools. See docs/fabrication.md and docs/assembly.md.\n\n"
         f"The shop pages were read on {checked}. Read them again on the day of the "
         "order, and make the check that a substitute asks for before you buy it.\n\n"
         "| Name | Part | Per board | Sold as | Shop and order code | Substitute | Note "

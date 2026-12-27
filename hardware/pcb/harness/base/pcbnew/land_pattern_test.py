@@ -77,6 +77,18 @@ class LandPatternTest(unittest.TestCase):
         pads.pop()
         self.assertEqual(len(pattern.pads), 2)
 
+    def test_middle_lies_between_the_outermost_pad_centres(self) -> None:
+        """Neither the size of a pad nor the number of pads on one side moves it."""
+        pattern = LandPattern(
+            Pin,
+            (
+                Pad(Pin.A, Point(-1, 2), 1, 1),
+                Pad(Pin.A, Point(0, 2), 1, 1, number="1b"),
+                Pad(Pin.B, Point(4, -1), 1, 3),
+            ),
+        )
+        self.assertEqual(pattern.middle, Point(1.5, 0.5))
+
     def test_bare_hole_is_not_a_contact(self) -> None:
         """A peg hole locates the part; it cannot stand in for a pin's copper."""
 
@@ -96,6 +108,7 @@ class LandPatternTest(unittest.TestCase):
         first, second = Pad(Pin.A, Point(-1, 0), 1, 1), Pad(Pin.B, Point(1, 0), 1, 1)
         pattern = LandPattern(Pin, (first, second, peg(Pin.B)))
         self.assertEqual(pattern.contacts, (first, second))
+        self.assertEqual(pattern.middle, Point(0, 0))
         # The part is still soldered on the surface only.
         self.assertEqual(pattern.solder_kinds, {PadKind.SURFACE})
         with self.assertRaisesRegex(ValueError, "missing"):

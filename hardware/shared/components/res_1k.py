@@ -5,7 +5,7 @@ The pull-down holds the backlight off until the firmware drives it.
 
 from datetime import date
 
-from shared.sourcing import Distributor, Lifecycle, Source, Sourcing
+from shared.sourcing import Distributor, LibraryTurn, Lifecycle, Source, Sourcing
 
 from .chips import RESISTOR_0603, YAGEO_RC_RESISTORS, lcsc_datasheet
 from .spec import part
@@ -22,7 +22,14 @@ RES_1K = part(
     sourcing=Sourcing(
         date(2026, 12, 27),
         Lifecycle.ACTIVE,  # DigiKey says so, with none in stock.
-        (Source(Distributor.LCSC, "C22548", 7_911_900),),
+        (
+            Source(
+                Distributor.LCSC,
+                "C22548",
+                7_911_900,
+                LibraryTurn(0, date(2026, 12, 27)),
+            ),
+        ),
         (
             "UNI-ROYAL 0603WAF1001T5E (C21190): 1 % 0.1 W 0603",
             "Panasonic ERJ-3EKF1001V (C118155, DigiKey 3,293,585), marked active: 1 % 0.1 W 0603",

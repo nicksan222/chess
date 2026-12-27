@@ -9,7 +9,7 @@ swing of the lever. Zero orientation: mouth towards -Y, contact 1 at -X.
 
 from datetime import date
 
-from shared.sourcing import Distributor, Lifecycle, Source, Sourcing
+from shared.sourcing import Distributor, LibraryTurn, Lifecycle, Source, Sourcing
 
 from .chips import lcsc_datasheet
 from .spec import part
@@ -26,7 +26,14 @@ DISPLAY_CONNECTOR = part(
     sourcing=Sourcing(
         date(2026, 12, 27),
         Lifecycle.NOT_STATED,
-        (Source(Distributor.LCSC, "C5213754", 14_820),),
+        (
+            Source(
+                Distributor.LCSC,
+                "C5213754",
+                14_820,
+                LibraryTurn(180, date(2026, 12, 27)),
+            ),
+        ),
         (
             "Hirose FH34SRJ-18S-0.5SH(50) (DigiKey 13,794), marked active, on the same land",
         ),

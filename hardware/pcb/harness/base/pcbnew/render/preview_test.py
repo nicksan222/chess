@@ -91,9 +91,10 @@ def opacity(path: Path) -> list[bytes]:
             left, up, corner = (
                 (row[x - 1], above[x], above[x - 1]) if x else (0, above[0], 0)
             )
-            path_guess = left + up - corner
-            paeth = min((left, up, corner), key=lambda near: abs(path_guess - near))
-            guess = (0, left, up, (left + up) // 2, paeth)[raw[start]]
+            slope = left + up - corner
+            nearest = min((left, up, corner), key=lambda near: abs(slope - near))
+            # The five filters of the PNG standard, by the number before each row.
+            guess = (0, left, up, (left + up) // 2, nearest)[raw[start]]
             row[x] = (stored + guess) % 256
         above = bytes(row)
         rows.append(above)

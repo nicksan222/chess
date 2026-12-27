@@ -7,7 +7,7 @@ SMB over the leads: 5.60 x 3.95 x 2.45 mm at most (MDD SMBJ sheet).
 
 from datetime import date
 
-from shared.sourcing import Distributor, Lifecycle, Source, Sourcing
+from shared.sourcing import Distributor, LibraryTurn, Lifecycle, Source, Sourcing
 
 from .chips import lcsc_datasheet
 from .spec import part
@@ -25,7 +25,9 @@ TVS_20V = part(
         date(2026, 12, 27),
         Lifecycle.ACTIVE,  # DigiKey says so.
         (
-            Source(Distributor.LCSC, "C364296", 146_010),
+            Source(
+                Distributor.LCSC, "C364296", 146_010, LibraryTurn(0, date(2026, 12, 27))
+            ),
             # Another seller's, by the reel of 3,000.
             Source(Distributor.DIGIKEY, "3372-SMBJ20ATR-ND", 9_000),
         ),

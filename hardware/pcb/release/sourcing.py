@@ -2,7 +2,8 @@
 
 The rule of the design: every part is active or standard hardware, has two shops or a
 named substitute, was in stock for ten boards, and its pages were read within 30 days. A
-part that one shop sells is therefore accepted once a substitute is named.
+part that one shop sells is therefore accepted once a substitute is named. For a part on
+the board, the drawing in JLCPCB's library is one of those pages.
 """
 
 import re
@@ -78,7 +79,12 @@ def _part_findings(demand: Demand, today: date) -> Iterator[str]:
         yield "no page says that the part is active"
     yield from _supply_findings(sourcing)
     yield from _stock_findings(demand, shops)
-    yield from _age_findings(sourcing.checked, today)
+    yield from _age_findings("its pages were", sourcing.checked, today)
+    for source in shops:
+        if demand.assembled and source.library_turn:
+            yield from _age_findings(
+                "JLCPCB's drawing was", source.library_turn.read, today
+            )
 
 
 def _supply_findings(sourcing: Sourcing) -> Iterator[str]:
@@ -108,9 +114,9 @@ def _shows(source: Source, needed: int, spec: ComponentSpec) -> bool:
     return (int(pack[0]) if pack else 1) >= needed
 
 
-def _age_findings(checked: date, today: date) -> Iterator[str]:
-    age = today - checked
+def _age_findings(subject: str, read: date, today: date) -> Iterator[str]:
+    age = today - read
     if age < timedelta():
-        yield f"its pages were read on {checked}, which is to come"
+        yield f"{subject} read on {read}, which is to come"
     elif age > MAX_AGE:
-        yield f"its pages were read {age.days} days ago, on {checked}"
+        yield f"{subject} read {age.days} days ago, on {read}"

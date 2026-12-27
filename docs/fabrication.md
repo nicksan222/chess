@@ -77,6 +77,10 @@ Read them again:
 Write what you read, with the date, into the part's file in `hardware/shared/components/`, then
 run `just pcb` again. The lists are made from those files.
 
+For a part on the board, one more page counts: the drawing in JLCPCB's library. JLCPCB places
+that drawing, so the part's file says how far it is turned (`LibraryTurn`), and the position file
+corrects for it. [`sourcing.py`](../hardware/shared/sourcing.py) says where to read it.
+
 Read the capability page of the board maker again too, and compare it with section 4 of the
 [data sheet](superpowers/specs/2026-12-24-final-hardware-data.md#4-pcb).
 
@@ -88,8 +92,8 @@ All of them are in `hardware/pcb/generated/`.
 |---|---|---|
 | `chess-board-fabrication.zip` | Board maker | Gerber and drill files, and `order-note.txt` with the settings |
 | `assembly-bom.csv` | Assembler | The parts on the board, one row per product, with its LCSC code |
-| `positions.csv` | Assembler | Place, side and rotation of every part |
-| `assembly.md` | You | How the two assembly files count positions and rotation |
+| `positions.csv` | Assembler | Place, side and rotation of every part, as JLCPCB counts them |
+| `assembly.md` | You | How the assembler's files count, and what to look at in the placement preview |
 | `shopping-list.md` | You | Every part that is not soldered to the board, with shops and substitutes |
 
 `bom.csv`, the reports and the pictures are for review. Nobody needs them to build the board.
@@ -97,7 +101,7 @@ All of them are in `hardware/pcb/generated/`.
 ## Order the circuit board
 
 The board is drawn for JLCPCB: the parts were looked up in its stock and the layer stack is one
-of its own. It needs the Standard assembly service, because parts stand on both sides.
+of its own.
 
 Upload `chess-board-fabrication.zip`. Then open `order-note.txt` from the archive and set the form
 to it. The names on the form can differ. If a value here differs from the note, the note is
@@ -111,13 +115,14 @@ right.
 | Thickness | 1.6 mm | The case, the screws and the Pi spacers fit this height |
 | Copper | 1 oz outside, 0.5 oz inside | Carries the 5 V current |
 | Surface finish | ENIG | Flat pads for the fine contacts, and bare test pads that do not tarnish |
-| Edge rails | On the two 400 mm sides | The front edge must stay free, because the USB-C socket stands over it |
+| Solder mask | Green | Only 0.10 mm of mask stands between the contacts of J5 and between those of J6. JLCPCB promises that in green, but not in black or white |
+| Edge rails | On the two 400 mm sides, removed after assembly | The front edge must stay free, because the USB-C socket stands over it. A board with rails does not go into the case |
 | Overhang | J6 reaches 0.3 mm past the lower side | It is intended. Say so, or the maker may move the socket or cut it |
-| Assembly | Both sides | Six parts sit on the underside |
+| Assembly | Both sides, Standard service | Six parts sit on the underside |
 
 Also tell the assembler:
 
-- **Remove the edge rails** before shipping. A board with rails does not go into the case.
+- **Remove the edge rails** before shipping. JLCPCB leaves them on unless it is asked.
 - **Paste and stencil.** The paste layer opens every pad in full. Two parts need less, with a
   stencil of 0.1 mm:
 
@@ -134,9 +139,19 @@ Declared work gate asks for.
 
 ### Check the placement preview
 
-The maker does not document from which side it reads the rotation of an underside part. Its
-library can also turn a part differently. So look at both sides of its preview before you
-pay, and compare it with `board-top.png` and `board-bottom.png`.
+The position file is written for JLCPCB's own drawings of the parts, so in its preview no part
+should lie turned or beside its pads. Look at both sides before you pay, and compare them with
+`board-top.png` and `board-bottom.png`. Two things can still go wrong:
+
+- **All parts of one kind lie turned**, for example the 64 Hall sensors. JLCPCB has changed its
+  drawing since it was compared, or you chose a substitute on the form that is drawn another
+  way. Read the drawing as [above](#the-shop-pages), correct the part's file and generate again.
+- **All underside parts lie turned or mirrored.** JLCPCB does not document from which side it
+  reads their rotation. The file follows the tool that its KiCad guide recommends. Ask JLCPCB
+  before you change anything.
+
+Compare the printed marks and not only the pads: every chip, every LED, D1, J7 and the two
+large capacitors still fit their pads after half a turn.
 
 The underside parts:
 
@@ -144,7 +159,7 @@ The underside parts:
 |---|---|
 | J1, Pi socket | Its 40 legs lie on the 40 holes beside the text `PIN 1`, and its body stays inside the printed outline |
 | J5, display connector | The cable goes in from the side of the screen opening, and contact 1 is at the end marked `VCC` |
-| J6, USB-C socket | Its mouth faces the front edge and stands slightly over it |
+| J6, USB-C socket | Its mouth faces the front edge and stands slightly over it. Look here first: a published table of corrections turns this socket by 180 degrees, and JLCPCB's drawing does not ask for it |
 | J7, rocker header | Its two pins are in the holes and its outline equals the printed one |
 | C1 and C140, large capacitors | The plus leg is at the printed plus sign. A reversed one can burst |
 

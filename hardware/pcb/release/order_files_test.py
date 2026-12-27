@@ -19,7 +19,7 @@ class OrderFilesTest(SmallExportCase):
     def test_part_missing_from_one_list_is_named(self) -> None:
         for file, old, new in (
             ("assembly-bom.csv", '"R1, R2, R3",', "R1,"),
-            ("positions.csv", "R2,30.0000", "R9,30.0000"),
+            ("positions.csv", "R2,30.2500", "R9,30.2500"),
         ):
             before = (self.generated / file).read_bytes()
             self.edit(file, old, new)
@@ -29,7 +29,7 @@ class OrderFilesTest(SmallExportCase):
 
     def test_foreign_and_repeated_designators_are_rejected(self) -> None:
         """JLCPCB reads r2 as R2."""
-        self.edit("positions.csv", "R1,10.0000", "r2,10.0000")
+        self.edit("positions.csv", "R1,9.7500", "r2,9.7500")
         self.edit("assembly-bom.csv", '"R1, R2, R3"', '"R1, R2, R3, TP1"')
         findings = self._findings()
         self.assertIn("positions.csv: R2 is listed twice", findings)
@@ -40,7 +40,7 @@ class OrderFilesTest(SmallExportCase):
     def test_letter_case_must_agree_with_the_board(self) -> None:
         """JLCPCB finds a part by its exact name in both files, so r1 is not R1."""
         for file, old, new in (
-            ("positions.csv", "R1,10.0000", "r1,10.0000"),
+            ("positions.csv", "R1,9.7500", "r1,9.7500"),
             ("assembly-bom.csv", '"R1, R2, R3"', '"r1, R2, R3"'),
         ):
             self.edit(file, old, new)
@@ -91,13 +91,13 @@ class OrderFilesTest(SmallExportCase):
         self.assertIn(problem, self._findings())
 
     def test_impossible_positions_are_rejected(self) -> None:
-        row = "R1,10.0000,-10.0000,Top,90.00"
+        row = "R1,9.7500,-10.0000,Top,90.00"
         for wrong, problem in (
-            ("R1,10.0000,-10.0000,top,90.00", "no valid side or rotation"),
-            ("R1,10.0000,-10.0000,Top,360.00", "no valid side or rotation"),
-            ("R1,10.0000,-10.0000,Top,nan", "no valid side or rotation"),
-            ("R1,-10.0000,-10.0000,Top,90.00", "outside the board outline"),
-            ("R1,10.0000,10.0000,Top,90.00", "outside the board outline"),
+            ("R1,9.7500,-10.0000,top,90.00", "no valid side or rotation"),
+            ("R1,9.7500,-10.0000,Top,360.00", "no valid side or rotation"),
+            ("R1,9.7500,-10.0000,Top,nan", "no valid side or rotation"),
+            ("R1,-9.7500,-10.0000,Top,90.00", "outside the board outline"),
+            ("R1,9.7500,10.0000,Top,90.00", "outside the board outline"),
         ):
             self.edit("positions.csv", row, wrong)
             with self.subTest(wrong):

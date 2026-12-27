@@ -5,8 +5,8 @@ or, where the tables say so, on 2026-12-27. Read it again on the day of an order
 
 **Coordinates** are board millimetres: origin at the centre of the playing area,
 X right, Y up, Z up from the outside of the case floor, all seen from above.
-White sits at −X, Black at +X, the strip is at −Y. `positions.csv` uses
-PosX = x + 160 and PosY = y − 160.
+White sits at −X, Black at +X, the strip is at −Y. `positions.csv` gives the middle of
+each part's pads as Mid X = x + 160 and Mid Y = y − 160.
 
 **Evidence labels**: *read* = taken from a datasheet, drawing or shop page;
 *calculated* = arithmetic, or a model of the routed copper; *bench* = still to be
@@ -58,7 +58,7 @@ measured. Section 9 says which checks run in the repository.
 | Computer | 1 | Raspberry Pi 3 Model B (SC0022) | DigiKey 9,004; PiShop.us 533; Adafruit; The Pi Hut; BerryBase; Welectron; Kubii; Vilros | 24 Dec | yes |
 | Computer, substitutes | | 4B 1 to 4 GB, 3B+, Zero 2 WH, 3A+ | 4B 2 GB: DigiKey 9,778. 3A+: none found | 24 Dec | |
 | Touchscreen | 1 + spare | Waveshare SKU 29318 | Waveshare, no number; PiShop.us 40; Little Bird 24 at its supplier. PiShop.ca is down to 2 | 27 Dec | no |
-| Touchscreen, substitute | | DFRobot DFR0669, with a 120 mm cable JS05A-18P-120-4-8 (C5371216, 1,250). Its pin 12 (touch reset) is not connected | DigiKey 34 | 27 Dec | DigiKey |
+| Touchscreen, substitute | | DFRobot DFR0669, with a 120 mm cable JS05A-18P-120-4-8 (C5371216, 1,250). Its pin 12 (touch reset) is not connected. Its frame, its ring and its drivers do not exist yet, see the [design](2026-12-24-final-hardware-design.md#screen-and-touch) | DigiKey 34 | 27 Dec | DigiKey |
 | Display cable | 1 | 18-pin 0.5 mm, 50 mm, same-side contacts, JS05A-18P-050-4-8 (C2857498) | LCSC 2,130. Würth 687618050002 (DigiKey 20, active). Molex 0151660185, 51 mm (DigiKey 1,022, active; confirm 18 same-side contacts). JS05A contacts are tin plated and Hirose recommends gold: check the sample | 27 Dec | no |
 | Supply | 1 | Raspberry Pi 15 W USB-C (SC0218) | PiShop.us 1,710; Adafruit, no number | 27 Dec | DigiKey, which does not stock it |
 | Supply, also approved | | Raspberry Pi 27 W (SC1158) | DigiKey 7,683; PiShop.us 1,867 | 24 Dec | yes |
@@ -263,7 +263,7 @@ tolerance of the Pi's pull-ups is assumed.
 | Copper to a routed edge | 0.5 mm | 0.2 mm |
 | Print: height, line | 1.0 mm, 0.15 mm | 1.0 mm, 0.15 mm |
 | Print to a mask opening | over 0.15 mm | 0.15 mm |
-| Solder mask between two openings | 0.10 mm at the USB-C socket and the display connector | 0.10 mm green, 0.13 mm black or white |
+| Solder mask between two openings | 0.10 mm, contacts of J5 and J6 | "Pad spacing" 0.10 mm in green, 0.13 mm in black or white |
 | Board of six layers | 320 × 400 mm | 586 × 656 mm |
 
 ## 5. Case

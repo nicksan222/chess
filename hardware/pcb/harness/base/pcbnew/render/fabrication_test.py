@@ -90,6 +90,15 @@ class PackageTest(unittest.TestCase):
             self.assertFalse(self.archive.exists())
             (self.root / name).write_text("%FS\nM02*" if "Cu" in name else "M48\nM30")
 
+    def test_slot_written_as_routing_moves_prevents_an_archive(self) -> None:
+        """A reader that does not know these moves leaves the hole out, silently."""
+        path = self.root / "sample-PTH.drl"
+        for move in ("G00X1.0Y-2.0", "M15"):
+            path.write_text(f"M48\n{move}\nM30\n")
+            with self.subTest(move), self.assertRaisesRegex(ValueError, "PTH.*slot"):
+                self._package()
+            self.assertFalse(self.archive.exists())
+
 
 class OrderNoteTest(unittest.TestCase):
     def test_note_states_every_setting_the_board_declares(self) -> None:
@@ -103,8 +112,9 @@ class OrderNoteTest(unittest.TestCase):
             "Surface finish: ENIG",
             "Solder mask: Green",
             "Edge rails: on the two 60 mm sides, left and right",
+            "Have the rails removed after assembly",
             "J2 (TYPE-C-31-M-12) reaches 0.3 mm past the lower side",
-            "Assembly: both sides",
+            "Assembly: both sides, Standard service",
             "underside: C1 (16ZLH470MEFC8X11.5), J1 (B2B-XH-A(LF)(SN)), J3 (2.54-2*20)",
             "underside with legs in holes: J2 (TYPE-C-31-M-12)",
         ):
@@ -157,7 +167,7 @@ class OrderNoteTest(unittest.TestCase):
             place(circuit, "J2", USB_C_AT_THE_EDGE, Placement(0, 0, 0, side))
             with self.subTest(side):
                 note = order_note(circuit, FabricationPackage("sample", ()))
-                self.assertIn(f"Assembly: {text}", note)
+                self.assertIn(f"Assembly: {text}\n", note)
                 self.assertNotIn("reaches", note)
                 self.assertIn("Through-hole parts on the underside: none", note)
 
@@ -194,6 +204,11 @@ class NativeFabricationTest(unittest.TestCase):
                         )
                 self.assertEqual(
                     output.read(ORDER_NOTE).decode(), order_note(circuit, PACKAGE)
+                )
+                # The one slot of the board: the leg of J2, from end to end.
+                self.assertIn(
+                    "X13.75Y-58.95G85X13.75Y-58.65",
+                    output.read("sample-PTH.drl").decode().splitlines(),
                 )
 
 

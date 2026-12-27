@@ -36,7 +36,7 @@ def three_parts() -> Circuit[Nets]:
     """Three equal parts whose jobs differ."""
     definition = ComponentDefinition(
         Product(
-            "TEST", "Maker", "PN-7", "Pkg", (1, 1, 1), "drawing", description="1 kohm"
+            "TEST", "Maker", "R-7", "Pkg", (1, 1, 1), "drawing", description="1 kohm"
         ),
         Pin,
         Courtyard(4, 3),

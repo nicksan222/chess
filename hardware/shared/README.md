@@ -19,8 +19,8 @@ X runs right, Y up and Z up from the outside of the case floor. The control stri
 - `dimensions/unverified.py` lists dimensions that still need a check on real parts; the
   PCB release gate imports it.
 - `components/<part>.py` owns each approved product: manufacturer, exact MPN, package,
-  body, datasheet link, and where it was seen on sale (`sourcing.py`). The package registry
-  enumerates them. `kit.py` counts the loose parts that one board takes.
+  body, datasheet link, where it was seen on sale and how JLCPCB draws it (`sourcing.py`).
+  The package registry enumerates them. `kit.py` counts the loose parts that one board takes.
 - `electronics/` owns tool-independent component families and typed pin semantics.
 - `squares.py` turns the chess names onto the physical board. `hall_banks.py` owns bank
   membership, P-port order, labels and address straps.

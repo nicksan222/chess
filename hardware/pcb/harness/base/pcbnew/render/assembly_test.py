@@ -1,9 +1,9 @@
 """The assembler's two files agree with the board, above all for underside parts.
 
-JLCPCB counts rotation counterclockwise as seen from above the component. KiCad exports
-the angle after its flip instead, so the same number turns an underside part around. The
-native test places every pad again from the exported file alone and compares the result
-with the copper that KiCad saved.
+KiCad exports the angle of an underside part after its flip, and JLCPCB counts every
+angle from its own drawing of the part. Either difference turns a part around. The native
+test places every pad again from the exported file alone, as JLCPCB does, and compares
+the result with the copper that KiCad saved.
 """
 
 import csv
@@ -14,8 +14,9 @@ import tempfile
 import unittest
 from dataclasses import replace
 from pathlib import Path
+from unittest.mock import patch
 
-from pcb.harness import Circuit, Placement, Point
+from pcb.harness import Circuit, Net, Placement, Point
 from pcb.harness.base.pcbnew.render.bom_test import (
     LANDS,
     LEADS,
@@ -24,10 +25,10 @@ from pcb.harness.base.pcbnew.render.bom_test import (
     order_board,
     place,
 )
-from shared.components import RES_1K, USB_C_RECEPTACLE
+from shared.components import COMPONENTS, RES_1K, USB_C_RECEPTACLE
 
 from .assembly import write_assembly
-from .bom import bought_parts
+from .bom import bought_parts, lcsc_source
 
 NATIVE_HEADER = "Ref,Val,Package,PosX,PosY,Rot,Side\n"
 # What KiCad exports for `order_board`: 40 x 60 mm, origin at its upper left corner.
@@ -72,7 +73,7 @@ class AssemblyTest(unittest.TestCase):
         )
         self.assertEqual(
             (row["Mid X"], row["Mid Y"], row["Layer"], row["Rotation"]),
-            ("10.0000", "-10.0000", "Top", "90.00"),
+            ("9.7500", "-10.0000", "Top", "90.00"),
         )
 
     def test_rotation_is_counted_from_above_the_component(self) -> None:
@@ -82,11 +83,13 @@ class AssemblyTest(unittest.TestCase):
             "R2": "270.00",
             "R3": "30.00",
             "C1": "90.00",
-            "J1": "0.00",
+            # JLCPCB draws this header turned by 180 degrees.
+            "J1": "180.00",
             "J2": "0.00",
-            # Its drawing shows the holes from above the board, so the angle that the
-            # board declares runs the other way when seen from the socket's side.
-            "J3": "270.00",
+            # The land pattern shows the holes from above the board, so the 90 degrees
+            # that the board declares are 270 on the socket's side. JLCPCB draws the
+            # socket turned by another 270.
+            "J3": "180.00",
         }
         self.assertEqual(
             {reference: row["Rotation"] for reference, row in placed.items()}, expected
@@ -97,8 +100,33 @@ class AssemblyTest(unittest.TestCase):
         row = self._write()["J3"]
         self.assertEqual(
             (row["Mid X"], row["Mid Y"], row["Layer"]),
-            ("30.0000", "-45.0000", "Bottom"),
+            ("29.7500", "-45.0000", "Bottom"),
         )
+
+    def test_position_is_the_middle_of_the_pads(self) -> None:
+        """The pads lie 0.25 mm beside the origin of each land pattern, those of J2 also
+        0.125 mm to its right, which is the left when seen from above the board.
+        """
+        placed = self._write()
+        for reference, expected in (
+            ("R1", ("9.7500", "-10.0000")),
+            ("R2", ("30.2500", "-10.0000")),
+            ("J1", ("30.0000", "-29.7500")),
+            ("J2", ("14.8750", "-58.5500")),
+        ):
+            row = placed[reference]
+            with self.subTest(part=reference):
+                self.assertEqual((row["Mid X"], row["Mid Y"]), expected)
+
+    def test_part_nobody_compared_with_the_drawing_at_jlcpcb_is_rejected(self) -> None:
+        """Without a word it would be placed as if both drawings agreed."""
+        unread = replace(RES_1K.sourcing.sources[0], library_turn=None)
+        spec = replace(RES_1K, sourcing=replace(RES_1K.sourcing, sources=(unread,)))
+        with (
+            patch.dict(COMPONENTS, {RES_1K.key: spec}),
+            self.assertRaisesRegex(ValueError, "R1: .*C22548.*compared"),
+        ):
+            self._write()
 
     def test_bare_copper_is_in_neither_file(self) -> None:
         self.assertNotIn("TP1", self._write())
@@ -151,7 +179,11 @@ class AssemblyTest(unittest.TestCase):
         note = (self.root / "assembly.md").read_text()
         for name in ("assembly-bom.csv", "positions.csv", "shopping-list.md"):
             self.assertIn(f"`{name}`", note)
-        self.assertIn("preview", note)
+        # What to look at before an order, and what to do about a part that lies wrong.
+        self.assertIn("placement preview", note)
+        self.assertIn("`docs/fabrication.md`", note)
+        self.assertIn("`library_turn`", note)
+        self.assertIn("ask JLCPCB", note)
 
     def test_missing_unknown_and_repeated_parts_are_rejected(self) -> None:
         for name, native in (
@@ -184,33 +216,46 @@ class NativePlacementTest(unittest.TestCase):
     def test_exported_file_puts_every_pad_on_its_copper(self) -> None:
         """Read as JLCPCB reads it, the file reproduces the board KiCad saved."""
         circuit = order_board()
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            board = root / "sample.kicad_pcb"
-            circuit.write_board(board)
-            subprocess.run(
-                ("kicad-cli", "pcb", "export", "pos", "--format", "csv")
-                + ("--units", "mm", "-o", str(root / "positions.csv"), str(board)),
-                check=True,
-                capture_output=True,
-                timeout=60,
-            )
-            write_assembly(circuit, root)
-            copper = _native_pads(board)
-            rows = {row["Designator"]: row for row in _rows(root / "positions.csv")}
+        rows, copper = placed_by_kicad(circuit)
         self.assertEqual(len(rows), 7)
         parts = {part.reference: part for part in bought_parts(circuit)}
         for reference, row in rows.items():
-            pattern = parts[reference].definition.land_pattern
+            definition = parts[reference].definition
+            pattern = definition.land_pattern
             assert pattern is not None
+            turn = lcsc_source(COMPONENTS[definition.product.key]).library_turn
+            assert turn is not None
             for pad in pattern.pads:
                 # A drawing in board view shows an underside part from its back.
                 mirrored = -1 if pattern.board_top_view else 1
-                seen = Point(mirrored * pad.center.x_mm, pad.center.y_mm)
-                expected = _as_jlcpcb_reads(row, seen)
+                seen = Point(
+                    mirrored * (pad.center.x_mm - pattern.middle.x_mm),
+                    pad.center.y_mm - pattern.middle.y_mm,
+                )
+                expected = as_jlcpcb_places(row, _turned(seen, -turn.degrees))
                 actual = copper[reference, pad.physical_number]
                 with self.subTest(part=reference, pad=pad.physical_number):
                     self.assertLess(math.dist(expected, actual), 0.001)
+
+
+def placed_by_kicad[BoardNet: Net](
+    circuit: Circuit[BoardNet],
+) -> tuple[dict[str, dict[str, str]], dict[tuple[str, str], tuple[float, float]]]:
+    """The rows for JLCPCB by part, and the pads KiCad saved by part and number."""
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        board = root / "sample.kicad_pcb"
+        circuit.write_board(board)
+        subprocess.run(
+            ("kicad-cli", "pcb", "export", "pos", "--format", "csv")
+            + ("--units", "mm", "-o", str(root / "positions.csv"), str(board)),
+            check=True,
+            capture_output=True,
+            timeout=60,
+        )
+        write_assembly(circuit, root)
+        rows = {row["Designator"]: row for row in _rows(root / "positions.csv")}
+        return rows, _native_pads(board)
 
 
 def _native_pads(path: Path) -> dict[tuple[str, str], tuple[float, float]]:
@@ -227,13 +272,23 @@ def _native_pads(path: Path) -> dict[tuple[str, str], tuple[float, float]]:
     }
 
 
-def _as_jlcpcb_reads(row: dict[str, str], pad: Point) -> tuple[float, float]:
-    """Turn a pad counterclockwise in the component's own view, then place it."""
-    angle = math.radians(float(row["Rotation"]))
-    x_mm = pad.x_mm * math.cos(angle) - pad.y_mm * math.sin(angle)
-    y_mm = pad.x_mm * math.sin(angle) + pad.y_mm * math.cos(angle)
-    mirrored = -x_mm if row["Layer"] == "Bottom" else x_mm
-    return float(row["Mid X"]) + mirrored, float(row["Mid Y"]) + y_mm
+def as_jlcpcb_places(row: dict[str, str], pad: Point) -> tuple[float, float]:
+    """Where a pad of JLCPCB's own drawing lands on the board, seen from above it."""
+    turned = _turned(pad, float(row["Rotation"]))
+    mirrored = -1 if row["Layer"] == "Bottom" else 1
+    return (
+        float(row["Mid X"]) + mirrored * turned.x_mm,
+        float(row["Mid Y"]) + turned.y_mm,
+    )
+
+
+def _turned(point: Point, degrees: float) -> Point:
+    """Turn a point counterclockwise in the component's own view."""
+    cosine, sine = math.cos(math.radians(degrees)), math.sin(math.radians(degrees))
+    return Point(
+        point.x_mm * cosine - point.y_mm * sine,
+        point.x_mm * sine + point.y_mm * cosine,
+    )
 
 
 if __name__ == "__main__":

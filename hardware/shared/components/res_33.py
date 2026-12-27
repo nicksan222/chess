@@ -6,7 +6,7 @@ brings the driver close to the track impedance, so the far end sees one clean ed
 
 from datetime import date
 
-from shared.sourcing import Distributor, Lifecycle, Source, Sourcing
+from shared.sourcing import Distributor, LibraryTurn, Lifecycle, Source, Sourcing
 
 from .chips import RESISTOR_0603, YAGEO_RC_RESISTORS, lcsc_datasheet
 from .spec import part
@@ -23,7 +23,14 @@ RES_33 = part(
     sourcing=Sourcing(
         date(2026, 12, 27),
         Lifecycle.ACTIVE,  # DigiKey says so, with none in stock.
-        (Source(Distributor.LCSC, "C108661", 2_102_800),),
+        (
+            Source(
+                Distributor.LCSC,
+                "C108661",
+                2_102_800,
+                LibraryTurn(0, date(2026, 12, 27)),
+            ),
+        ),
         ("UNI-ROYAL 0603WAF330JT5E (C23140): 1 % 0.1 W 0603",),
     ),
 )

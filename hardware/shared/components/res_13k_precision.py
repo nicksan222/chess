@@ -5,7 +5,7 @@ See `res_47k_precision.py` for the trip window.
 
 from datetime import date
 
-from shared.sourcing import Distributor, Lifecycle, Source, Sourcing
+from shared.sourcing import Distributor, LibraryTurn, Lifecycle, Source, Sourcing
 
 from .chips import RESISTOR_0603, lcsc_datasheet
 from .spec import part
@@ -22,7 +22,11 @@ RES_13K_PRECISION = part(
     sourcing=Sourcing(
         date(2026, 12, 27),
         Lifecycle.ACTIVE,  # DigiKey says so, with none in stock.
-        (Source(Distributor.LCSC, "C861121", 20_920),),
+        (
+            Source(
+                Distributor.LCSC, "C861121", 20_920, LibraryTurn(0, date(2026, 12, 27))
+            ),
+        ),
         ("any 13 kohm 0.1 % 25 ppm thin film 0603",),
     ),
 )

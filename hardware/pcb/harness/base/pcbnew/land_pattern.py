@@ -12,6 +12,7 @@ from enum import StrEnum
 from typing import cast
 
 from .pad import Pad, PadKind
+from .point import Point
 
 
 @dataclass(frozen=True, slots=True)
@@ -74,6 +75,13 @@ class LandPattern[Pin: StrEnum]:
     def contacts(self) -> tuple[Pad[Pin], ...]:
         """The pads that carry a net: every one except the bare holes for pegs."""
         return tuple(pad for pad in self.pads if pad.plated)
+
+    @property
+    def middle(self) -> Point:
+        """Halfway between the outermost pad centres, in the axes of the drawing."""
+        across = [pad.center.x_mm for pad in self.contacts]
+        along = [pad.center.y_mm for pad in self.contacts]
+        return Point((min(across) + max(across)) / 2, (min(along) + max(along)) / 2)
 
     @property
     def solder_kinds(self) -> set[PadKind]:
