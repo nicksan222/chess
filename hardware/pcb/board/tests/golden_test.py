@@ -13,10 +13,18 @@ import pytest
 
 from pcb.board.board import Board
 from pcb.board.nets import BoardNet
-from pcb.board.tests.golden import RECORDS, record, texts
+from pcb.board.tests.golden import (
+    DRILLS,
+    RECORDS,
+    drills,
+    record,
+    texts,
+    write_routed,
+)
 from pcb.components.resistors.resistor_33_ohm import Resistor33Ohm
 from pcb.components.resistors.resistor_56_ohm import Resistor56Ohm
-from pcb.harness import Circuit, Placement, Side
+from pcb.harness import BoardOutline, Circuit, Placement, Point, Side
+from pcb.harness.base.pcbnew.layout import BoardLayout, MountingHole
 
 CENTRE = Placement(0, 0)
 
@@ -41,7 +49,28 @@ def test_recording_writes_what_the_comparison_reads(tmp_path: Path) -> None:
     record(board, tmp_path)
     written = {path.name: path.read_text() for path in tmp_path.iterdir()}
     assert written == texts(board)
-    assert written.keys() == {path.name for path in RECORDS.iterdir()}
+    assert written.keys() | {DRILLS} == {path.name for path in RECORDS.iterdir()}
+
+
+def test_the_routed_board_has_the_recorded_holes(routed_file: Path) -> None:
+    assert drills(routed_file) == (RECORDS / DRILLS).read_text()
+
+
+def test_another_hole_shows_in_the_drill_record(tmp_path: Path) -> None:
+    def record_of(*sizes_mm: float) -> str:
+        circuit = Circuit(BoardNet, outline=BoardOutline(20, 20))
+        circuit.layout = BoardLayout(
+            copper_layers=2,
+            holes=tuple(
+                MountingHole(f"H{number}", Point(5 * number - 7.5, 0), size)
+                for number, size in enumerate(sizes_mm)
+            ),
+        )
+        return drills(write_routed(circuit, tmp_path / str(sizes_mm)))
+
+    assert record_of(3.0) == "1 x unplated 3 mm\n"
+    assert record_of(3.0, 3.0) == "2 x unplated 3 mm\n"
+    assert record_of(3.0, 3.2) == "1 x unplated 3 mm\n1 x unplated 3.2 mm\n"
 
 
 def series_resistor(

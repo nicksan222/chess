@@ -1,6 +1,6 @@
 """The routed board holds its limits for supplies, buses, clocks and planes.
 
-The board is routed and filled once for all tests of this file. Each limit is then shown to
+The board is routed and filled once for all tests (`conftest.py`). Each limit is then shown to
 fail: on the same board with a tighter limit, or on a copy with some copper missing.
 """
 
@@ -31,8 +31,6 @@ from pcb.board.power.contract import resistance
 from pcb.board.power.efuse import current_limit_amps
 from pcb.board.power.supply import FIVE_VOLT_PLANE_OHMS
 from pcb.board.wiring.stitching import CLOCK_GROUND_VIAS, FIVE_VOLT_VIAS
-from pcb.harness.base.pcbnew.render.fill import fill_planes
-from pcb.harness.base.pcbnew.render.project import write_project
 from shared.dimensions import PCB_SIZE_MM
 from shared.electronics.base import ComponentReference as Ref
 
@@ -40,24 +38,8 @@ type Edit = Callable[[pcbnew.BOARD], Iterable[pcbnew.BOARD_ITEM]]
 
 
 @pytest.fixture(scope="module")
-def declaration() -> Board:
-    board = Board()
-    board.route()
-    return board
-
-
-@pytest.fixture(scope="module")
-def limits(declaration: Board) -> tuple[CopperLimit, ...]:
-    return copper_limits(declaration)
-
-
-@pytest.fixture(scope="module")
-def routed(declaration: Board, tmp_path_factory: pytest.TempPathFactory) -> Path:
-    directory = tmp_path_factory.mktemp("routed") / "board"
-    write_project(declaration, directory, "board")
-    path = directory / "board.kicad_pcb"
-    fill_planes(path)
-    return path
+def limits(routed_board: Board) -> tuple[CopperLimit, ...]:
+    return copper_limits(routed_board)
 
 
 def drop_limit(limits: tuple[CopperLimit, ...], name: str) -> DropLimit:
@@ -69,9 +51,9 @@ def drop_limit(limits: tuple[CopperLimit, ...], name: str) -> DropLimit:
     return found
 
 
-def without(routed: Path, remove: Edit) -> pcbnew.BOARD:
+def without(routed_file: Path, remove: Edit) -> pcbnew.BOARD:
     """A copy of the routed board without some of its copper, filled again."""
-    board = pcbnew.LoadBoard(str(routed))
+    board = pcbnew.LoadBoard(str(routed_file))
     for item in tuple(remove(board)):
         board.Remove(item)
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
@@ -99,26 +81,26 @@ def _on_file(x_mm: float, y_mm: float) -> tuple[int, int]:
 
 
 def test_the_routed_board_holds_every_limit(
-    limits: tuple[CopperLimit, ...], routed: Path
+    limits: tuple[CopperLimit, ...], routed_file: Path
 ) -> None:
-    assert len(check_limits(limits, routed)) == len(limits)
+    assert len(check_limits(limits, routed_file)) == len(limits)
 
 
 def test_every_supply_beyond_its_limit_is_reported(
-    limits: tuple[CopperLimit, ...], routed: Path
+    limits: tuple[CopperLimit, ...], routed_file: Path
 ) -> None:
     drops = [limit for limit in limits if isinstance(limit, DropLimit)]
     tight = tuple(replace(limit, most_mv=0.5) for limit in drops)
     with pytest.raises(ValueError, match="routed copper fails") as failure:
-        check_limits((*tight, WholePlanes()), routed)
+        check_limits((*tight, WholePlanes()), routed_file)
     assert str(failure.value).count("mV of 0.5 mV allowed") == len(drops) == 5
 
 
 def test_five_volts_needs_its_pour(
-    limits: tuple[CopperLimit, ...], routed: Path
+    limits: tuple[CopperLimit, ...], routed_file: Path
 ) -> None:
     """The plane alone passes 50 mV by a hair, but not what the voltages count with."""
-    board = without(routed, lambda board: vias_at(board, FIVE_VOLT_VIAS))
+    board = without(routed_file, lambda board: vias_at(board, FIVE_VOLT_VIAS))
     with pytest.raises(
         ValueError, match=r"\+5V from the eFuse to the Pi loses 4\d\.\d mV"
     ):
@@ -130,8 +112,8 @@ def test_the_assumed_plane_keeps_the_limit_of_the_data_sheet() -> None:
     assert 1000 * FIVE_VOLT_PLANE_OHMS * most_amps < FIVE_VOLT_DROP_MV
 
 
-def test_a_weak_pull_up_makes_the_sensor_bus_too_slow(routed: Path) -> None:
-    board = pcbnew.LoadBoard(str(routed))
+def test_a_weak_pull_up_makes_the_sensor_bus_too_slow(routed_file: Path) -> None:
+    board = pcbnew.LoadBoard(str(routed_file))
     for net in (BoardNet.I2C_SDA, BoardNet.I2C_SCL):
         RiseLimit(net, PI_PULL_UP, SENSOR_BUS_RISE_NS).check(board)
         # The touch bus has 10 kohm. On the sensor bus they would not do.
@@ -147,9 +129,9 @@ def test_every_link_of_the_led_clock_is_checked() -> None:
 
 @pytest.mark.parametrize("place", CLOCK_GROUND_VIAS)
 def test_every_ground_via_of_a_clock_is_needed(
-    routed: Path, place: tuple[float, float]
+    routed_file: Path, place: tuple[float, float]
 ) -> None:
-    board = without(routed, lambda board: vias_at(board, (place,)))
+    board = without(routed_file, lambda board: vias_at(board, (place,)))
     with pytest.raises(ValueError, match="changes layer at .* no GND via"):
         ClockGround(clock_nets()).check(board)
 
@@ -168,8 +150,8 @@ def _cut_through_ground(board: pcbnew.BOARD) -> None:
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
 
 
-def test_a_cut_ground_plane_is_found(routed: Path) -> None:
-    board = pcbnew.LoadBoard(str(routed))
+def test_a_cut_ground_plane_is_found(routed_file: Path) -> None:
+    board = pcbnew.LoadBoard(str(routed_file))
     WholePlanes().check(board)
     _cut_through_ground(board)
     with pytest.raises(ValueError, match="GND plane on inner_1 is in 2 pieces"):
