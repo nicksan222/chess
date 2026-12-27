@@ -341,10 +341,7 @@ along X. `hardware/pcb/board/led_chain.py` owns this rule.
   `spi1-1cs` and `pwm` overlay files.
 - The boot lines and their order are in
   [`firmware.yml`](../../../apps/firmware/yocto/kas/firmware.yml). [Host](../../host.md#boot-settings)
-  explains them.
-- Touch is bus 7, because the 4B already uses the names of buses 3 to 6. `strict_gpiod` releases the pins
-  when the firmware stops, so the LEDs go off.
-- Devices: `/dev/spidev0.0` screen, `/dev/spidev1.0` LEDs, `/dev/i2c-1` sensors, `/dev/i2c-7` touch.
+  explains them and names the devices.
 - Display clock 15 MHz requested; the chip's limit is 15.15 MHz. A full redraw takes 167 to
   177 ms, two menu rows about 50 ms.
 - Touch chip at 0x38 (FT6336U) or 0x5D / 0x14 (GT911 on the substitute). Reset low for at least 5 ms, then
@@ -352,8 +349,6 @@ along X. `hardware/pcb/board/led_chain.py` owns this rule.
 - `firmware.service` has `WatchdogSec`, `StartLimitIntervalSec=0` and `Restart=always`. The Pi's
   hardware watchdog is on.
 - `crates/menu` can activate a row by its index. The crate stays unaware of screens.
-- Expander pins that read sensors must always stay inputs: the sensors drive their
-  output both high and low.
 
 ## 8. What the generator offers
 
