@@ -28,7 +28,7 @@ from shared.components import (
     RES_47K_PRECISION,
     RES_56,
     RES_100K,
-    RES_220_0805,
+    RES_220_1206,
     TVS_20V,
 )
 from shared.electronics.base import ElectronicComponent
@@ -62,7 +62,7 @@ class ResistorComponent(ElectronicComponent[ResistorPin]):
     specs = (
         RES_33,
         RES_56,
-        RES_220_0805,
+        RES_220_1206,
         RES_1K,
         RES_1K_1206,
         RES_1K3,

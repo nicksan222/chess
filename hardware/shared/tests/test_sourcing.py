@@ -8,6 +8,7 @@ from shared.kit import OFF_BOARD_QUANTITIES
 from shared.sourcing import Distributor, Lifecycle, Source, Sourcing
 
 _DAY = date(2026, 12, 24)
+_DAYS = {_DAY, date(2026, 12, 27)}
 # The design asks for ten boards' worth of stock. No board part is used more often than
 # the 100 nF capacitor, about 138 times.
 _BOARDS = 10
@@ -50,7 +51,7 @@ class CatalogueSourcingTest(unittest.TestCase):
             "RES_1K3": ("C125319", 174_123),
             "RES_47K_PRECISION": ("C326725", 30_488),
             "RES_13K_PRECISION": ("C861121", 12_123),
-            "RES_220_0805": ("C17557", 666_506),
+            "RES_220_1206": ("C17957", 60_100),
             "RES_1K_1206": ("C4410", 1_389_481),
             "RES_47K": ("C25819", 3_928_686),
             "RES_24K": ("C23352", 529_134),
@@ -115,10 +116,8 @@ class CatalogueSourcingTest(unittest.TestCase):
         }
         self.assertEqual(actual, expected)
 
-    def test_every_page_was_read_on_the_day_of_the_data_sheet(self) -> None:
-        self.assertEqual(
-            {spec.sourcing.checked for spec in APPROVED_COMPONENTS}, {_DAY}
-        )
+    def test_every_page_was_read_on_a_day_of_the_data_sheet(self) -> None:
+        self.assertEqual({spec.sourcing.checked for spec in APPROVED_COMPONENTS}, _DAYS)
 
     def test_parts_with_a_known_trap_say_so_in_their_substitutes(self) -> None:
         for key, warning in {

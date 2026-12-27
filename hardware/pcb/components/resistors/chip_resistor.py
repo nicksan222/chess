@@ -13,7 +13,7 @@ from pcb.components.chip_land import ChipLand
 from pcb.harness import BoardRegistry, ComponentDefinition, Net, PinRole, Placement
 from pcb.harness.components.resistor import Resistor, ResistorPin
 from shared.components import ComponentSpec
-from shared.components.chips import RESISTOR_0603, RESISTOR_0805, RESISTOR_1206
+from shared.components.chips import RESISTOR_0603, RESISTOR_1206
 
 # UNI-ROYAL chip resistor sheet V.9 (LCSC document f42da6c80a0747bae77c2f98f4e46d1d), p8
 # section 11.3: gap A, pad length B, pad width C and overall length D. For 0603 it gives
@@ -23,7 +23,6 @@ from shared.components.chips import RESISTOR_0603, RESISTOR_0805, RESISTOR_1206
 _LANDS: Mapping[tuple[str, str], ChipLand] = MappingProxyType(
     {
         ("UNI-ROYAL", RESISTOR_0603.package): ChipLand(0.65, 0.8, 0.85),
-        ("UNI-ROYAL", RESISTOR_0805.package): ChipLand(1.0, 1.3, 1.0),
         ("UNI-ROYAL", RESISTOR_1206.package): ChipLand(1.1, 1.6, 2.0),
         ("Yageo", RESISTOR_0603.package): ChipLand(0.9, 0.8, 0.8),
     }

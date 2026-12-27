@@ -38,7 +38,7 @@ from .res_47k import RES_47K
 from .res_47k_precision import RES_47K_PRECISION
 from .res_56 import RES_56
 from .res_100k import RES_100K
-from .res_220_0805 import RES_220_0805
+from .res_220_1206 import RES_220_1206
 from .rocker_header import ROCKER_HEADER
 from .rocker_lead import ROCKER_LEAD
 from .rubber_foot import RUBBER_FOOT
@@ -76,7 +76,7 @@ BOARD_COMPONENTS = (
     CAP_470U,
     RES_33,
     RES_56,
-    RES_220_0805,
+    RES_220_1206,
     RES_1K,
     RES_1K_1206,
     RES_1K3,
@@ -161,7 +161,7 @@ __all__ = (
     "RES_47K_PRECISION",
     "RES_56",
     "RES_100K",
-    "RES_220_0805",
+    "RES_220_1206",
     "ROCKER_HEADER",
     "ROCKER_LEAD",
     "RUBBER_FOOT",

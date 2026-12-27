@@ -41,7 +41,6 @@ class Nets(Net):
 
 # UNI-ROYAL chip resistor sheet V.9, p8 section 11.3, sizes A, B, C and D.
 UNIROYAL_0603 = DrawnLand((0.85, 0.95), (0.6, 0.7), (0.75, 0.85), (2.05, 2.15))
-UNIROYAL_0805 = DrawnLand((0.9, 1.1), (0.9, 1.1), (1.2, 1.4), (2.9, 3.1))
 UNIROYAL_1206 = DrawnLand((1.9, 2.1), (1.0, 1.2), (1.5, 1.7), (4.1, 4.3))
 # Yageo chip resistor mounting V.10 (2018-02-13), p4 Table 1; no tolerance is given, and
 # the overall length is two pads and the gap.
@@ -50,7 +49,7 @@ YAGEO_0603 = DrawnLand((0.8, 0.8), (0.9, 0.9), (0.8, 0.8), (2.6, 2.6))
 RESISTORS: tuple[tuple[type[ChipResistor], str, float, float, DrawnLand], ...] = (
     (Resistor33Ohm, "0603WAF330JT5E", 33, 1, UNIROYAL_0603),
     (Resistor56Ohm, "0603WAF560JT5E", 56, 1, UNIROYAL_0603),
-    (Resistor220Ohm, "0805W8F2200T5E", 220, 1, UNIROYAL_0805),
+    (Resistor220Ohm, "1206W4F2200T5E", 220, 1, UNIROYAL_1206),
     (Resistor1Kilohm, "0603WAF1001T5E", 1_000, 1, UNIROYAL_0603),
     (Resistor1Kilohm1206, "1206W4F1001T5E", 1_000, 1, UNIROYAL_1206),
     (Resistor1Point3Kilohm, "RC0603FR-071K3L", 1_300, 1, YAGEO_0603),

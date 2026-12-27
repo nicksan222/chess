@@ -35,7 +35,7 @@ belongs to the part, that its revision is the latest or that a delivered part ma
 | RES_1K | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C21190) |
 | RES_1K3 | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C125319) |
 | RES_1K_1206 | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C4410) |
-| RES_220_0805 | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C17557) |
+| RES_220_1206 | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C17957) |
 | RES_24K | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C23352) |
 | RES_33 | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C23140) |
 | RES_43K | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C23172) |

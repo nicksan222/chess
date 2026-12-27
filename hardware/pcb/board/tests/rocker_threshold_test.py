@@ -25,7 +25,10 @@ from pcb.board.power.supply import (
     rail_voltages,
 )
 from pcb.harness.base.spice.render.program import run_program
+from shared.components.chips import RESISTOR_0603, RESISTOR_1206
 from shared.components.power_supply import POWER_SUPPLY_OUTPUT_VOLTS
+from shared.dimensions import STRIP_PLACEMENTS
+from shared.electronics.base import ComponentReference
 from shared.electronics.sk9822 import LED_FRAME_AMPS_MAX
 
 APPROVED = RockerNetwork.approved()
@@ -33,6 +36,11 @@ APPROVED = RockerNetwork.approved()
 KNOCK_SECONDS = 0.2e-3
 # The highest fixed voltage that a USB-C supply can put on the plug by mistake.
 WRONG_SUPPLY_VOLTS = 20.0
+# The most that USB allows on VBUS of a supply that was not asked for more than 5 V.
+USB_VOLTS_MAX = 5.5
+# What the maker's sheet of the UNI-ROYAL resistors allows up to 70 C.
+RATED_WATTS = {RESISTOR_0603.package: 0.1, RESISTOR_1206.package: 0.25}
+WATTS_OF_AN_0805 = 0.125
 
 CLOSED_AT = 1e-3
 RUNNING_AT = 20e-3
@@ -77,6 +85,18 @@ def test_twenty_volts_on_the_plug_do_not_destroy_the_enable_pin() -> None:
     assert survives_a_wrong_supply(APPROVED)
     lower_divider = replace(APPROVED, top=Spread.within(33e3, 0.01))
     assert not survives_a_wrong_supply(lower_divider)
+
+
+def survives_a_grounded_lead(series: Spread, rated_watts: float) -> bool:
+    """A pinched lead that touches ground puts the whole supply on this resistor."""
+    return USB_VOLTS_MAX**2 / series.minimum < rated_watts
+
+
+def test_a_grounded_rocker_lead_does_not_overload_the_series_resistor() -> None:
+    placed = STRIP_PLACEMENTS[ComponentReference.ROCKER_SERIES].part
+    assert placed is not None
+    assert survives_a_grounded_lead(APPROVED.series, RATED_WATTS[placed.package])
+    assert not survives_a_grounded_lead(APPROVED.series, WATTS_OF_AN_0805)
 
 
 def test_the_board_starts_once_through_a_chattering_contact() -> None:

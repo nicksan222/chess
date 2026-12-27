@@ -27,7 +27,7 @@ KiCad, Blender or SPICE; *bench* = still to be measured.
 | Input eFuse | 1 | TPS259470ARPWR | C3662799 | 5,824 | TPS259474LRPWR, same land (DigiKey 40,906); it stays off after an overload until power is cycled |
 | eFuse limit | 1 | 1.30 k 1 % 0603, RC0603FR-071K3L | C125319 | 174,123 | C22767 |
 | Over-voltage divider | 1 + 1 | 47 k and 13 k, 0.1 % 0603, RT0603BRD0747KL / RT0603BRD0713KL | C326725 / C861121 | 30,488 / 12,123 | any 0.1 % thin film of the same value |
-| Rocker and enable | 1 each | 220 Ω 0805, 1 k 1206, 47 k 0603, 24 k 0603 | C17557, C4410, C25819, C23352 | over 500,000 each | any 1 % |
+| Rocker and enable | 1 each | 220 Ω 1206, 1 k 1206, 47 k 0603, 24 k 0603 | C17957, C4410, C25819, C23352 | over 60,000 each | any 1 % |
 | USB-C socket | 1 | TYPE-C-31-M-12 | C165948 | 167,562 | GCT USB4105-GF-A on the same land (DigiKey 282,933). Not the -060 version |
 | CC resistors | 2 | 5.1 k 1 % 0603 | C23186 | over 10 million | any |
 | Surge clamp | 1 | SMBJ20A, one-way: cathode to VBUS | C364296 | 148,566 | many makers |

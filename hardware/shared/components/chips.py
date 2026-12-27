@@ -1,8 +1,8 @@
 """Chip package sizes and the datasheet links shared by several part files.
 
-Role: every 0603, 0805 and 1206 part file takes its body and largest envelope from here,
+Role: every 0603 and 1206 part file takes its body and largest envelope from here,
 so a size is written once. Sizes: UNI-ROYAL chip resistor sheet, dimension table (0603
-1.60 +-0.10 x 0.80 +-0.10 x 0.45 +-0.10; 0805 2.00 +-0.15 x 1.25 +0.15 x 0.55 +-0.10;
+1.60 +-0.10 x 0.80 +-0.10 x 0.45 +-0.10;
 1206 3.10 +-0.15 x 1.55 +0.15 x 0.55 +-0.10). The Yageo RC and RT 0603 resistors are
 the same size and tolerance. 0603 capacitors: Yageo X7R sheet, Table 1, 1.6 +-0.15 x
 0.8 +-0.15 x 0.8 +-0.15, the largest of the three makers used.
@@ -21,7 +21,6 @@ class ChipSize:
 
 
 RESISTOR_0603 = ChipSize("0603 (1608 metric)", (1.6, 0.8, 0.45), (1.7, 0.9, 0.55))
-RESISTOR_0805 = ChipSize("0805 (2012 metric)", (2.0, 1.25, 0.55), (2.15, 1.4, 0.65))
 RESISTOR_1206 = ChipSize("1206 (3216 metric)", (3.1, 1.55, 0.55), (3.25, 1.7, 0.65))
 CAPACITOR_0603 = ChipSize("0603 (1608 metric)", (1.6, 0.8, 0.8), (1.75, 0.95, 0.95))
 

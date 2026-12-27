@@ -37,7 +37,7 @@ from shared.components import (
     RES_47K_PRECISION,
     RES_56,
     RES_100K,
-    RES_220_0805,
+    RES_220_1206,
     ROCKER_HEADER,
     TOUCH_ESD_ARRAY,
     TVS_20V,
@@ -134,7 +134,7 @@ STRIP_PLACEMENTS = MappingProxyType(
         _Ref.EFUSE_ENABLE_FILTER: BoardPlacement(CAP_100N, (-76.2, -212.5), 90.0),
         _Ref.EFUSE_FAULT_PULL_UP: BoardPlacement(RES_100K, (-73.8, -212.5), 270.0),
         # Power rocker: beside its header.
-        _Ref.ROCKER_SERIES: BoardPlacement(RES_220_0805, (-124.0, -218.0), 180.0),
+        _Ref.ROCKER_SERIES: BoardPlacement(RES_220_1206, (-124.0, -218.0), 180.0),
         _Ref.ROCKER_LOAD: BoardPlacement(RES_1K_1206, (-124.0, -214.8)),
         # LED supply switch, next to the LED side of the split supply plane.
         _Ref.LED_SWITCH: BoardPlacement(LED_CURRENT_SWITCH, (-104.0, -172.0)),

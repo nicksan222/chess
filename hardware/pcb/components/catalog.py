@@ -48,7 +48,7 @@ from pcb.components.resistors.resistor_43_kilohm import RES_43K_DEFINITION
 from pcb.components.resistors.resistor_47_kilohm import RES_47K_DEFINITION
 from pcb.components.resistors.resistor_56_ohm import RES_56_DEFINITION
 from pcb.components.resistors.resistor_100_kilohm import RES_100K_DEFINITION
-from pcb.components.resistors.resistor_220_ohm import RES_220_0805_DEFINITION
+from pcb.components.resistors.resistor_220_ohm import RES_220_1206_DEFINITION
 from pcb.components.tvs_diodes.touch_esd_array import TOUCH_ESD_ARRAY_DEFINITION
 from pcb.components.tvs_diodes.unidirectional_tvs_20_volt import TVS_20V_DEFINITION
 
@@ -76,7 +76,7 @@ PCB_DEFINITIONS = (
     EFUSE_DEFINITION,
     RES_33_DEFINITION,
     RES_56_DEFINITION,
-    RES_220_0805_DEFINITION,
+    RES_220_1206_DEFINITION,
     RES_1K_1206_DEFINITION,
     RES_1K3_DEFINITION,
     RES_5K1_DEFINITION,
