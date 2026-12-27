@@ -291,9 +291,9 @@ def _check_references(board: pcbnew.BOARD) -> None:
             text = footprint.Reference()
             box = text.GetBoundingBox()
             for owner, pad in openings:
-                if box.Intersects(pad.GetBoundingBox()) and _ink_on_pad(
-                    text, pad, mask
-                ):
+                opening = pad.GetBoundingBox()
+                opening.Inflate(pad.GetSolderMaskExpansion(mask))
+                if box.Intersects(opening) and _ink_on_pad(text, pad, mask):
                     raise ValueError(
                         f"{footprint.GetReference()}: {side.value} reference text "
                         f"crosses pad {owner.GetReference()}/{pad.GetNumber()}"

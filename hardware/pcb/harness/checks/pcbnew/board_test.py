@@ -229,12 +229,20 @@ class DamagedFeatureTest(unittest.TestCase):
                 self.assert_rejected("FID1.*alignment mark")
 
     def test_reference_across_any_exposed_pad_is_rejected(self) -> None:
-        """The pad may belong to another part, or hide only its mask opening."""
+        """The pad may belong to another part."""
         text = self.footprint("C1").Reference()
         for owner in ("C1", "J1", "FID1"):
             text.SetPosition(next(iter(self.footprint(owner).Pads())).GetPosition())
             with self.subTest(owner):
                 self.assert_rejected(f"C1: top reference text crosses pad {owner}/")
+
+    def test_reference_in_the_mask_opening_around_a_mark_is_rejected(self) -> None:
+        """The opening of a mark ends 1 mm from its centre, its copper at 0.5 mm."""
+        text = self.footprint("C1").Reference()
+        text.SetPosition(native(-24, 6.6))
+        validate_board(self.circuit, self.board)
+        text.SetPosition(native(-24, 6.35))
+        self.assert_rejected("C1: top reference text crosses pad FID1/")
 
     def test_reference_with_no_board_under_it_is_rejected(self) -> None:
         """KiCad reports text across an edge, but not text inside an opening."""
