@@ -75,6 +75,7 @@ class RuleAreaTest(unittest.TestCase):
             (RuleArea("Wide", (0, 0, 1, 1), 0.5, 0.2, 0.6, 0.3), "stricter"),
             (RuleArea("Apart", (0, 0, 1, 1), 0.2, 0.5, 0.6, 0.3), "stricter"),
             (RuleArea("Large", (0, 0, 1, 1), 0.2, 0.2, 1.0, 0.4), "stricter"),
+            (RuleArea("Bored", (0, 0, 1, 1), 0.2, 0.2, 0.9, 0.5), "stricter"),
         ):
             with (
                 self.subTest(name=area.name),
@@ -279,6 +280,17 @@ class NativeRuleAreaTest(unittest.TestCase):
         shifted = replace(STRIP, area=(0, 32, 18, 48))
         with self.assertRaisesRegex(ValueError, "Strip reaches past the board"):
             self.findings(self.pair(4, 14, 0.2, 0.2), areas=(shifted,))
+
+    def test_the_small_gap_needs_both_tracks_inside(self) -> None:
+        """One track lies inside, the other across the upper border, 0.2 mm away."""
+
+        def copper(circuit: Circuit[Nets]) -> None:
+            for net, y, width in ((Nets.POWER, 7.7, 0.2), (Nets.GROUND, 8.155, 0.31)):
+                circuit.trace(
+                    Trace(net, Point(4, y), Point(14, y), CopperLayer.TOP, width)
+                )
+
+        self.assertEqual(self.findings(copper), {"clearance": 1})
 
     def test_a_slanted_track_may_not_touch_the_border(self) -> None:
         """KiCad tests a round track end as a polygon a little larger than it is."""
