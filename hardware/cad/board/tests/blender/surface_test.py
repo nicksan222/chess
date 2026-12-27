@@ -1,498 +1,522 @@
-"""Probe the actual seated mesh and both rendered views, not just dimensions."""
+"""The generated plate against the contract: shape, skins, windows, colours and screws.
+
+Each check returns the faults it finds. Its first test wants none on the real plate; the
+others damage a copy and want the check to say so.
+"""
+
+from __future__ import annotations
 
 import sys
-import tempfile
 import unittest
-from pathlib import Path
-from typing import cast
+from collections.abc import Iterable
+from math import cos, dist, pi, sin
+from typing import TYPE_CHECKING, cast
 
-from shared import dimensions
+from cad.board.tests.blender import plate_section
+from cad.components.outlines import rounded_rectangle
+from cad.components.printable.plate_features.colour_change import (
+    BODY_MATERIAL,
+    SKIN_MATERIAL,
+)
+from shared import dimensions as d
+from shared.components.led_diffuser import LED_DIFFUSER_SIDE_MM
+from shared.components.pcb_screw import PCB_SCREW_THREAD_DIAMETER_MM
+from shared.components.plate_screw import (
+    PLATE_SCREW_HEAD_DIAMETER_MM,
+    PLATE_SCREW_HEAD_HEIGHT_MM,
+)
+from shared.dimensions import Rect
+from shared.dimensions.shapes import Point, Span
+
+if TYPE_CHECKING:
+    import bpy
+
+    from cad.board.tests.blender.mesh_probe import MeshProbe
+
+NEEDS_BLENDER = unittest.skipUnless(
+    "bpy" in sys.modules, "Executed by the Blender generation worker"
+)
+UNDERSIDE, TOP = plate_section.UNDERSIDE, plate_section.TOP
+COLOUR_CHANGE = plate_section.COLOUR_CHANGE
+# Mesh coordinates are single precision; this is far above their rounding.
+_ROUNDING_MM = 0.002
 
 
-@unittest.skipUnless("bpy" in sys.modules, "Executed by the Blender generation worker")
-class SurfaceTest(unittest.TestCase):
-    def test_each_square_has_a_ring_channel_and_raised_center_island(self) -> None:
-        import bpy
-        from mathutils import Vector
+def seated_plate() -> bpy.types.Object:
+    import bpy
 
-        plate = bpy.data.objects["Printable_Tile_Plate"]
-        inverse = plate.matrix_world.inverted()
-        for square in dimensions.BOARD_SQUARES:
-            with self.subTest(square=square.name):
-                surface = dimensions.CASE_HEIGHT_MM - (
-                    dimensions.TILE_PLATE_DARK_SQUARE_DEPTH_MM if square.is_dark else 0
-                )
-                # A square channel, not a solid square hole: the middle stays up.
-                for dx, dy, depth in (
-                    (0, 0, 0),
-                    (6, 6, 0),
-                    (8, 0, 0.8),
-                    (-8, 0, 0.8),
-                    (0, 8, 0.8),
-                    (0, -8, 0.8),
-                    (8, 8, 0.8),
-                    (-8, 8, 0.8),
-                    (8, -8, 0.8),
-                    (-8, -8, 0.8),
-                    (10, 0, 0),
-                ):
-                    origin = inverse @ Vector(
-                        (
-                            square.centre_mm[0] + dx,
-                            square.centre_mm[1] + dy,
-                            dimensions.CASE_HEIGHT_MM + 1,
-                        )
-                    )
-                    hit, point, _, _ = plate.ray_cast(
-                        cast(Vector, origin), Vector((0, 0, -1))
-                    )
-                    self.assertTrue(hit, "The ring channel must have a solid floor")
-                    self.assertAlmostEqual(
-                        (plate.matrix_world @ point).z, surface - depth, places=3
-                    )
-                underside = (
-                    dimensions.CASE_HEIGHT_MM - dimensions.TILE_PLATE_THICKNESS_MM
-                )
-                for dx, dy in ((0, 0), (8, 8), (-8, -8)):
-                    below = inverse @ Vector(
-                        (
-                            square.centre_mm[0] + dx,
-                            square.centre_mm[1] + dy,
-                            underside - 1,
-                        )
-                    )
-                    hit, point, _, _ = plate.ray_cast(
-                        cast(Vector, below), Vector((0, 0, 1))
-                    )
-                    self.assertTrue(hit)
-                    self.assertAlmostEqual(
-                        (plate.matrix_world @ point).z, underside, places=3
-                    )
+    return bpy.data.objects["Printable_Tile_Plate"]
 
-    def test_all_button_stems_protrude_through_the_plate(self) -> None:
-        import bpy
-        from mathutils import Vector
 
-        plate = bpy.data.objects["Printable_Tile_Plate"]
-        for button in dimensions.PANEL_BUTTONS:
-            with self.subTest(button=button.switch_reference):
-                stem = bpy.data.objects[f"PCB_{button.switch_reference}_Actuator"]
-                top = max(
-                    (stem.matrix_world @ Vector(corner)).z
-                    for corner in cast(
-                        tuple[tuple[float, float, float], ...], stem.bound_box
-                    )
-                )
-                self.assertAlmostEqual(
-                    top
-                    - (dimensions.CASE_HEIGHT_MM - dimensions.PANEL_SURFACE_RECESS_MM),
-                    2.0,
-                    delta=0.01,  # KiCad mounting-face offset and GLB mesh precision.
-                )
-                origin = plate.matrix_world.inverted() @ Vector(
-                    (*button.position_mm, top + 1)
-                )
-                hit, _, _, _ = plate.ray_cast(
-                    cast(Vector, origin), Vector((0, 0, -1)), distance=5
-                )
-                self.assertFalse(hit, "Plate must not block the button stem")
+def around(centre: Point, side: float) -> Rect:
+    return Rect.centred(centre, (side, side))
 
-    def test_finished_and_open_views_keep_the_electronics_visible(self) -> None:
-        import bpy
-        from mathutils import Vector
 
-        from cad.harness.base.blender.render import render_views
+def same(found: tuple[Span, ...], wanted: tuple[Span, ...]) -> bool:
+    return len(found) == len(wanted) and all(
+        abs(a - b) < _ROUNDING_MM
+        for spans in zip(found, wanted, strict=True)
+        for a, b in zip(*spans, strict=True)
+    )
 
-        electronics = bpy.data.collections["ELECTRONICS_REFERENCE"]
-        plate = bpy.data.objects["Printable_Tile_Plate"]
-        seated = plate.location.copy()
-        camera = bpy.data.objects["Camera_Render"]
-        fill = bpy.data.objects["Fill_Light"]
-        fill_data = fill.data
-        finished_camera = (Vector((350, -450, 420)), 36.0)
-        original_energy = fill_data.energy
-        visibility: list[bool] = []
-        energies: list[float] = []
 
-        def capture(*args: object, **kwargs: object) -> None:
-            visibility.append(not electronics.hide_render)
-            energies.append(fill_data.energy)
+# --- One closed body of the right size ---------------------------------------
 
-        with tempfile.TemporaryDirectory() as directory:
-            render_views(plate, electronics, Path(directory), render_still=capture)
-        self.assertEqual(visibility, [True, True])
-        self.assertEqual(energies[0], original_energy)
-        self.assertGreater(energies[1], original_energy)
-        self.assertEqual(plate.location, seated)
-        self.assertEqual(camera.location, finished_camera[0])
-        self.assertEqual(camera.data.lens, finished_camera[1])
-        self.assertEqual(fill_data.energy, original_energy)
-        self.assertEqual(
-            bpy.context.scene.render.filepath, "//board-assembly-finished.png"
-        )
 
-    def test_render_failure_restores_the_finished_view(self) -> None:
-        import bpy
+def mesh_faults(plate: bpy.types.Object) -> list[str]:
+    """What keeps a slicer from reading the mesh as one solid of the contract's size."""
+    from cad.board.tests.blender.mesh_probe import MeshParts
+    from cad.harness.base.blender.validation import world_aabb
 
-        from cad.harness.base.blender.render import render_views
+    faults: list[str] = []
+    outline = d.TILE_PLATE_OUTLINE_MM
+    wanted = ((outline.x0, outline.x1), (outline.y0, outline.y1), (UNDERSIDE, TOP))
+    for axis, found, limits in zip("XYZ", world_aabb(plate), wanted, strict=True):
+        if any(abs(a - b) > 0.05 for a, b in zip(found, limits, strict=True)):
+            faults.append(f"size: {axis} runs {found}, not {limits}")
+    parts = MeshParts(plate)
+    if any(not edge.is_manifold for edge in parts.edges):
+        faults.append("closed: an edge has not exactly two faces")
+    if min(edge.calc_length() for edge in parts.edges) < 0.001:
+        faults.append("clean: two corners lie on top of each other")
+    if (shells := parts.shells()) != 1:
+        faults.append(f"shell: {shells} separate bodies")
+    if parts.bm.calc_volume(signed=True) <= 0.0:
+        faults.append("volume: the faces look inwards")
+    parts.bm.free()
+    return faults
 
-        electronics = bpy.data.collections["ELECTRONICS_REFERENCE"]
-        plate = bpy.data.objects["Printable_Tile_Plate"]
-        seated = plate.location.copy()
-        camera = bpy.data.objects["Camera_Render"]
-        fill = bpy.data.objects["Fill_Light"]
-        original_energy = fill.data.energy
-        calls = 0
 
-        def fail_open_view() -> None:
-            nonlocal calls
-            calls += 1
-            if calls == 2:
-                raise RuntimeError("render failed")
+@NEEDS_BLENDER
+class PlateBodyTest(unittest.TestCase):
+    def test_the_plate_is_one_closed_body_of_the_contracts_size(self) -> None:
+        self.assertEqual(mesh_faults(seated_plate()), [])
+        self.assertEqual(tuple(d.TILE_PLATE_SIZE_MM), (339.6, 419.6, 3.0))
 
-        with (
-            tempfile.TemporaryDirectory() as directory,
-            self.assertRaisesRegex(RuntimeError, "render failed"),
+    def test_an_open_loose_or_inverted_mesh_is_noticed(self) -> None:
+        import bmesh
+
+        from cad.board.tests.blender.mesh_probe import MeshParts, altered
+
+        def lose_a_face(parts: MeshParts) -> None:
+            parts.bm.faces.remove(parts.faces[0])
+
+        def leave_a_crumb(parts: MeshParts) -> None:
+            bmesh.ops.create_cube(parts.bm, size=1.0)
+
+        def turn_inside_out(parts: MeshParts) -> None:
+            bmesh.ops.reverse_faces(parts.bm, faces=parts.faces)
+
+        def split_a_corner(parts: MeshParts) -> None:
+            corner = parts.corners[0]
+            edges = cast(Iterable[bmesh.types.BMEdge], corner.link_edges)
+            bmesh.utils.edge_split(next(iter(edges)), corner, 1e-6)
+
+        for fault, damage in (
+            ("closed", lose_a_face),
+            ("shell", leave_a_crumb),
+            ("volume", turn_inside_out),
+            ("clean", split_a_corner),
         ):
-            render_views(
-                plate, electronics, Path(directory), render_still=fail_open_view
-            )
-        self.assertEqual(calls, 2)
-        self.assertEqual(plate.location, seated)
-        self.assertFalse(electronics.hide_render)
-        self.assertEqual(tuple(camera.location), (350, -450, 420))
-        self.assertEqual(camera.data.lens, 36)
-        self.assertEqual(fill.data.energy, original_energy)
-        self.assertEqual(
-            bpy.context.scene.render.filepath, "//board-assembly-finished.png"
-        )
+            with self.subTest(fault=fault), altered(seated_plate()) as copy:
+                parts = MeshParts(copy)
+                damage(parts)
+                parts.save()
+                self.assertIn(fault, "".join(mesh_faults(copy)))
 
-    def test_reopened_assembly_defaults_to_the_finished_view(self) -> None:
+    def test_a_wrong_size_or_place_is_noticed(self) -> None:
         import bpy
-        from mathutils import Vector
 
-        plate = bpy.data.objects["Printable_Tile_Plate"]
-        electronics = bpy.data.collections["ELECTRONICS_REFERENCE"]
-        camera = bpy.data.objects["Camera_Render"]
-        fill = bpy.data.objects["Fill_Light"]
-        floor = bpy.data.objects["Studio_Floor"]
-        self.assertEqual(
-            plate.location,
-            Vector(
-                (
-                    0,
-                    dimensions.TILE_PLATE_CENTER_Y_MM,
-                    dimensions.CASE_HEIGHT_MM - dimensions.TILE_PLATE_THICKNESS_MM / 2,
-                )
+        from cad.board.tests.blender.mesh_probe import altered
+
+        with altered(seated_plate()) as copy:
+            copy.scale.x = 1.0005
+            bpy.context.view_layer.update()
+            self.assertIn("size: X", "".join(mesh_faults(copy)))
+        with altered(seated_plate()) as copy:
+            copy.location.z += 0.1
+            bpy.context.view_layer.update()
+            self.assertIn("size: Z", "".join(mesh_faults(copy)))
+
+
+# --- Material under every place ----------------------------------------------
+
+
+def section_faults(probe: MeshProbe) -> list[tuple[Point, str]]:
+    """Places where the plate is not as thick or not as high as the contract says."""
+    return [
+        (place, f"{probe.section(*place)}, not {wanted}")
+        for place, wanted in plate_section.samples()
+        if not same(probe.section(*place), wanted)
+    ]
+
+
+def thinnest_mm(probe: MeshProbe, places: Iterable[Point]) -> float:
+    return min(high - low for place in places for low, high in probe.section(*place))
+
+
+@NEEDS_BLENDER
+class PlateSectionTest(unittest.TestCase):
+    def test_every_place_is_as_thick_and_as_high_as_the_contract(self) -> None:
+        from cad.board.tests.blender.mesh_probe import MeshProbe
+
+        self.assertGreater(len(plate_section.samples()), 40_000)
+        self.assertEqual(section_faults(MeshProbe(seated_plate())), [])
+
+    def test_the_thinnest_skins_are_those_of_the_data_sheet(self) -> None:
+        from cad.board.tests.blender.mesh_probe import MeshProbe
+
+        probe = MeshProbe(seated_plate())
+        skins: dict[str, list[Point]] = {"squares": [], "grooves": [], "strip": []}
+        for place, _ in plate_section.samples():
+            if plate_section.on_groove(*place):
+                skins["grooves"].append(place)
+            elif plate_section.square_at(*place) is not None:
+                skins["squares"].append(place)
+            else:
+                skins["strip"].append(place)
+        self.assertAlmostEqual(thinnest_mm(probe, skins["squares"]), 1.6, places=2)
+        self.assertAlmostEqual(thinnest_mm(probe, skins["grooves"]), 2.0, places=2)
+        # Outside the squares the heads of the screws leave the least.
+        self.assertAlmostEqual(thinnest_mm(probe, skins["strip"]), 1.3, places=2)
+
+    def test_damage_of_every_feature_is_found_where_it_is(self) -> None:
+        from cad.board.tests.blender.mesh_probe import MeshProbe, with_box
+
+        dark, light = d.BOARD_SQUARES.by_name("E1"), d.BOARD_SQUARES.by_name("D1")
+        slot = d.TILE_PLATE_SCREW_POSITIONS_MM[1]
+        above, below = TOP + 0.5, UNDERSIDE - 0.5
+        ring = (dark.centre_mm[0] + 8.0, dark.centre_mm[1])
+        for feature, operation, rect, z_mm in (
+            (
+                "LED pocket too deep",
+                "DIFFERENCE",
+                around(dark.led_position_mm, 6.1),
+                (below, 28.1),
             ),
-        )
-        self.assertFalse(electronics.hide_render)
-        self.assertEqual(camera.location, Vector((350, -450, 420)))
-        self.assertEqual(camera.data.lens, 36)
-        self.assertGreaterEqual(camera.data.clip_end, 5_000)
-        self.assertEqual(fill.data.energy, 1_050_000)
-        self.assertGreaterEqual(floor.dimensions.x, 5_000)
-        self.assertGreaterEqual(floor.dimensions.y, 5_000)
-        self.assertEqual(
-            bpy.context.scene.render.filepath, "//board-assembly-finished.png"
-        )
-
-    def test_both_views_frame_the_complete_board_with_margin(self) -> None:
-        import bpy
-        from bpy_extras.object_utils import world_to_camera_view
-        from mathutils import Vector
-
-        from cad.harness.base.blender.render import render_views
-
-        scene = bpy.context.scene
-        plate = bpy.data.objects["Printable_Tile_Plate"]
-        case = bpy.data.objects["Printable_Board_Case"]
-        views: list[str] = []
-
-        def capture() -> None:
-            bpy.context.view_layer.update()
-            camera = bpy.data.objects["Camera_Render"]
-            views.append(Path(scene.render.filepath).name)
-            for part in (case, plate):
-                for corner in cast(
-                    tuple[tuple[float, float, float], ...], part.bound_box
-                ):
-                    point = world_to_camera_view(
-                        scene, camera, cast(Vector, part.matrix_world @ Vector(corner))
-                    )
-                    with self.subTest(view=views[-1], part=part.name, corner=corner):
-                        self.assertGreater(point.z, 0)
-                        for coordinate in (point.x, point.y):
-                            self.assertGreaterEqual(coordinate, 0.03)
-                            self.assertLessEqual(coordinate, 0.97)
-
-        with tempfile.TemporaryDirectory() as directory:
-            render_views(
-                plate,
-                bpy.data.collections["ELECTRONICS_REFERENCE"],
-                Path(directory),
-                render_still=capture,
-            )
-        self.assertEqual(
-            views, ["board-assembly-finished.png", "board-assembly-open.png"]
-        )
-
-    def test_every_led_has_an_unobstructed_window(self) -> None:
-        import bpy
-        from mathutils import Vector
-
-        plate = bpy.data.objects["Printable_Tile_Plate"]
-        for square in dimensions.BOARD_SQUARES:
-            with self.subTest(square=square.name):
-                origin = plate.matrix_world.inverted() @ Vector(
-                    (*square.led_position_mm, dimensions.CASE_HEIGHT_MM + 1)
-                )
-                hit, _, _, _ = plate.ray_cast(
-                    cast(Vector, origin), Vector((0, 0, -1)), distance=5
-                )
-                self.assertFalse(hit, "LED window must pass through the entire plate")
-
-    def test_display_is_visible_through_the_seated_plate(self) -> None:
-        import bpy
-        from mathutils import Vector
-
-        origin = Vector(
             (
-                *dimensions.PANEL_OLED_CENTER_MM,
-                dimensions.CASE_HEIGHT_MM + dimensions.PANEL_OLED_MODULE_MM[2] + 2,
-            )
-        )
-        hit, point, _, _, obj, _ = bpy.context.scene.ray_cast(
-            bpy.context.evaluated_depsgraph_get(), origin, Vector((0, 0, -1))
-        )
-        self.assertTrue(hit)
-        self.assertEqual(obj.name, "Proxy_Display_Module_Screen")
-        self.assertAlmostEqual(
-            point.z,
-            dimensions.PANEL_OLED_SCREEN_Z_MM,
-            places=3,
-        )
-
-    def test_control_strip_is_lower_than_the_playing_surface(self) -> None:
-        import bpy
-        from mathutils import Vector
-
-        plate = bpy.data.objects["Printable_Tile_Plate"]
-        origin = plate.matrix_world.inverted() @ Vector(
-            (52, dimensions.PANEL_ORIGIN_Y_MM, dimensions.CASE_HEIGHT_MM + 1)
-        )
-        hit, point, _, _ = plate.ray_cast(cast(Vector, origin), Vector((0, 0, -1)))
-        self.assertTrue(hit)
-        self.assertAlmostEqual(
-            (plate.matrix_world @ point).z, dimensions.CASE_HEIGHT_MM - 1.0, places=3
-        )
-
-    def test_every_square_has_its_chessboard_color(self) -> None:
-        import bpy
-        from mathutils import Vector
-
-        plate = bpy.data.objects["Printable_Tile_Plate"]
-        for square in dimensions.BOARD_SQUARES:
-            with self.subTest(square=square.name):
-                origin = plate.matrix_world.inverted() @ Vector(
-                    (*square.centre_mm, dimensions.CASE_HEIGHT_MM + 1)
-                )
-                hit, _, _, index = plate.ray_cast(
-                    cast(Vector, origin), Vector((0, 0, -1))
-                )
-                self.assertTrue(hit)
-                material = plate.data.materials[
-                    plate.data.polygons[index].material_index
-                ]
-                self.assertEqual(
-                    material.name, "Dark squares" if square.is_dark else "Light squares"
-                )
-
-    def test_display_surround_is_part_of_the_lowered_strip(self) -> None:
-        import bpy
-        from mathutils import Vector
-
-        plate = bpy.data.objects["Printable_Tile_Plate"]
-        x, y = dimensions.PANEL_OLED_CENTER_MM
-        origin = plate.matrix_world.inverted() @ Vector(
+                "LED window closed",
+                "UNION",
+                around(light.led_position_mm, 4.8),
+                (28.5, 29.0),
+            ),
+            ("dark square not cut", "UNION", around(dark.centre_mm, 8.0), (29.0, TOP)),
+            ("piece seat too deep", "DIFFERENCE", around(ring, 1.8), (28.5, above)),
+            ("groove too deep", "DIFFERENCE", around((0.0, 20.0), 0.9), (28.9, above)),
             (
-                x,
-                y + dimensions.PANEL_OLED_BEZEL_OUTER_MM[1] / 2 + 0.5,
-                dimensions.CASE_HEIGHT_MM + 1,
-            )
-        )
-        hit, point, _, _ = plate.ray_cast(cast(Vector, origin), Vector((0, 0, -1)))
-        self.assertTrue(hit)
-        self.assertAlmostEqual(
-            (plate.matrix_world @ point).z, dimensions.CASE_HEIGHT_MM - 1.0, places=3
-        )
-
-    def test_display_carrier_does_not_overlap_the_screen_face(self) -> None:
-        import bpy
-        from mathutils import Vector
-
-        carrier = bpy.data.objects["Proxy_Display_Module_Frame"]
-        screen = bpy.data.objects["Proxy_Display_Module_Screen"]
-        top = screen.location.z + screen.dimensions.z / 2
-        for dx, dy in ((0, 0), (-8, -4), (-8, 4), (8, -4), (8, 4)):
-            with self.subTest(offset=(dx, dy)):
-                origin = carrier.matrix_world.inverted() @ Vector(
-                    (screen.location.x + dx, screen.location.y + dy, top + 1)
-                )
-                hit, _, _, _ = carrier.ray_cast(
-                    cast(Vector, origin), Vector((0, 0, -1)), distance=1.01
-                )
-                self.assertFalse(hit, "Carrier must not share the visible screen face")
-
-    def test_display_mounts_have_carrier_support_and_blind_pilots(self) -> None:
-        import bpy
-        from mathutils import Vector
-
-        plate = bpy.data.objects["Printable_Tile_Plate"]
-        x, y = dimensions.PANEL_OLED_CENTER_MM
-        for dx, dy in dimensions.PANEL_OLED_MOUNT_HOLES_MM:
-            for offset, expected_z in (
-                (0.0, dimensions.PCB_TOP_Z_MM + 1.5),
-                (1.6, dimensions.PANEL_OLED_PCB_BOTTOM_Z_MM),
+                "hole under a light square",
+                "DIFFERENCE",
+                around(light.centre_mm, 3.0),
+                (below, 27.1),
+            ),
+            (
+                "Pi relief too shallow",
+                "UNION",
+                around((80.0, -200.0), 9.0),
+                (27.9, 28.5),
+            ),
+            (
+                "screen opening too small",
+                "UNION",
+                around((46.0, -200.0), 3.0),
+                (27.0, TOP),
+            ),
+            ("screw recess too deep", "DIFFERENCE", around(slot, 5.5), (28.2, above)),
+        ):
+            with (
+                self.subTest(feature=feature),
+                with_box(seated_plate(), operation, rect, z_mm) as copy,
             ):
-                with self.subTest(hole=(dx, dy), offset=offset):
-                    origin = plate.matrix_world.inverted() @ Vector(
-                        (
-                            x + dx,
-                            y + dy + offset,
-                            dimensions.PANEL_OLED_PCB_BOTTOM_Z_MM + 0.1,
-                        )
-                    )
-                    hit, point, _, _ = plate.ray_cast(
-                        cast(Vector, origin), Vector((0, 0, -1))
-                    )
-                    self.assertTrue(
-                        hit, "Display mounting pilot must retain a solid floor"
-                    )
-                    self.assertAlmostEqual(
-                        (plate.matrix_world @ point).z, expected_z, places=3
-                    )
+                found = section_faults(MeshProbe(copy))
+                self.assertGreater(len(found), 0)
+                for (x, y), _ in found:
+                    self.assertTrue(plate_section.in_rect((x, y), rect.grown(0.1)))
 
-    def test_each_display_screw_is_accessible_from_above(self) -> None:
+
+# --- LED windows ---------------------------------------------------------------
+
+
+def window_faults(probe: MeshProbe) -> list[str]:
+    """LEDs whose light is blocked, or whose film finds no roof to stick to."""
+    emitter = d.LED_EMITTER_WINDOW_MM[0] / 2.0
+    film = LED_DIFFUSER_SIDE_MM / 2.0 - 0.05
+    roof = UNDERSIDE + d.TILE_PLATE_LED_POCKET_MM[2]
+    start = d.PCB_TOP_Z_MM + d.LED_PACKAGE_MAX_SIZE_MM[2]
+    faults: list[str] = []
+    for square in d.BOARD_SQUARES:
+        x, y = square.led_position_mm
+        corners = [(sx, sy) for sx in (-1, 1) for sy in (-1, 1)]
+        for sx, sy in ((0, 0), *corners):
+            if probe.crossings((x + sx * emitter, y + sy * emitter, start), (0, 0, 1)):
+                faults.append(f"{square.name}: the light is blocked")
+        for sx, sy in corners:
+            sight = probe.crossings((x + sx * film, y + sy * film, start), (0, 0, 1))
+            if not sight or abs(start + sight[0] - roof) > _ROUNDING_MM:
+                faults.append(f"{square.name}: the film has no flat roof")
+    return faults
+
+
+@NEEDS_BLENDER
+class LedWindowTest(unittest.TestCase):
+    def test_every_led_shines_through_its_own_window(self) -> None:
+        from cad.board.tests.blender.mesh_probe import MeshProbe
+
+        self.assertEqual(window_faults(MeshProbe(seated_plate())), [])
+
+    def test_a_blocked_or_missing_window_is_noticed(self) -> None:
+        from cad.board.tests.blender.mesh_probe import MeshProbe, with_box
+
+        led = d.BOARD_SQUARES.by_name("H8").led_position_mm
+        for fault, operation, side, z_mm in (
+            ("H8: the light is blocked", "UNION", 5.0, (29.0, 29.5)),
+            ("H8: the film has no flat roof", "DIFFERENCE", 6.1, (27.5, 28.4)),
+        ):
+            with (
+                self.subTest(fault=fault),
+                with_box(seated_plate(), operation, around(led, side), z_mm) as copy,
+            ):
+                self.assertEqual(set(window_faults(MeshProbe(copy))), {fault})
+
+    def test_windows_beside_their_leds_are_noticed(self) -> None:
         import bpy
-        from mathutils import Vector
 
-        plate = bpy.data.objects["Printable_Tile_Plate"]
-        x, y = dimensions.PANEL_OLED_CENTER_MM
-        # Probe the complete Ø4.5 screw head through the Ø5 service opening,
-        # not just its centreline. It must reach the carrier without touching roof.
-        for dx, dy in dimensions.PANEL_OLED_MOUNT_HOLES_MM:
-            for sx, sy in ((0, 0), (2.25, 0), (-2.25, 0), (0, 2.25), (0, -2.25)):
-                origin = plate.matrix_world.inverted() @ Vector(
-                    (x + dx + sx, y + dy + sy, dimensions.PANEL_OLED_BEZEL_TOP_Z_MM + 1)
-                )
-                hit, _, _, _ = plate.ray_cast(
-                    cast(Vector, origin),
-                    Vector((0, 0, -1)),
-                    distance=dimensions.PANEL_OLED_BEZEL_TOP_Z_MM
-                    + 1
-                    - dimensions.PANEL_OLED_PCB_BOTTOM_Z_MM
-                    - dimensions.PANEL_OLED_PCB_THICKNESS_MM,
-                )
-                self.assertFalse(hit, "Bezel must admit the screw head and driver")
+        from cad.board.tests.blender.mesh_probe import MeshProbe, altered
 
-    def test_every_button_label_is_cut_into_the_panel(self) -> None:
-        import bpy
-        from mathutils import Vector
-
-        from shared.panel_buttons import PANEL_BUTTONS
-
-        plate = bpy.data.objects["Printable_Tile_Plate"]
-        surface = dimensions.CASE_HEIGHT_MM - dimensions.PANEL_SURFACE_RECESS_MM
-        font = bpy.data.fonts.load(
-            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-        )
-        for button in PANEL_BUTTONS:
-            x, y = button.legend_position_mm
-            # A separately constructed reference word makes swapped or misspelled
-            # labels fail, rather than accepting any recess near the button.
-            bpy.ops.object.text_add(location=(x, y, surface))
-            expected = cast(bpy.types.Object, bpy.context.object)
-            text = cast(bpy.types.TextCurve, expected.data)
-            text.body, text.align_x = button.name, "CENTER"
-            text.font, text.size, text.extrude = (
-                font,
-                dimensions.PANEL_LEGEND_SIZE_MM,
-                0.1,
-            )
-            bpy.ops.object.convert(target="MESH")
+        with altered(seated_plate()) as copy:
+            copy.location.y += 0.5
             bpy.context.view_layer.update()
-            letters = 0
-            half_word = int(expected.dimensions.x * 2) + 1
-            for ix in range(-half_word, half_word + 1):
-                for iy in range(1, 13):
-                    world = Vector((x + ix / 4, y + iy / 4, surface + 1))
-                    word_hit, _, _, _ = expected.ray_cast(
-                        cast(Vector, expected.matrix_world.inverted() @ world),
-                        Vector((0, 0, -1)),
-                    )
-                    hit, point, _, _ = plate.ray_cast(
-                        cast(Vector, plate.matrix_world.inverted() @ world),
-                        Vector((0, 0, -1)),
-                    )
-                    self.assertTrue(hit)
-                    depth = surface - (plate.matrix_world @ point).z
-                    with self.subTest(button=button.name, sample=(ix, iy)):
-                        self.assertAlmostEqual(
-                            depth,
-                            dimensions.PANEL_LEGEND_DEPTH_MM if word_hit else 0.0,
-                            delta=0.01,
-                        )
-                    letters += int(word_hit)
-            self.assertGreater(letters, 5, "Reference word must have visible strokes")
-            mesh = cast(bpy.types.Mesh, expected.data)
-            bpy.data.objects.remove(expected, do_unlink=True)
-            bpy.data.meshes.remove(mesh)
+            blocked = {fault[:2] for fault in window_faults(MeshProbe(copy))}
+            self.assertEqual(blocked, {square.name for square in d.BOARD_SQUARES})
 
-    def test_button_caps_are_separate_printable_parts_on_the_real_stems(self) -> None:
+
+# --- Colours ---------------------------------------------------------------------
+
+
+def colour_faults(probe: MeshProbe) -> list[str]:
+    """Squares that do not look like the squares of a chessboard, seen from above."""
+    faults: list[str] = []
+    for square in d.BOARD_SQUARES:
+        height, material = probe.seen_from_above(*square.centre_mm)
+        wanted = (
+            (COLOUR_CHANGE, BODY_MATERIAL) if square.is_dark else (TOP, SKIN_MATERIAL)
+        )
+        if material != wanted[1] or abs(height - wanted[0]) > _ROUNDING_MM:
+            faults.append(f"{square.name}: {material} at {height:g}")
+    return faults
+
+
+def misplaced_colour(probe: MeshProbe) -> list[int]:
+    """Faces whose colour one filament change at one height could not print."""
+    wrong: list[int] = []
+    for face in probe.mesh.polygons:
+        heights = [probe.corners[index].z for index in face.vertices]
+        light = probe.mesh.materials[face.material_index].name == SKIN_MATERIAL
+        if light and min(heights) < COLOUR_CHANGE - _ROUNDING_MM:
+            wrong.append(face.index)
+        if not light and max(heights) > COLOUR_CHANGE + _ROUNDING_MM:
+            wrong.append(face.index)
+    return wrong
+
+
+@NEEDS_BLENDER
+class ColourTest(unittest.TestCase):
+    def test_every_square_has_its_chessboard_colour(self) -> None:
+        from cad.board.tests.blender.mesh_probe import MeshProbe
+
+        self.assertEqual(colour_faults(MeshProbe(seated_plate())), [])
+
+    def test_the_corner_at_each_players_right_hand_is_light(self) -> None:
+        """Written out by place, so a turned chess orientation cannot hide."""
+        from cad.board.tests.blender.mesh_probe import MeshProbe
+
+        probe = MeshProbe(seated_plate())
+        for corner, place, material in (
+            ("A1, White's left hand", (-140.0, 140.0), BODY_MATERIAL),
+            ("H1, White's right hand", (-140.0, -140.0), SKIN_MATERIAL),
+            ("H8, Black's left hand", (140.0, -140.0), BODY_MATERIAL),
+            ("A8, Black's right hand", (140.0, 140.0), SKIN_MATERIAL),
+        ):
+            with self.subTest(corner=corner):
+                self.assertEqual(probe.seen_from_above(*place)[1], material)
+
+    def test_one_filament_change_prints_both_colours(self) -> None:
+        from cad.board.tests.blender.mesh_probe import MeshProbe
+
+        self.assertEqual(misplaced_colour(MeshProbe(seated_plate())), [])
+        self.assertAlmostEqual(
+            cast(float, seated_plate()["colour_change_above_bed_mm"]), 2.6
+        )
+
+    def test_a_filled_square_or_a_wrong_material_is_noticed(self) -> None:
         import bpy
-        from mathutils import Vector
 
-        from cad.harness.base.blender.validation import overlap_volume_mm3
-        from shared.panel_buttons import PANEL_BUTTONS
+        from cad.board.tests.blender.mesh_probe import MeshProbe, altered, with_box
+        from cad.harness.base.blender import modeling
 
-        plate = bpy.data.objects["Printable_Tile_Plate"]
-        for button in PANEL_BUTTONS:
-            cap = bpy.data.objects[f"Cap_{button.switch_reference}"]
-            stem = bpy.data.objects[f"PCB_{button.switch_reference}_Actuator"]
-            with self.subTest(button=button.name):
-                self.assertAlmostEqual(cap.location.x, button.x_mm, places=3)
-                self.assertAlmostEqual(cap.location.y, button.y_mm, places=3)
-                self.assertEqual(cap["intended_process"], "Prototype FDM")
-                self.assertLess(overlap_volume_mm3(cap, stem), 0.01)
-                self.assertLess(overlap_volume_mm3(cap, plate), 0.01)
-                origin = cap.matrix_world.inverted() @ Vector(
-                    (*button.position_mm, dimensions.PANEL_BUTTON_CAP_BOTTOM_Z_MM - 0.1)
-                )
-                hit, point, _, _ = cap.ray_cast(cast(Vector, origin), Vector((0, 0, 1)))
-                self.assertTrue(hit)
-                socket_top = (cap.matrix_world @ point).z
-                self.assertAlmostEqual(
-                    socket_top, dimensions.PANEL_BUTTON_CAP_SOCKET_TOP_Z_MM, places=3
-                )
-                stem_top = max(
-                    (stem.matrix_world @ Vector(corner)).z
-                    for corner in cast(
-                        tuple[tuple[float, float, float], ...], stem.bound_box
-                    )
-                )
-                self.assertGreater(
-                    stem_top - dimensions.PANEL_BUTTON_CAP_BOTTOM_Z_MM, 1.0
-                )
-                self.assertLess(socket_top - stem_top, 0.2)
-                self.assertGreater(
-                    (
-                        cap.matrix_world
-                        @ Vector(
-                            cast(tuple[tuple[float, float, float], ...], cap.bound_box)[
-                                6
-                            ]
-                        )
-                    ).z,
-                    dimensions.CASE_HEIGHT_MM,
-                )
+        a1 = d.BOARD_SQUARES.by_name("A1").centre_mm
+        with with_box(seated_plate(), "UNION", around(a1, 9.0), (29.0, TOP)) as copy:
+            probe = MeshProbe(copy)
+            self.assertEqual([fault[:2] for fault in colour_faults(probe)], ["A1"])
+            self.assertGreater(len(misplaced_colour(probe)), 0)
+        with altered(seated_plate()) as copy:
+            mesh = modeling.require_object_data(copy, bpy.types.Mesh)
+            body, skin = mesh.materials
+            mesh.materials[0], mesh.materials[1] = skin, body
+            self.assertEqual(len(colour_faults(MeshProbe(copy))), 64)
+
+
+# --- Screen opening -----------------------------------------------------------
+
+
+def glass_gaps_mm(probe: MeshProbe) -> list[float]:
+    """Gaps between the edge of the glass and the plate, all the way round.
+
+    Zero where plate lies over the glass.
+    """
+    glass = d.SCREEN_GLASS_MM
+    outline = rounded_rectangle(glass, d.SCREEN_GLASS_CORNER_RADIUS_MM)
+    level = d.SCREEN_GLASS_FRONT_Z_MM - 0.5
+    gaps: list[float] = []
+    for index, (x, y) in enumerate(outline):
+        before, after = outline[index - 1], outline[(index + 1) % len(outline)]
+        along = (after[0] - before[0], after[1] - before[1])
+        outwards = (along[1], -along[0], 0.0)
+        covered = probe.section(x, y)
+        crossings = probe.crossings((x, y, level), outwards)
+        gaps.append(0.0 if covered or not crossings else crossings[0])
+    return gaps
+
+
+@NEEDS_BLENDER
+class ScreenOpeningTest(unittest.TestCase):
+    def test_the_glass_lies_in_its_opening_with_an_even_gap(self) -> None:
+        from cad.board.tests.blender.mesh_probe import MeshProbe
+
+        gaps = glass_gaps_mm(MeshProbe(seated_plate()))
+        self.assertGreater(min(gaps), 0.58)
+        self.assertLess(max(gaps), 0.62)
+
+    def test_a_narrow_or_moved_opening_is_noticed(self) -> None:
+        import bpy
+
+        from cad.board.tests.blender.mesh_probe import MeshProbe, altered, with_box
+
+        corner = around((44.5, -171.3), 2.0)
+        with with_box(seated_plate(), "UNION", corner, (UNDERSIDE, TOP)) as copy:
+            self.assertEqual(min(glass_gaps_mm(MeshProbe(copy))), 0.0)
+        with altered(seated_plate()) as copy:
+            copy.location.x += 0.3
+            bpy.context.view_layer.update()
+            self.assertLess(min(glass_gaps_mm(MeshProbe(copy))), 0.32)
+
+
+# --- Screws -------------------------------------------------------------------
+
+
+def slot_ends(screw: Point, size: tuple[float, ...]) -> tuple[Point, Point]:
+    """Centres of the two round ends of a slot that points at the plate's middle."""
+    reach = dist(screw, (0.0, d.TILE_PLATE_CENTER_Y_MM))
+    step = (size[1] - size[0]) / 2.0 / reach
+    dx, dy = -screw[0] * step, (d.TILE_PLATE_CENTER_Y_MM - screw[1]) * step
+    return ((screw[0] - dx, screw[1] - dy), (screw[0] + dx, screw[1] + dy))
+
+
+def around_a_circle(steps: int) -> list[Point]:
+    return [
+        (cos(2.0 * pi * step / steps), sin(2.0 * pi * step / steps))
+        for step in range(steps)
+    ]
+
+
+def screw_faults(probe: MeshProbe) -> list[str]:
+    """Screws that bind when the plate shrinks or grows, or that do not lie flat."""
+    shank = PCB_SCREW_THREAD_DIAMETER_MM / 2.0
+    head = PLATE_SCREW_HEAD_DIAMETER_MM / 2.0
+    seat = (UNDERSIDE, UNDERSIDE + d.TILE_PLATE_SCREW_SEAT_MM)
+    faults: list[str] = []
+    for x, y in d.TILE_PLATE_SCREW_POSITIONS_MM:
+        for cx, cy in slot_ends((x, y), d.TILE_PLATE_SCREW_SLOT_MM):
+            for ux, uy in around_a_circle(24):
+                if probe.section(cx + shank * ux, cy + shank * uy):
+                    faults.append(f"({x:g}, {y:g}): the screw meets the plate")
+                bearing = probe.section(cx + head * ux, cy + head * uy)
+                if bearing and not same(bearing, (seat,)):
+                    faults.append(f"({x:g}, {y:g}): the head does not lie flat")
+    return faults
+
+
+def thin_wall_faults(probe: MeshProbe) -> list[str]:
+    """Walls around the screw recesses that a printer cannot make.
+
+    Seen from the middle of a round end every ray meets the rim squarely, so the way
+    through the wall is its thickness. A longer way to the rim leads through a mouth.
+    """
+    rim = d.TILE_PLATE_SCREW_RECESS_MM[0] / 2.0 + _ROUNDING_MM
+    faults: list[str] = []
+    for x, y in d.TILE_PLATE_SCREW_POSITIONS_MM:
+        for cx, cy in slot_ends((x, y), d.TILE_PLATE_SCREW_RECESS_MM):
+            for ux, uy in around_a_circle(180):
+                walls = probe.crossings((cx, cy, TOP - 0.5), (ux, uy, 0.0))
+                if len(walls) < 2 or walls[0] > rim:
+                    continue
+                if (wall := walls[1] - walls[0]) < d.FDM_MIN_FEATURE_MM - 0.01:
+                    faults.append(f"({x:g}, {y:g}): {wall:.2f} mm of wall")
+    return faults
+
+
+@NEEDS_BLENDER
+class PlateScrewTest(unittest.TestCase):
+    def test_twelve_screws_move_along_their_slots_and_lie_flat(self) -> None:
+        from cad.board.tests.blender.mesh_probe import MeshProbe
+
+        self.assertEqual(len(d.TILE_PLATE_SCREW_POSITIONS_MM), 12)
+        self.assertEqual(screw_faults(MeshProbe(seated_plate())), [])
+        self.assertLessEqual(
+            UNDERSIDE + d.TILE_PLATE_SCREW_SEAT_MM + PLATE_SCREW_HEAD_HEIGHT_MM, TOP
+        )
+
+    def test_a_slot_the_wrong_way_round_or_a_dirty_seat_is_noticed(self) -> None:
+        from cad.board.tests.blender.mesh_probe import MeshProbe, with_box
+
+        x, y = 164.4, -40.0
+        for fault, operation, rect, z_mm in (
+            ("meets", "UNION", around((x + 2.3, y), 1.0), (UNDERSIDE, 28.0)),
+            ("flat", "UNION", around((x, y + 2.8), 0.8), (28.0, 28.5)),
+            ("flat", "DIFFERENCE", around((x, y + 2.8), 0.8), (28.1, TOP + 0.5)),
+        ):
+            with (
+                self.subTest(fault=fault, z_mm=z_mm),
+                with_box(seated_plate(), operation, rect, z_mm) as copy,
+            ):
+                found = screw_faults(MeshProbe(copy))
+                self.assertIn(fault, "".join(found))
+                self.assertTrue(all(f.startswith("(164.4, -40)") for f in found))
+
+    def test_no_wall_beside_a_recess_is_too_thin_to_print(self) -> None:
+        from cad.board.tests.blender.mesh_probe import MeshProbe, with_box
+
+        self.assertEqual(thin_wall_faults(MeshProbe(seated_plate())), [])
+        thin = Rect(160.6, 160.9, -44.0, -36.0)
+        with with_box(seated_plate(), "UNION", thin, (28.5, TOP)) as copy:
+            self.assertIn("0.30 mm", "".join(thin_wall_faults(MeshProbe(copy))))
+
+    def test_the_heads_of_the_board_screws_carry_the_plate(self) -> None:
+        """The plate is flat and closed over every support, 0.2 mm above the head."""
+        from cad.board.tests.blender.mesh_probe import MeshProbe
+
+        probe = MeshProbe(seated_plate())
+        for x, y in d.PCB_SUPPORT_POSITIONS_MM:
+            for dx, dy in (
+                (0.0, 0.0),
+                (2.7, 0.0),
+                (0.0, 2.7),
+                (-2.7, 0.0),
+                (0.0, -2.7),
+            ):
+                with self.subTest(place=(x + dx, y + dy)):
+                    self.assertEqual(len(section := probe.section(x + dx, y + dy)), 1)
+                    self.assertAlmostEqual(section[0][0], UNDERSIDE, places=3)
+
+
+if __name__ == "__main__":
+    unittest.main()

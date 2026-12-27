@@ -63,7 +63,7 @@ def _name_imported(
     if obj in package_meshes:
         pcb_reference, solid_name = package_meshes[obj]
         obj.name = f"PCB_{pcb_reference}_{solid_name}"
-        obj["pcb_reference"] = pcb_reference
+        obj["physical_reference"] = pcb_reference
         obj["fit_check"] = True
     elif obj.type == "EMPTY" and obj.name in package_roots:
         obj.name = f"PCB_{obj.name}"
@@ -71,6 +71,7 @@ def _name_imported(
         mesh = modeling.require_object_data(obj, bpy.types.Mesh)
         if mesh.name.endswith("_PCB"):
             obj.name = "PCB_Substrate"
+            obj["physical_reference"] = "PCB_Substrate"
             obj["fit_check"] = True
             return True
         obj.name = f"PCB_Artwork_{index}"

@@ -13,8 +13,6 @@ if TYPE_CHECKING:
 
 
 class PcbAssembly(Component):
-    fit_check = True
-
     def __init__(self, source: Path, snapshot: PcbSnapshot) -> None:
         super().__init__("PCB_Assembly")
         self.source = source
@@ -24,7 +22,6 @@ class PcbAssembly(Component):
         self,
         collection: bpy.types.Collection,
         construction: bpy.types.Collection,
-        palette: dict[str, bpy.types.Material],
     ) -> tuple[bpy.types.Object, ...]:
         from cad.harness.base.blender.pcb_import import import_board
 

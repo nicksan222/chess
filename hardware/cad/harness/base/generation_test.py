@@ -19,25 +19,15 @@ def selected_identity(_: Path) -> BlenderIdentity:
 
 
 class GenerationTest(unittest.TestCase):
-    def test_private_xvfb_is_used_even_with_a_forwarded_display(self) -> None:
-        command = blender_command(
-            Path("blender"),
-            Path("generate.py"),
-            Path("stage"),
-            find_executable=lambda _: "/usr/bin/xvfb-run",
-        )
-        self.assertEqual(command[:2], ["xvfb-run", "--auto-servernum"])
-        self.assertIn("--python-exit-code", command)
-        self.assertEqual(command[-2:], ["--", "stage"])
-
-    def test_missing_xvfb_uses_blender_directly(self) -> None:
-        command = blender_command(
-            Path("blender"),
-            Path("generate.py"),
-            Path("stage"),
-            find_executable=lambda _: None,
-        )
+    def test_a_failing_script_fails_the_command(self) -> None:
+        command = blender_command(Path("blender"), Path("generate.py"), "stage")
         self.assertEqual(command[0], "blender")
+        self.assertIn("--background", command)
+        exit_code = command.index("--python-exit-code")
+        self.assertEqual(command[exit_code + 1], "1")
+        # Blender applies the exit code only to scripts named after it.
+        self.assertLess(exit_code, command.index("--python"))
+        self.assertEqual(command[-2:], ["--", "stage"])
 
     def test_blender_identity_reads_the_selected_executable(self) -> None:
         def version(

@@ -8,6 +8,7 @@ import unittest
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
+from cad.components.electronics.off_board import off_board_parts
 from cad.harness.base.pcb import PcbSnapshot
 from shared import dimensions
 
@@ -82,47 +83,6 @@ class ElectronicsTest(unittest.TestCase):
                     sum(bounds[1]) / 2, part.position_mm[1], places=3
                 )
 
-    def test_buttons_have_their_real_imported_housing_and_actuator(self) -> None:
-        import bpy
-
-        for reference in self.snapshot.buttons.values():
-            part = next(
-                part for part in self.snapshot.parts if part.reference == reference
-            )
-            body, stem = (
-                bpy.data.objects[f"PCB_{reference}_{solid}"]
-                for solid in ("Body", "Actuator")
-            )
-            body_bounds, stem_bounds = self.bounds(body), self.bounds(stem)
-            body_z, stem_z = body_bounds[2], stem_bounds[2]
-            with self.subTest(reference=reference):
-                self.assertAlmostEqual(
-                    sum(stem_bounds[0]) / 2, part.position_mm[0], places=3
-                )
-                self.assertAlmostEqual(
-                    sum(stem_bounds[1]) / 2, part.position_mm[1], places=3
-                )
-                self.assertAlmostEqual(
-                    stem_bounds[0][1] - stem_bounds[0][0],
-                    dimensions.PANEL_BUTTON_ACTUATOR_DIAMETER_MM,
-                    places=3,
-                )
-                self.assertAlmostEqual(
-                    stem_bounds[1][1] - stem_bounds[1][0],
-                    dimensions.PANEL_BUTTON_ACTUATOR_DIAMETER_MM,
-                    places=3,
-                )
-                self.assertAlmostEqual(
-                    stem_bounds[2][1] - stem_bounds[2][0],
-                    dimensions.PANEL_BUTTON_HEIGHT_MM
-                    - dimensions.PANEL_BUTTON_BODY_MM[2],
-                    places=3,
-                )
-            self.assertAlmostEqual(stem_z[0], body_z[1], places=3)
-            self.assertAlmostEqual(
-                stem_z[1] - body_z[0], dimensions.PANEL_BUTTON_HEIGHT_MM, places=3
-            )
-
     def test_substrate_has_the_exported_outline_and_mounting_holes(self) -> None:
         import bpy
         from mathutils import Vector
@@ -161,40 +121,29 @@ class ElectronicsTest(unittest.TestCase):
         )
         self.assertFalse(bpy.data.objects["PCB_Assembly"]["geometry_rebuilt"])
 
-    def test_off_board_host_and_display_keep_the_shared_placements(self) -> None:
+    def test_the_assembly_holds_every_part_beside_the_circuit_board(self) -> None:
         import bpy
 
-        host = bpy.data.objects["Proxy_Host_Board"]
-        self.assertAlmostEqual(host.location.x, dimensions.PI_CENTER_MM[0], places=3)
-        self.assertAlmostEqual(host.location.y, dimensions.PI_CENTER_MM[1], places=3)
-        host_bounds = self.bounds(host)
-        x, y, z = dimensions.PI_BOARD_SIZE_MM
-        turned = int(dimensions.PI_ROTATION_DEG) % 180 == 90
-        for axis, size in enumerate((y, x, z) if turned else (x, y, z)):
-            self.assertAlmostEqual(
-                host_bounds[axis][1] - host_bounds[axis][0], size, places=3
-            )
-        self.assertAlmostEqual(host_bounds[2][1], dimensions.PI_TOP_FACE_Z_MM, places=3)
-        display = bpy.data.objects["Proxy_Display_Module"]
-        self.assertAlmostEqual(
-            display.location.x, dimensions.PANEL_OLED_CENTER_MM[0], places=3
-        )
-        self.assertAlmostEqual(
-            display.location.y, dimensions.PANEL_OLED_CENTER_MM[1], places=3
-        )
+        for part in off_board_parts():
+            for name in part.object_names:
+                self.assertIn(name, bpy.data.objects)
 
-        display_bounds = self.bounds(display)
-        for axis, size in enumerate(
-            (
-                *dimensions.PANEL_OLED_MODULE_MM[:2],
-                dimensions.PANEL_OLED_PCB_THICKNESS_MM,
-            )
+    def test_host_and_screen_keep_the_shared_placements(self) -> None:
+        import bpy
+
+        model = dimensions.PI_REFERENCE_MODEL
+        host = dimensions.pi_on_board_rect(model.board_box, model)
+        top = dimensions.PI_TOP_FACE_Z_MM
+        glass = dimensions.SCREEN_GLASS_MM
+        front = dimensions.SCREEN_GLASS_FRONT_Z_MM
+        for name, rect, height in (
+            ("Proxy_Host_Board", host, top),
+            ("Proxy_Display_Module_Glass", glass, front),
         ):
-            self.assertAlmostEqual(
-                display_bounds[axis][1] - display_bounds[axis][0], size, places=3
-            )
-        self.assertAlmostEqual(
-            display_bounds[2][0], dimensions.PANEL_OLED_PCB_BOTTOM_Z_MM, places=3
-        )
-        underside = bpy.data.objects["Proxy_Display_Module_Underside"]
-        self.assertGreater(self.bounds(underside)[2][0], dimensions.PCB_TOP_Z_MM + 0.5)
+            found = self.bounds(bpy.data.objects[name])
+            wanted = (rect.x0, rect.x1, rect.y0, rect.y1, height)
+            with self.subTest(part=name):
+                for actual, expected in zip(
+                    (*found[0], *found[1], found[2][1]), wanted, strict=True
+                ):
+                    self.assertAlmostEqual(actual, expected, places=3)

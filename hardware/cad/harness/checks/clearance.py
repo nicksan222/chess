@@ -1,136 +1,149 @@
-"""Automatic catalogue-body and mated-connector checks against the current PCB.
+"""Does the exported circuit board fit the case, the plate, the screen and every Pi?
 
-Checks use fresh PCB declarations, including negative regression cases; electronic
-envelopes are conservative catalogue approximations, not physical measurements.
+Role: the shared collision model judges the places in the contract; this check judges the
+places that the board really has. The connectors and power parts go through that same model.
+Parts whose place only `hardware/pcb` decides, such as the capacitor beside each LED, are
+measured here against whatever does not sit on the board.
+
+This is arithmetic on declared sizes, not a measurement of real parts.
 """
 
-import math
+from __future__ import annotations
+
+from collections.abc import Iterable, Iterator, Mapping
+from dataclasses import replace
+from math import dist
 
 from cad.harness.base.pcb import PcbPart, PcbSnapshot
-from shared import dimensions as cad
+from shared import dimensions as d
+from shared.dimensions import layout_model
+from shared.dimensions.layout_bodies import (
+    CONTRACT,
+    Body,
+    BodyKind,
+    Layout,
+    fixed_bodies,
+    on_board_face,
+    pi_bodies,
+)
+from shared.dimensions.shapes import gap, margin_inside
+from shared.electronics.base import ComponentReference
 
-# A part this close to the plate underside is treated as touching it.
-TOP_SIDE_MARGIN_MM = 0.5
-
-# Below the board the floor must stay this far from any part.
-BOTTOM_SIDE_FLOOR_CLEARANCE_MM = 2.0
-# The Pi header socket is checked as the Pi stack, by the shared transform.
-# Bottom parts keep this far from the cavity wall.
-BOTTOM_SIDE_WALL_CLEARANCE_MM = 1.0
-
-Rect = tuple[float, float, float, float]
-
-
-def square_envelope(centre: tuple[float, float], side: float) -> Rect:
-    """A square over the larger body side covers any rotation of the body."""
-    half = side / 2.0
-    return (centre[0] - half, centre[0] + half, centre[1] - half, centre[1] + half)
-
-
-def _overlaps(a: Rect, b: Rect) -> bool:
-    """True if two (x0, x1, y0, y1) rectangles share area (touching edges do not)."""
-    return a[0] < b[1] and b[0] < a[1] and a[2] < b[3] and b[2] < a[3]
+# Room around a part that the shared model does not know, on every side.
+_AIR_MM = 0.5
+# Coordinates come from a file with rounded decimals.
+_ROUNDING_MM = 0.001
 
 
-def _gap_to(rect: Rect, point: tuple[float, float]) -> float:
-    """Chebyshev distance from a point to a rectangle (0 if inside), as used for bosses."""
-    dx = max(rect[0] - point[0], point[0] - rect[1], 0.0)
-    dy = max(rect[2] - point[1], point[1] - rect[3], 0.0)
-    return max(dx, dy)
+def violations(board: PcbSnapshot) -> tuple[str, ...]:
+    """Every reason why this board does not fit, for any supported Pi."""
+    parts = {part.reference: part for part in board.parts}
+    found = [
+        *_strip_faults(parts),
+        *_square_faults("sensor", board.sensors, parts),
+        *_square_faults("LED", board.leds, parts),
+    ]
+    layout = _as_built(parts)
+    strip = {reference.value for reference in d.STRIP_PLACEMENTS}
+    others = [part for part in board.parts if part.reference not in strip]
+    neighbours = [body for body in fixed_bodies(layout) if not _on_the_board(body)]
+    for part in others:
+        found += _beside(part, neighbours)
+        found += _between_floor_and_plate(part)
+    for model in d.PI_MODELS:
+        found += layout_model.violations(model, layout)
+        for part in others:
+            found += _beside(part, pi_bodies(model))
+    # Most distances do not depend on the Pi.
+    return tuple(dict.fromkeys(found))
 
 
-def mated_zones(part: PcbPart) -> list[tuple[Rect, float]]:
-    """Board-frame rectangles and heights of a connector's mated envelope."""
-    zones = part.mated_zones
-    if not zones:
-        return []
-    # Opening direction is local -Y; the bottom-side X mirror leaves it unchanged.
-    angle = math.radians(part.rotation_degrees)
-    dx, dy = math.sin(angle), -math.cos(angle)
-    x, y = part.position_mm
-    rects: list[tuple[Rect, float]] = []
-    for start, end, width, height in zones:
-        mid = (start + end) / 2.0
-        along = (end - start) / 2.0
-        across = width / 2.0
-        half_x = abs(dx) * along + abs(dy) * across
-        half_y = abs(dy) * along + abs(dx) * across
-        cx, cy = x + dx * mid, y + dy * mid
-        rects.append(((cx - half_x, cx + half_x, cy - half_y, cy + half_y), height))
-    return rects
-
-
-def local_gap(rect: Rect) -> float:
-    """Space between the PCB top and whatever hangs from the plate above it."""
-    # The complete display module is mounted outside the plate.
-    return cad.PCB_TO_PLATE_GAP_MM
-
-
-def top_side_violations(snapshot: PcbSnapshot | None = None) -> dict[str, str]:
-    """Every current top-side body and mated connector must clear the plate."""
-    pcb = PcbSnapshot.current() if snapshot is None else snapshot
-    violations: dict[str, str] = {}
-    for part in pcb.parts:
-        if part.bottom:
+def _strip_faults(parts: Mapping[str, PcbPart]) -> Iterator[str]:
+    """Parts of the control strip that are missing or larger than agreed."""
+    for reference, placement in d.STRIP_PLACEMENTS.items():
+        if placement.part is None:
             continue
-        body = square_envelope(part.position_mm, max(part.body_mm[:2]))
-        gap = local_gap(body)
-        height = part.body_mm[2]
-        if part.panel_passage is not None:
-            # The stem passes through the bezel; only its housing must clear.
-            gap += cad.PANEL_BUTTON_RELIEF_DEPTH_MM
-            height = (part.housing_mm or part.body_mm)[2]
-        envelope = [(body, height), *mated_zones(part)]
-        for rect, slab_height in envelope:
-            slab_gap = gap if rect == body else local_gap(rect)
-            if slab_height > slab_gap - TOP_SIDE_MARGIN_MM:
-                violations[part.reference] = (
-                    f"{slab_height:g} mm under a {slab_gap:g} mm gap at {rect}"
-                )
-    return violations
+        part = parts.get(reference.value)
+        if part is None:
+            yield f"{reference.value} is not on the board"
+        elif any(
+            size > limit + _ROUNDING_MM
+            for size, limit in zip(
+                part.body_mm, placement.part.require_envelope_mm(), strict=True
+            )
+        ):
+            yield f"{reference.value} is larger than its contract allows"
 
 
-def bottom_side_problem(rect: Rect, height: float) -> str | None:
-    """Why a bottom-side slab does not fit the bay, or None."""
-    limit = cad.PI_BAY_HEIGHT_MM - BOTTOM_SIDE_FLOOR_CLEARANCE_MM
-    if height > limit:
-        return f"{height:g} mm hangs below the {limit:g} mm bay limit"
-    boss_reach = cad.PCB_SUPPORT_BOSS_DIAMETER_MM / 2.0 + 1.0
-    for boss in cad.PCB_SUPPORT_POSITIONS_MM:
-        gap = _gap_to(rect, boss)
-        if gap < boss_reach:
-            return f"{gap:.1f} mm from the support boss at {boss}"
-    turned = int(cad.PI_ROTATION_DEG) % 180 == 90
-    pi_x, pi_y = cad.PI_BOARD_SIZE_MM[:2]
-    pi = square_envelope(cad.PI_CENTER_MM, 0.0)
-    reach_x = (pi_y if turned else pi_x) / 2.0 + cad.PI_CLEARANCE_MM
-    reach_y = (pi_x if turned else pi_y) / 2.0 + cad.PI_CLEARANCE_MM
-    if _overlaps(
-        rect, (pi[0] - reach_x, pi[1] + reach_x, pi[2] - reach_y, pi[3] + reach_y)
-    ):
-        return "inside the Pi envelope"
-    for name, keepout in cad.BOTTOM_SIDE_KEEPOUTS_MM.items():
-        if _overlaps(rect, keepout):
-            return f"inside the {name} bay keepout"
-    wall = BOTTOM_SIDE_WALL_CLEARANCE_MM
-    half_x = cad.CASE_CAVITY_SIZE_MM[0] / 2.0 - wall
-    low_y = cad.CASE_CENTER_OFFSET_Y_MM - cad.CASE_CAVITY_SIZE_MM[1] / 2.0 + wall
-    high_y = cad.CASE_CENTER_OFFSET_Y_MM + cad.CASE_CAVITY_SIZE_MM[1] / 2.0 - wall
-    if rect[0] < -half_x or rect[1] > half_x or rect[2] < low_y or rect[3] > high_y:
-        return "too close to the cavity wall"
-    return None
-
-
-def bottom_side_violations(snapshot: PcbSnapshot | None = None) -> dict[str, str]:
-    """Every bottom body/connector must fit the bay; the host stack is checked in Blender."""
-    pcb = PcbSnapshot.current() if snapshot is None else snapshot
-    violations: dict[str, str] = {}
-    for part in pcb.parts:
-        if not part.bottom or part.reference == pcb.host_header:
+def _square_faults(
+    name: str, group: Mapping[str, str], parts: Mapping[str, PcbPart]
+) -> Iterator[str]:
+    """Sensors and LEDs that are not under the middle or the window of their square."""
+    for square in d.BOARD_SQUARES:
+        place = square.hall_position_mm if name == "sensor" else square.led_position_mm
+        reference = group.get(square.name)
+        if reference is None:
+            yield f"{name} of {square.name}: not on the board"
             continue
-        body = square_envelope(part.position_mm, max(part.body_mm[:2]))
-        for rect, height in [(body, part.body_mm[2]), *mated_zones(part)]:
-            problem = bottom_side_problem(rect, height)
-            if problem is not None:
-                violations[part.reference] = problem
-    return violations
+        distance = dist(parts[reference].position_mm, place)
+        if distance > _ROUNDING_MM:
+            yield f"{name} of {square.name}: {distance:.2f} mm from its place"
+
+
+def _as_built(parts: Mapping[str, PcbPart]) -> Layout:
+    """The contract with the strip parts where the board has them."""
+
+    def placed(reference: ComponentReference) -> d.BoardPlacement:
+        placement = d.STRIP_PLACEMENTS[reference]
+        part = parts.get(reference.value)
+        if placement.part is None or part is None:
+            return placement
+        return replace(
+            placement,
+            centre_mm=part.position_mm,
+            rotation_degrees=part.rotation_degrees,
+            bottom=part.bottom,
+        )
+
+    return replace(
+        CONTRACT,
+        placements={reference: placed(reference) for reference in d.STRIP_PLACEMENTS},
+    )
+
+
+def _on_the_board(body: Body) -> bool:
+    return body.kind in (BodyKind.BOARD_PART, BodyKind.SENSOR_CELL)
+
+
+def _outline(part: PcbPart) -> d.Rect:
+    """The rectangle a part covers, turned as it lies on the board."""
+    width, depth, _ = part.body_mm
+    if part.rotation_degrees % 180.0 == 90.0:
+        width, depth = depth, width
+    return d.Rect.centred(part.position_mm, (width, depth))
+
+
+def _beside(part: PcbPart, neighbours: Iterable[Body]) -> Iterator[str]:
+    """Bodies that a part comes too close to, seen from above and in height."""
+    low, high = on_board_face(part.body_mm[2], bottom=part.bottom)
+    for body in neighbours:
+        apart = max(body.z_mm[0] - high, low - body.z_mm[1])
+        distance = gap(_outline(part), body.shape)
+        if apart < _AIR_MM and distance < _AIR_MM:
+            yield f"{part.reference} to {body.name}: {distance:.2f} mm"
+
+
+def _between_floor_and_plate(part: PcbPart) -> Iterator[str]:
+    """What the case and the plate leave above and below the board."""
+    low, high = on_board_face(part.body_mm[2], bottom=part.bottom)
+    room = {f"{part.reference} under the plate": d.TILE_PLATE_UNDERSIDE_Z_MM - high}
+    if part.bottom:
+        room = {
+            f"{part.reference} above the floor": low - d.CASE_FLOOR_MM,
+            f"{part.reference} to the case ledge": margin_inside(
+                _outline(part), d.CASE_CAVITY_OUTLINE_MM
+            ),
+        }
+    for subject, distance in room.items():
+        if distance < _AIR_MM:
+            yield f"{subject}: {distance:.2f} mm"

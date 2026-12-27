@@ -1,79 +1,113 @@
-"""Negative and positive coverage for automatic current-PCB clearance checks."""
+"""A board made to contract fits; every other board is refused with the reason."""
 
 import unittest
+from collections.abc import Iterable
 from dataclasses import replace
 
-from cad.harness.base.pcb import PcbSnapshot
-from shared import dimensions as cad
+from cad.board.tests.stand_in_board import stand_in_snapshot
+from cad.harness.base.pcb import PcbPart, PcbSnapshot
+from shared import dimensions as d
+from shared.electronics.base import ComponentReference as Reference
 
-from .clearance import (
-    bottom_side_problem,
-    bottom_side_violations,
-    local_gap,
-    mated_zones,
-    square_envelope,
-    top_side_violations,
-)
+from .clearance import violations
+
+BOARD = stand_in_snapshot()
 
 
-class TopSideClearanceTest(unittest.TestCase):
-    def test_every_top_side_part_fits_itslocal_gap(self) -> None:
-        self.assertEqual(top_side_violations(), {})
-
-    def test_the_gap_check_rejects_a_tall_part_on_top(self) -> None:
-        pcb = PcbSnapshot.current()
-        tall = replace(
-            pcb.parts[0],
-            reference="X9",
-            body_mm=(8.0, 8.0, 11.5),
-            position_mm=(60.0, 0.0),
-            bottom=False,
-        )
-        self.assertIn("X9", top_side_violations(replace(pcb, parts=(*pcb.parts, tall))))
-
-    def test_mated_plugs_follow_actual_position_and_rotation(self) -> None:
-        pcb = PcbSnapshot.current()
-        connector = next(part for part in pcb.parts if part.reference == "J2")
-        moved = replace(connector, position_mm=(10.0, 20.0), rotation_degrees=90.0)
-        rect, height = mated_zones(moved)[0]
-        self.assertAlmostEqual((rect[0] + rect[1]) / 2, 10.0 + (3.24 + 5.25) / 2)
-        self.assertAlmostEqual((rect[2] + rect[3]) / 2, 20.0)
-        self.assertEqual(height, 2.95)
-
-    def test_external_display_does_not_reduce_under_plate_clearance(self) -> None:
-        rect = square_envelope(
-            cad.PANEL_OLED_CENTER_MM, max(cad.PANEL_OLED_MODULE_MM[:2])
-        )
-        self.assertEqual(local_gap(rect), cad.PCB_TO_PLATE_GAP_MM)
+def part(reference: str) -> PcbPart:
+    return next(part for part in BOARD.parts if part.reference == reference)
 
 
-class BottomSideClearanceTest(unittest.TestCase):
-    def test_every_bottom_side_part_fits_the_bay(self) -> None:
-        self.assertEqual(bottom_side_violations(), {})
+def with_part(changed: PcbPart) -> PcbSnapshot:
+    """The board with one part changed, or with one part more."""
+    others = (part for part in BOARD.parts if part.reference != changed.reference)
+    return replace(BOARD, parts=(*others, changed))
 
-    # Negative cases for the bay check: each forbidden spot must be named.
-    def test_the_bay_check_rejects_a_part_under_the_pi(self) -> None:
-        problem = bottom_side_problem(square_envelope(cad.PI_CENTER_MM, 2.0), 1.25)
-        self.assertEqual(problem, "inside the Pi envelope")
 
-    def test_the_bay_check_rejects_a_part_too_tall_for_the_bay(self) -> None:
-        self.assertIsNotNone(
-            bottom_side_problem(square_envelope((-60.0, 0.0), 10.0), 17.0)
-        )
+def extra(place: tuple[float, float], height: float, *, bottom: bool) -> PcbPart:
+    """A small part that the contract does not know, like a capacitor beside an LED."""
+    return PcbPart("X9", "extra part", (2.0, 1.0, height), place, 90.0, bottom)
 
-    def test_the_bay_check_rejects_a_part_in_a_panel_keepout(self) -> None:
-        x0, x1, y0, y1 = cad.BOTTOM_SIDE_KEEPOUTS_MM["rocker"]
-        rect = square_envelope(((x0 + x1) / 2.0, (y0 + y1) / 2.0), 2.0)
-        self.assertEqual(
-            bottom_side_problem(rect, 1.25), "inside the rocker bay keepout"
+
+class ClearanceTest(unittest.TestCase):
+    def assert_refused(self, board: PcbSnapshot, *reasons: str) -> None:
+        found = violations(board)
+        for reason in reasons:
+            self.assertTrue(
+                any(reason in violation for violation in found),
+                f"{reason!r} is not among {found}",
+            )
+
+    def test_a_board_made_to_contract_fits_with_every_pi(self) -> None:
+        self.assertEqual(violations(BOARD), ())
+
+    def test_every_connector_is_judged_where_the_board_really_has_it(self) -> None:
+        for reference, move, reason in (
+            (Reference.POWER_INPUT, (3.0, 0.0), "USB-C plug beside its opening"),
+            (Reference.DISPLAY_CONNECTOR, (-11.0, 0.0), "to the screen opening"),
+            (Reference.HOST_GPIO_HEADER, (-8.0, 0.0), "to the Pi opening"),
+            (Reference.ROCKER_HEADER, (-25.0, 0.0), "to the case ledge"),
+            (Reference.FIVE_VOLT_BULK, (-20.0, 0.0), "rocker lead"),
+        ):
+            with self.subTest(reference=reference):
+                there = part(reference.value)
+                x, y = there.position_mm
+                here = replace(there, position_mm=(x + move[0], y + move[1]))
+                self.assert_refused(with_part(here), reason)
+
+    def test_a_part_on_the_wrong_side_is_refused(self) -> None:
+        header = part(Reference.ROCKER_HEADER.value)
+        self.assert_refused(
+            with_part(replace(header, bottom=False)), "ROCKER_HEADER under the plate"
         )
 
-    def test_the_bay_check_rejects_a_plug_reaching_the_wall(self) -> None:
-        wall_y = cad.CASE_CENTER_OFFSET_Y_MM + cad.CASE_CAVITY_SIZE_MM[1] / 2.0
-        rect = (-100.0, -90.0, wall_y - 5.0, wall_y - 0.5)
-        self.assertEqual(
-            bottom_side_problem(rect, 10.5), "too close to the cavity wall"
+    def test_a_missing_part_and_a_larger_one_are_refused(self) -> None:
+        reference = Reference.DISPLAY_CONNECTOR.value
+        rest: Iterable[PcbPart] = (p for p in BOARD.parts if p.reference != reference)
+        self.assert_refused(
+            replace(BOARD, parts=tuple(rest)), f"{reference} is not on the board"
         )
+        width, depth, height = part(reference).body_mm
+        larger = replace(part(reference), body_mm=(width, depth, height + 0.1))
+        self.assert_refused(
+            with_part(larger), f"{reference} is larger than its contract allows"
+        )
+
+    def test_a_sensor_or_led_beside_its_place_is_refused(self) -> None:
+        """A magnet sits over the sensor and a window over the LED."""
+        for group, name in ((BOARD.sensors, "sensor"), (BOARD.leds, "LED")):
+            there = part(group["C5"])
+            x, y = there.position_mm
+            with self.subTest(part=name):
+                self.assert_refused(
+                    with_part(replace(there, position_mm=(x, y + 0.1))),
+                    f"{name} of C5: 0.10 mm from its place",
+                )
+
+    def test_parts_the_contract_does_not_know_are_measured_too(self) -> None:
+        screw = d.PCB_SUPPORT_POSITIONS_MM[5]
+        spacer = d.PI_SPACER_POSITIONS_MM[0]
+        free = (screw[0] + 12.0, screw[1])
+        beside_screen = (d.PCB_SCREEN_OPENING_MM.x0 + 0.6, d.SCREEN_CENTER_MM[1])
+        for place, height, bottom, reason in (
+            ((screw[0] + 4.0, screw[1]), 1.0, False, "X9 to board screw"),
+            ((screw[0] + 4.0, screw[1]), 1.0, True, "X9 to boss"),
+            ((spacer[0] + 3.0, spacer[1]), 1.0, True, "X9 to spacer"),
+            (beside_screen, 1.0, False, "X9 to screen circuit board and LCD"),
+            (free, d.PCB_TO_PLATE_GAP_MM, False, "X9 under the plate"),
+            (free, d.CASE_CAVITY_HEIGHT_MM, True, "X9 above the floor"),
+            ((d.PCB_OUTLINE_MM.x1 - 2.0, 0.0), 1.0, True, "X9 to the case ledge"),
+        ):
+            with self.subTest(reason=reason):
+                added = with_part(extra(place, height, bottom=bottom))
+                self.assert_refused(added, reason)
+                harmless = with_part(extra(free, 1.0, bottom=bottom))
+                self.assertEqual(violations(harmless), ())
+
+    def test_a_reason_that_holds_for_every_pi_is_given_once(self) -> None:
+        screw = d.PCB_SUPPORT_POSITIONS_MM[5]
+        found = violations(with_part(extra(screw, 1.0, bottom=False)))
+        self.assertEqual(len(found), len(set(found)))
 
 
 if __name__ == "__main__":
