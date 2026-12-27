@@ -45,14 +45,12 @@ def modules_named(names: Iterable[str] = ()) -> tuple[str, ...]:
     return chosen
 
 
-def failures(
-    run: Run, modules: Iterable[str], at_once: int = _AT_ONCE
-) -> dict[str, str]:
+def failures(run: Run, modules: Iterable[str]) -> dict[str, str]:
     """Build once, then run the modules side by side; what each failed task printed."""
     build = run(BUILD)
     if build.returncode:
         return {BUILD: build.stdout + build.stderr}
-    with ThreadPoolExecutor(at_once) as pool:
+    with ThreadPoolExecutor(_AT_ONCE) as pool:
         tasks = {module: pool.submit(run, module) for module in modules}
     results = {module: task.result() for module, task in tasks.items()}
     return {

@@ -46,7 +46,6 @@ def parse_output(output: str, expected: dict[str, Limit]) -> dict[str, float]:
 def run_deck(
     board: BoardRegistry,
     scenario_name: str,
-    executable: str = "ngspice",
     *,
     output: Path | None = None,
 ) -> dict[str, float]:
@@ -56,9 +55,9 @@ def run_deck(
     executable, nonzero exit, ngspice error text, missing result or failed limit
     is an error. This function does not claim physical board validation.
     """
-    resolved = shutil.which(executable)
-    if resolved is None:
-        raise RuntimeError(f"{executable} is required to run SPICE scenarios")
+    executable = shutil.which("ngspice")
+    if executable is None:
+        raise RuntimeError("ngspice is required to run SPICE scenarios")
     deck = render_deck(board, scenario_name)
     names = re.findall(r"(?m)^print (result_[a-z0-9_]+)$", deck)
     requirements = [
@@ -79,7 +78,7 @@ def run_deck(
         path = output if output is not None else Path(directory) / "scenario.cir"
         path.write_text(deck)
         process = subprocess.run(
-            (resolved, "-b", path.name),
+            (executable, "-b", path.name),
             cwd=path.parent,
             check=False,
             capture_output=True,
