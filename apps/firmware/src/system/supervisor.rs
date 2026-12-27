@@ -244,6 +244,20 @@ pub(super) mod tests {
     }
 
     #[test]
+    fn a_manager_that_stopped_reading_does_not_hold_up_the_firmware() {
+        let manager = FakeManager::new();
+        let supervisor = manager.supervisor(None);
+        let (done, finished) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            // Far more than the socket holds.
+            (0..10_000).for_each(|_| supervisor.alive());
+            done.send(()).unwrap();
+        });
+        assert_eq!(finished.recv_timeout(Duration::from_secs(5)), Ok(()));
+        assert!(manager.received().len() < 10_000);
+    }
+
+    #[test]
     fn the_watchdog_is_fed_twice_in_its_time() {
         let manager = FakeManager::new();
         let interval = manager.supervisor(Some("20000000")).watchdog_interval();
