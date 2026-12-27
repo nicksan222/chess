@@ -219,7 +219,8 @@ supply, a few loose LEDs and sensors, magnets). They need a multimeter, an adjus
 supply and a 1.9 A load (a 2.7 Ω, 25 W resistor). [Bring-up](../../bring-up.md) describes the steps:
 
 1. LEDs stay dark at power-up with no data.
-2. Screen: which end is pin 1, which side the cable contacts face, screw thread, current at 3.3 V.
+2. Screen: which end is pin 1, which side the cable contacts face, which end is the top of the
+   picture, screw thread, current at 3.3 V.
 3. Pi: card position and socket heights.
 4. Supply voltage at the plug with no load and at 1.9 A.
 5. One sensor with a real magnet and the steel screw beside it.

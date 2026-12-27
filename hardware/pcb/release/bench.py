@@ -36,8 +36,8 @@ BEFORE_ORDER = (
     BenchCheck("leds-dark", "LEDs stay dark at power-up with no data"),
     BenchCheck(
         "screen",
-        "Screen: which end is pin 1, which side the cable contacts face, the screw "
-        "thread, and the current at 3.3 V",
+        "Screen: which end is pin 1, which side the cable contacts face, which end is "
+        "the top of the picture, the screw thread, and the current at 3.3 V",
     ),
     BenchCheck("pi-fit", "Raspberry Pi: card position and socket heights"),
     BenchCheck(
