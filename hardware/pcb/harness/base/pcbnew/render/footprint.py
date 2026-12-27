@@ -57,7 +57,7 @@ def render_footprint[Pin: StrEnum](
     centre = Point(component.placement.x_mm, component.placement.y_mm)
     native = pcbnew.FOOTPRINT(board)
     native.SetFPID(pcbnew.LIB_ID("", component.definition.product.key))
-    kinds = {pad.kind for pad in pattern.pads}
+    kinds = pattern.solder_kinds
     native.SetAttributes(
         (pcbnew.FP_SMD if PadKind.SURFACE in kinds else 0)
         | (pcbnew.FP_THROUGH_HOLE if PadKind.THROUGH_HOLE in kinds else 0)

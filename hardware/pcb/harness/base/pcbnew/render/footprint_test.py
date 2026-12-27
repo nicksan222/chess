@@ -15,7 +15,8 @@ from pcb.harness import BoardComponent, Circuit, Courtyard, Placement
 from pcb.harness.base.geometry import Side
 from pcb.harness.base.pcbnew.land_pattern import LandPattern
 from pcb.harness.base.pcbnew.markings import PackageMarkings
-from pcb.harness.base.pcbnew.pad import Pad, PadKind
+from pcb.harness.base.pcbnew.outline import BoardOutline
+from pcb.harness.base.pcbnew.pad import Pad, PadKind, PadShape
 from pcb.harness.base.pcbnew.point import Point
 from pcb.harness.base.pcbnew.render.board_test import Nets, Pin, sample_board
 
@@ -53,7 +54,6 @@ class RenderFootprintTest(unittest.TestCase):
         board = sample_board()
         component = cast(BoardComponent[Pin], board.components()[0])
         # Placement is immutable, so make a fresh board with a part near its edge.
-        from pcb.harness.base.pcbnew.outline import BoardOutline
 
         near_edge = Circuit(board.net_type, outline=BoardOutline(20, 10))
         with self.assertRaisesRegex(ValueError, "courtyard"):
@@ -67,11 +67,52 @@ class RenderFootprintTest(unittest.TestCase):
             )
         self.assertEqual(near_edge.components(), ())
 
+    def test_pegs_do_not_make_a_surface_part_a_through_hole_part(self) -> None:
+        """The assembly house reads the mounting type to choose its process."""
+        import pcbnew
+
+        from pcb.harness.base.pcbnew.render.board import render_board
+
+        template = cast(BoardComponent[Pin], sample_board().components()[0])
+        pattern = template.definition.land_pattern
+        assert pattern is not None
+        leg = replace(
+            pattern.pads[0],
+            center=Point(0, 0),
+            width_mm=0.9,
+            height_mm=0.9,
+            kind=PadKind.THROUGH_HOLE,
+            shape=PadShape.CIRCLE,
+            drill_mm=0.65,
+            number="LEG",
+        )
+        peg = replace(leg, width_mm=0.65, height_mm=0.65, plated=False)
+        surface, drilled = pcbnew.FP_SMD, pcbnew.FP_THROUGH_HOLE
+        for name, hole, expected in (
+            ("peg", peg, surface),
+            ("leg", leg, surface | drilled),
+        ):
+            circuit = Circuit(Nets, outline=BoardOutline(40, 40))
+            circuit.place(
+                BoardComponent,
+                reference="J1",
+                definition=replace(
+                    template.definition,
+                    land_pattern=replace(pattern, pads=(*pattern.pads, hole)),
+                ),
+                placement=Placement(0, 0),
+                purpose="mounting fixture",
+                pins=template.pins,
+            )
+            footprint = render_board(circuit).FindFootprintByReference("J1")
+            assert footprint is not None
+            with self.subTest(name):
+                self.assertEqual(footprint.GetAttributes(), expected)
+
     def test_bottom_side_flips_copper_layer(self) -> None:
         """Back-side placement mirrors the footprint and moves pads to back copper."""
         import pcbnew
 
-        from pcb.harness.base.pcbnew.outline import BoardOutline
         from pcb.harness.base.pcbnew.render.board import render_board
 
         board = sample_board()
@@ -104,7 +145,6 @@ class RenderFootprintTest(unittest.TestCase):
         """A bottom-side 90° turn retains the expected mirrored pin geometry."""
         import pcbnew
 
-        from pcb.harness.base.pcbnew.outline import BoardOutline
         from pcb.harness.base.pcbnew.render.board import render_board
 
         source = sample_board()
@@ -137,7 +177,6 @@ class RenderFootprintTest(unittest.TestCase):
         """A 90-degree placement rotates child pads around the footprint centre."""
         import pcbnew
 
-        from pcb.harness.base.pcbnew.outline import BoardOutline
         from pcb.harness.base.pcbnew.render.board import render_board
 
         component = cast(BoardComponent[Pin], sample_board().components()[0])
@@ -173,7 +212,6 @@ class RenderFootprintTest(unittest.TestCase):
         """
         import pcbnew
 
-        from pcb.harness.base.pcbnew.outline import BoardOutline
         from pcb.harness.base.pcbnew.render.board import render_board
         from pcb.harness.base.pcbnew.render.units import native_point
 

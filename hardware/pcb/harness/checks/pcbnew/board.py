@@ -234,18 +234,20 @@ def _check_land_limits(circuit: Circuit[Net], board: pcbnew.BOARD) -> None:
                 1000,
                 pcbnew.ERROR_INSIDE,
             )
-            chain = copper.Outline(0)
-            corners = tuple(
-                drawing_point(chain.CPoint(index), outline)
-                for index in range(chain.PointCount())
-            )
             if on_top and on_bottom:
                 layers = tuple(CopperLayer)
             else:
                 layers = (CopperLayer.TOP if on_top else CopperLayer.BOTTOM,)
-            limits.check_land(
-                f"{footprint.GetReference()}/{pad.GetNumber()}", corners, layers
-            )
+            # The polygon of a custom pad may lie apart from its anchor.
+            for island in range(copper.OutlineCount()):
+                chain = copper.Outline(island)
+                corners = tuple(
+                    drawing_point(chain.CPoint(index), outline)
+                    for index in range(chain.PointCount())
+                )
+                limits.check_land(
+                    f"{footprint.GetReference()}/{pad.GetNumber()}", corners, layers
+                )
 
 
 def _check_references(board: pcbnew.BOARD) -> None:

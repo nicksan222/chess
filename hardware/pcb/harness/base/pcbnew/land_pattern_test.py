@@ -96,5 +96,7 @@ class LandPatternTest(unittest.TestCase):
         first, second = Pad(Pin.A, Point(-1, 0), 1, 1), Pad(Pin.B, Point(1, 0), 1, 1)
         pattern = LandPattern(Pin, (first, second, peg(Pin.B)))
         self.assertEqual(pattern.contacts, (first, second))
+        # The part is still soldered on the surface only.
+        self.assertEqual(pattern.solder_kinds, {PadKind.SURFACE})
         with self.assertRaisesRegex(ValueError, "missing"):
             LandPattern(Pin, (first, peg(Pin.B)))

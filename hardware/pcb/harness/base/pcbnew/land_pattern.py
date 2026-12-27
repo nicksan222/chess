@@ -74,3 +74,8 @@ class LandPattern[Pin: StrEnum]:
     def contacts(self) -> tuple[Pad[Pin], ...]:
         """The pads that carry a net: every one except the bare holes for pegs."""
         return tuple(pad for pad in self.pads if pad.plated)
+
+    @property
+    def solder_kinds(self) -> set[PadKind]:
+        """How the part is soldered, which decides the assembly process."""
+        return {pad.kind for pad in self.contacts}
