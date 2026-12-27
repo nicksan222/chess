@@ -73,8 +73,9 @@ HAND_WIRED_PARTS = (
 CAPACITOR_VIA_MM = 1.25
 
 # --- USB-C -------------------------------------------------------------------
-# The CC lines change sides here, in front of the clamp and clear of the VBUS copper.
-CC_VIAS = {BoardNet.USB_CC1: (-74.2, -231.4), BoardNet.USB_CC2: (-76.3, -231.4)}
+# The CC lines change sides here, in front of the clamp and clear of the VBUS copper. The
+# name of the socket is printed between them.
+CC_VIAS = {BoardNet.USB_CC1: (-73.7, -231.4), BoardNet.USB_CC2: (-76.3, -231.4)}
 # As wide as the land of a VBUS contact, up into the pour behind the socket.
 VBUS_CONTACT_COPPER_MM, VBUS_JOIN_Y_MM = 0.6, -231.0
 # VBUS changes sides in two groups, so that both sides carry it on either side of the clamp.

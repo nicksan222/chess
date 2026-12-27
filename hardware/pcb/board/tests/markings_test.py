@@ -8,7 +8,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 from enum import StrEnum
+from pathlib import Path
 
+import pcbnew
 import pytest
 
 from pcb.board.board import Board
@@ -118,6 +120,46 @@ def test_a_text_in_a_bad_place_is_found(
 ) -> None:
     title = replace(LABELS[0], center=board_point(*place))
     assert obstacle in hidden_or_cut(title)
+
+
+def printed_texts(board: pcbnew.BOARD) -> list[pcbnew.PCB_TEXT]:
+    """The texts of the board and the names of its parts, as KiCad draws them."""
+    names = (footprint.Reference() for footprint in board.GetFootprints())
+    texts = (item for item in board.GetDrawings() if isinstance(item, pcbnew.PCB_TEXT))
+    silk = (pcbnew.F_SilkS, pcbnew.B_SilkS)
+    return [
+        text
+        for text in (*names, *texts)
+        if text.IsVisible() and text.GetLayer() in silk
+    ]
+
+
+def texts_over_holes(board: pcbnew.BOARD) -> set[str]:
+    """A letter over a hole breaks, also over that of a covered via."""
+    pads = (pad for footprint in board.GetFootprints() for pad in footprint.Pads())
+    vias = (item for item in board.GetTracks() if isinstance(item, pcbnew.PCB_VIA))
+    drilled = (*(pad for pad in pads if pad.HasHole()), *vias)
+    holes = [item.GetEffectiveHoleShape() for item in drilled]
+    return {
+        text.GetText()
+        for text in printed_texts(board)
+        if any(text.GetEffectiveShape().Collide(hole, 0) for hole in holes)
+    }
+
+
+def test_no_text_or_name_is_printed_over_a_hole(routed_file: Path) -> None:
+    board = pcbnew.LoadBoard(str(routed_file))
+    texts = {text.GetText() for text in printed_texts(board)}
+    assert {"J6", "U74", *(label.text for label in LABELS)} <= texts
+    assert not texts_over_holes(board)
+
+
+def test_a_name_over_a_via_is_found(routed_file: Path) -> None:
+    board = pcbnew.LoadBoard(str(routed_file))
+    via = next(item for item in board.GetTracks() if isinstance(item, pcbnew.PCB_VIA))
+    (name,) = (text for text in printed_texts(board) if text.GetText() == "J6")
+    name.SetPosition(via.GetPosition())
+    assert "J6" in texts_over_holes(board)
 
 
 def test_no_two_texts_overlap() -> None:
