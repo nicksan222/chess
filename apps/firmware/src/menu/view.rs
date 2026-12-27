@@ -32,25 +32,26 @@ pub(crate) fn view(
     };
     View {
         title,
-        notice: fault(health).or(news),
+        notice: notice(health, news),
         body,
         pressed,
     }
 }
 
-/// The fault to deal with first. A weak supply can cause the others, and without
-/// touch the menu cannot be used.
-fn fault(health: BoardHealth) -> Option<Notice> {
-    let fault = if health.supply == Supply::Weak {
-        "Weak supply"
+/// The one line under the title. A weak supply comes first because it can cause the
+/// other faults, then touch because no menu can be used without it. A sensor fault gives
+/// way to news: it can last for ever, and only the news answers a check for updates.
+fn notice(health: BoardHealth, news: Option<Notice>) -> Option<Notice> {
+    let fault = |text: &str| Some(Notice::Warning(text.to_owned()));
+    if health.supply == Supply::Weak {
+        fault("Weak supply")
     } else if health.touch == Health::Failed {
-        "Touch not working"
-    } else if health.sensors == Health::Failed {
-        "Sensors not working"
+        fault("Touch not working")
+    } else if health.sensors == Health::Failed && news.is_none() {
+        fault("Sensors not working")
     } else {
-        return None;
-    };
-    Some(Notice::Warning(fault.to_owned()))
+        news
+    }
 }
 
 fn farewell() -> Body {
@@ -260,7 +261,7 @@ mod tests {
     }
 
     #[test]
-    fn the_fault_to_deal_with_first_is_shown_on_every_screen() {
+    fn a_weak_supply_and_dead_touch_are_shown_on_every_screen() {
         let everything = BoardHealth {
             supply: Supply::Weak,
             touch: Health::Failed,
@@ -270,14 +271,9 @@ mod tests {
             supply: Supply::Good,
             ..everything
         };
-        let sensors = BoardHealth {
-            touch: Health::Working,
-            ..touch_and_sensors
-        };
         for (health, expected) in [
             (everything, "Weak supply"),
             (touch_and_sensors, "Touch not working"),
-            (sensors, "Sensors not working"),
         ] {
             for path in every_menu().into_iter().chain([vec![3, 0]]) {
                 let shown = view(&open(&path), &ModuleStatus::default(), health, None);
@@ -285,6 +281,40 @@ mod tests {
                 assert_eq!(shown.notice, Some(warning), "{path:?}");
                 assert_eq!(clipped(&shown), <[&str; 0]>::default(), "{path:?}");
             }
+        }
+    }
+
+    #[test]
+    fn a_sensor_fault_gives_way_to_news() {
+        let health = BoardHealth {
+            sensors: Health::Failed,
+            ..BoardHealth::default()
+        };
+        let up_to_date = ModuleStatus {
+            firmware: firmware::Status::UpToDate,
+            ..ModuleStatus::default()
+        };
+        let not_shut_down = device(Brightness::High, Power::ShutdownFailed);
+        for (path, modules, expected) in [
+            (
+                vec![],
+                &up_to_date,
+                Notice::Warning("Sensors not working".to_owned()),
+            ),
+            (
+                vec![3],
+                &up_to_date,
+                Notice::Information("Up to date".to_owned()),
+            ),
+            (
+                vec![4, 2],
+                &not_shut_down,
+                Notice::Warning("Shutdown failed".to_owned()),
+            ),
+        ] {
+            let shown = view(&open(&path), modules, health, None);
+            assert_eq!(shown.notice, Some(expected));
+            assert_eq!(clipped(&shown), <[&str; 0]>::default());
         }
     }
 

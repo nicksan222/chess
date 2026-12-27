@@ -213,7 +213,8 @@ adapter can destroy the Pi. Do not connect the supply wire of the adapter.
 | Linux itself hangs | The Pi's hardware watchdog resets the Pi |
 
 The screen shows one warning at a time, the one that stands higher in this table, until the
-part works again. A weak supply comes first because it can cause the other two.
+part works again. A weak supply comes first because it can cause the other two. The warning
+about the sensors gives way to news of the open menu, such as the result of an update check.
 
 The log of the firmware names the cause. Read it at the [serial console](#serial-console).
 
