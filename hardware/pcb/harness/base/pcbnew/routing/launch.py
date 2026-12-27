@@ -6,7 +6,6 @@ from dataclasses import replace
 import pcbnew
 
 from ..render.route import LAYER_IDS
-from . import copper as native
 from . import paths as grid_router
 from .definition import NetRoute
 from .engine import (
@@ -137,8 +136,13 @@ def route_launched_nets(
                     continue
             else:
                 raise RuntimeError(f"no connector fallback route for {name}")
-            native.add_trace(
-                board, net, start, launch, layer=layer, width=declaration.width_mm
+            ctx.copper.trace(
+                f"launch of {pi.reference}/{pi.pin}",
+                net,
+                start,
+                launch,
+                layer=layer,
+                width=ctx.rules.for_track(ctx.settings, start, launch).track_width_mm,
             )
             draw_route(ctx, net, launch, primary.GetPosition(), route)
         else:

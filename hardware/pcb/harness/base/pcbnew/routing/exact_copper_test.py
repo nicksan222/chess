@@ -19,6 +19,7 @@ from pcb.harness import (
     NetRoute,
     PackageClearance,
     PackageRouting,
+    PinLaunch,
     Placement,
     Point,
     RouteStage,
@@ -30,6 +31,7 @@ from pcb.harness.base.pcbnew.design_rules import RuleArea
 from pcb.harness.base.pcbnew.layout import MountingHole
 from pcb.harness.base.pcbnew.render.board_test import Nets, Pin, sample_board
 
+from .bottom_side_test import DRILLED, two_parts
 from .settings import RoutingSettings
 
 if TYPE_CHECKING:
@@ -224,6 +226,24 @@ class EscapeConflictTest(unittest.TestCase):
                 else:
                     self.routed(circuit, plan)
                     self.assertEqual(circuit.vias(), ())
+
+    def test_a_connector_launch_across_a_path_names_the_launch(self) -> None:
+        """The launch leaves its pin on a fixed line; only what follows is searched."""
+        circuit = two_parts(Side.TOP, Side.BOTTOM, left=DRILLED)
+        across = CopperPath(
+            Nets.GROUND, (Point(-10, 3), Point(-6, 3)), CopperLayer.BOTTOM
+        )
+        launched = NetRoute(
+            Nets.POWER,
+            # The top cannot reach the receiver, which forces the fallback.
+            (CopperLayer.TOP,),
+            launch=PinLaunch("U1", (CopperLayer.BOTTOM,)),
+        )
+        stage = RouteStage(paths=(across,), nets=(launched,))
+        with self.assertRaisesRegex(
+            ValueError, r"launch of U1/1 \(\+3V3\) and declared path \(GND\)"
+        ):
+            self.routed(circuit, RoutingPlan("U1", (), (), (stage,)))
 
     def test_a_path_from_a_pin_may_not_touch_its_neighbour(self) -> None:
         circuit = board(Placement(0, 0))
