@@ -23,6 +23,15 @@ def hash_outputs(directory: Path) -> dict[str, str]:
     }
 
 
+def hash_tests(directory: Path) -> dict[str, str]:
+    """Fingerprint the circuit tests, which the digest of the source leaves out."""
+    return {
+        str(path.relative_to(directory)): file_digest(path)
+        for path in sorted(directory.rglob("*"))
+        if path.is_file() and "__pycache__" not in path.parts
+    }
+
+
 def write_report[BoardNet: Net](
     declaration: Circuit[BoardNet],
     directory: Path,
@@ -30,7 +39,11 @@ def write_report[BoardNet: Net](
     pending: tuple[str, ...],
     electrical_checks: dict[str, object],
 ) -> None:
-    """Summarize the export and then fix its files. Nothing may be written after it."""
+    """Summarize the export and then fix its files. Nothing may be written after it.
+
+    ``electrical_checks`` is the summary of the circuit tests. With ``hash_tests`` of
+    their folder as its entry ``tests``, a later reader can tell which tests ran.
+    """
     if electrical_checks.get("complete") is not True:
         raise ValueError("cannot report incomplete electrical checks as passed")
     components = tuple(

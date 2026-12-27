@@ -24,7 +24,11 @@ from pcb.harness.base.pcbnew.render.fabrication import (
     order_note,
     package_fabrication,
 )
-from pcb.harness.base.pcbnew.render.report import OUTPUT_HASHES, hash_outputs
+from pcb.harness.base.pcbnew.render.report import (
+    OUTPUT_HASHES,
+    hash_outputs,
+    hash_tests,
+)
 from pcb.harness.base.pcbnew.stackup import BoardIdentity
 from pcb.harness.base.pcbnew.stackup_test import six_layers
 from pcb.release.gates import ReleaseCase
@@ -55,7 +59,7 @@ def seal(generated: Path) -> None:
     write_json(generated / OUTPUT_HASHES, hash_outputs(generated))
 
 
-def _write_export(generated: Path) -> None:
+def _write_export(generated: Path, tests: Path) -> None:
     circuit = order_board()
     circuit.layout = BoardLayout(
         copper_layers=LAYERS,
@@ -67,7 +71,12 @@ def _write_export(generated: Path) -> None:
     write_assembly(circuit, generated)
     write_json(
         generated / "manifest.json",
-        {"copper_layers": LAYERS, "revision": "B", "remaining": []},
+        {
+            "copper_layers": LAYERS,
+            "revision": "B",
+            "remaining": [],
+            "electrical_checks": {"tests": hash_tests(tests)},
+        },
     )
     write_json(generated / "3d-models.json", {"source_digest": DIGEST})
     write_json(
@@ -128,7 +137,7 @@ class SmallExportCase(unittest.TestCase):
         tests = self.root / "tests"
         tests.mkdir()
         (tests / "rail_test.py").touch()
-        _write_export(self.generated)
+        _write_export(self.generated, tests)
         self.case = ReleaseCase(
             name=NAME,
             generated=self.generated,

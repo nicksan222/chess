@@ -10,7 +10,11 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import cast
 
-from pcb.harness.base.pcbnew.render.report import OUTPUT_HASHES, hash_outputs
+from pcb.harness.base.pcbnew.render.report import (
+    OUTPUT_HASHES,
+    hash_outputs,
+    hash_tests,
+)
 from pcb.harness.checks.pcbnew.reports import (
     ErcAllowance,
     check_erc,
@@ -81,7 +85,7 @@ def electrical_rule_findings(
 
 
 def board_check_findings(generated: Path, tests: Path) -> Iterator[str]:
-    """The recorded circuit tests: all passed, and none added since they ran."""
+    """The recorded circuit tests: all passed, and none changed since they ran."""
     results = read_object(generated / "electrical-checks/results.json")
     cases = cast(dict[str, dict[str, str]], as_object(results["cases"], "cases"))
     if results["complete"] is not True or not cases:
@@ -94,6 +98,20 @@ def board_check_findings(generated: Path, tests: Path) -> Iterator[str]:
     for path in sorted((*tests.rglob("*_test.py"), *tests.rglob("test_*.py"))):
         if path.stem not in ran:
             yield f"{path.name}: no recorded result"
+    yield from _changed_test_findings(generated, tests)
+
+
+def _changed_test_findings(generated: Path, tests: Path) -> Iterator[str]:
+    """The digest of the source leaves tests out, so a stricter limit needs this look."""
+    manifest = read_object(generated / "manifest.json")
+    checks = as_object(manifest["electrical_checks"], "electrical_checks")
+    if "tests" not in checks:
+        yield "the export does not say which circuit tests it ran"
+        return
+    expected, actual = as_object(checks["tests"], "tests"), hash_tests(tests)
+    for name in sorted(expected.keys() | actual.keys()):
+        if expected.get(name) != actual.get(name):
+            yield f"{name}: changed since the recorded run"
 
 
 def declared_work_findings(generated: Path) -> Iterator[str]:

@@ -14,7 +14,7 @@ from pcb.harness.base.pcbnew.render.bom_test import Nets, order_board
 from pcb.harness.base.pcbnew.stackup import BoardIdentity
 from shared.json_values import parse_json
 
-from .report import OUTPUT_HASHES, hash_outputs, write_report
+from .report import OUTPUT_HASHES, hash_outputs, hash_tests, write_report
 
 PASSED: dict[str, object] = {"complete": True, "planned": 1, "passed": 1}
 CLEAN: dict[str, list[object]] = {
@@ -38,6 +38,22 @@ class OutputHashesTest(unittest.TestCase):
             after = hash_outputs(root)
         self.assertEqual(before["positions.csv"], after["positions.csv"])
         self.assertNotEqual(before["fabrication/top.gbr"], after["fabrication/top.gbr"])
+
+
+class TestHashesTest(unittest.TestCase):
+    def test_every_file_of_the_tests_is_covered_except_compiled_ones(self) -> None:
+        """A support module or a table of limits decides a result as well."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in ("rail_test.py", "corners/limits.csv", "__pycache__/a.pyc"):
+                (root / name).parent.mkdir(exist_ok=True)
+                (root / name).write_text("4.75")
+            before = hash_tests(root)
+            self.assertEqual(set(before), {"rail_test.py", "corners/limits.csv"})
+            (root / "rail_test.py").write_text("4.9")
+            self.assertNotEqual(
+                hash_tests(root)["rail_test.py"], before["rail_test.py"]
+            )
 
 
 @unittest.skipUnless(importlib.util.find_spec("pcbnew"), "KiCad Python module required")
@@ -76,6 +92,15 @@ class ReportTest(unittest.TestCase):
 
     def test_board_without_an_identity_has_no_revision(self) -> None:
         self.assertIsNone(self._manifest(order_board())["revision"])
+
+    def test_manifest_says_which_circuit_tests_ran(self) -> None:
+        tests = hash_tests(Path(__file__).parent)
+        checks = PASSED | {"tests": tests}
+        write_report(order_board(), self.root, "sample", (), checks)
+        recorded = cast(
+            dict[str, object], self._read("manifest.json")["electrical_checks"]
+        )
+        self.assertEqual(recorded["tests"], tests)
 
     def test_layout_places_every_part_by_reference(self) -> None:
         self._manifest(order_board())

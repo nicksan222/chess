@@ -5,6 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from pcb.harness.base.pcbnew.render.report import hash_tests
 from pcb.harness.checks.pcbnew.reports import ErcAllowance
 from pcb.release.outputs import (
     board_check_findings,
@@ -14,6 +15,7 @@ from pcb.release.outputs import (
     rule_check_findings,
     uncommitted_files,
 )
+from pcb.release.reading import read_object
 from pcb.release.small_export_test import DIGEST, SmallExportCase, write_json
 
 
@@ -160,18 +162,39 @@ class BoardCheckTest(SmallExportCase):
         self._write(complete=True, cases={})
         self.assertIn("the recorded run is incomplete", self._findings())
 
-    def test_test_added_after_the_run_is_named(self) -> None:
-        """Tests are not part of the source digest, so freshness would miss it."""
+    def _record_tests(self, tests: dict[str, str] | None) -> None:
+        path = self.generated / "manifest.json"
+        checks = {} if tests is None else {"tests": tests}
+        write_json(path, read_object(path) | {"electrical_checks": checks})
+
+    def test_test_without_a_recorded_result_is_named(self) -> None:
         for name in ("eeprom_test.py", "test_fuse.py"):
             path = self.case.tests / name
             path.touch()
+            self._record_tests(hash_tests(self.case.tests))
             with self.subTest(name):
                 self.assertEqual(self._findings(), (f"{name}: no recorded result",))
             path.unlink()
 
     def test_support_module_of_the_tests_needs_no_result(self) -> None:
         (self.case.tests / "support.py").touch()
+        self._record_tests(hash_tests(self.case.tests))
         self.assertEqual(self._findings(), ())
+
+    def test_test_that_changed_after_the_run_is_named(self) -> None:
+        """Tests are not part of the source digest, so freshness would miss it."""
+        path = self.case.tests / "rail_test.py"
+        path.write_text("LIMIT_V = 4.9")
+        changed = ("rail_test.py: changed since the recorded run",)
+        self.assertEqual(self._findings(), changed)
+        path.unlink()
+        self.assertEqual(self._findings(), changed)
+
+    def test_export_that_does_not_name_its_tests_is_rejected(self) -> None:
+        self._record_tests(None)
+        self.assertEqual(
+            self._findings(), ("the export does not say which circuit tests it ran",)
+        )
 
 
 class DeclaredWorkTest(SmallExportCase):
