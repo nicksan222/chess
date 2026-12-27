@@ -1,10 +1,24 @@
 """The flat outlines that printed cutters and drawn parts are made from."""
 
 import unittest
-from math import atan2, degrees, dist, hypot
+from math import atan2, degrees, dist, hypot, sqrt
 
-from cad.components.outlines import rounded_rectangle, slot
+from cad.components.outlines import circle, hexagon, rounded_rectangle, slot
 from shared.dimensions import Rect
+
+
+class CircleAndHexagonTest(unittest.TestCase):
+    def test_a_circle_has_no_doubled_point_and_its_diameter(self) -> None:
+        outline = circle((3.0, 4.0), 5.0)
+        self.assertEqual(len({(round(x, 6), round(y, 6)) for x, y in outline}), 72)
+        for point in outline:
+            self.assertAlmostEqual(dist(point, (3.0, 4.0)), 2.5)
+
+    def test_a_hexagon_is_measured_across_its_flats(self) -> None:
+        outline = hexagon((1.0, 2.0), 5.0)
+        ys = [y for _, y in outline]
+        self.assertAlmostEqual(max(ys) - min(ys), 5.0)
+        self.assertAlmostEqual(max(x for x, _ in outline), 1.0 + 5.0 / sqrt(3.0))
 
 
 class RoundedRectangleTest(unittest.TestCase):

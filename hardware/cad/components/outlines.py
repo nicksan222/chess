@@ -24,6 +24,23 @@ def _arc(centre: Point, radius: float, start: float, sweep: int) -> tuple[Point,
     )
 
 
+def circle(centre: Point, diameter: float) -> tuple[Point, ...]:
+    """A round outline."""
+    return _arc(centre, diameter / 2.0, 0.0, 360 - _ARC_STEP_DEGREES)
+
+
+def hexagon(centre: Point, across_flats: float) -> tuple[Point, ...]:
+    """A regular hexagon with two of its flats along X."""
+    radius = across_flats / 2.0 / cos(radians(30))
+    return tuple(
+        (
+            centre[0] + radius * cos(radians(60 * corner)),
+            centre[1] + radius * sin(radians(60 * corner)),
+        )
+        for corner in range(6)
+    )
+
+
 def rounded_rectangle(rect: Rect, radius: float) -> tuple[Point, ...]:
     """A rectangle with its corners rounded by `radius`."""
     if not 0.0 < 2.0 * radius < min(rect.size_mm):
