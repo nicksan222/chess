@@ -162,6 +162,18 @@ class BoardFaultTest(LayoutTestCase):
             "+5V path above the screen opening",
         )
 
+    def test_a_way_too_narrow_for_the_display_lines(self) -> None:
+        """They pass above the Pi opening, below the pads of the serial console."""
+        opening = replace(CONTRACT.pi_opening, y1=-174.0)
+        self.assert_caught(
+            replace(CONTRACT, pi_opening=opening),
+            "signals between the Pi opening and UART pad",
+        )
+        self.assert_caught(
+            _moved(ComponentReference.LED_LEVEL_SHIFTER_BYPASS, 80.0, -175.0),
+            "signals between the Pi opening and C7 CAP_100N",
+        )
+
     def test_a_washer_on_an_led(self) -> None:
         self.assert_caught(replace(CONTRACT, washer_reach_mm=6.0), "LED ")
 

@@ -91,6 +91,11 @@ _FIVE_VOLT_GAP_MM = 0.3
 # sensor bus tracks between the path and the antenna area.
 _SIGNALS_ABOVE_SCREEN_MM = 5.0
 _SIGNALS_BESIDE_ANTENNA_MM = 2.0
+# The display and touch lines pass between the Pi opening and the next part above it:
+# eleven tracks, 0.6 mm from centre to centre.
+_SIGNALS_ABOVE_PI_MM = 6.0
+
+_ON_THE_BOARD = (BodyKind.BOARD_PART, BodyKind.SENSOR_CELL, BodyKind.SCREW_HEAD)
 
 _BOARD_PART_TO_LEDGE_MM = 0.4
 _HANGING_TO_LEDGE_MM = 1.0
@@ -143,6 +148,7 @@ def checks(pi: PiModel, layout: Layout = CONTRACT) -> Iterator[Check]:
     yield from _through_the_board(layout, bodies)
     yield from _holes_and_webs(layout)
     yield from _five_volt_path(layout, bodies)
+    yield from _signals_above_the_pi(layout, bodies)
     yield from _under_the_board(layout, bodies)
     yield from _screen_screws(layout)
     yield from _under_the_plate(layout, bodies)
@@ -181,14 +187,13 @@ def _between_bodies(bodies: tuple[Body, ...]) -> Iterator[Check]:
 
 
 def _parts_on_the_board(layout: Layout, bodies: tuple[Body, ...]) -> Iterator[Check]:
-    on_board = (BodyKind.BOARD_PART, BodyKind.SENSOR_CELL, BodyKind.SCREW_HEAD)
     openings = (
         ("the screen opening", layout.screen_opening),
         ("the Pi opening", layout.pi_opening),
     )
     for body in bodies:
         # The USB-C socket stands past the board edge on purpose.
-        if body.kind not in on_board or Joint.USB in body.joints:
+        if body.kind not in _ON_THE_BOARD or Joint.USB in body.joints:
             continue
         yield Check(
             f"{body.name} to the board edge",
@@ -285,6 +290,20 @@ def _five_volt_path(layout: Layout, bodies: tuple[Body, ...]) -> Iterator[Check]
             antenna - _SIGNALS_BESIDE_ANTENNA_MM - (x + keepout),
             _FIVE_VOLT_WIDTH_MM,
         )
+
+
+def _signals_above_the_pi(layout: Layout, bodies: tuple[Body, ...]) -> Iterator[Check]:
+    """The way of the display and touch lines from the Pi header to their connector."""
+    opening = layout.pi_opening
+    for body in bodies:
+        outline = body.outline
+        above = outline.x0 < opening.x1 and outline.x1 > opening.x0
+        if body.kind in _ON_THE_BOARD and above and outline.y0 >= opening.y1:
+            yield Check(
+                f"signals between the Pi opening and {body.name}",
+                outline.y0 - opening.y1 - _PART_TO_OPENING_MM,
+                _SIGNALS_ABOVE_PI_MM,
+            )
 
 
 def _under_the_board(layout: Layout, bodies: tuple[Body, ...]) -> Iterator[Check]:
