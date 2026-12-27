@@ -31,8 +31,11 @@ RECORD: dict[str, object] = {
 WRITING_CALLS = {
     *("open", "write", "write_text", "write_bytes", "writestr", "dump", "touch"),
     *("mkdir", "makedirs", "rename", "symlink_to", "hardlink_to", "unlink", "rmtree"),
-    *("copy", "copy2", "copyfile", "copytree", "move", "run", "Popen", "system"),
+    *("copy", "copy2", "copyfile", "copytree", "move", "replace", "extractall"),
+    *("run", "call", "check_call", "check_output", "Popen", "system"),
 }
+# A helper from another module says so in its name.
+WRITING_PREFIXES = ("write_", "save_", "copy_", "create_")
 
 
 class BenchRecordTest(unittest.TestCase):
@@ -98,8 +101,13 @@ class BenchRecordTest(unittest.TestCase):
         yesterday = MEASURED_ON - timedelta(days=1)
         (finding,) = self._findings(RECORD, today=yesterday)
         self.assertIn("date is to come", finding)
-        with self.assertRaisesRegex(ValueError, "isoformat"):
-            self._findings(RECORD | {"date": "soon"})
+        for value in ("soon", None, 20270110):
+            with self.subTest(value=value):
+                date_finding, last = self._findings(
+                    RECORD | {"date": value, "passed": False}
+                )
+                self.assertIn("as year-month-day, such as 2027-01-31", date_finding)
+                self.assertIn("did not pass", last)
 
     def test_every_check_has_its_own_record(self) -> None:
         names = [check.name for check in (*BEFORE_ORDER, *ON_PROTOTYPE)]
@@ -136,11 +144,22 @@ class NoCodeWritesEvidenceTest(unittest.TestCase):
             "from pcb.release.bench import EVIDENCE; EVIDENCE.mkdir()",
             "import pathlib; pathlib.Path('board/evidence/heat.json').open('w')",
             "import shutil; shutil.copy('result.json', bench.EVIDENCE)",
+            "import os; os.replace('result.json', 'board/evidence/heat.json')",
+            "from tools import write_json; write_json(case.evidence / 'heat.json')",
         ):
             tree = ast.parse(source)
             with self.subTest(source=source):
                 self.assertTrue(_knows_evidence(tree))
                 self.assertEqual(len(list(_writing_calls(tree))), 1)
+
+    def test_no_test_uses_the_real_folder(self) -> None:
+        """Tests write made-up records, so they must stay in folders of their own."""
+        for path in sorted(HARDWARE.rglob("*_test.py")):
+            if path != Path(__file__).resolve():
+                with self.subTest(path=path.relative_to(HARDWARE)):
+                    names = _names(ast.parse(path.read_text()))
+                    self.assertNotIn("EVIDENCE", names)
+        self.assertIn("EVIDENCE", _names(ast.parse("bench.EVIDENCE.mkdir()")))
 
     def test_scan_ignores_the_word_in_prose(self) -> None:
         self.assertFalse(_knows_evidence(ast.parse("'the evidence that it works'")))
@@ -148,26 +167,30 @@ class NoCodeWritesEvidenceTest(unittest.TestCase):
 
 def _knows_evidence(tree: ast.Module) -> bool:
     """Whether a module names the folder, by its constant or as part of a path."""
+    return bool({"EVIDENCE", "evidence"} & _names(tree)) or any(
+        "evidence" in text.split("/")
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Constant) and isinstance(text := node.value, str)
+    )
+
+
+def _names(tree: ast.Module) -> set[str]:
+    """Every variable, attribute and import that a module mentions."""
+    names: set[str] = set()
     for node in ast.walk(tree):
         match node:
-            case (
-                ast.Name(id="EVIDENCE")
-                | ast.Attribute(attr="EVIDENCE" | "evidence")
-                | ast.alias(name="EVIDENCE")
-            ):
-                return True
-            case ast.Constant(value=str(text)) if "evidence" in text.split("/"):
-                return True
+            case ast.Name(id=name) | ast.Attribute(attr=name) | ast.alias(name=name):
+                names.add(name)
             case _:
                 pass
-    return False
+    return names
 
 
 def _writing_calls(tree: ast.Module) -> Iterator[str]:
     for node in ast.walk(tree):
         match node:
             case ast.Call(func=ast.Attribute(attr=name) | ast.Name(id=name)):
-                if name in WRITING_CALLS:
+                if name in WRITING_CALLS or name.startswith(WRITING_PREFIXES):
                     yield name
             case _:
                 pass

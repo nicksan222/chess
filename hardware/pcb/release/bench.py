@@ -5,7 +5,8 @@ file after the measurement, as `docs/bring-up.md` describes. A test keeps it tha
 
 A record is `<name>.json` in `EVIDENCE`, an object with these fields:
 
-- `date`, `measured_by`, `instrument`, and `specimen`: the lot or serial number measured;
+- `date` as year-month-day, `measured_by`, `instrument`, and `specimen`: the lot or
+  serial number measured;
 - `board_revision`, for a check on the finished board;
 - `readings`: a list of objects with `quantity`, `value` and `limit`, all as text;
 - `passed`: true, once every reading is within its limit.
@@ -84,13 +85,26 @@ def bench_findings(
     for field in _TEXT_FIELDS:
         if not _is_text(record.get(field)):
             yield f"{path.name}: {field} is not filled in"
-    if date.fromisoformat(str(record.get("date"))) > today:
-        yield f"{path.name}: its date is to come"
+    yield from _date_findings(path.name, record.get("date"), today)
     if revision is not None and record.get("board_revision") != revision:
         yield f"{path.name}: not measured on revision {revision}"
     yield from _reading_findings(path.name, record.get("readings"))
     if record.get("passed") is not True:
         yield f"{path.name}: the check did not pass"
+
+
+def _date_findings(name: str, written: object, today: date) -> Iterator[str]:
+    try:
+        measured = date.fromisoformat(written) if isinstance(written, str) else None
+    except ValueError:
+        measured = None
+    if measured is None:
+        yield (
+            f"{name}: date is not filled in as year-month-day, "
+            f"such as {date(2027, 1, 31)}"
+        )
+    elif measured > today:
+        yield f"{name}: its date is to come"
 
 
 def _reading_findings(name: str, readings: object) -> Iterator[str]:
