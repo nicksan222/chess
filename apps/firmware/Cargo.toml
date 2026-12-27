@@ -8,13 +8,14 @@ version.workspace = true
 
 [dependencies]
 chess = { path = "../../crates/chess" }
-display-interface = "0.5.0"
 embedded-graphics = "0.8.2"
 embedded-hal = "1.0.0"
 gpiocdev = "0.8.0"
 i2cdev = "0.6.2"
+linux-embedded-hal = { version = "0.5.0", default-features = false, features = ["spi"] }
 logger = { path = "../../crates/logger", features = ["std"] }
 menu = { path = "../../crates/menu" }
+mipidsi = { version = "0.10.0", default-features = false }
 nmrs = "3.5.2"
 reqwest = { version = "0.13.5", default-features = false, features = ["rustls-no-provider"] }
 rustls = { version = "0.23.46", default-features = false, features = ["ring", "std", "tls12"] }

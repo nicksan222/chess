@@ -7,4 +7,6 @@ pub mod harness;
 pub mod menu;
 pub mod modules;
 pub mod runtime;
+#[cfg(test)]
+mod testing;
 pub mod tuning;
