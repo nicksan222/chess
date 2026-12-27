@@ -77,7 +77,7 @@ Each rule has one owner: a maintained tool with its configuration in this reposi
   an `ignores` entry with a comment.
 
 `apps/firmware/yocto/Cargo.toml` is a separate workspace without these lints.
-`just --justfile apps/firmware/justfile yocto-check` builds it.
+`just --justfile apps/firmware/justfile yocto-check` checks that it compiles.
 
 ## CI
 

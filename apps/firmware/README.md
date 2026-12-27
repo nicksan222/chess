@@ -15,7 +15,7 @@ in [Host](../../docs/host.md). This page is about the code.
 |---|---|---|
 | `just --justfile apps/firmware/justfile check` | Lints and tests | Nothing else |
 | `just firmware-binary` | Links the whole program for the Pi | The development container |
-| `just --justfile apps/firmware/justfile yocto-check` | Builds the program with the crates of the image | Nothing else |
+| `just --justfile apps/firmware/justfile yocto-check` | Checks that the program compiles with the crate versions of the image | Nothing else |
 | `just firmware-check` | Reads the image recipes and plans the build | Docker |
 | `just firmware` | Builds the image into `dist/firmware` | Docker, hours |
 
