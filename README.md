@@ -6,7 +6,7 @@
 
 ### A physical chessboard with software in its bones.
 
-**64 magnetic sensors · 64 RGB lights · one Raspberry Pi · zero hidden magic**
+**64 magnetic sensors · 64 RGB lights · a touchscreen · one Raspberry Pi**
 
 [![CI](https://github.com/nicksan222/chess/actions/workflows/ci.yml/badge.svg)](https://github.com/nicksan222/chess/actions/workflows/ci.yml)
 [![Firmware](https://github.com/nicksan222/chess/actions/workflows/firmware.yml/badge.svg)](https://github.com/nicksan222/chess/actions/workflows/firmware.yml)
@@ -18,116 +18,103 @@
 [**Explore the hardware**](hardware/README.md) · [**Read the architecture**](docs/architecture.md) · [**Build from source**](docs/development.md) · [**Contribute**](.github/CONTRIBUTING.md)
 
 <a href="hardware/cad/generated/board-assembly-finished.png">
-  <img src="hardware/cad/generated/board-assembly-finished.png" width="100%" alt="Generated Blender render of the finished open-source smart chessboard">
+  <img src="hardware/cad/generated/board-assembly-finished.png" width="100%" alt="Blender render of the assembled smart chessboard">
 </a>
 
-<sub>Not a product mockup—the render above is generated from the <a href="hardware/cad/generated/board-assembly.blend">Blender assembly model in this repository</a>.</sub>
+<sub>This picture is rendered from the <a href="hardware/cad/generated/board-assembly.blend">Blender model in this repository</a>.</sub>
 
 </div>
 
 ## About
 
-Chess is an open-source smart chessboard designed to make the physical game
-programmable. The design gives every square its own magnetic piece sensor and
-clocked RGB light, ready to illuminate moves, threats, prompts, or entirely new
-game modes. A Raspberry Pi Zero 2 W is intended to run the board directly in
-Rust—there is no microcontroller, companion firmware, or private protocol in
-the middle.
+Chess is an open-source chessboard for real pieces. Every square feels whether a piece
+stands on it and can light up in any colour. A touchscreen beside the squares shows the
+menus. A Raspberry Pi inside runs everything, in one Rust program.
 
-The interesting part is not only the board. Its mechanical dimensions,
-electrical connectivity, firmware pin maps, KiCad project, Blender models, BOM,
-and review images are generated from version-controlled contracts. Change a
-measurement or signal once, regenerate, and let tests catch disagreement across
-the stack.
+The whole product is in this repository as source code: the circuit board, the printed
+case, the firmware and the image of the memory card. Sizes, parts and pins are written down
+once. The board and the case are generated from them, and tests check that the firmware
+agrees.
+
+> [!IMPORTANT]
+> **No board has been built yet, and the board cannot play a game yet.** What is checked is
+> checked by calculation, by simulation and by KiCad. See [project status](#project-status)
+> before you order anything.
 
 | | |
 |---|---|
-| **Sense** | 64 DRV5032FC Hall sensors, eight compact polled TCA9554 banks |
-| **Glow** | 64 individually addressable SK9822 RGB LEDs |
-| **Think** | Raspberry Pi Zero 2 W targeting Rust on a Yocto Linux image |
-| **Interact** | 12 labelled physical buttons and a 2.42-inch monochrome I²C OLED |
-| **Build** | One 320 × 380 mm PCB, case, plate and twelve printable button caps |
-| **Design** | Python contracts → KiCad 9 + Blender 4.5 + firmware mappings |
+| **Sense** | 64 Hall sensors, one per square, read through eight I²C expanders |
+| **Glow** | 64 RGB LEDs, one per square |
+| **Touch** | A 3.5 inch touchscreen, 320 × 480 pixels |
+| **Think** | A Raspberry Pi 3 Model B. The 3B+, 3A+, 4B and Zero 2 W fit as well |
+| **Power** | USB-C, 5 V, with a rocker switch |
+| **Build** | One 320 × 400 mm circuit board, and a printed case, plate and hatch cover |
 
-## Peek under the board
+## Look inside
 
 <table>
   <tr>
     <td width="58%">
       <a href="hardware/cad/generated/board-assembly-open.png">
-        <img src="hardware/cad/generated/board-assembly-open.png" alt="Generated exploded Blender render showing the tile plate, PCB, and case">
+        <img src="hardware/cad/generated/board-assembly-open.png" alt="Blender render of the board taken apart: plate, circuit board and case">
       </a>
     </td>
     <td width="42%">
       <a href="hardware/pcb/generated/board-top.png">
-        <img src="hardware/pcb/generated/board-top.png" alt="Generated KiCad top view of the smart chessboard PCB">
+        <img src="hardware/pcb/generated/board-top.png" alt="Top view of the circuit board from KiCad">
       </a>
     </td>
   </tr>
   <tr>
-    <td align="center"><strong>Two printed parts. One PCB. No per-square wiring harness.</strong></td>
-    <td align="center"><strong>Every square gets a sensor and an LED.</strong></td>
+    <td align="center">The plate, the circuit board and the case</td>
+    <td align="center">Every square has a sensor and an LED</td>
   </tr>
 </table>
 
-The visuals are review artifacts, not hand-drawn diagrams. Open the
-[Blender assembly](hardware/cad/generated/board-assembly.blend), inspect the
-[KiCad board](hardware/pcb/generated/chess-board.kicad_pcb), browse the
-[generated schematic](hardware/pcb/generated/schematic/chess-board.svg), or
-check every exact part in the [generated BOM](hardware/pcb/generated/bom.csv).
+More to open: the [Blender assembly](hardware/cad/generated/board-assembly.blend), the
+[KiCad board](hardware/pcb/generated/chess-board.kicad_pcb), the
+[schematic](hardware/pcb/generated/schematic/chess-board.svg) and the
+[parts list](hardware/pcb/generated/bom.csv).
 
-## Why this is fun to hack on
-
-| Hardware you can reason about | Software with clean seams | A workflow built for changes |
-|---|---|---|
-| No second processor and no opaque wire protocol. The Pi talks to I²C expanders, SPI LEDs, GPIO buttons, and the display directly. | The chess engine, menu model, persistence, and Pi application live in separate Rust crates. | One devcontainer pins Rust, Ruff, KiCad, Blender, and Just. CI checks code, connectivity, layout, CAD, and the AArch64 firmware graph. |
+## How it works
 
 ```mermaid
 flowchart LR
-    P["Magnetic pieces"] --> H["64 × Hall sensors"]
-    H --> E["8 × TCA9554 banks (2×4)"]
-    E --> PI["Raspberry Pi Zero 2 W"]
-    PI --> R["Rust chess + board logic"]
-    PI --> L["64 × RGB LEDs"]
-    PI --> UI["OLED + 12 buttons"]
+    P["Pieces with a magnet"] --> H["64 Hall sensors"]
+    H --> E["8 expanders"]
+    E -->|I²C| PI["Raspberry Pi<br>one Rust program"]
+    PI -->|SPI| L["64 RGB LEDs"]
+    PI <-->|SPI and I²C| T["Touchscreen"]
 ```
 
-Read the [architecture notes](docs/architecture.md) for the boundaries and the
-[hardware design](docs/hardware.md) for the component choices behind them.
+There is no second processor between the board and the program. The
+[architecture](docs/architecture.md) explains why, and the
+[hardware design](docs/hardware.md) shows what is on the board.
 
 ## Repository tour
 
 | Path | What is inside |
 |---|---|
-| [`apps/firmware`](apps/firmware) | The Raspberry Pi process, system integration, and Yocto image |
-| [`crates`](crates/README.md) | Chess rules, menu state, persistence, logging, and shared Rust code |
-| [`hardware/shared`](hardware/shared) | The source of truth for dimensions, parts, wiring, and mappings |
-| [`hardware/pcb`](hardware/pcb) | PCB definition, routing, validation, KiCad project, and BOM |
-| [`hardware/cad`](hardware/cad) | Parametric enclosure generators, Blender models, and renders |
-| [`docs`](docs/README.md) | Architecture, fabrication, power, assembly, and development guides |
+| [`apps/firmware`](apps/firmware/README.md) | The program on the Raspberry Pi and the image of its memory card |
+| [`crates`](crates/README.md) | Chess rules, menu, storage, logging and small shared parts |
+| [`hardware/shared`](hardware/shared/README.md) | Sizes, parts, signals and pins: the source for board and case |
+| [`hardware/pcb`](hardware/pcb/README.md) | The circuit board: circuit, copper, checks and order files |
+| [`hardware/cad`](hardware/cad/README.md) | The printed parts: models, checks and renders |
+| [`docs`](docs/README.md) | Design, power, ordering, assembly, first power-up and development |
 
 ## Start hacking
 
-Clone the repository, open it in the included
-[development container](.devcontainer/README.md), and then use its pinned
-toolchain:
+Open the repository in its [development container](.devcontainer/README.md). It has every
+tool in the right version.
 
 ```bash
-just --list       # discover everything the repo can do
-just precommit    # fast code + hardware validation
-just generate     # regenerate CAD and PCB review artifacts
-just check        # run routine repository-wide validation
+just --list       # every command
+just precommit    # the checks before a commit
+just generate     # write the board, the case and their pictures again
+just check        # everything above, with the firmware for the Pi
 ```
 
-Physical-release and Linux-image validation remain explicit, separate gates:
-
-```bash
-just pcb-release
-just firmware-check
-```
-
-Prefer a smaller loop? Every app, crate, and hardware domain owns its own
-`justfile`:
+Each app, crate and hardware folder has its own `justfile` for a shorter loop:
 
 ```bash
 just --justfile crates/chess/justfile check
@@ -135,40 +122,42 @@ just --justfile hardware/pcb/justfile review
 just --justfile hardware/cad/justfile generate
 ```
 
-See [`docs/development.md`](docs/development.md) for the full workflow.
+Two commands say what is still open before boards are ordered. They order nothing:
 
-Coding assistants start from [`AGENTS.md`](AGENTS.md). Claude Code, Codex and
-other harnesses share one set of [skills and subagent roles](.agents/README.md),
-including firmware, hardware, mechanical and manufacturing engineers; the
-session you start delegates to them as needed.
+```bash
+just pcb-release prototype   # before the first small batch
+just pcb-release proven      # before anyone relies on the design
+```
+
+[Development](docs/development.md) has the full workflow. Coding assistants start from
+[`AGENTS.md`](AGENTS.md); their skills and roles are described [here](.agents/README.md).
 
 ## Project status
 
-> [!IMPORTANT]
-> **The current design is ready for review, not yet physically proven.** The
-> mechanical design and `D-PROTOTYPE` PCB generate successfully, and automated
-> DRC, connectivity, schematic parity and modeled electrical checks pass;
-> meaningful ERC still requires declared electrical pin roles. No
-> complete board has been built yet. Prototype one sensor/LED square before
-> ordering the full PCB.
+| | State |
+|---|---|
+| Circuit board | Routed. KiCad's checks, the copper checks and the circuit simulations run in every generation |
+| Printed parts | Modelled and checked against the board. Not printed yet |
+| Firmware | Reads the sensors, shows the menu on the touchscreen, can drive the LEDs. Tested without hardware |
+| Playing chess | The rules exist as a library. The board does not use them yet |
+| Wi-Fi setup, pairing, installing updates | Not written yet. The menu can check whether an update exists |
+| Measurements on real parts | None |
 
-The chess model and supervised firmware process exist, and the firmware polls
-buttons and Hall-sensor banks. The LED worker, provisioning workers, and final
-physical validation are still open territory.
-That makes this a particularly good time to challenge assumptions and shape the
-project rather than only polish a finished product.
+What the design rests on without proof is listed in
+[engineering assumptions](docs/pcb-assumptions.md). The steps to order, build and measure a
+first board are in [fabrication](docs/fabrication.md), [assembly](docs/assembly.md) and
+[bring-up](docs/bring-up.md).
 
-## Pick a quest
+## Where help is welcome
 
-- **Firmware:** connect the Rust application to real Linux character devices.
-- **Simulator:** make board behavior fast to test without a soldering iron.
-- **Electronics:** review sensing, power, routing, and manufacturability.
-- **Mechanical:** test clearances, print strategy, materials, and light diffusion.
-- **Docs:** turn a pile of generated artifacts into a delightful build journey.
+- **Firmware:** join the chess rules to the sensors and the LEDs.
+- **Electronics:** review the power entry, the sensing and the routing.
+- **Mechanics:** review the clearances, the printing and the light through the plate.
+- **Documentation:** find what is hard to follow.
 
-Start with [`CONTRIBUTING.md`](.github/CONTRIBUTING.md), bring large ideas to
-[Discussions](https://github.com/nicksan222/chess/discussions), and use the issue
-forms for focused bugs or features. First-time contributors are very welcome.
+Start with [`CONTRIBUTING.md`](.github/CONTRIBUTING.md). Large ideas belong in
+[Discussions](https://github.com/nicksan222/chess/discussions), bugs and small features in
+the issue forms. First contributions are welcome.
 
 ---
 
