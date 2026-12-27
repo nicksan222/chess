@@ -42,6 +42,7 @@ cat > good/example.manifest <<'MANIFEST'
 base-files raspberrypi_armv8 3.0.14
 dnsmasq cortexa53 2.92
 dnsmasq-doc cortexa53 2.92
+example-dnsmasq cortexa53 1.0
 kernel-module-brcmfmac-6.18.33-v8 raspberrypi_armv8 6.18.33+git0
 kernel-module-brcmfmac-cyw-6.18.33-v8 raspberrypi_armv8 6.18.33+git0
 MANIFEST
@@ -87,17 +88,19 @@ expect_complaint() {
 expect "result for the good image" "$(bash yocto/check-image.sh good example)" \
     "the image holds its 3 packages, 2 overlays and 4 boot settings"
 
-# Neither the documentation of a package nor another part of a driver replaces it.
+# No package with a similar name replaces one, and no other part of a driver does.
 expect_complaint "the image has no package dnsmasq" \
     sed -i '/^dnsmasq /d' example.manifest
 expect_complaint "the image has no package kernel-module-brcmfmac" \
     sed -i '/^kernel-module-brcmfmac-6/d' example.manifest
 expect_complaint "the image has no overlays/pwm.dtbo" rm pwm.dtbo
+expect_complaint "the image has no overlays/pwm.dtbo" truncate --size 0 pwm.dtbo
 
 # The boot firmware reads the lines in order, and a later one overrules an earlier one.
 boot_complaint="config.txt does not end with RPI_EXTRA_CONFIG of kas/firmware.yml"
 expect_complaint "$boot_complaint" sed -i 's/pin=13/pin=12/' bootfiles/config.txt
 expect_complaint "$boot_complaint" sed -i '/^arm_freq/d' bootfiles/config.txt
+expect_complaint "$boot_complaint" sed -i 's/^dtoverlay=$/#&/' bootfiles/config.txt
 expect_complaint "$boot_complaint" sed -i '$ a dtoverlay=pwm,pin=12' bootfiles/config.txt
 
 expect_complaint "broken/example.manifest is missing" rm example.manifest
