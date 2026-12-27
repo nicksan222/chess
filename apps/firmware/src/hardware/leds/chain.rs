@@ -16,8 +16,9 @@ use super::encoding::encode_blank;
 /// ample time to pass the signal on to the next.
 pub const SPI_HERTZ: u32 = 2_000_000;
 
-/// How long blank frames are streamed once the switch is on. The board connects
-/// the chain's data lines 2 to 3 ms after that; an earlier frame would be lost.
+/// How long blank frames are streamed once the switch is on. It also feeds the
+/// buffer in the chain's data lines, so a frame sent before the LED supply has
+/// risen is lost. The board's checks hold that rise to this time.
 const BLANKING_MS: u32 = 10;
 /// How long a fault is ignored after the switch was turned on: it first charges
 /// the LED capacitors at its current limit and reports that as a fault.
