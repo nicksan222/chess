@@ -176,13 +176,16 @@ mod tests {
 
     #[test]
     fn a_frame_sent_once_is_shown_by_every_led() {
-        let lit = encode(&mixed(), Brightness::MAX, ColourOrder::default());
-        let blank = encode_blank();
+        let encoded = |frame| encode(&frame, Brightness::MAX, ColourOrder::default());
+        let mut wire: Vec<_> = frames().into_iter().map(encoded).collect();
+        wire.push(encode_blank());
+        // Zeros at the end of its own colours would help the last LED to show them.
+        assert!(wire.iter().any(|bytes| bytes[259] & 1 == 1));
         for latch in [Latch::AtOnce, Latch::AfterZeros] {
             let mut chain = ModelChain::new(latch);
-            for frame in [&lit, &blank] {
-                chain.send(frame);
-                assert_eq!(chain.shown(), frame[4..260], "{latch:?}");
+            for bytes in &wire {
+                chain.send(bytes);
+                assert_eq!(chain.shown(), bytes[4..260], "{latch:?}");
             }
         }
     }
