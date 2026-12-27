@@ -1,14 +1,19 @@
 """Tests beside the component base classes and automatic registration."""
 
 import unittest
+from contextlib import nullcontext
+from dataclasses import replace
 from enum import StrEnum
 from typing import cast
 
+from pcb.harness.base.circuit import Circuit
 from pcb.harness.base.component import BoardComponent, ComponentDefinition
 from pcb.harness.base.connections import NetConnection, NoConnect, PinConnection
 from pcb.harness.base.geometry import Courtyard, Placement
 from pcb.harness.base.net import Net
 from pcb.harness.base.pcbnew.land_pattern import LandPattern
+from pcb.harness.base.pcbnew.markings import PackageMarkings
+from pcb.harness.base.pcbnew.outline import BoardOutline
 from pcb.harness.base.pcbnew.pad import Pad
 from pcb.harness.base.pcbnew.point import Point
 from pcb.harness.base.product import Product
@@ -138,6 +143,53 @@ class ComponentTest(unittest.TestCase):
                 Product("LARGE", "Maker", "L-1", "SMD", (20, 20, 1), "sheet"),
                 Pin,
                 Courtyard(2, 2),
+            )
+
+    def test_edge_overhang_must_be_a_real_distance(self) -> None:
+        self.assertEqual(definition().edge_overhang_mm, 0)
+        for overhang in (-0.1, float("nan"), float("inf")):
+            with (
+                self.subTest(overhang=overhang),
+                self.assertRaisesRegex(ValueError, "overhang"),
+            ):
+                replace(definition(), edge_overhang_mm=overhang)
+
+    def test_only_a_declared_overhang_may_pass_the_board_edge(self) -> None:
+        """Registration refuses a part 0.3 mm over the edge unless it says so."""
+        connector = replace(definition(), edge_overhang_mm=0.3)
+        pins = {
+            Pin.VCC: NetConnection(Nets.POWER),
+            Pin.OUT: NetConnection(Nets.SIGNAL),
+        }
+        for part, x_mm, message in (
+            (definition(), 8.8, "exceeds"),
+            (connector, 8.9, "exceeds"),
+            (connector, 8.8, ""),
+        ):
+            circuit = Circuit(Nets, outline=BoardOutline(20, 10))
+            with (
+                self.subTest(x=x_mm, overhang=part.edge_overhang_mm),
+                self.assertRaisesRegex(ValueError, message)
+                if message
+                else nullcontext(),
+            ):
+                circuit.place(
+                    BoardComponent, "J1", part, Placement(x_mm, 0), "edge", pins
+                )
+
+    def test_mark_over_a_land_of_its_own_package_is_rejected(self) -> None:
+        pattern = LandPattern(
+            Pin,
+            (
+                Pad(Pin.VCC, Point(-1, 0), 0.5, 0.5),
+                Pad(Pin.OUT, Point(1, 0), 0.5, 0.5),
+            ),
+        )
+        with self.assertRaisesRegex(ValueError, "pin 1 mark lies on pad 1"):
+            replace(
+                definition(),
+                land_pattern=pattern,
+                markings=PackageMarkings(pin_one=Point(-1.2, 0)),
             )
 
     def test_non_pattern_value_is_rejected_cleanly(self) -> None:
