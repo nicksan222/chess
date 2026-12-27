@@ -12,6 +12,7 @@ const CONFIGURATION: &str = "yocto/kas/firmware.yml";
 const IMAGE: &str = "yocto/meta-firmware/recipes-core/images/firmware-image.bb";
 const KERNEL: &str = "yocto/meta-firmware/recipes-kernel/linux/linux-raspberrypi_%.bbappend";
 const PARTITIONS: &str = "yocto/meta-firmware/files/wic/firmware.wks";
+const SERVICE: &str = "yocto/meta-firmware/recipes-firmware/firmware/files/firmware.service";
 const SYSTEM_SETTINGS: &str = "yocto/meta-firmware/recipes-core/firmware-system/files";
 
 /// Modules behind the devices the firmware opens: installed, and loaded at boot.
@@ -240,6 +241,18 @@ fn network_manager_is_the_only_network_service() {
     assert_eq!(assigned(&dnsmasq, "SYSTEMD_AUTO_ENABLE"), "disable");
     let systemd = read("yocto/meta-firmware/recipes-core/systemd/systemd-conf_%.bbappend");
     assert_eq!(assigned(&systemd, "PACKAGECONFIG:remove"), "dhcp-ethernet");
+}
+
+#[test]
+fn the_firmware_is_always_restarted() {
+    assert_settings(SERVICE, "[Unit]", &["StartLimitIntervalSec=0"]);
+    assert_settings(
+        SERVICE,
+        "[Service]",
+        &["Type=notify", "WatchdogSec=15", "Restart=always"],
+    );
+    let watchdog = format!("{SYSTEM_SETTINGS}/watchdog.conf");
+    assert_settings(&watchdog, "[Manager]", &["RuntimeWatchdogSec=15"]);
 }
 
 #[test]

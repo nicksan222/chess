@@ -35,6 +35,10 @@ always in memory.
 To change `/etc/default/firmware` on a finished card, mount its `root` partition
 on another Linux computer. The image has no login.
 
+`firmware.service` starts the firmware again whenever it ends, and when it has
+not reported to systemd for 15 seconds. The Pi's own watchdog resets the Pi when
+systemd itself stops answering.
+
 ### Adding hardware support
 
 - Name kernel modules and Wi-Fi firmware in `firmware-image.bb`. The image build
