@@ -9,7 +9,7 @@ on:
         required: true
 
       rust:
-        description: Run Rust tests and networked dependency checks
+        description: Run Rust tests, hardware contract tests and networked dependency checks
         type: boolean
         default: true
 
@@ -40,6 +40,16 @@ jobs:
           image: ${{ inputs.image }}
           prepare: "false"
           command: just rust-test
+
+      # They compare values written in the firmware with the board. A pull request that
+      # changes only the firmware runs no hardware job.
+      - name: 🤝 Test hardware contracts
+        if: ${{ inputs.rust }}
+        uses: ./.github/actions/run-in-devcontainer
+        with:
+          image: ${{ inputs.image }}
+          prepare: "false"
+          command: just --justfile hardware/shared/justfile test
 
   dependencies:
     name: 🛡️ Dependencies

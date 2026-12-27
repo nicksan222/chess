@@ -56,10 +56,12 @@ write tokens. Physical measurements remain a separate release requirement.
 
 `quality.yml` runs formatting, compilation, lints, documentation, pin/timing
 patterns and portable crate boundaries. Rust tests run in the same container and
-Cargo cache with one `just rust-test` invocation across the workspace. The
-separate dependency job checks advisories, licences and sources without repeating
-the global bans already checked by offline quality; it also runs `cargo shear`
-and `pip-audit`. Rust tests and dependency audits run for Rust and broad changes.
+Cargo cache with one `just rust-test` invocation across the workspace. The tests
+of `hardware/shared` follow in that container, because they compare the values
+written in the firmware with the board. The separate dependency job checks
+advisories, licences and sources without repeating the global bans already checked
+by offline quality; it also runs `cargo shear` and `pip-audit`. These tests and the
+dependency audits run for Rust and broad changes.
 
 Quality always lints every package, regardless of hardware change scopes. Hardware
 review is independently complete: its first shared-contract check prepares the
