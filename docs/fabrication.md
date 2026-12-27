@@ -71,9 +71,9 @@ Two gates need more than a new generation:
 
 ### Parts that no page calls active
 
-Only the owner can accept such a part. Nobody writes an entry for them. The entry goes into
-`ACCEPTED_PARTS` in [`accepted_parts.py`](../hardware/pcb/release/accepted_parts.py), with their
-reason and the date of the decision. The list is empty until they do.
+Only the owner can accept such a part, and nobody else writes an entry in their name. It goes
+into `ACCEPTED_PARTS` in [`accepted_parts.py`](../hardware/pcb/release/accepted_parts.py), with
+their reason and the date of the decision. The list stays empty until they decide.
 
 - The gate prints every accepted part with its reason, also when it is met.
 - Stock, the substitute and the age of the shop pages still count for an accepted part.

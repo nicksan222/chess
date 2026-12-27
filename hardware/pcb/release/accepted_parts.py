@@ -35,7 +35,10 @@ ACCEPTED_PARTS: Mapping[str, Acceptance] = MappingProxyType({})
 def acceptance_findings(
     accepted: Mapping[str, Acceptance], demands: Iterable[Demand]
 ) -> Iterator[str]:
-    """Name every entry without an open question, so that none waits for a later one."""
+    """Name every entry that answers no open question.
+
+    Left in place, it would accept the part unseen when the question comes up later.
+    """
     lifecycles = {demand.spec.key: demand.spec.sourcing.lifecycle for demand in demands}
     for key in accepted:
         lifecycle = lifecycles.get(key)
