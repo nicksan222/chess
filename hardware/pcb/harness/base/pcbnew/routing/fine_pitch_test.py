@@ -93,6 +93,7 @@ class FinePitchTest(unittest.TestCase):
         routing: PackageRouting = ROUTING,
         side: Side = Side.TOP,
         areas: tuple[RuleArea, ...] = (AROUND,),
+        wide: tuple[Nets, ...] = (),
     ) -> Circuit[Nets]:
         """The package with every pin fanned out and nothing else connected."""
         from .run import route
@@ -106,7 +107,11 @@ class FinePitchTest(unittest.TestCase):
             purpose="fan-out",
             pins=dict(zip(Pin, Nets, strict=True)),
         )
-        stage = RouteStage(nets=tuple(NetRoute(net) for net in Nets))
+        stage = RouteStage(
+            nets=tuple(
+                NetRoute(net, width_mm=0.4 if net in wide else 0.31) for net in Nets
+            )
+        )
         plan = RoutingPlan("U1", (), (), (stage,))
         route(circuit, plan, RoutingSettings(), areas)
         return circuit
@@ -127,6 +132,11 @@ class FinePitchTest(unittest.TestCase):
                     {(0.6, 0.3)},
                 )
                 self.assertEqual(len(circuit.vias()), len(Pin))
+
+    def test_a_deliberately_wide_net_leaves_the_package_wide(self) -> None:
+        circuit = self.escaped(wide=(Nets.N2,))
+        widths = {trace.net: trace.width_mm for trace in circuit.traces()}
+        self.assertEqual(widths, {net: 0.4 if net is Nets.N2 else 0.2 for net in Nets})
 
     def test_the_lands_themselves_need_the_packages_gap(self) -> None:
         """Without the package's rule KiCad rejects the bare land pattern."""

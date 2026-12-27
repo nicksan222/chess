@@ -208,7 +208,7 @@ class ExactCopper:
         return self._rules.gap_mm(new.box, old.box)
 
     def _conflict(self, new: _Placed, old: _Placed) -> str | None:
-        if new.net == old.net and new.net != 0:
+        if new.net == old.net:
             return None
         # No rule asks for more than the board's own gap.
         reach = max(self._rules.board.clearance_mm, DRILL_KEEPOUT_MM)

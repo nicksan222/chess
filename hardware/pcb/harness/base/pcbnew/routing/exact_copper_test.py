@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import shutil
 import unittest
 from dataclasses import replace
 from typing import TYPE_CHECKING, cast
@@ -27,9 +28,10 @@ from pcb.harness import (
     Side,
     Trace,
 )
-from pcb.harness.base.pcbnew.design_rules import RuleArea
+from pcb.harness.base.pcbnew.design_rules import DesignRules, RuleArea
 from pcb.harness.base.pcbnew.layout import MountingHole
 from pcb.harness.base.pcbnew.render.board_test import Nets, Pin, sample_board
+from pcb.harness.base.pcbnew.rule_area_test import copper_findings
 
 from .bottom_side_test import DRILLED, two_parts
 from .settings import RoutingSettings
@@ -134,11 +136,56 @@ class ExactCopperTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "0.16 mm needed"):
                     self.lay(ctx, level(net, (0, 3), 0.75, 0.2, layer))
 
+    def test_a_fine_pitch_package_leaves_the_other_face_alone(self) -> None:
+        ctx = self.context(board(Placement(0, 0), definition=FINE))
+        self.lay(ctx, level(Nets.POWER, (0, 3), 0, 0.2, CopperLayer.BOTTOM))
+        with self.assertRaisesRegex(ValueError, "0.3 mm needed"):
+            self.lay(ctx, level(Nets.GROUND, (0, 3), 0.4, 0.2, CopperLayer.BOTTOM))
+
     def test_the_package_gap_ends_at_its_courtyard(self) -> None:
         ctx = self.context(board(Placement(0, 0), definition=FINE))
         self.lay(ctx, level(Nets.POWER, (4, 8), 0, 0.2))
         with self.assertRaisesRegex(ValueError, "0.3 mm needed"):
             self.lay(ctx, level(Nets.GROUND, (4, 8), 0.4, 0.2))
+
+    @unittest.skipUnless(shutil.which("kicad-cli"), "KiCad CLI required")
+    def test_between_two_fine_packages_the_later_rule_decides_as_in_kicad(self) -> None:
+        """Two tracks 0.21 mm apart that reach into both courtyards."""
+        tracks = (
+            level(Nets.POWER, (1, 2.15), 1.2, 0.2),
+            level(Nets.GROUND, (1, 2.15), 0.79, 0.2),
+        )
+        for gaps in ((0.25, 0.16), (0.16, 0.25)):
+            circuit = Circuit(Nets, outline=BoardOutline(40, 20))
+            for index, gap in enumerate(gaps):
+                circuit.place(
+                    BoardComponent,
+                    reference=f"U{index + 1}",
+                    definition=replace(
+                        SAMPLE,
+                        product=replace(SAMPLE.product, part_number=f"Fine {index}"),
+                        routing=PackageRouting(
+                            clearance=PackageClearance(gap, 0.2, 0.6)
+                        ),
+                    ),
+                    placement=Placement(4 * index, 0),
+                    purpose="neighbouring fine-pitch parts",
+                    pins={Pin.A: Nets.POWER, Pin.B: Nets.GROUND},
+                )
+            ctx = self.context(circuit)
+            self.lay(ctx, tracks[0])
+            with self.subTest(gaps=gaps):
+                if gaps[-1] > 0.21:
+                    with self.assertRaisesRegex(ValueError, "0.25 mm needed"):
+                        self.lay(ctx, tracks[1])
+                else:
+                    self.lay(ctx, tracks[1])
+                for track in tracks:
+                    circuit.trace(track)
+                self.assertEqual(
+                    copper_findings(circuit, DesignRules(RoutingSettings())),
+                    {"clearance": 1} if gaps[-1] > 0.21 else {},
+                )
 
     def test_an_area_relaxes_the_gap_only_for_copper_inside_it(self) -> None:
         area = RuleArea("Strip", (5, -5, 15, 5), 0.2, 0.2, 0.6, 0.3)
@@ -226,6 +273,58 @@ class EscapeConflictTest(unittest.TestCase):
                 else:
                     self.routed(circuit, plan)
                     self.assertEqual(circuit.vias(), ())
+
+    def test_a_row_of_power_vias_takes_the_sizes_of_its_area(self) -> None:
+        from .run import route
+
+        fanned = replace(SAMPLE, routing=PackageRouting(power_via_count=3))
+        area = RuleArea("Around", (-8, -6, 8, 6), 0.2, 0.2, 0.6, 0.3)
+        for areas, sizes in (((), (0.9, 0.4)), ((area,), (0.6, 0.3))):
+            circuit = board(Placement(0, 0), definition=fanned)
+            plan = RoutingPlan("U1", (Nets.GROUND,), (), ())
+            route(circuit, plan, RoutingSettings(), areas)
+            with self.subTest(areas=areas):
+                self.assertEqual(
+                    [(via.diameter_mm, via.drill_mm) for via in circuit.vias()],
+                    [sizes] * 3,
+                )
+
+    def test_two_optional_vias_conflict_only_if_both_stay(self) -> None:
+        """Each part's escape via ends 0.1 mm from the other's; one of them goes."""
+        for layers, conflict in (
+            ((CopperLayer.TOP, CopperLayer.BOTTOM), False),
+            ((CopperLayer.BOTTOM, CopperLayer.BOTTOM), True),
+        ):
+            circuit = board(Placement(-5, 0), Placement(2, 0))
+            nets = tuple(
+                NetRoute(net, (layer,), prune_unused_vias=True, reserve_group=True)
+                for net, layer in zip((Nets.GROUND, Nets.POWER), layers, strict=True)
+            )
+            plan = RoutingPlan("U1", (), (), (RouteStage(nets=nets),))
+            with self.subTest(layers=layers):
+                if conflict:
+                    with self.assertRaisesRegex(ValueError, "escape via .* escape via"):
+                        self.routed(circuit, plan)
+                else:
+                    self.routed(circuit, plan)
+
+    def test_a_declared_path_across_an_earlier_route_names_it(self) -> None:
+        """A path search lays its copper on its own; later stages must see it."""
+        circuit = board(Placement(-8, 0), Placement(8, 0, 180))
+        crossing = CopperPath(Nets.POWER, (Point(0, -3), Point(0, 3)))
+        plan = RoutingPlan(
+            "U1",
+            (),
+            (),
+            (
+                RouteStage(nets=(NetRoute(Nets.GROUND, (CopperLayer.TOP,)),)),
+                RouteStage(paths=(crossing,)),
+            ),
+        )
+        with self.assertRaisesRegex(
+            ValueError, r"declared path \(\+3V3\) and routed track \(GND\)"
+        ):
+            self.routed(circuit, plan)
 
     def test_a_connector_launch_across_a_path_names_the_launch(self) -> None:
         """The launch leaves its pin on a fixed line; only what follows is searched."""
