@@ -123,6 +123,19 @@ class Region:
         )
 
 
+def enclosed_area(corners: tuple[Point, ...]) -> float:
+    """Area of a polygon that does not cross itself, whichever way it is drawn."""
+    return (
+        abs(
+            sum(
+                start.x_mm * end.y_mm - end.x_mm * start.y_mm
+                for start, end in pairwise((*corners, corners[0]))
+            )
+        )
+        / 2
+    )
+
+
 def _encloses(edges: tuple[tuple[Point, Point], ...], point: Point) -> bool:
     """Count the edges a ray towards positive X crosses; an odd number is inside."""
     inside = False

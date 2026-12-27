@@ -16,6 +16,7 @@ from numbers import Real
 from typing import cast
 
 from .point import Point
+from .region import enclosed_area
 
 
 class PadKind(StrEnum):
@@ -160,13 +161,7 @@ class Pad[Pin: StrEnum]:
                 raise ValueError("custom pad vertices must be Points")
             if len(set(self.polygon)) != len(self.polygon):
                 raise ValueError("custom pad polygon needs distinct vertices")
-            area = sum(
-                a.x_mm * b.y_mm - b.x_mm * a.y_mm
-                for a, b in zip(
-                    self.polygon, self.polygon[1:] + self.polygon[:1], strict=True
-                )
-            )
-            if abs(area) < 1e-12:
+            if enclosed_area(self.polygon) < 1e-12:
                 raise ValueError("custom pad polygon needs nonzero area")
         elif self.polygon:
             raise ValueError("polygon requires a custom pad")

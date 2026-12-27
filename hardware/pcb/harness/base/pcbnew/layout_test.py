@@ -91,6 +91,12 @@ class DeclarationTest(unittest.TestCase):
             ):
                 Plane(Nets.GROUND, CopperLayer.TOP, polygon=polygon)
 
+    def test_plane_polygon_needs_an_area(self) -> None:
+        """Three corners in a row would be saved as a plane without any copper."""
+        flat = (Point(0.1, 0.1), Point(130.2, 130.2), Point(159.3, 159.3))
+        with self.assertRaisesRegex(ValueError, "encloses no area"):
+            Plane(Nets.GROUND, CopperLayer.TOP, polygon=flat)
+
     def test_plane_priority_cannot_be_negative(self) -> None:
         with self.assertRaisesRegex(ValueError, "priority"):
             Plane(Nets.GROUND, CopperLayer.TOP, priority=-1)

@@ -4,7 +4,7 @@ import math
 import unittest
 
 from pcb.harness.base.pcbnew.point import Point
-from pcb.harness.base.pcbnew.region import Region
+from pcb.harness.base.pcbnew.region import Region, enclosed_area
 
 
 class RegionTest(unittest.TestCase):
@@ -76,6 +76,11 @@ class RegionTest(unittest.TestCase):
             self.assertAlmostEqual(circle.segment_distance(start, end), 0, places=5)
             self.assertLess(circle.distance(start), 0.002)
         self.assertEqual(len(Region(Point(0, 0), 4, 2, 0).polygon()), 4)
+
+    def test_enclosed_area_does_not_depend_on_direction(self) -> None:
+        triangle = (Point(1, 1), Point(5, 1), Point(1, 4))
+        self.assertAlmostEqual(enclosed_area(triangle), 6)
+        self.assertAlmostEqual(enclosed_area(triangle[::-1]), 6)
 
     def test_impossible_shapes_are_rejected(self) -> None:
         for width, height, radius in (

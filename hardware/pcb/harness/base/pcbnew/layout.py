@@ -9,9 +9,12 @@ from dataclasses import dataclass
 from ..geometry import Side
 from ..net import Net
 from .point import Point
-from .region import Region
+from .region import Region, enclosed_area
 from .route import CopperLayer
 from .stackup import BoardIdentity, Stackup
+
+# Corners in a row still enclose a rounding error.
+_SMALLEST_PLANE_MM2 = 1e-6
 
 
 @dataclass(frozen=True)
@@ -93,6 +96,8 @@ class Plane[BoardNet: Net]:
             len(self.polygon) < 3 or len(set(self.polygon)) != len(self.polygon)
         ):
             raise ValueError("plane polygon needs at least three different corners")
+        if self.polygon and enclosed_area(self.polygon) < _SMALLEST_PLANE_MM2:
+            raise ValueError("plane polygon encloses no area")
         if self.priority < 0:
             raise ValueError("plane priority must not be negative")
 
