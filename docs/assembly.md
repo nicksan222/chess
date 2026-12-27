@@ -96,9 +96,10 @@ cannot go back to the shop once the inserts are in.
    | 3B, 3B+, 4B, 3A+ | The outer four |
    | Zero 2 WH | The front pair and the middle pair |
 
-3. **Pi, without its card.** A Zero 2 must be the WH version, with its pins fitted. Its parts face the board, and the end with the card socket points to
-   the right edge. On the large models the USB and network sockets stand in the smaller
-   opening. Push the 40 pins into the socket all the way.
+3. **Pi, without its card.** A Zero 2 must be the WH version, with its pins fitted. The parts of
+   the Pi face the board, and the end with the card socket points to the right edge. On the large
+   models the USB and network sockets stand in the smaller opening. Push the 40 pins into the
+   socket all the way.
 4. **Four screws from below.** Fit all four.
    *If one does not find its spacer, stop:* the Pi sits one row or one column off. Power would then
    destroy it.
