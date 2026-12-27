@@ -48,9 +48,10 @@ CLOCK_HZ_MAX = 10_000_000
 # On exit or crash the kernel releases the line and the pull-down turns the rail off.
 LED_ENABLE_BLANKING_S = 0.010
 LED_FAULT_MASK_S = 0.020
-# Most current one frame may ask for, over all 64 LEDs: 3/31 brightness, all white. The
-# switch limit starts at 0.547 A (`components/res_43k.py`).
-LED_FRAME_AMPS_MAX = 0.398
+# Most current one frame may ask for, over all 64 LEDs: a tenth below all white at 3/31
+# brightness. With it the farthest LED keeps SUPPLY_MIN_VOLTS on the weakest supply
+# (`pcb/board/power/supply.py`). The switch limit starts at 0.547 A (`components/res_43k.py`).
+LED_FRAME_AMPS_MAX = 0.370
 
 
 def end_frame_bits(led_count: int) -> int:

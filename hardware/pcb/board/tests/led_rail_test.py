@@ -77,7 +77,8 @@ def feeds_every_frame(led_limit: Spread) -> bool:
 
 
 def test_the_brightest_allowed_frame_stays_below_the_limit() -> None:
-    assert round(led_frame_amps(3), 3) == LED_FRAME_AMPS_MAX
+    # Between all white at 2 and at 3 of 31. The firmware dims what is above it.
+    assert led_frame_amps(2) < LED_FRAME_AMPS_MAX < led_frame_amps(3)
     assert feeds_every_frame(LED_LIMIT)
     assert not feeds_every_frame(led_limit_amps(Spread.within(68e3, 0.01)))
 

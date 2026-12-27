@@ -1,8 +1,8 @@
 """Voltages along the supply path, from the USB-C plug to the Pi and to the last LED.
 
-    plug -- cable -- socket -- eFuse --+-- +5V plane -- header -- Pi
-                                       |
-                                       +-- LED switch -- LED_5V plane -- farthest LED
+    plug -- cable -- socket -- eFuse -- shared --+-- +5V plane -- header -- Pi
+                                                 |
+                                                 +-- LED switch -- LED_5V plane -- LED
 
 Each resistance is at its upper limit and includes the way back through ground, so the
 results are the low end of what to expect. Values marked "assumed" have no drawing or
@@ -14,7 +14,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from shared.components.power_supply import POWER_SUPPLY_OUTPUT_VOLTS
-from shared.electronics.sk9822 import LED_FRAME_AMPS_MAX
 
 from .efuse import ON_RESISTANCE_OHMS_MAX as EFUSE_OHMS
 from .led_supply import ON_RESISTANCE_OHMS_MAX as LED_SWITCH_OHMS
@@ -37,11 +36,13 @@ GROUND_PLANE_OHMS = 0.0044
 # drawing of a similar header, Adafruit 1992).
 HEADER_OHMS = 0.020 / 2 + 0.020 / 8
 PI_BRANCH_OHMS = FIVE_VOLT_PLANE_OHMS + GROUND_PLANE_OHMS + HEADER_OHMS
-
-# From the LED switch to the LED_5V plane, then that plane and ground to the farthest LED:
-# 2.4 mV with the brightest frame, spread over all LEDs. The routed board loses less than both together.
-LED_SWITCH_COPPER_OHMS = 0.003
-LED_PLANE_OHMS = 0.0024 / LED_FRAME_AMPS_MAX
+# From the eFuse to the LED switch, on to the farthest LED, and through ground back, with
+# the current spread over all LEDs.
+LED_COPPER_OHMS = 0.0140
+LED_BRANCH_OHMS = LED_COPPER_OHMS + LED_SWITCH_OHMS
+# The part of both ways that the Pi and the LEDs share, in +5V behind the eFuse and in
+# ground. Each loses here what the other draws, on top of its own current.
+SHARED_COPPER_OHMS = 0.0062
 
 # Loads on +3V3, which the Pi's regulator takes from its header pins. Both are estimates.
 DISPLAY_AMPS = 0.10
@@ -111,11 +112,12 @@ def rail_voltages(case: SupplyCase, pi_amps: float, led_amps: float) -> RailVolt
     total = header_amps + led_amps
     socket = case.volts - total * (case.cable_ohms + SOCKET_OHMS)
     five_volts = case.volts - total * case.ohms_to_five_volts
-    to_led = LED_SWITCH_COPPER_OHMS + LED_SWITCH_OHMS + LED_PLANE_OHMS
     return RailVoltages(
         socket=socket,
-        pi=five_volts - header_amps * PI_BRANCH_OHMS,
-        farthest_led=five_volts - led_amps * to_led,
+        pi=five_volts - header_amps * PI_BRANCH_OHMS - led_amps * SHARED_COPPER_OHMS,
+        farthest_led=five_volts
+        - led_amps * LED_BRANCH_OHMS
+        - header_amps * SHARED_COPPER_OHMS,
     )
 
 

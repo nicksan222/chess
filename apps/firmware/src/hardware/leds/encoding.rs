@@ -263,7 +263,7 @@ mod tests {
         for brightness in levels().filter(|brightness| brightness.level() >= 3) {
             let bytes = encode(&white, brightness, ColourOrder::default());
             let drawn = milliamps_on_the_wire(&bytes);
-            assert!(drawn > 396.0, "{drawn} mA at {brightness:?}");
+            assert!(drawn > 368.0, "{drawn} mA at {brightness:?}");
         }
     }
 

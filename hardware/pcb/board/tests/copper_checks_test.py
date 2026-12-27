@@ -106,7 +106,7 @@ def test_every_supply_beyond_its_limit_is_reported(
     tight = tuple(replace(limit, most_mv=0.5) for limit in drops)
     with pytest.raises(ValueError, match="routed copper fails") as failure:
         check_limits((*tight, WholePlanes()), routed_file)
-    assert str(failure.value).count("mV of 0.5 mV allowed") == len(drops) == 5
+    assert str(failure.value).count("mV of 0.5 mV allowed") == len(drops) == 6
 
 
 def test_five_volts_needs_its_pour(
@@ -118,6 +118,19 @@ def test_five_volts_needs_its_pour(
         ValueError, match=r"\+5V from the eFuse to the Pi loses 3\d\.\d mV"
     ):
         drop_limit(limits, "+5V").check(board)
+
+
+def test_the_pi_lowers_the_leds_through_the_copper_they_share(
+    limits: tuple[CopperLimit, ...], routed_file: Path
+) -> None:
+    """More than a third of what its own way loses, and never seen by the LEDs' own legs."""
+    board = pcbnew.LoadBoard(str(routed_file))
+    shared = drop_limit(limits, "the way that the Pi shares")
+    assert all(leg.at for leg in shared.legs)
+    alone = replace(shared, legs=tuple(replace(leg, at=()) for leg in shared.legs))
+    with pytest.raises(ValueError, match=r"loses 4\d\.\d mV of 17\.\d mV allowed"):
+        alone.check(board)
+    assert " loses 1" in shared.check(board)
 
 
 def test_the_assumed_plane_keeps_the_limit_of_the_data_sheet() -> None:

@@ -253,6 +253,26 @@ class RailDropTest(unittest.TestCase):
         near = 1000 * COPPER / OUTER_MM * (30 - 4 / 6) / 2 * 2
         self.assertAlmostEqual((both - one) / near, 1, delta=0.005)
 
+    def test_a_pin_that_draws_nothing_loses_what_others_draw_before_it(self) -> None:
+        """The far current passes the middle of the strip, where nothing is drawn."""
+        from .ampacity import RailModel
+
+        far = Endpoint("J3", "1")
+        board = self.board(
+            {
+                "J1": (STRIP_END, Placement(-30, 0)),
+                "J2": (STRIP_END, Placement(0, 0)),
+                "J3": (STRIP_END, Placement(30, 0)),
+            },
+            strip((-30, 0), (30, 0)),
+        )
+        model = RailModel(STACK, temperature_c=20)
+        middle, end = (
+            model.drop_mv(board, Rail.SUPPLY, SOURCE, {far: 1}, at)
+            for at in ((LOAD,), ())
+        )
+        self.assertAlmostEqual(middle / end, 0.5, delta=0.02)
+
     def test_the_board_is_taken_to_be_warm(self) -> None:
         """Copper at 60 degrees resists 16 percent more than at 20."""
         from .ampacity import RailModel

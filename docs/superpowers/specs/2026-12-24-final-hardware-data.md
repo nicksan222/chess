@@ -128,7 +128,8 @@ screen, sensors and expanders comes from the Pi.
 
 | Quantity | Value |
 |---|---|
-| LED frame current, all white | 1/31: 0.175 A. 2/31: 0.287 A. **3/31: 0.398 A.** Full: 3.52 A |
+| LED frame current, all white | 1/31: 0.175 A. 2/31: 0.287 A. 3/31: 0.398 A. Full: 3.52 A |
+| **Most current of one LED frame** | **0.370 A**, all white a tenth below 3/31. The firmware dims what is above it |
 | eFuse limit | 2.26 / 2.57 / 2.82 A (min / typical / max) |
 | LED switch limit | 0.547 / 0.607 / 0.676 A |
 | Shorted LEDs plus a 3B at peak | 2.17 A, below the eFuse minimum |
@@ -136,15 +137,15 @@ screen, sensors and expanders comes from the Pi.
 | Rocker on / off threshold | 4.20 to 4.51 V / 3.82 to 4.11 V |
 | Start-up current into `+5V` | 0.03 to 0.23 A, 0.10 A typical |
 
-**Voltages at the Pi / farthest LED** with 0.398 A of LEDs (calculated)
+**Voltages at the Pi / farthest LED** with 0.370 A of LEDs (calculated)
 
 | Supply case | Pi held to 0.75 A | 3B typical, 0.40 A | 3B peak, 1.34 A, no limit | 4B peak, 1.25 A, no limit |
 |---|---|---|---|---|
-| 5.10 V nominal, cable loss | 4.890 / 4.859 | 4.950 / 4.908 | 4.790 / 4.775 | 4.805 / 4.788 |
-| 4.845 V at the plug | 4.723 / 4.692 | 4.759 / 4.718 | 4.663 / 4.649 | 4.672 / 4.655 |
-| 4.845 V, cable loss on top | 4.635 / 4.604 | 4.695 / 4.653 | 4.535 / 4.520 | 4.550 / 4.533 |
-| 4.743 V, cable loss on top | 4.533 / 4.502 | 4.593 / 4.551 | 4.433 / 4.418 | 4.448 / 4.431 |
-| Same, 27 W supply | 4.566 / 4.534 | 4.617 / 4.575 | 4.480 / 4.465 | 4.493 / 4.476 |
+| 5.10 V nominal, cable loss | 4.892 / 4.859 | 4.952 / 4.911 | 4.791 / 4.772 | 4.807 / 4.786 |
+| 4.845 V at the plug | 4.723 / 4.691 | 4.759 / 4.719 | 4.663 / 4.644 | 4.672 / 4.651 |
+| 4.845 V, cable loss on top | 4.637 / 4.604 | 4.697 / 4.656 | 4.536 / 4.517 | 4.552 / 4.531 |
+| 4.743 V, cable loss on top | 4.535 / 4.502 | 4.595 / 4.554 | 4.434 / 4.415 | 4.450 / 4.429 |
+| Same, 27 W supply | 4.567 / 4.534 | 4.618 / 4.577 | 4.481 / 4.462 | 4.494 / 4.473 |
 
 Floors: 4.63 V Pi warning, 4.5 V LED buffer. Starting processor limits, to be confirmed on
 the prototype: `[pi3] arm_freq=800`, `[pi4] arm_freq=1000`. When the Pi reports low voltage,
@@ -234,7 +235,8 @@ pin order passes the same check with only the last leg of each display track mov
 | `+5V`, eFuse to Pi pins 2 and 4, 2.82 A | 32.6 mV | 33.8 mV, used in section 3 |
 | Ground, Pi to USB-C socket, 2.82 A | 11.8 mV | 12.4 mV, used in section 3 |
 | VBUS, USB-C socket to eFuse, 2.82 A | 9.6 mV | 10.2 mV, used in section 3 |
-| `LED_5V` to the farthest LED and back, 0.398 A | 3.1 mV | 3.6 mV, used in section 3 |
+| eFuse to the farthest LED and back, 0.370 A, without the switch itself | 5.0 mV | 5.2 mV, used in section 3 |
+| The way that the Pi and the LEDs share, 2.82 A: what one takes off the other | 16.6 mV | 17.5 mV, used in section 3 |
 | 3V3, Pi pin 1 to the farthest part, 0.15 A | 1.5 mV | 10 mV |
 | I²C rise time, SDA / SCL, 1.8 k + 5 % | 285 / 287 ns | 500 ns |
 | Touch bus rise time, SDA / SCL, 10 k | 469 / 465 ns | 1000 ns at 100 kHz |

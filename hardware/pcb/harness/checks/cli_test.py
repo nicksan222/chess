@@ -8,6 +8,7 @@ from datetime import datetime
 from pathlib import Path
 from unittest.mock import patch
 
+from cad.components.electronics.display_picture import SCREENSHOT
 from pcb.__main__ import main
 from pcb.release.accepted_parts import ACCEPTED_PARTS
 from pcb.release.command import Verdict
@@ -125,6 +126,8 @@ class ReleaseTest(CommandLineTest):
         for folder in ("shared", "pcb", "cad"):
             with self.subTest(folder):
                 self.assertIn(HARDWARE / folder, self.asked_git)
+        # The CAD fingerprint reads it for the menu on the glass.
+        self.assertIn(SCREENSHOT, self.asked_git)
 
     def test_stage_must_be_named(self) -> None:
         """A bare `release` must not be read as either answer."""

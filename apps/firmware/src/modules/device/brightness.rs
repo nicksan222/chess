@@ -37,7 +37,7 @@ impl Brightness {
         }
     }
 
-    /// The global level of the LEDs. The highest is the level at which a fully
+    /// The global level of the LEDs. The highest is the first level at which a fully
     /// white board reaches the LED current limit.
     pub const fn leds(self) -> leds::Brightness {
         match self {
@@ -77,9 +77,11 @@ mod tests {
     }
 
     #[test]
-    fn a_white_board_is_scaled_down_by_a_hair_at_most() {
+    fn only_the_highest_step_dims_a_white_board_and_by_less_than_a_tenth() {
         let white = LedFrame::filled(Rgb888::WHITE);
-        let drawn = frame_current_ma(&white, Brightness::High.leds());
-        assert!(drawn <= MAX_FRAME_CURRENT_MA + 1, "{drawn} mA");
+        let drawn = |step: Brightness| frame_current_ma(&white, step.leds());
+        assert!(drawn(Brightness::Medium) < MAX_FRAME_CURRENT_MA);
+        let high = drawn(Brightness::High);
+        assert!(MAX_FRAME_CURRENT_MA * 10 > high * 9, "{high} mA");
     }
 }

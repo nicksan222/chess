@@ -18,7 +18,7 @@ What the model leaves out:
 """
 
 import math
-from collections.abc import Iterable, Mapping
+from collections.abc import Collection, Iterable, Mapping
 from dataclasses import dataclass
 from itertools import pairwise
 
@@ -74,15 +74,17 @@ class RailModel:
         net: Net,
         source: Endpoint,
         loads: Mapping[Endpoint, float],
+        at: Collection[Endpoint] = (),
     ) -> float:
-        """The largest drop from the source pad to any load pad, in millivolts.
+        """The largest drop from the source pad to any pad in ``at``, in millivolts.
 
-        Current spreads evenly over a pad. That of a through-hole pin enters on the
+        Without ``at`` it is the drop to any load pad. A pad that draws nothing shows
+        what the loads take off its voltage. Current spreads evenly over a pad. That of a through-hole pin enters on the
         face where its part sits, which charges the wall of the hole to the drop.
         """
         if not loads or not all(0 < amperes < math.inf for amperes in loads.values()):
             raise ValueError("a rail needs at least one load, each with a real current")
-        ends = {each: _pads(board, net, each) for each in (source, *loads)}
+        ends = {each: _pads(board, net, each) for each in (source, *loads, *at)}
         layers = _conducting_layers(board, net, ends.values())
         siemens = self._sheet_siemens(layers)
         shapes = {layer: layer_copper(board, net.label, layer) for layer in layers}
@@ -105,7 +107,7 @@ class RailModel:
             end: float(np.sum(voltages[contact.cells] * contact.shares))
             for end, contact in contacts.items()
         }
-        return 1000 * max(level[source] - level[load] for load in loads)
+        return 1000 * max(level[source] - level[end] for end in at or loads)
 
     @property
     def _resistivity(self) -> float:

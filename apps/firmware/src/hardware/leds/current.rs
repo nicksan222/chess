@@ -8,8 +8,8 @@ use embedded_graphics::pixelcolor::{Rgb888, RgbColor};
 
 use super::{Brightness, LED_COUNT, LedFrame};
 
-/// Most current a frame may draw. It keeps the Pi above its low-voltage warning.
-pub const MAX_FRAME_CURRENT_MA: u32 = 398;
+/// Most current a frame may draw. The farthest LED then keeps the voltage it needs.
+pub const MAX_FRAME_CURRENT_MA: u32 = 370;
 /// Most current a frame may draw while the Pi reports low voltage.
 pub const WEAK_SUPPLY_FRAME_CURRENT_MA: u32 = 175;
 
@@ -132,7 +132,7 @@ mod tests {
     fn a_frame_that_does_not_fit_drops_its_level_first() {
         let fitted = Fitted::new(&WHITE, Brightness::MAX, MAX_FRAME_CURRENT_MA);
         assert_eq!(fitted.brightness, level(3));
-        assert_eq!(fitted.scale(Rgb888::WHITE), Rgb888::new(254, 254, 254));
+        assert_eq!(fitted.scale(Rgb888::WHITE), Rgb888::new(233, 233, 233));
     }
 
     #[test]

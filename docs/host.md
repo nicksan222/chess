@@ -178,7 +178,7 @@ above the limit:
 
 | Supply | Limit of one frame |
 |---|---|
-| Good | 398 mA, a fully white board at brightness 3 of 31 |
+| Good | 370 mA, a fully white board a tenth below brightness 3 of 31 |
 | The Pi reports low voltage | 175 mA, a fully white board at brightness 1 of 31 |
 
 The limits are in [`current.rs`](../apps/firmware/src/hardware/leds/current.rs). They

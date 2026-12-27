@@ -1,7 +1,7 @@
 """Approved product: 43 kohm 0603 resistor, sets the LED switch current limit.
 
 43 kohm gives 0.547 / 0.607 / 0.676 A (minimum / typical / maximum, calculated from the
-TPS2553 sheet): above the 0.398 A LED cap, and low enough that shorted LEDs plus a Pi at
+TPS2553 sheet): above the 0.370 A LED cap, and low enough that shorted LEDs plus a Pi at
 its peak stay below the eFuse's minimum limit.
 """
 

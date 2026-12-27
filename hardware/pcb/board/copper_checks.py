@@ -30,9 +30,9 @@ from pcb.board.power.supply import (
     FIVE_VOLT_PLANE_OHMS,
     GROUND_PLANE_OHMS,
     INPUT_COPPER_OHMS,
-    LED_PLANE_OHMS,
-    LED_SWITCH_COPPER_OHMS,
+    LED_COPPER_OHMS,
     SENSOR_AMPS,
+    SHARED_COPPER_OHMS,
 )
 from pcb.board.stackup import COPPER_MM, OUTER_DIELECTRIC
 from pcb.components.connectors.display_connector_18_pin import ESCAPE_GAP_MM
@@ -99,11 +99,15 @@ class CopperLimit(Protocol):
 
 @dataclass(frozen=True)
 class Leg:
-    """One way of a supply current: along a net, from a pin to the pins that draw it."""
+    """One way of a supply current: along a net, from a pin to the pins that draw it.
+
+    ``at`` names the pins whose voltage counts, if they are not the loads.
+    """
 
     net: BoardNet
     source: Endpoint
     loads: tuple[tuple[Endpoint, float], ...]
+    at: tuple[Endpoint, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -118,7 +122,7 @@ class DropLimit:
     def check(self, board: pcbnew.BOARD) -> str:
         model = RailModel(COPPER_MM, TEMPERATURE_C, self.cell_mm)
         drop_mv = sum(
-            model.drop_mv(board, leg.net, leg.source, dict(leg.loads))
+            model.drop_mv(board, leg.net, leg.source, dict(leg.loads), leg.at)
             for leg in self.legs
         )
         text = f"{self.name} loses {drop_mv:.1f} mV of {self.most_mv:.1f} mV allowed"
@@ -240,13 +244,19 @@ def _supply_limits(board: Board) -> tuple[DropLimit, ...]:
     sensing -= {header, screen}
     most_amps = current_limit_amps(resistance(Ref.EFUSE_CURRENT_LIMIT)).maximum
 
-    def leg(net: BoardNet, source: str, *loads: tuple[set[str], float]) -> Leg:
+    def leg(
+        net: BoardNet,
+        source: str,
+        *loads: tuple[set[str], float],
+        at: set[str] | None = None,
+    ) -> Leg:
         """The parts of each load share its current evenly, pin by pin."""
         shares: list[tuple[Endpoint, float]] = []
         for references, amps in loads:
             pins = _pins(board, net, references)
             shares.extend((pin, amps / len(pins)) for pin in pins)
-        return Leg(net, _pins(board, net, {source})[0], tuple(shares))
+        watched = tuple(_pins(board, net, at or set()))
+        return Leg(net, _pins(board, net, {source})[0], tuple(shares), watched)
 
     return (
         # Backwards, from the eFuse to the contacts: they share the current like loads.
@@ -266,12 +276,31 @@ def _supply_limits(board: Board) -> tuple[DropLimit, ...]:
             1000 * GROUND_PLANE_OHMS * most_amps,
         ),
         DropLimit(
-            "LED_5V to the farthest LED, and its ground",
+            "the way from the eFuse to the farthest LED and back",
             (
+                leg(
+                    BoardNet.FIVE_VOLTS,
+                    Ref.INPUT_EFUSE,
+                    ({Ref.LED_SWITCH}, LED_FRAME_AMPS_MAX),
+                ),
                 leg(BoardNet.LED_5V, Ref.LED_SWITCH, (leds, LED_FRAME_AMPS_MAX)),
                 leg(BoardNet.GROUND, Ref.POWER_INPUT, (leds, LED_FRAME_AMPS_MAX)),
             ),
-            1000 * (LED_SWITCH_COPPER_OHMS + LED_PLANE_OHMS) * LED_FRAME_AMPS_MAX,
+            1000 * LED_COPPER_OHMS * LED_FRAME_AMPS_MAX,
+        ),
+        # What the Pi's current takes off the LEDs, which draw nothing here.
+        DropLimit(
+            "the way that the Pi shares with the LEDs",
+            (
+                leg(
+                    BoardNet.FIVE_VOLTS,
+                    Ref.INPUT_EFUSE,
+                    ({header}, most_amps),
+                    at={Ref.LED_SWITCH},
+                ),
+                leg(BoardNet.GROUND, Ref.POWER_INPUT, ({header}, most_amps), at=leds),
+            ),
+            1000 * SHARED_COPPER_OHMS * most_amps,
         ),
         DropLimit(
             "+3V3 from the Pi to the farthest part",

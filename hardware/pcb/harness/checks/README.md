@@ -59,8 +59,8 @@ every board feature; its tests read the file back and run KiCad's own rule check
 Local HTTP fixtures exercise redirect loops, missing redirect targets, invalid
 schemes, PDF-to-HTML redirects and error responses without external requests.
 
-The documentation gate requires an HTTP(S) URL for every component, except hardware made
-to a public standard. It also
+The documentation gate requires an HTTP(S) URL for every component, except bare
+copper and hardware made to a public standard. It also
 checks each unique URL once with redirects, bounded concurrency and timeouts.
 All availability or response failures produce warnings, regardless of cause;
 they do not fail CI or the commit gate. The standalone audit also exits

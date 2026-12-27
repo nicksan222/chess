@@ -6,7 +6,6 @@ in section 3 of the hardware data sheet, in millivolts.
 
 import pytest
 
-from pcb.board.power.led_supply import led_frame_amps
 from pcb.board.power.supply import (
     LOW_AT_PLUG,
     LOW_BEHIND_CABLE,
@@ -28,11 +27,11 @@ from shared.electronics.sk9822 import LED_FRAME_AMPS_MAX, SUPPLY_MIN_VOLTS
 LOADS = (PI_LIMITED_AMPS, PI_3B_TYPICAL_AMPS, PI_3B_PEAK_AMPS, PI_4B_PEAK_AMPS)
 # Millivolts at the Pi and at the farthest LED, one pair for each load.
 DATA_SHEET = (
-    (NOMINAL, ((4890, 4859), (4950, 4908), (4790, 4775), (4805, 4788))),
-    (LOW_AT_PLUG, ((4723, 4692), (4759, 4718), (4663, 4649), (4672, 4655))),
-    (LOW_BEHIND_CABLE, ((4635, 4604), (4695, 4653), (4535, 4520), (4550, 4533))),
-    (LOWEST_BEHIND_CABLE, ((4533, 4502), (4593, 4551), (4433, 4418), (4448, 4431))),
-    (LOWEST_27W, ((4566, 4534), (4617, 4575), (4480, 4465), (4493, 4476))),
+    (NOMINAL, ((4892, 4859), (4952, 4911), (4791, 4772), (4807, 4786))),
+    (LOW_AT_PLUG, ((4723, 4691), (4759, 4719), (4663, 4644), (4672, 4651))),
+    (LOW_BEHIND_CABLE, ((4637, 4604), (4697, 4656), (4536, 4517), (4552, 4531))),
+    (LOWEST_BEHIND_CABLE, ((4535, 4502), (4595, 4554), (4434, 4415), (4450, 4429))),
+    (LOWEST_27W, ((4567, 4534), (4618, 4577), (4481, 4462), (4494, 4473))),
 )
 
 
@@ -47,7 +46,7 @@ DATA_SHEET = (
 def test_the_voltages_are_those_of_the_data_sheet(
     case: SupplyCase, pi_amps: float, expected: tuple[int, int]
 ) -> None:
-    rails = rail_voltages(case, pi_amps, led_frame_amps(3))
+    rails = rail_voltages(case, pi_amps, LED_FRAME_AMPS_MAX)
     assert (round(rails.pi * 1000), round(rails.farthest_led * 1000)) == expected
 
 
@@ -59,6 +58,16 @@ def test_the_limited_pi_and_the_leds_work_at_the_lowest_supply() -> None:
         LOWEST_BEHIND_CABLE, PI_LIMITED_AMPS, 2 * LED_FRAME_AMPS_MAX
     )
     assert overdriven.farthest_led < SUPPLY_MIN_VOLTS
+
+
+def test_the_pi_and_the_leds_lower_each_other() -> None:
+    """They share the supply up to the eFuse, and some of the copper behind it."""
+    dark = rail_voltages(NOMINAL, PI_LIMITED_AMPS, 0.0)
+    without_pi_change = NOMINAL.ohms_to_five_volts * LED_FRAME_AMPS_MAX
+    bright = rail_voltages(NOMINAL, PI_LIMITED_AMPS, LED_FRAME_AMPS_MAX)
+    assert dark.pi - bright.pi > without_pi_change
+    more = rail_voltages(NOMINAL, PI_LIMITED_AMPS + 1, LED_FRAME_AMPS_MAX)
+    assert bright.farthest_led - more.farthest_led > NOMINAL.ohms_to_five_volts
 
 
 def test_an_unlimited_pi_takes_the_leds_below_their_minimum() -> None:
