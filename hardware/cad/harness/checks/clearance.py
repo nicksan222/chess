@@ -10,7 +10,7 @@ This is arithmetic on declared sizes, not a measurement of real parts.
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Mapping
+from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import replace
 from math import dist
 
@@ -106,7 +106,8 @@ def _as_built(parts: Mapping[str, PcbPart]) -> Layout:
         )
 
     return replace(
-        CONTRACT, placements={reference: placed(reference) for reference in d.STRIP_PLACEMENTS}
+        CONTRACT,
+        placements={reference: placed(reference) for reference in d.STRIP_PLACEMENTS},
     )
 
 
@@ -122,7 +123,7 @@ def _outline(part: PcbPart) -> d.Rect:
     return d.Rect.centred(part.position_mm, (width, depth))
 
 
-def _beside(part: PcbPart, neighbours: Iterator[Body] | tuple[Body, ...] | list[Body]) -> Iterator[str]:
+def _beside(part: PcbPart, neighbours: Iterable[Body]) -> Iterator[str]:
     """Bodies that a part comes too close to, seen from above and in height."""
     low, high = on_board_face(part.body_mm[2], bottom=part.bottom)
     for body in neighbours:

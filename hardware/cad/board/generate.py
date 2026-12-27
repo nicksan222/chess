@@ -20,7 +20,7 @@ if str(HARDWARE_ROOT) not in sys.path:
 from cad.board.board import Board
 from cad.harness.base.generation import publish
 from cad.harness.base.pcb import PcbSnapshot
-from cad.harness.checks.clearance import bottom_side_violations, top_side_violations
+from cad.harness.checks.clearance import violations
 from shared import dimensions
 
 GENERATED = Path(__file__).resolve().parents[1] / "generated"
@@ -47,9 +47,8 @@ def render(output: Path) -> None:
         PcbSnapshot.read(output / "pcb-components.json"), output / "chess-board.glb"
     )
     dimensions.validate()
-    for check in (top_side_violations, bottom_side_violations):
-        if violations := check(board.pcb_definition):
-            raise RuntimeError(f"PCB components do not fit the assembly: {violations}")
+    if faults := violations(board.pcb_definition):
+        raise RuntimeError(f"The circuit board does not fit the assembly: {faults}")
     # Build and validate every owning model, then assemble their exact saved meshes.
     printed = [render_printable(part, output) for part in board.printable_components()]
     assembly = render_assembly(board.case, board.plate, board.electronics, output)

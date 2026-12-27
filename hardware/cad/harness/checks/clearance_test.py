@@ -44,9 +44,9 @@ class ClearanceTest(unittest.TestCase):
     def test_every_connector_is_judged_where_the_board_really_has_it(self) -> None:
         for reference, move, reason in (
             (Reference.POWER_INPUT, (3.0, 0.0), "USB-C plug beside its opening"),
-            (Reference.DISPLAY_CONNECTOR, (-8.0, 0.0), "to the screen opening"),
-            (Reference.HOST_GPIO_HEADER, (0.0, 6.0), "to the Pi opening"),
-            (Reference.ROCKER_HEADER, (0.0, -14.0), "to the case ledge"),
+            (Reference.DISPLAY_CONNECTOR, (-11.0, 0.0), "to the screen opening"),
+            (Reference.HOST_GPIO_HEADER, (-8.0, 0.0), "to the Pi opening"),
+            (Reference.ROCKER_HEADER, (-25.0, 0.0), "to the case ledge"),
             (Reference.FIVE_VOLT_BULK, (-20.0, 0.0), "rocker lead"),
         ):
             with self.subTest(reference=reference):
@@ -88,10 +88,12 @@ class ClearanceTest(unittest.TestCase):
         screw = d.PCB_SUPPORT_POSITIONS_MM[5]
         spacer = d.PI_SPACER_POSITIONS_MM[0]
         free = (screw[0] + 12.0, screw[1])
+        beside_screen = (d.PCB_SCREEN_OPENING_MM.x0 + 0.6, d.SCREEN_CENTER_MM[1])
         for place, height, bottom, reason in (
             ((screw[0] + 4.0, screw[1]), 1.0, False, "X9 to board screw"),
             ((screw[0] + 4.0, screw[1]), 1.0, True, "X9 to boss"),
             ((spacer[0] + 3.0, spacer[1]), 1.0, True, "X9 to spacer"),
+            (beside_screen, 1.0, False, "X9 to screen circuit board and LCD"),
             (free, d.PCB_TO_PLATE_GAP_MM, False, "X9 under the plate"),
             (free, d.CASE_CAVITY_HEIGHT_MM, True, "X9 above the floor"),
             ((d.PCB_OUTLINE_MM.x1 - 2.0, 0.0), 1.0, True, "X9 to the case ledge"),
