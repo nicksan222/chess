@@ -28,7 +28,6 @@ if TYPE_CHECKING:
 def routing_plan(board: Board) -> RoutingPlan:
     led_supply_probe = StripPads(board).probe(BoardNet.LED_5V).endpoint.reference
     return RoutingPlan(
-        root_reference=board.host_header.reference,
         power_nets=PLANE_NETS,
         power_exclusions=(
             *power_entry.HAND_WIRED_PARTS,

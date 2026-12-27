@@ -18,10 +18,8 @@ from pcb.harness import (
     DirectLink,
     Endpoint,
     Net,
-    NetRoute,
     PackageClearance,
     PackageRouting,
-    PinLaunch,
     Placement,
     Point,
     RouteStage,
@@ -34,7 +32,7 @@ from pcb.harness.base.pcbnew.layout import MountingHole
 from pcb.harness.base.pcbnew.render.board_test import Nets, Pin, sample_board
 from pcb.harness.base.pcbnew.rule_area_test import copper_findings
 
-from .bottom_side_test import DRILLED, two_parts
+from .bottom_side_test import two_parts
 from .settings import RoutingSettings
 
 if TYPE_CHECKING:
@@ -81,13 +79,10 @@ class ExactCopperTest(unittest.TestCase):
     ) -> RoutingContext:
         from pcb.harness.base.pcbnew.render.board import render_board
 
-        from .engine import RoutingScope, context
+        from .engine import context
 
         return context(
-            cast(Circuit[Net], circuit),
-            render_board(circuit),
-            RoutingSettings(),
-            RoutingScope("U1", frozenset(), frozenset(), areas),
+            cast(Circuit[Net], circuit), render_board(circuit), RoutingSettings(), areas
         )
 
     def lay(self, ctx: RoutingContext, track: Trace[Nets]) -> None:
@@ -218,22 +213,13 @@ class EscapeConflictTest(unittest.TestCase):
     def test_two_power_vias_that_meet_are_both_named(self) -> None:
         # The vias end up 0.1 mm apart; each stub is clear of the other via.
         circuit = board(Placement(0, 0), Placement(5.3, 0))
-        rails = RoutingPlan("U1", (Nets.POWER, Nets.GROUND), (), ())
+        rails = RoutingPlan((Nets.POWER, Nets.GROUND))
         with self.assertRaisesRegex(
             ValueError,
             r"power via of U1/2 \(GND\) and power via of U2/1 \(\+3V3\) are 0.100 mm",
         ):
             self.routed(circuit, rails)
         self.assertEqual(circuit.traces(), ())
-
-    def test_two_signal_escapes_that_meet_are_both_named(self) -> None:
-        circuit = board(Placement(0, 0), Placement(6.6, 0))
-        nets = tuple(NetRoute(net, reserve_group=True) for net in Nets)
-        with self.assertRaisesRegex(
-            ValueError,
-            r"escape \w+ of U1/2 \(GND\) and escape \w+ of U2/1 \(\+3V3\)",
-        ):
-            self.routed(circuit, RoutingPlan("U1", (), (), (RouteStage(nets=nets),)))
 
     def test_a_declared_path_across_a_stub_names_the_stub(self) -> None:
         circuit = board(Placement(0, 0))
@@ -243,37 +229,8 @@ class EscapeConflictTest(unittest.TestCase):
         ):
             self.routed(
                 circuit,
-                RoutingPlan("U1", (Nets.GROUND,), (), (RouteStage(paths=(crossing,)),)),
+                RoutingPlan((Nets.GROUND,), stages=(RouteStage(paths=(crossing,)),)),
             )
-
-    def test_an_optional_via_conflicts_only_if_it_stays(self) -> None:
-        """An escape via stands too close to a path, but a route on top drops it."""
-        for layers, conflict in (
-            ((CopperLayer.TOP,), False),
-            ((CopperLayer.BOTTOM,), True),
-        ):
-            circuit = board(Placement(0, 0), Placement(12, 0, 180))
-            nets = (NetRoute(Nets.GROUND, layers, prune_unused_vias=True),)
-            stage = RouteStage(
-                paths=(
-                    CopperPath(
-                        Nets.POWER,
-                        (Point(3.7, 0), Point(3.7, 3)),
-                        CopperLayer.BOTTOM,
-                    ),
-                ),
-                nets=nets,
-            )
-            with self.subTest(layers=layers):
-                plan = RoutingPlan("U1", (), (), (stage,))
-                if conflict:
-                    with self.assertRaisesRegex(
-                        ValueError, r"escape via of U1/2 .* declared path"
-                    ):
-                        self.routed(circuit, plan)
-                else:
-                    self.routed(circuit, plan)
-                    self.assertEqual(circuit.vias(), ())
 
     def test_a_row_of_power_vias_takes_the_sizes_of_its_area(self) -> None:
         from .run import route
@@ -282,7 +239,7 @@ class EscapeConflictTest(unittest.TestCase):
         area = RuleArea("Around", (-8, -6, 8, 6), 0.2, 0.2, 0.6, 0.3)
         for areas, sizes in (((), (0.9, 0.4)), ((area,), (0.6, 0.3))):
             circuit = board(Placement(0, 0), definition=fanned)
-            plan = RoutingPlan("U1", (Nets.GROUND,), (), ())
+            plan = RoutingPlan((Nets.GROUND,))
             route(circuit, plan, RoutingSettings(), areas)
             with self.subTest(areas=areas):
                 self.assertEqual(
@@ -294,7 +251,7 @@ class EscapeConflictTest(unittest.TestCase):
         from .run import route
 
         link = DirectLink(Nets.GROUND, Endpoint("U1", "2"), Endpoint("U2", "2"))
-        plan = RoutingPlan("U1", (), (), (RouteStage(links=(link,)),))
+        plan = RoutingPlan(stages=(RouteStage(links=(link,)),))
         area = RuleArea("Around", (-9, -3, 9, 3), 0.2, 0.2, 0.6, 0.3)
         for areas, width in (((), 0.31), ((area,), 0.2)):
             circuit = two_parts(Side.TOP, Side.TOP)
@@ -304,65 +261,36 @@ class EscapeConflictTest(unittest.TestCase):
                     [track.width_mm for track in circuit.traces()], [width]
                 )
 
-    def test_two_optional_vias_conflict_only_if_both_stay(self) -> None:
-        """Each part's escape via ends 0.1 mm from the other's; one of them goes."""
-        for layers, conflict in (
-            ((CopperLayer.TOP, CopperLayer.BOTTOM), False),
-            ((CopperLayer.BOTTOM, CopperLayer.BOTTOM), True),
+    def test_a_blocked_direct_link_names_its_ends_and_the_obstacle(self) -> None:
+        circuit = two_parts(Side.TOP, Side.TOP)
+        circuit.place(
+            BoardComponent,
+            reference="U3",
+            definition=SAMPLE,
+            placement=Placement(0, 0),
+            purpose="stands on the straight line between the two others",
+            pins={Pin.A: Nets.POWER, Pin.B: Nets.GROUND},
+        )
+        link = DirectLink(Nets.GROUND, Endpoint("U1", "2"), Endpoint("U2", "2"))
+        with self.assertRaisesRegex(
+            ValueError,
+            r"direct link from U1/2 to U2/2 \(GND\) and U3/1 pad \(\+3V3\) are 0.000 mm",
         ):
-            circuit = board(Placement(-5, 0), Placement(2, 0))
-            nets = tuple(
-                NetRoute(net, (layer,), prune_unused_vias=True, reserve_group=True)
-                for net, layer in zip((Nets.GROUND, Nets.POWER), layers, strict=True)
-            )
-            plan = RoutingPlan("U1", (), (), (RouteStage(nets=nets),))
-            with self.subTest(layers=layers):
-                if conflict:
-                    with self.assertRaisesRegex(ValueError, "escape via .* escape via"):
-                        self.routed(circuit, plan)
-                else:
-                    self.routed(circuit, plan)
+            self.routed(circuit, RoutingPlan(stages=(RouteStage(links=(link,)),)))
+        self.assertEqual(circuit.traces(), ())
 
-    def test_a_declared_path_across_an_earlier_route_names_it(self) -> None:
-        """A path search lays its copper on its own; later stages must see it."""
-        circuit = board(Placement(-8, 0), Placement(8, 0, 180))
+    def test_a_declared_path_across_an_earlier_stage_names_it(self) -> None:
+        circuit = two_parts(Side.TOP, Side.TOP)
+        link = DirectLink(Nets.GROUND, Endpoint("U1", "2"), Endpoint("U2", "2"))
         crossing = CopperPath(Nets.POWER, (Point(0, -3), Point(0, 3)))
-        plan = RoutingPlan(
-            "U1",
-            (),
-            (),
-            (
-                RouteStage(nets=(NetRoute(Nets.GROUND, (CopperLayer.TOP,)),)),
-                RouteStage(paths=(crossing,)),
-            ),
-        )
+        stages = (RouteStage(links=(link,)), RouteStage(paths=(crossing,)))
         with self.assertRaisesRegex(
-            ValueError, r"declared path \(\+3V3\) and routed track \(GND\)"
+            ValueError, r"declared path \(\+3V3\) and direct link from U1/2 to U2/2"
         ):
-            self.routed(circuit, plan)
-
-    def test_a_connector_launch_across_a_path_names_the_launch(self) -> None:
-        """The launch leaves its pin on a fixed line; only what follows is searched."""
-        circuit = two_parts(Side.TOP, Side.BOTTOM, left=DRILLED)
-        across = CopperPath(
-            Nets.GROUND, (Point(-10, 3), Point(-6, 3)), CopperLayer.BOTTOM
-        )
-        launched = NetRoute(
-            Nets.POWER,
-            # The top cannot reach the receiver, which forces the fallback.
-            (CopperLayer.TOP,),
-            launch=PinLaunch("U1", (CopperLayer.BOTTOM,)),
-        )
-        stage = RouteStage(paths=(across,), nets=(launched,))
-        with self.assertRaisesRegex(
-            ValueError, r"launch of U1/1 \(\+3V3\) and declared path \(GND\)"
-        ):
-            self.routed(circuit, RoutingPlan("U1", (), (), (stage,)))
+            self.routed(circuit, RoutingPlan(stages=stages))
 
     def test_a_path_from_a_pin_may_not_touch_its_neighbour(self) -> None:
         circuit = board(Placement(0, 0))
         across = CopperPath(Nets.POWER, (Endpoint("U1", "1"), Point(5, 0)))
         with self.assertRaisesRegex(ValueError, "U1/2 pad"):
-            self.routed(
-                circuit, RoutingPlan("U1", (), (), (RouteStage(paths=(across,)),))
-            )
+            self.routed(circuit, RoutingPlan(stages=(RouteStage(paths=(across,)),)))

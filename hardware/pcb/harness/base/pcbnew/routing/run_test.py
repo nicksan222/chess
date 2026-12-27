@@ -57,7 +57,7 @@ class RoutingPlanTest(unittest.TestCase):
         from .settings import RoutingSettings
 
         circuit = self.fixture()
-        route(circuit, RoutingPlan("First", (), (), ()), RoutingSettings())
+        route(circuit, RoutingPlan(), RoutingSettings())
         self.assertEqual(len(circuit.traces()), 2)
         self.assertEqual(len(circuit.vias()), 2)
         first, second = (
@@ -78,7 +78,7 @@ class RoutingPlanTest(unittest.TestCase):
         from .settings import RoutingSettings
 
         circuit = self.fixture(Side.BOTTOM)
-        route(circuit, RoutingPlan("First", (), (), ()), RoutingSettings())
+        route(circuit, RoutingPlan(), RoutingSettings())
         self.assertEqual(
             {(trace.start.x_mm > 0, trace.layer) for trace in circuit.traces()},
             {(False, CopperLayer.TOP), (True, CopperLayer.BOTTOM)},
@@ -90,7 +90,7 @@ class RoutingPlanTest(unittest.TestCase):
 
         circuit = self.fixture()
         area = RuleArea("Around", (1, -5, 7, 5), 0.2, 0.2, 0.6, 0.3)
-        route(circuit, RoutingPlan("First", (), (), ()), RoutingSettings(), (area,))
+        route(circuit, RoutingPlan(), RoutingSettings(), (area,))
         self.assertEqual(
             {
                 via.center.x_mm > 0: (via.diameter_mm, via.drill_mm)
@@ -110,7 +110,7 @@ class RoutingPlanTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "pin's net"):
             route(
                 circuit,
-                RoutingPlan("First", (), (), (RouteStage(paths=(invalid,)),)),
+                RoutingPlan(stages=(RouteStage(paths=(invalid,)),)),
                 RoutingSettings(),
             )
         self.assertEqual(circuit.traces(), ())
@@ -126,7 +126,7 @@ class RoutingPlanTest(unittest.TestCase):
         for side in Side:
             with self.subTest(side=side):
                 circuit = self.fixture(side)
-                route(circuit, RoutingPlan("First", (), (), ()), RoutingSettings())
+                route(circuit, RoutingPlan(), RoutingSettings())
                 native = render_board(circuit)
                 footprint = native.FindFootprintByReference("Second")
                 assert footprint is not None

@@ -278,7 +278,7 @@ class SocketCopperTest(unittest.TestCase):
     def routed(self) -> Circuit[Nets]:
         circuit = Circuit(Nets, outline=self.outline)
         place_socket(circuit, self.placement)
-        route(circuit, RoutingPlan(J6, (Nets.GROUND,), (), ()), RoutingSettings())
+        route(circuit, RoutingPlan((Nets.GROUND,)), RoutingSettings())
         return circuit
 
     def test_ground_lands_reach_the_planes_through_the_shell_slots(self) -> None:

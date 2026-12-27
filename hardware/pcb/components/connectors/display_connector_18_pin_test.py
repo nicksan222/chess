@@ -224,7 +224,7 @@ class DisplayEscapeTest(unittest.TestCase):
         part = place_connector(circuit, placement)
         areas = (area or part.escape_area(),)
         power = (Nets.GROUND, Nets.THREE_VOLTS_THREE)
-        route(circuit, RoutingPlan(J5, power, (), ()), RoutingSettings(), areas)
+        route(circuit, RoutingPlan(power), RoutingSettings(), areas)
         self.assertEqual(len(circuit.vias()), 4)
         for copper in planned_escapes():
             net = Nets(copper.net)

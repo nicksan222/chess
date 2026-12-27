@@ -270,7 +270,7 @@ def _led_control_line(signal: HostSignal) -> RouteStage:
 
 
 def _sensor_bus() -> RouteStage:
-    """Both lines straight back to the first row of squares, where the router takes over."""
+    """Both lines straight back to the first row of squares; `bus_copper` continues them."""
     sda, scl = _pin(HostSignal.I2C_SDA), _pin(HostSignal.I2C_SCL)
     return RouteStage(
         (

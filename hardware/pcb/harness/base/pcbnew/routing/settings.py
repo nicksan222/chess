@@ -1,11 +1,7 @@
-"""Geometry used by the multilayer path search, in millimetres."""
+"""The copper sizes and gaps that hold on a whole board, in millimetres."""
 
 import math
 from dataclasses import dataclass
-
-# The router looks at its obstacles from grid cells only. Copper drawn between two
-# cells comes this much nearer at most, as long as the reach is not very short.
-GRID_MARGIN_MM = 0.02
 
 
 @dataclass(frozen=True)
@@ -33,11 +29,3 @@ class RoutingSettings:
             raise ValueError(
                 "routing dimensions must be positive with an annular via ring"
             )
-
-    @property
-    def track_keepout_mm(self) -> float:
-        return self.clearance_mm + self.track_width_mm / 2 + GRID_MARGIN_MM
-
-    @property
-    def via_keepout_mm(self) -> float:
-        return self.clearance_mm + self.via_diameter_mm / 2 + GRID_MARGIN_MM

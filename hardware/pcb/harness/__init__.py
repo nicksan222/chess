@@ -34,8 +34,6 @@ from .base.pcbnew.package_copper import PackageClearance, PackagePath, PackageVi
 from .base.pcbnew.routing.definition import (
     CopperPath,
     DirectLink,
-    NetRoute,
-    PinLaunch,
     RouteStage,
     RoutingPlan,
 )
@@ -86,7 +84,6 @@ __all__ = (
     "ModelParameter",
     "Net",
     "NetConnection",
-    "NetRoute",
     "NoConnect",
     "Observation",
     "OperatingPoint",
@@ -98,7 +95,6 @@ __all__ = (
     "Pad",
     "PadKind",
     "PadShape",
-    "PinLaunch",
     "PinRole",
     "Placement",
     "Point",

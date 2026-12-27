@@ -16,19 +16,8 @@ from ..design_rules import RuleArea
 from ..render.units import native_point
 from . import copper
 from .circuit import route_circuit
-from .definition import DirectLink, RoutingPlan, validate_routes
-from .engine import (
-    RoutingContext,
-    RoutingScope,
-    apply_paths,
-    context,
-    fanout_power,
-    meet_pads,
-    prune_unused_signal_vias,
-    route_between,
-    route_plan,
-)
-from .launch import launch_keepouts
+from .definition import DirectLink, RoutingPlan
+from .engine import RoutingContext, apply_paths, context, fanout_power
 from .settings import RoutingSettings
 from .width import split_package_escapes
 
@@ -41,15 +30,10 @@ def route[BoardNet: Net](
 ) -> None:
     """Route the circuit once; `areas` are those of its design rules."""
     references = {part.reference for part in circuit.components()}
-    if (
-        plan.root_reference not in references
-        or not set(plan.power_exclusions) <= references
-    ):
+    if not set(plan.power_exclusions) <= references:
         raise ValueError("routing plan must select components from this circuit")
     if any(type(net) is not circuit.net_type for net in plan.power_nets):
         raise ValueError("power fanout must use circuit's net enum")
-    nets = tuple(net for stage in plan.stages for net in stage.nets)
-    validate_routes(circuit.net_type, nets)
     route_circuit(
         circuit, partial(_apply, cast(Circuit[Net], circuit), plan, settings, areas)
     )
@@ -62,25 +46,13 @@ def _apply(
     areas: tuple[RuleArea, ...],
     board: pcbnew.BOARD,
 ) -> None:
-    nets = tuple(net for stage in plan.stages for net in stage.nets)
-    ctx = context(
-        circuit,
-        board,
-        settings,
-        RoutingScope(
-            plan.root_reference,
-            launch_keepouts(board, nets),
-            frozenset(net.net.label for net in nets if net.prune_unused_vias),
-            areas,
-        ),
-    )
+    ctx = context(circuit, board, settings, areas)
     fanout_power(
         ctx,
         frozenset(net.label for net in plan.power_nets),
         frozenset(plan.power_exclusions),
     )
     _route_package_paths(circuit, ctx)
-    deferred: list[DirectLink] = []
     for stage in plan.stages:
         apply_paths(ctx, stage.paths)
         for via in stage.vias:
@@ -97,22 +69,7 @@ def _apply(
                 ),
             )
         for link in stage.links:
-            if not _direct_link(ctx, link):
-                deferred.append(link)
-        route_plan(ctx, stage.nets)
-    for link in deferred:
-        start, end = ctx.pads_by_endpoint[link.start], ctx.pads_by_endpoint[link.end]
-        route_between(
-            ctx,
-            ctx.nets_by_name[link.net.label],
-            start.GetPosition(),
-            end.GetPosition(),
-            **meet_pads(
-                {"preferred_layer_index": 0, "required_end_layer_index": 0}, start, end
-            ),
-        )
-    prune_unused_signal_vias(ctx)
-    ctx.copper.settle()
+            _direct_link(ctx, link)
     for placed in circuit.components():
         component = cast(BoardComponent[StrEnum], placed)
         if component.definition.routing.clearance is not None:
@@ -134,7 +91,7 @@ def _route_package_paths(circuit: Circuit[Net], ctx: RoutingContext) -> None:
                 f"package via of {component.reference}/{pin}",
                 ctx.nets_by_name[component.net(pin).label],
                 at,
-                ctx.rules.for_via(ctx.settings, at),
+                ctx.rules.for_via(at),
             )
 
         for path in component.definition.routing.paths:
@@ -158,36 +115,28 @@ def _route_package_paths(circuit: Circuit[Net], ctx: RoutingContext) -> None:
             add_via(via.pin, native_point(at, ctx.outline))
 
 
-def _direct_link(ctx: RoutingContext, link: DirectLink) -> bool:
-    """Join two aligned pads on the face they share, unless a part is in the way."""
+def _direct_link(ctx: RoutingContext, link: DirectLink) -> None:
+    """Join two pads by one straight track; any error names both of its ends."""
+    name = (
+        f"direct link from {link.start.reference}/{link.start.pin} "
+        f"to {link.end.reference}/{link.end.pin}"
+    )
     if type(link.net) is not ctx.net_type:
-        raise ValueError("direct link must use circuit's net enum")
+        raise ValueError(f"{name} must use circuit's net enum")
     pads = (ctx.pads_by_endpoint[link.start], ctx.pads_by_endpoint[link.end])
     if any(pad.GetNetname() != link.net.label for pad in pads):
-        raise ValueError("direct link cannot change a pin's net")
+        raise ValueError(f"{name} cannot change a pin's net")
     start, end = (pad.GetPosition() for pad in pads)
     if start.y != end.y:
-        raise ValueError("direct links require aligned pads")
+        raise ValueError(f"{name} requires pads at the same height")
     faces = {face for pad in pads if (face := copper.pad_face(pad)) is not None}
     if len(faces) > 1:
-        return False
-    x0, x1 = sorted((start.x, end.x))
-    for footprint in ctx.board.GetFootprints():
-        if footprint.GetReference() in (link.start.reference, link.end.reference):
-            continue
-        box = footprint.GetBoundingBox()
-        if (
-            box.GetLeft() <= x1
-            and box.GetRight() >= x0
-            and box.GetTop() <= start.y <= box.GetBottom()
-        ):
-            return False
+        raise ValueError(f"{name} requires pads on the same face of the board")
     ctx.copper.trace(
-        "direct link",
+        name,
         ctx.nets_by_name[link.net.label],
         start,
         end,
         layer=next(iter(faces), pcbnew.F_Cu),
-        width=ctx.rules.for_track(ctx.settings, start, end).track_width_mm,
+        width=ctx.rules.for_track(start, end).track_width_mm,
     )
-    return True

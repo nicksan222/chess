@@ -1,8 +1,8 @@
 """Draw copper planes, and the rule areas that keep copper out.
 
 KiCad stores both as zones: a plane is filled with copper of one net, a rule area
-stays empty and forbids other copper. KiCad's plane filler, its design-rule check
-and the harness router all obey the same rule areas.
+stays empty and forbids other copper. KiCad's plane filler and its design-rule check
+obey the same rule areas.
 """
 
 from __future__ import annotations
