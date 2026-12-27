@@ -88,7 +88,7 @@ sensors. The touch bus has number 7 because the 4 Model B already uses 3 to 6.
 The image writes them into `config.txt`. Their source, with a reason for each line, is
 [`kas/firmware.yml`](../apps/firmware/yocto/kas/firmware.yml). A
 [test](../apps/firmware/tests/yocto_manifest_image.rs) checks that every line is there
-and in order.
+and in order, and that the lines and the devices above fit the pins of the firmware.
 
 | Setting | Effect |
 |---|---|

@@ -7,6 +7,13 @@
 
 use std::path::Path;
 
+use firmware::{
+    board::{
+        BACKLIGHT_PWM_CHANNEL, BACKLIGHT_PWM_DEVICE, DISPLAY_SPI, LED_SPI, SENSOR_BUS, TOUCH_BUS,
+    },
+    hardware::pins::{BoardPins, GPIO},
+};
+
 const PACKAGE: &str = env!("CARGO_MANIFEST_DIR");
 const CONFIGURATION: &str = "yocto/kas/firmware.yml";
 const IMAGE: &str = "yocto/meta-firmware/recipes-core/images/firmware-image.bb";
@@ -86,6 +93,15 @@ const BOOT_LINES: [&str; 16] = [
     "[all]",
 ];
 
+/// The device behind a header line that the Pi's processor wires to one of its own
+/// blocks, by BCM number: I2C1, SPI0, PWM and SPI1.
+const PROCESSOR_DEVICES: [(u8, &str); 4] = [
+    (3, "/dev/i2c-1"),
+    (11, "/dev/spidev0.0"),
+    (13, "20c000.pwm"),
+    (21, "/dev/spidev1.0"),
+];
+
 fn read(path: &str) -> String {
     let path = Path::new(PACKAGE).join(path);
     std::fs::read_to_string(&path).unwrap_or_else(|error| panic!("{}: {error}", path.display()))
@@ -107,6 +123,16 @@ fn boot_lines(configuration: &str) -> Vec<String> {
         .split_terminator("\\n")
         .map(str::to_owned)
         .collect()
+}
+
+/// The lines of `config.txt` that give the backlight and the touch bus their pins.
+fn device_lines([backlight, data, clock]: [u8; 3], touch_bus: &str) -> [String; 3] {
+    let number = touch_bus.trim_start_matches("/dev/i2c-");
+    [
+        format!("dtoverlay=pwm,pin={backlight},func=4"),
+        format!("dtoverlay=i2c-gpio,bus={number},i2c_gpio_sda={data},i2c_gpio_scl={clock}"),
+        format!("gpio={data},{clock}=pu"),
+    ]
 }
 
 /// The settings of one `[section]` in a systemd or `NetworkManager` file.
@@ -199,6 +225,44 @@ fn every_overlay_of_the_boot_lines_is_required_here() {
 #[test]
 fn the_boot_lines_are_complete_and_in_order() {
     assert_eq!(boot_lines(&read(CONFIGURATION)), BOOT_LINES);
+}
+
+#[test]
+fn the_boot_lines_use_the_pins_and_the_touch_bus_of_the_firmware() {
+    let BoardPins { display, touch, .. } = BoardPins::get();
+    let pins = [
+        display.backlight.gpio(),
+        touch.data.gpio(),
+        touch.clock.gpio(),
+    ];
+    let [backlight, data, clock] = pins.map(GPIO::bcm_number);
+    let is_set = |line: &String| BOOT_LINES.contains(&&**line);
+    for line in device_lines([backlight, data, clock], TOUCH_BUS) {
+        assert!(is_set(&line), "{line}");
+    }
+    for changed in [
+        device_lines([backlight - 1, data, clock], TOUCH_BUS),
+        device_lines([backlight, clock, data], TOUCH_BUS),
+        device_lines([backlight, data, clock], "/dev/i2c-6"),
+    ] {
+        assert!(!changed.iter().all(is_set), "{changed:?}");
+    }
+}
+
+#[test]
+fn every_device_is_the_one_behind_its_pins() {
+    let pins = BoardPins::get();
+    let devices = [
+        (pins.sensors.clock.gpio(), SENSOR_BUS),
+        (pins.display.clock.gpio(), DISPLAY_SPI),
+        (pins.display.backlight.gpio(), BACKLIGHT_PWM_DEVICE),
+        (pins.leds.clock.gpio(), LED_SPI),
+    ];
+    assert_eq!(
+        devices.map(|(line, device)| (line.bcm_number(), device)),
+        PROCESSOR_DEVICES
+    );
+    assert_eq!(BACKLIGHT_PWM_CHANNEL, 1, "GPIO 13 is the second PWM output");
 }
 
 #[test]

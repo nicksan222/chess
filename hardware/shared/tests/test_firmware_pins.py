@@ -1,6 +1,6 @@
-"""The handwritten firmware pin declarations must match the shared header map.
+"""The handwritten firmware pins and I2C buses must match the shared header map.
 
-Both sides are written by hand. Each firmware field names its net in the line above the
+Both sides are written by hand. Each firmware pin names its net in the line above the
 declaration, so the comparison goes by net: moving a pin on one side alone fails here.
 """
 
@@ -8,10 +8,11 @@ import re
 import unittest
 from pathlib import Path
 
-from shared.wiring import HOST_GPIO
+from shared.wiring import HOST_GPIO, SENSOR_BUS, TOUCH_BUS
 
 ROOT = Path(__file__).resolve().parents[3]
 SOURCE = ROOT / "apps/firmware/src/hardware/pins.rs"
+DEVICES = ROOT / "apps/firmware/src/board.rs"
 
 # A field: `/// Net `LED_EN`. ...`, more comment lines, then `pub enable: Pin<26, Output>,`.
 _FIELD = re.compile(
@@ -21,6 +22,9 @@ _FIELD = re.compile(
     re.MULTILINE,
 )
 _DECLARATION = re.compile(r"^\s*pub \w+: Pin<", re.MULTILINE)
+_BUS = re.compile(
+    r'^pub const (?P<name>\w+): &str = "/dev/i2c-(?P<number>\d+)";$', re.MULTILINE
+)
 
 
 def firmware_pins(source: str) -> dict[str, int]:
@@ -32,6 +36,11 @@ def firmware_pins(source: str) -> dict[str, int]:
     if len(pins) != len(fields):
         raise ValueError("a net is declared twice")
     return pins
+
+
+def firmware_buses(source: str) -> dict[str, int]:
+    """Number of the I2C bus behind each firmware constant, such as `TOUCH_BUS`."""
+    return {match["name"]: int(match["number"]) for match in _BUS.finditer(source)}
 
 
 def expected_pins() -> dict[str, int]:
@@ -53,6 +62,13 @@ pub struct LedPins {
 class FirmwarePinsTest(unittest.TestCase):
     def test_firmware_uses_the_shared_gpio_for_every_net(self) -> None:
         self.assertEqual(firmware_pins(SOURCE.read_text()), expected_pins())
+
+    def test_firmware_opens_the_shared_buses(self) -> None:
+        source = DEVICES.read_text()
+        shared = {"SENSOR_BUS": SENSOR_BUS, "TOUCH_BUS": TOUCH_BUS}
+        self.assertEqual(firmware_buses(source), shared)
+        moved = source.replace(f"/dev/i2c-{TOUCH_BUS}", "/dev/i2c-6")
+        self.assertNotEqual(firmware_buses(moved), shared)
 
     def test_parser_reads_nets_past_longer_comments(self) -> None:
         self.assertEqual(firmware_pins(_EXAMPLE), {"LED_DATA": 20, "LED_EN": 26})
