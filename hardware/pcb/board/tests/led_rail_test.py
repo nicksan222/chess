@@ -4,6 +4,8 @@ Calculated from the limits of the SK9822-A and the TPS2553 (SLVS841G). The expec
 figures are those of section 3 of the hardware data sheet, to the digits that it states.
 """
 
+from dataclasses import dataclass
+
 import pytest
 
 from pcb.board.power.contract import resistance
@@ -27,10 +29,19 @@ from shared.electronics.sk9822 import LED_FRAME_AMPS_MAX
 LED_LIMIT = led_limit_amps(resistance(Ref.LED_SWITCH_LIMIT))
 EFUSE_LIMIT = current_limit_amps(resistance(Ref.EFUSE_CURRENT_LIMIT))
 
-# Raspberry Pi documentation, GPIO voltage specifications (BCM2837): the output is at
-# least this high at 2 mA, and an input leaks at most this much.
-PI_OUTPUT_HIGH_VOLTS_MIN = 3.0
-PI_LEAKAGE_AMPS_MAX = 5e-6
+
+@dataclass(frozen=True)
+class PiPin:
+    """GPIO limits of one processor: Raspberry Pi documentation, voltage specifications."""
+
+    high_volts_min: float
+    leakage_amps_max: float
+    pull_down_ohms_max: float
+
+
+BCM2837 = PiPin(3.0, 5e-6, 65e3)  # 3B, 3B+, 3A+ and, as RP3A0, the Zero 2 W.
+BCM2711 = PiPin(2.6, 10e-6, 73e3)  # 4B.
+EVERY_PI = pytest.mark.parametrize("pin", [BCM2837, BCM2711], ids=["3B", "4B"])
 
 
 @pytest.mark.parametrize(
@@ -92,18 +103,31 @@ def enable_volts(source_volts: float, leakage_amps: float, pull_down: Spread) ->
     return source_volts * share - leakage_amps * series
 
 
-def test_the_pi_switches_the_leds_on() -> None:
+@EVERY_PI
+def test_the_pi_switches_the_leds_on(pin: PiPin) -> None:
     pull_down = resistance(Ref.LED_ENABLE_PULL_DOWN)
-    level = enable_volts(PI_OUTPUT_HIGH_VOLTS_MIN, ENABLE_LEAKAGE_AMPS, pull_down)
+    level = enable_volts(pin.high_volts_min, ENABLE_LEAKAGE_AMPS, pull_down)
     assert level > ENABLE_ON_VOLTS_MIN
 
 
-def stays_off(pull_down: Spread) -> bool:
-    """Before the Pi's pin becomes an output, leakage alone must not enable the switch."""
-    leakage = PI_LEAKAGE_AMPS_MAX + ENABLE_LEAKAGE_AMPS
-    return leakage * pull_down.maximum < ENABLE_OFF_VOLTS_MAX
+def stays_off(pin: PiPin, pull_down_ohms: float) -> bool:
+    """Before the Pi drives the line, leakage alone must not enable the switch."""
+    leakage = pin.leakage_amps_max + ENABLE_LEAKAGE_AMPS
+    return leakage * pull_down_ohms < ENABLE_OFF_VOLTS_MAX
 
 
-def test_the_leds_stay_off_until_the_pi_drives_the_line() -> None:
-    assert stays_off(resistance(Ref.LED_ENABLE_PULL_DOWN))
-    assert not stays_off(Spread.within(150e3, 0.01))
+@EVERY_PI
+def test_the_leds_stay_off_until_the_pi_drives_the_line(pin: PiPin) -> None:
+    # GPIO 26 starts with the Pi's own pull-down on (BCM2835 peripherals, table 6-31).
+    # Assumed: the 4B does the same.
+    board = resistance(Ref.LED_ENABLE_PULL_DOWN).maximum
+    together = 1 / (1 / board + 1 / pin.pull_down_ohms_max)
+    assert stays_off(pin, together)
+
+
+def test_only_the_4b_relies_on_its_own_pull_down() -> None:
+    # An open risk: if the firmware image turns it off, a hot 4B may switch the LEDs on.
+    board = resistance(Ref.LED_ENABLE_PULL_DOWN).maximum
+    assert stays_off(BCM2837, board)
+    assert not stays_off(BCM2711, board)
+    assert stays_off(BCM2711, 1.01 * 47e3)
