@@ -13,6 +13,8 @@ use super::{HEIGHT, WIDTH};
 
 const COLUMNS: usize = WIDTH as usize;
 const ROWS: usize = HEIGHT as usize;
+/// Rows of one refresh: a tenth of the picture, sent in about 17 ms.
+const REFRESHED_ROWS: usize = ROWS / 10;
 
 /// A full picture. Drawing changes `drawn`; `shown` remembers what the panel
 /// was last sent, so only rows that differ cross the bus.
@@ -20,6 +22,8 @@ pub(super) struct Frame {
     drawn: Vec<Rgb565>,
     /// `None` while the panel's contents are unknown.
     shown: Option<Vec<Rgb565>>,
+    /// First row of the next refresh.
+    refresh_at: usize,
 }
 
 impl Frame {
@@ -27,6 +31,7 @@ impl Frame {
         Self {
             drawn: vec![Rgb565::BLACK; COLUMNS * ROWS],
             shown: None,
+            refresh_at: 0,
         }
     }
 
@@ -47,6 +52,14 @@ impl Frame {
         self.shown
             .as_ref()
             .is_none_or(|shown| shown[pixels.clone()] != self.drawn[pixels])
+    }
+
+    /// The rows to send again, although they did not change. Each call goes on
+    /// where the last one ended, and starts over at the bottom.
+    pub(super) fn next_refresh(&mut self) -> Range<usize> {
+        let rows = self.refresh_at..self.refresh_at + REFRESHED_ROWS;
+        self.refresh_at = rows.end % ROWS;
+        rows
     }
 
     pub(super) fn pixels(&self, rows: Range<usize>) -> &[Rgb565] {

@@ -111,7 +111,8 @@ handled like this:
 | Problem | What happens |
 |---|---|
 | Touch chip stops answering | Firmware resets it and carries on. On the substitute screen only the power switch can do this |
-| Display resets or shows rubbish | Firmware notices, sets it up again and redraws |
+| Display resets | Firmware notices, sets it up again and redraws |
+| Display shows wrong pixels | Firmware sends the whole picture again bit by bit, once in 20 s |
 | Firmware hangs or crashes | A watchdog restarts it, then the whole Pi if needed |
 | Panel is frozen but looks healthy | Turn the power switch off and on. It cuts power to everything, including the screen |
 | Screen is dead | Swap the plug-in module. No soldering |
@@ -153,7 +154,8 @@ not damage the system or the saved data**. That is a requirement on the image.
 - The tracks of the strip, the power input, the sensors and the turns of the LED chain are
   declared in the board code as explicit paths. The signals of the strip follow the
   [track plan](2026-12-24-final-hardware-strip-tracks.csv).
-- For manufacturing: alignment marks, visible part names, pin-1 and polarity
+- For manufacturing: alignment marks, visible names of the chips, the connectors,
+  the surge clamp, the large capacitors and the test pads, pin-1 and polarity
   marks, board name with revision and date, declared layer stack and finish,
   bare-copper test pads, and two copper-free areas for the Pi's Wi-Fi antenna.
 

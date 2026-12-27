@@ -156,6 +156,8 @@ cable.
 
 - The firmware sends only the rows that changed. A full picture takes about 0.17 s
   (calculated).
+- Every 2 s the firmware checks the panel's settings and sends a tenth of the picture again.
+  Wrong pixels after a disturbed transfer are therefore gone within 20 s.
 - The screen shows a status bar and up to six rows, each about 10 mm high.
 - A tap counts when the finger lifts from the same row that it touched.
 - "Turn Screen" in the settings turns the picture and the touch positions for the other

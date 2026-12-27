@@ -297,6 +297,46 @@ fn a_panel_that_lost_its_memory_gets_the_unchanged_picture_again() {
 }
 
 #[test]
+fn a_spoiled_picture_is_whole_again_after_ten_refreshes() {
+    let panel = FakePanel::new();
+    let mut display = running(&panel);
+    draw_scene(&mut display);
+    display.flush().unwrap();
+    panel.take_steps();
+
+    // Start in the middle: the refresh goes round, whatever was sent last.
+    for _ in 0..7 {
+        display.refresh().unwrap();
+    }
+    panel.spoil_picture();
+    assert_eq!(display.is_healthy(), Ok(true), "no status tells");
+    panel.take_steps();
+    for _ in 0..10 {
+        display.refresh().unwrap();
+    }
+
+    let bands = [336, 384, 432, 0, 48, 96, 144, 192, 240, 288].map(|row| (row, row + 47));
+    assert_eq!(panel.take_windows(), bands);
+    let picture = panel.picture(Orientation::FacingWhite);
+    assert_eq!(picture.diff(&reference()), None);
+    display.flush().unwrap();
+    assert_eq!(panel.take_steps(), [], "a refresh makes no row stale");
+}
+
+#[test]
+fn a_refresh_cut_short_sends_the_whole_picture_next_time() {
+    let panel = FakePanel::new();
+    let mut display = running(&panel);
+    panel.fail_after(7);
+    display.refresh().unwrap_err();
+    panel.repair();
+    panel.take_steps();
+
+    display.flush().unwrap();
+    assert_eq!(panel.take_windows(), [(0, 479)]);
+}
+
+#[test]
 fn writing_is_fast_again_after_a_status_read_fails() {
     let panel = FakePanel::new();
     let mut display = running(&panel);

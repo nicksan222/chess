@@ -5,7 +5,7 @@ mod st7796;
 mod error;
 mod frame;
 
-use core::convert::Infallible;
+use core::{convert::Infallible, ops::Range};
 
 use embedded_graphics::{
     Pixel,
@@ -64,6 +64,15 @@ pub trait Panel: DrawTarget<Color = Rgb565, Error = Infallible> {
     ///
     /// Returns [`DisplayError`] when the read itself fails.
     fn is_healthy(&mut self) -> Result<bool, DisplayError>;
+
+    /// Sends the next tenth of the picture again. A disturbed transfer leaves
+    /// wrong pixels that no status tells of; ten calls replace all of them.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`DisplayError`] when the panel cannot be reached; the next
+    /// flush then sends the whole picture.
+    fn refresh(&mut self) -> Result<(), DisplayError>;
 }
 
 /// Buffered driver for the screen installed in the board.
@@ -100,6 +109,18 @@ where
             orientation: Orientation::default(),
         }
     }
+
+    /// Sends rows of the picture in memory. After a failure the panel's
+    /// contents are unknown.
+    fn send(&mut self, rows: Range<usize>) -> Result<(), DisplayError> {
+        let sent = u16::try_from(rows.start)
+            .map_err(|cause| DisplayError::Settings(cause.to_string()))
+            .and_then(|first| self.controller.write_rows(first, self.frame.pixels(rows)));
+        if sent.is_err() {
+            self.frame.forget_shown();
+        }
+        sent
+    }
 }
 
 impl<SPI, DC, RST, DELAY> Panel for Display<SPI, DC, RST, DELAY>
@@ -125,13 +146,7 @@ where
 
     fn flush(&mut self) -> Result<(), DisplayError> {
         for rows in self.frame.stale_rows() {
-            let sent = u16::try_from(rows.start)
-                .map_err(|cause| DisplayError::Settings(cause.to_string()))
-                .and_then(|first| self.controller.write_rows(first, self.frame.pixels(rows)));
-            if let Err(error) = sent {
-                self.frame.forget_shown();
-                return Err(error);
-            }
+            self.send(rows)?;
         }
         self.frame.mark_shown();
         Ok(())
@@ -139,6 +154,11 @@ where
 
     fn is_healthy(&mut self) -> Result<bool, DisplayError> {
         self.controller.is_running(self.orientation)
+    }
+
+    fn refresh(&mut self) -> Result<(), DisplayError> {
+        let rows = self.frame.next_refresh();
+        self.send(rows)
     }
 }
 

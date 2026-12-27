@@ -127,6 +127,10 @@ impl Panel for FakeScreen {
     fn is_healthy(&mut self) -> Result<bool, DisplayError> {
         Ok(true)
     }
+
+    fn refresh(&mut self) -> Result<(), DisplayError> {
+        Ok(())
+    }
 }
 
 impl Backlight for FakeScreen {

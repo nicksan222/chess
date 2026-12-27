@@ -154,13 +154,15 @@ where
     }
 
     /// Finds out whether the panel still has its settings. If not, it is set up
-    /// again at once.
+    /// again at once. If so, a part of the picture is sent again, because wrong
+    /// pixels do not show in the settings.
     fn check(&mut self, now: Instant) -> Result<(), DisplayError> {
         let Some(panel) = &mut self.panel else {
             return Ok(());
         };
         let interval = self.recovery.check_interval;
         if panel.is_healthy()? {
+            panel.refresh()?;
             self.backoff.reset();
             self.due = now + interval;
             return Ok(());
@@ -274,6 +276,7 @@ mod tests {
         Turn(Orientation),
         Flush,
         Check,
+        Refresh,
         Light(u8),
     }
 
@@ -355,6 +358,10 @@ mod tests {
         fn is_healthy(&mut self) -> Result<bool, DisplayError> {
             self.step(Step::Check)?;
             Ok(self.script().fault != Some(Fault::Unhealthy))
+        }
+
+        fn refresh(&mut self) -> Result<(), DisplayError> {
+            self.step(Step::Refresh)
         }
     }
 
@@ -443,7 +450,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn a_healthy_panel_is_checked_at_the_interval() {
+    async fn a_healthy_panel_is_checked_and_refreshed_at_the_interval() {
         let screen = FakeScreen::default();
         let (mut monitor, at) = monitor(&screen);
         let wanted = presentation("Menu");
@@ -451,9 +458,9 @@ mod tests {
         screen.take();
         for (millis, expected) in [
             (1999, vec![]),
-            (2000, vec![Step::Check]),
+            (2000, vec![Step::Check, Step::Refresh]),
             (3999, vec![]),
-            (4000, vec![Step::Check]),
+            (4000, vec![Step::Check, Step::Refresh]),
         ] {
             monitor.update(&wanted, at(millis));
             assert_eq!(screen.take(), expected, "after {millis} ms");
@@ -550,7 +557,7 @@ mod tests {
         screen.take();
         screen.script().fault = None;
         monitor.update(&presentation("Menu"), at(2000));
-        assert_eq!(screen.take(), [Step::Check, Step::Light(60)]);
+        assert_eq!(screen.take(), [Step::Check, Step::Refresh, Step::Light(60)]);
     }
 
     #[tokio::test]

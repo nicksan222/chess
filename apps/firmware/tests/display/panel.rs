@@ -320,6 +320,12 @@ impl FakePanel {
         self.state().power_on();
     }
 
+    /// Spoils the picture and leaves the settings alone, as a disturbed transfer
+    /// would.
+    pub(crate) fn spoil_picture(&self) {
+        self.state().memory.fill(NOISE);
+    }
+
     /// Answers every status read with `value`, or with the truth for `None`.
     pub(crate) fn stick_status(&self, value: Option<u8>) {
         self.state().stuck_status = value;
