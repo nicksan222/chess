@@ -58,7 +58,7 @@ measured. Section 9 says which checks run in the repository.
 | Computer | 1 | Raspberry Pi 3 Model B (SC0022) | DigiKey 9,004; PiShop.us 533; Adafruit; The Pi Hut; BerryBase; Welectron; Kubii; Vilros | 24 Dec | yes |
 | Computer, substitutes | | 4B 1 to 4 GB, 3B+, Zero 2 WH, 3A+ | 4B 2 GB: DigiKey 9,778. 3A+: none found | 24 Dec | |
 | Touchscreen | 1 + spare | Waveshare SKU 29318 | Waveshare, no number; PiShop.us 40; Little Bird 24 at its supplier. PiShop.ca is down to 2 | 27 Dec | no |
-| Touchscreen, substitute | | DFRobot DFR0669, with a 120 mm cable JS05A-18P-120-4-8 (C5371216, 1,250). Its pin 12 (touch reset) is not connected | DigiKey 34 | 27 Dec | DigiKey |
+| Touchscreen, substitute | | DFRobot DFR0669, with a 120 mm cable JS05A-18P-120-4-8 (C5371216, 1,250). Its pin 12 (touch reset) is not connected. Its frame, its ring and its drivers do not exist yet, see the [design](2026-12-24-final-hardware-design.md#screen-and-touch) | DigiKey 34 | 27 Dec | DigiKey |
 | Display cable | 1 | 18-pin 0.5 mm, 50 mm, same-side contacts, JS05A-18P-050-4-8 (C2857498) | LCSC 2,130. Würth 687618050002 (DigiKey 20, active). Molex 0151660185, 51 mm (DigiKey 1,022, active; confirm 18 same-side contacts). JS05A contacts are tin plated and Hirose recommends gold: check the sample | 27 Dec | no |
 | Supply | 1 | Raspberry Pi 15 W USB-C (SC0218) | PiShop.us 1,710; Adafruit, no number | 27 Dec | DigiKey, which does not stock it |
 | Supply, also approved | | Raspberry Pi 27 W (SC1158) | DigiKey 7,683; PiShop.us 1,867 | 24 Dec | yes |

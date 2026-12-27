@@ -226,6 +226,7 @@ class CatalogueSourcingTest(unittest.TestCase):
             "EFUSE": "stays off after an overload",
             "USB_C_RECEPTACLE": "not the -060 version",
             "HALL_SENSOR": "only after a magnet test",
+            "TOUCHSCREEN": "do not buy it yet",
         }.items():
             with self.subTest(part=key):
                 self.assertIn(warning, " ".join(COMPONENTS[key].sourcing.substitutes))
