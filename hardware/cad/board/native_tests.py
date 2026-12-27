@@ -64,8 +64,6 @@ def failures(
 
 def _in_blender(task: str, directory: Path) -> None:
     """One task of a Blender process: build the assembly or run one test module."""
-    import bpy
-
     from cad.board import worker
     from cad.board.board import Board
     from cad.board.tests.blender import stand_in_export
@@ -77,7 +75,7 @@ def _in_blender(task: str, directory: Path) -> None:
             Board(source=directory / stand_in_export.MODEL_FILE), directory
         )
         return
-    bpy.ops.wm.open_mainfile(filepath=str(directory / worker.ASSEMBLY_FILE))
+    worker.open_assembly(directory)
     run_tests(TESTS, task)
 
 

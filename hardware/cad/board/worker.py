@@ -47,6 +47,11 @@ def build_models(board: Board, output: Path) -> Models:
     return Models(tuple(print_files), fit)
 
 
+def open_assembly(directory: Path) -> None:
+    """Open the saved assembly in place of whatever is open."""
+    bpy.ops.wm.open_mainfile(filepath=str(directory / ASSEMBLY_FILE))
+
+
 def take_pictures(
     output: Path, take: Callable[[Path], None] = studio.take_picture
 ) -> tuple[str, ...]:

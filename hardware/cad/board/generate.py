@@ -68,9 +68,11 @@ def run_in_blender(output: Path) -> None:
         PcbSnapshot.read(output / "pcb-components.json"), output / "chess-board.glb"
     )
     models = worker.build_models(board, output)
-    # The tests and the pictures use the file that is published, not the open scene.
-    bpy.ops.wm.open_mainfile(filepath=str(output / worker.ASSEMBLY_FILE))
+    # The tests and the pictures use the file that is published, not the open scene; a test
+    # that leaves something behind cannot show up in a picture.
+    worker.open_assembly(output)
     native_tests = run_tests(NATIVE_TESTS)
+    worker.open_assembly(output)
     pictures = worker.take_pictures(output)
     (output / "README.md").write_text(README)
     manifest: dict[str, object] = {
@@ -90,9 +92,14 @@ def run_in_blender(output: Path) -> None:
         "pcb_components": len(board.pcb_parts),
         "print_files": [asdict(file) for file in models.print_files],
         "colour_changes": [
-            {"part": part.output_name, **asdict(part.colour_change)}
+            {
+                "part": part.output_name,
+                "above_bed_mm": round(change.above_bed_mm, 3),
+                "below": change.below,
+                "above": change.above,
+            }
             for part in board.printable_components()
-            if part.colour_change is not None
+            if (change := part.colour_change) is not None
         ],
         "assembly": {
             "fit_checks": models.fit.pairs,

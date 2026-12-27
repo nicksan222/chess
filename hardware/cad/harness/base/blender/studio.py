@@ -22,7 +22,7 @@ COLLECTION = "PRESENTATION"
 # Every picture leaves this much of its width and height free around the subject.
 MARGIN = 0.04
 _LENS_MM = 60.0
-_SAMPLES = 32
+_SAMPLES = 16
 
 # Name, direction from the subject, brightness and size, the last as a share of its reach.
 _LIGHTS = (
