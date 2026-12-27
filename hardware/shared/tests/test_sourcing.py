@@ -5,7 +5,7 @@ from datetime import date
 
 from shared.components import APPROVED_COMPONENTS, BOARD_COMPONENTS, COMPONENTS
 from shared.kit import OFF_BOARD_QUANTITIES
-from shared.sourcing import Distributor, Lifecycle, Source, Sourcing
+from shared.sourcing import Distributor, LibraryTurn, Lifecycle, Source, Sourcing
 
 _DAY = date(2026, 12, 24)
 _SECOND_DAY = date(2026, 12, 27)
@@ -178,6 +178,31 @@ class CatalogueSourcingTest(unittest.TestCase):
                     _SECOND_DAY if spec.key in read_again else _DAY,
                 )
 
+    def test_every_board_part_was_compared_with_the_drawing_at_jlcpcb(self) -> None:
+        """A part left out here would be placed as if both drawings agreed."""
+        turned = {
+            "HALL_SENSOR": 180,
+            "LED_CURRENT_SWITCH": 180,
+            "TOUCH_ESD_ARRAY": 180,
+            "DISPLAY_CONNECTOR": 180,
+            "ROCKER_HEADER": 180,
+            "AHCT125": 270,
+            "PI_SOCKET": 270,
+        }
+        read = {
+            spec.key: source.library_turn
+            for spec in BOARD_COMPONENTS
+            for source in spec.sourcing.sources
+            if source.distributor is Distributor.LCSC
+        }
+        self.assertEqual(
+            read,
+            {
+                spec.key: LibraryTurn(turned.get(spec.key, 0), _SECOND_DAY)
+                for spec in BOARD_COMPONENTS
+            },
+        )
+
     def test_a_part_is_active_only_where_a_page_says_so(self) -> None:
         # Data sheet section 1, column "Marked active".
         self.assertEqual(
@@ -227,6 +252,14 @@ class SourcingRulesTest(unittest.TestCase):
     def test_negative_stock_is_refused(self) -> None:
         with self.assertRaisesRegex(ValueError, "stock must not be negative"):
             Source(Distributor.LCSC, "C1", -1)
+
+    def test_a_drawing_is_turned_by_quarters_only(self) -> None:
+        for degrees in (45, 360, -90):
+            with (
+                self.subTest(degrees=degrees),
+                self.assertRaisesRegex(ValueError, "0, 90, 180 or 270"),
+            ):
+                LibraryTurn(degrees, _DAY)
 
     def test_a_part_without_a_shop_must_be_standard_hardware(self) -> None:
         with self.assertRaisesRegex(ValueError, "needs a distributor"):

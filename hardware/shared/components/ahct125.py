@@ -6,7 +6,7 @@ TTL inputs accept the Pi's 3.3 V levels down to a 4.5 V supply (TI SCLS264R).
 
 from datetime import date
 
-from shared.sourcing import Distributor, Lifecycle, Source, Sourcing
+from shared.sourcing import Distributor, LibraryTurn, Lifecycle, Source, Sourcing
 
 from .spec import part
 
@@ -23,7 +23,9 @@ AHCT125 = part(
         date(2026, 12, 24),
         Lifecycle.ACTIVE,
         (
-            Source(Distributor.LCSC, "C155176", 6_976),
+            Source(
+                Distributor.LCSC, "C155176", 6_976, LibraryTurn(270, date(2026, 12, 27))
+            ),
             Source(Distributor.DIGIKEY, "296-4652-1-ND", 4_998),
         ),
         ("Diodes 74AHCT125S14-13 (C842299)",),

@@ -8,7 +8,7 @@ long as the rocker stays closed.
 
 from datetime import date
 
-from shared.sourcing import Distributor, Lifecycle, Source, Sourcing
+from shared.sourcing import Distributor, LibraryTurn, Lifecycle, Source, Sourcing
 
 from .chips import RESISTOR_1206, YAGEO_RC_RESISTORS, lcsc_datasheet
 from .spec import part
@@ -26,7 +26,12 @@ RES_1K_1206 = part(
         date(2026, 12, 27),
         Lifecycle.ACTIVE,  # DigiKey says so.
         (
-            Source(Distributor.LCSC, "C131398", 2_617_000),
+            Source(
+                Distributor.LCSC,
+                "C131398",
+                2_617_000,
+                LibraryTurn(0, date(2026, 12, 27)),
+            ),
             Source(Distributor.DIGIKEY, "311-1.00KFRCT-ND", 442_748),
         ),
         (

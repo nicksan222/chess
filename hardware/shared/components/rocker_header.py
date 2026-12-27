@@ -6,7 +6,7 @@ high with the plug inserted (JST XH sheet).
 
 from datetime import date
 
-from shared.sourcing import Distributor, Lifecycle, Source, Sourcing
+from shared.sourcing import Distributor, LibraryTurn, Lifecycle, Source, Sourcing
 
 from .chips import lcsc_datasheet
 from .spec import part
@@ -24,7 +24,12 @@ ROCKER_HEADER = part(
         date(2026, 12, 24),
         Lifecycle.ACTIVE,
         (
-            Source(Distributor.LCSC, "C158012", 240_644),
+            Source(
+                Distributor.LCSC,
+                "C158012",
+                240_644,
+                LibraryTurn(180, date(2026, 12, 27)),
+            ),
             Source(Distributor.DIGIKEY, "455-B2B-XH-A-ND", 149_127),
         ),
     ),

@@ -5,7 +5,7 @@ TSSOP-16 (PW): 5.0 mm body, 6.6 mm over the leads at most, 0.65 mm pitch (TI SCP
 
 from datetime import date
 
-from shared.sourcing import Distributor, Lifecycle, Source, Sourcing
+from shared.sourcing import Distributor, LibraryTurn, Lifecycle, Source, Sourcing
 
 from .spec import part
 
@@ -22,7 +22,9 @@ TCA9554 = part(
         date(2026, 12, 24),
         Lifecycle.ACTIVE,
         (
-            Source(Distributor.LCSC, "C477924", 4_063),
+            Source(
+                Distributor.LCSC, "C477924", 4_063, LibraryTurn(0, date(2026, 12, 27))
+            ),
             Source(Distributor.DIGIKEY, "296-30135-1-ND", 10_051),
         ),
         (

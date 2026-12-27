@@ -7,7 +7,7 @@ eFuse. Size from the Samsung MLCC catalogue: thickness code Q, 1.25 +-0.15 mm, b
 
 from datetime import date
 
-from shared.sourcing import Distributor, Lifecycle, Source, Sourcing
+from shared.sourcing import Distributor, LibraryTurn, Lifecycle, Source, Sourcing
 
 from .chips import lcsc_datasheet
 from .spec import part
@@ -24,7 +24,11 @@ CAP_4U7 = part(
     sourcing=Sourcing(
         date(2026, 12, 27),
         Lifecycle.ACTIVE,  # DigiKey says so, with none in stock.
-        (Source(Distributor.LCSC, "C1779", 979_820),),
+        (
+            Source(
+                Distributor.LCSC, "C1779", 979_820, LibraryTurn(0, date(2026, 12, 27))
+            ),
+        ),
         (
             "TDK C2012X5R1E475K125AB (DigiKey 1,057,880), marked active: 4.7 uF 10 % 25 V X5R 0805, up to 1.45 mm high, not found at LCSC",
             "any 4.7 uF X5R 25 V 0805",

@@ -6,7 +6,7 @@ Opsco SPC/SK9822-A Rev 01 p3 section 4, +-0.1 mm: 5.4 mm over the leads, 5.0 mm 
 
 from datetime import date
 
-from shared.sourcing import Distributor, Lifecycle, Source, Sourcing
+from shared.sourcing import Distributor, LibraryTurn, Lifecycle, Source, Sourcing
 
 from .chips import lcsc_datasheet
 from .spec import part
@@ -23,7 +23,11 @@ SK9822 = part(
     sourcing=Sourcing(
         date(2026, 12, 27),
         Lifecycle.NOT_STATED,
-        (Source(Distributor.LCSC, "C5378730", 21_235),),
+        (
+            Source(
+                Distributor.LCSC, "C5378730", 21_235, LibraryTurn(0, date(2026, 12, 27))
+            ),
+        ),
         ("APA102C-5050 (SparkFun COM-24838), only after its pinout is checked",),
     ),
 )

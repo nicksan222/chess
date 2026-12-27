@@ -8,7 +8,7 @@ board, so its long side runs along Y at zero rotation.
 
 from datetime import date
 
-from shared.sourcing import Distributor, Lifecycle, Source, Sourcing
+from shared.sourcing import Distributor, LibraryTurn, Lifecycle, Source, Sourcing
 
 from .chips import lcsc_datasheet
 from .spec import part
@@ -25,7 +25,15 @@ PI_SOCKET = part(
     sourcing=Sourcing(
         date(2026, 12, 27),
         Lifecycle.NOT_STATED,
-        (Source(Distributor.LCSC, "C2977589", 23_970),),
+        (
+            Source(
+                Distributor.LCSC,
+                "C2977589",
+                23_970,
+                # 90 fits the 40 holes as well, but with pin 1 at the wrong end.
+                LibraryTurn(270, date(2026, 12, 27)),
+            ),
+        ),
         (
             "Megastar ZX-PM2.54-2-20PY (C7499354)",
             "Sullins PPPC202LFBN-RC (C3322233, DigiKey 47,349), marked active",
