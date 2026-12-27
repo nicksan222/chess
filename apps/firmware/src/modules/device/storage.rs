@@ -124,6 +124,19 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn a_save_that_had_to_wait_writes_the_newest_change() {
+        let directory = TempDir::new();
+        let storage = storage(&directory);
+        let busy = lock(&storage.store);
+        let waiting = storage.save(Preferences::default());
+        // What a later call does before its own write gets its turn.
+        *lock(&storage.wanted) = TURNED;
+        drop(busy);
+        waiting.await.unwrap();
+        assert_eq!(storage.load(), TURNED);
+    }
+
+    #[tokio::test]
     async fn an_unusable_card_gives_defaults_and_is_tried_again() {
         let directory = TempDir::new();
         let late = directory.path().join("not-mounted-yet");
