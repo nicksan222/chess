@@ -65,7 +65,6 @@ _CLEARANCE_MM = {
     BodyKind.CABLE: 1.0,
     BodyKind.PI: 0.9,
     BodyKind.CARD: 0.9,
-    BodyKind.SPACER: 0.4,
     BodyKind.ROCKER: 0.5,
     BodyKind.ROCKER_LEAD: 0.5,
     BodyKind.PLUG: 0.5,

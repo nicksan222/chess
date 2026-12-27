@@ -22,6 +22,90 @@ from shared.dimensions.raspberry_pi import PiBox, PiModel
 from shared.dimensions.shapes import Point
 from shared.electronics.base import ComponentReference
 
+# Subject | distance | smallest distance allowed. One line for each rule of the model, and
+# the tightest place where it has several. The distances are worked out from the data
+# sheet, so a rule that measures something else, or asks for less, fails here.
+_MEASURED = """
+UART pad 1 on top to UART pad 2 on top                                 | 0.74   | 0.5
+LED H1 to board screw (-120, -120)                                     | 0.953  | 0.5
+Hall sensor H8 to Hall bypass H8                                       | 0.405  | 0.4
+spacer (94, -232) to J1 PI_SOCKET                                      | 0.46   | 0.4
+USB-C plug to D1 TVS_20V                                               | 10.825 | 0.5
+rocker to C140 CAP_470U                                                | 46.85  | 0.5
+rocker lead to C140 CAP_470U                                           | 16.25  | 0.5
+board screw (-40, -120) to screen circuit board and LCD                | 47.225 | 1.0
+Raspberry Pi 3 Model B edge connectors to boss (110, -170)             | 3.2    | 1.0
+Raspberry Pi 3 Model B USB and Ethernet sockets to UART pad 1 on top   | 13.2   | 0.9
+screen post (34.225, -177.225) to display cable                        | 13.725 | 1.0
+R28 RES_33 to the board edge                                           | 2.8    | 2.5
+C152 CAP_100N to the screen opening                                    | 7.525  | 1.0
+J1 PI_SOCKET to the Pi opening                                         | 6.35   | 1.0
+J1 PI_SOCKET to the antenna area (151.5, -220.5)                       | 0.45   | 0.0
+board screw (58, -215) to the Pi opening                               | 2.8    | 0.4
+spacer screw (94, -183) to the Pi opening                              | 0.5    | 0.4
+Raspberry Pi 3 Model B USB and Ethernet sockets inside its board opening | 1.1  | 1.0
+screen SD card socket inside its board opening                         | 2.045  | 1.0
+screw hole (58, -215) to an opening                                    | 5.9    | 2.0
+spacer hole (94, -232) to an opening                                   | 1.65   | 1.5
+board between the openings                                             | 25.0   | 8.0
+board in front of the screen                                           | 10.9   | 8.0
+board in front of the Pi                                               | 5.0    | 4.0
++5V path above the screen opening                                      | 21.725 | 20.0
++5V path past the screw (110, -170)                                    | 21.025 | 20.0
++5V path beside the screw (110, -170)                                  | 25.2   | 20.0
+signals between the Pi opening and UART pad 1 on top                   | 11.1   | 6.0
+J1 PI_SOCKET to the case ledge                                         | 2.95   | 0.4
+C1 CAP_470U above the floor                                            | 5.4    | 0.8
+Raspberry Pi 3 Model B board and underside to the case ledge           | 2.0    | 1.0
+Raspberry Pi 3 Model B board and underside above the floor             | 3.96   | 0.8
+display cable to the case ledge                                        | 32.7   | 1.0
+rocker lead above the floor                                            | 1.4    | 0.8
+screen screw (34.225, -222.785) to the hole in its post                | 0.45   | 0.4
+board screw (-120, -120) under the plate                               | 0.2    | 0.15
+screen glass inside the plate opening                                  | 0.595  | 0.55
+D1 TVS_20V under the plate                                             | 1.55   | 0.15
+Raspberry Pi 3 Model B USB and Ethernet sockets under the plate        | 1.64   | 1.0
+USB-C plug beside its opening                                          | 1.5    | 1.0
+USB-C plug above and below its opening                                 | 1.18   | 1.0
+case above the USB-C opening                                           | 2.55   | 1.5
+ledge above the rocker pocket                                          | 2.5    | 2.0
+front wall from the side wall to the rocker pocket                     | 35.2   | 0.0
+front wall from the rocker pocket to the USB-C opening                 | 15.2   | 2.0
+front wall from the USB-C opening to an air outlet                     | 115.5  | 2.0
+front wall from an air outlet to the side wall                         | 0.5    | 0.0
+ledge above the air outlets                                            | 3.4    | 2.0
+plate screw (0, -244.4): insert to the board pocket                    | 1.7    | 1.6
+plate screw (0, -244.4): recess to the plate edge                      | 1.5    | 1.5
+plate screw (0, -244.4): recess to the screen opening                  | 9.4    | 2.0
+plate screw (-164.4, -244.4): insert to the rocker pocket              | 40.1   | 2.0
+plate screw (0, -244.4): insert to the USB-C opening                   | 65.5   | 2.0
+plate screw (164.4, -244.4): insert to the air outlet at x 150         | 5.4    | 2.0
+rim beside the plate                                                   | 2.3    | 2.0
+finger notch at x -40 to the board pocket                              | 7.3    | 2.0
+finger notch at x -40 under the plate                                  | 1.8    | 1.0
+finger notch at x -40 to the plate screw (0, -244.4)                   | 30.699 | 1.6
+finger notch at x 40 to the opening at x 48                            | 7.0    | 2.0
+foot (-161, -244) to the case edge                                     | 3.41   | 2.0
+foot (161, -244) to the hatch cover                                    | 1.41   | 1.0
+foot (20, -200) to the screen screw (34.225, -222.785)                 | 17.971 | 1.5
+foot (161, -244) to the vent at -230                                   | 23.063 | 1.5
+vent at -230 to the hatch cover                                        | 2.0    | 2.0
+vent at -190 to the boss (110, -170)                                   | 13.4   | 0.0
+hatch screw (165.2, -234) to the hatch                                 | 2.5    | 1.6
+hatch screw (165.2, -234) to the outside                               | 5.8    | 2.0
+hatch screw (165.2, -234) to the cavity                                | 5.7    | 1.6
+hatch screw (165.2, -234) inside the cover                             | 1.0    | 1.0
+hatch cover over its opening                                           | 1.0    | 1.0
+hatch cover to the outside                                             | 1.5    | 1.0
+side wall beside the card pocket                                       | 2.5    | 2.0
+ledge cut meets the cavity and the board pocket                        | 0.0    | 0.0
+card above and below in its pocket                                     | 4.16   | 1.0
+card tip to the end of its pocket                                      | 12.0   | 1.0
+card beside its pocket                                                 | 1.5    | 1.0
+card tip to the end of the ledge cut                                   | 2.2    | 1.0
+card beside the ledge cut                                              | 2.0    | 1.0
+"""
+
 
 def _moved(
     reference: ComponentReference, x_mm: float, y_mm: float, layout: Layout = CONTRACT
@@ -53,6 +137,17 @@ class ContractLayoutTest(unittest.TestCase):
         for model in PI_MODELS:
             with self.subTest(model=model.name):
                 self.assertEqual(violations(model), ())
+
+    def test_each_rule_measures_the_distance_and_asks_for_the_one_it_should(
+        self,
+    ) -> None:
+        measured = {check.subject: check for check in checks(PI_3B)}
+        for line in _MEASURED.strip().splitlines():
+            subject, distance, required = (cell.strip() for cell in line.split("|"))
+            with self.subTest(subject=subject):
+                check = measured[subject]
+                self.assertAlmostEqual(check.distance_mm, float(distance), places=3)
+                self.assertEqual(check.required_mm, float(required))
 
     def test_the_model_holds_every_part(self) -> None:
         """A part that is missing here could never be reported."""
