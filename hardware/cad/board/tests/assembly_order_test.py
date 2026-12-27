@@ -1,11 +1,32 @@
 """The order of assembly moves every part of the board once and ends in one piece."""
 
 import unittest
+from collections.abc import Sequence
 
 from cad.board.assembly_order import assembly_steps, bundle_of, card_way, moves
 from cad.board.board import Board
 from cad.board.tests.stand_in_board import stand_in_snapshot
 from shared import dimensions as d
+
+# The assembly order of the data sheet, by the numbers it has there.
+DATA_SHEET = (
+    ("feet", "rocker", "diffusers"),
+    ("display cable", "Pi spacers", "upper Pi screws", "Pi", "lower Pi screws"),
+    ("rocker lead", "circuit board", "board screws"),
+    ("shims", "screen", "screen screws"),
+    ("plate", "plate screws"),
+    ("memory card", "hatch cover", "hatch screws", "power plug"),
+)
+
+
+def too_early(names: Sequence[str]) -> list[str]:
+    """Steps that come before one with a lower number in the data sheet."""
+    number = {name: index for index, group in enumerate(DATA_SHEET) for name in group}
+    return [
+        name
+        for index, name in enumerate(names)
+        if any(number[later] < number[name] for later in names[index:])
+    ]
 
 
 class AssemblyOrderTest(unittest.TestCase):
@@ -43,6 +64,17 @@ class AssemblyOrderTest(unittest.TestCase):
         self.assertLessEqual({"Pi", "Pi spacers", "display cable"}, board.moving)
         self.assertNotIn("memory card", board.moving | board.standing)
         self.assertLessEqual({"case", "rocker", "rocker lead"}, board.standing)
+
+    def test_the_steps_follow_the_data_sheet(self) -> None:
+        """The ways do not show it: the screen would also pass through a seated plate."""
+        names = [step.bundle.name for step in assembly_steps()]
+        self.assertEqual(
+            sorted(names), sorted(name for group in DATA_SHEET for name in group)
+        )
+        self.assertEqual(too_early(names), [])
+        names.remove("plate")
+        names.insert(names.index("shims"), "plate")
+        self.assertEqual(too_early(names), ["plate"])
 
     def test_the_card_is_the_last_part_before_its_cover(self) -> None:
         names = [step.bundle.name for step in assembly_steps()]
