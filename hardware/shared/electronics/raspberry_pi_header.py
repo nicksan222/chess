@@ -1,8 +1,7 @@
 """Typed Raspberry Pi 40-pin header.
 
-Role: the pinout as an enum (pin number -> function), shared by the PCB assembly and the
-pin-type and firmware-parity tests. A name ends in the BCM GPIO number where there is one;
-`shared/wiring.py` maps the same pins to nets.
+Role: the pinout as an enum (pin number -> function). A name ends in the BCM GPIO number
+where there is one; `shared/wiring.py` maps the pins to nets.
 """
 
 import re

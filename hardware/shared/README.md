@@ -21,7 +21,9 @@ X runs right, Y up and Z up from the outside of the case floor. The control stri
 - `components/<part>.py` owns each approved product: manufacturer, exact MPN, package,
   body, datasheet link, and where it was seen on sale (`sourcing.py`). The package registry
   enumerates them. `kit.py` counts the loose parts that one board takes.
-- `electronics/` owns the typed pins of every part and the references of single parts.
+- `electronics/` names the pins of the chips, the connectors and the surge clamp. `base.py`
+  has the references of the parts that are addressed one by one, and `sk9822.py` the figures
+  of the LED chain that the firmware keeps to.
 - `squares.py` turns the chess names onto the physical board. `hall_banks.py` owns bank
   membership, P-port order, labels and address straps.
 - `wiring.py` owns net names, the Raspberry Pi header, the square-to-sensor mapping and
