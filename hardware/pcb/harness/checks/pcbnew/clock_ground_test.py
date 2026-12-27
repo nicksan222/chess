@@ -125,6 +125,20 @@ class ClockGroundTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, r"11\.\d mm of track without ground"):
             self.check(clock(-20, 20), slot((-5, 0), (5, 0)))
 
+    def test_every_part_of_a_track_is_measured_by_its_own_width(self) -> None:
+        """The hole round a clock pin is 1.2 mm deep, however wide the track is."""
+        route = (
+            clock(-20, 5),
+            Trace(Rail.CLOCK, Point(5, 0), Point(20, 0), CopperLayer.TOP, 0.8),
+        )
+        self.check(*route)
+        for x in (-5, 10):
+            with (
+                self.subTest(x=x),
+                self.assertRaisesRegex(ValueError, r": 3\.\d mm of track without"),
+            ):
+                self.check(*route, slot((x, 0), (x + 1.8, 0)))
+
     def test_only_a_layer_next_to_the_track_can_carry_its_return(self) -> None:
         """The bottom track is beside the supply plane, not beside ground."""
         with self.assertRaisesRegex(ValueError, "on B.Cu .* without ground"):
