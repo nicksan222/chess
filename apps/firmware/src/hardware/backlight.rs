@@ -5,7 +5,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-/// Fast enough that neither the eye nor a camera sees the light switch.
+/// Fast enough that the eye does not see the light switch on and off.
 const PERIOD_NS: u64 = 1_000_000;
 
 /// A light that can be dimmed.
