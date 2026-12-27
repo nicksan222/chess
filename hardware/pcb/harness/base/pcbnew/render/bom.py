@@ -111,7 +111,7 @@ def write_bom[BoardNet: Net](circuit: Circuit[BoardNet], path: Path) -> None:
 
 
 def shopping_list() -> str:
-    """Everything one board takes that is not soldered to it, as a Markdown table."""
+    """Every loose part to buy for one board, as a Markdown table."""
     keys = [
         key for part in OFF_BOARD_QUANTITIES for key in (part, *_alternatives(part))
     ]
@@ -119,7 +119,9 @@ def shopping_list() -> str:
     return (
         "# Shopping list for the parts off the board\n\n"
         "Quantities are for one board. The assembler buys the parts on the board from "
-        "`assembly-bom.csv`; they are not repeated here.\n\n"
+        "`assembly-bom.csv`; they are not repeated here. Not on this list either: the "
+        "three printed parts, a little glue for the shims and the magnets, and the "
+        "tools. See docs/fabrication.md and docs/assembly.md.\n\n"
         f"The shop pages were read on {checked}. Read them again on the day of the "
         "order, and make the check that a substitute asks for before you buy it.\n\n"
         "| Name | Part | Per board | Sold as | Shop and order code | Substitute | Note "

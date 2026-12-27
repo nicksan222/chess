@@ -190,6 +190,18 @@ class ShoppingListTest(unittest.TestCase):
     def test_list_is_the_kit_and_its_alternatives(self) -> None:
         self.assertEqual(set(self.rows), set(OFF_BOARD_QUANTITIES) | set(ALTERNATIVES))
 
+    def test_what_is_not_bought_from_this_list_is_named_with_its_guide(self) -> None:
+        introduction = shopping_list().partition("| Name |")[0]
+        for missing in (
+            "three printed parts",
+            "glue",
+            "tools",
+            "docs/fabrication.md",
+            "docs/assembly.md",
+        ):
+            with self.subTest(missing):
+                self.assertIn(missing, introduction)
+
     def test_every_row_says_how_many_where_and_what_instead(self) -> None:
         for key, quantity in OFF_BOARD_QUANTITIES.items():
             spec = COMPONENTS[key]
