@@ -65,18 +65,20 @@ def two_parts(
     left: ComponentDefinition[Pin] = SAMPLE,
     right: ComponentDefinition[Pin] = SAMPLE,
 ) -> Circuit[Nets]:
-    """Two parts in one row, 12 mm apart, sharing both nets."""
+    """Two parts in one row with their ground pads facing each other."""
     circuit = Circuit(Nets, outline=BoardOutline(30, 14))
     circuit.layout = BoardLayout(copper_layers=4)
     for reference, x, side, definition in (
         ("U1", -6, first, left),
         ("U2", 6, second, right),
     ):
+        # Pin 2 is on the right, and turning a part over mirrors it.
+        turned = (x > 0) is (side is Side.TOP)
         circuit.place(
             BoardComponent,
             reference=reference,
             definition=definition,
-            placement=Placement(x, 0, side=side),
+            placement=Placement(x, 0, 180 if turned else 0, side),
             purpose="fan-out fixture",
             pins={Pin.A: Nets.POWER, Pin.B: Nets.GROUND},
         )
@@ -100,7 +102,7 @@ class BottomSideTest(unittest.TestCase):
         return board.GetConnectivity().GetUnconnectedCount(False)
 
     def test_signals_join_parts_on_any_pair_of_faces(self) -> None:
-        routes = RouteStage(nets=(NetRoute(Nets.POWER), NetRoute(Nets.GROUND)))
+        routes = RouteStage(nets=(NetRoute(Nets.GROUND), NetRoute(Nets.POWER)))
         for first in Side:
             for second in Side:
                 circuit = two_parts(first, second)
@@ -129,7 +131,7 @@ class BottomSideTest(unittest.TestCase):
                 self.assertEqual(len(circuit.vias()), 2 * vias)
 
     def test_a_direct_link_uses_the_face_both_pads_share(self) -> None:
-        link = DirectLink(Nets.POWER, Endpoint("U1", "1"), Endpoint("U2", "1"))
+        link = DirectLink(Nets.GROUND, Endpoint("U1", "2"), Endpoint("U2", "2"))
         for first, left in ((Side.BOTTOM, SAMPLE), (Side.TOP, DRILLED)):
             circuit = two_parts(first, Side.BOTTOM, left=left)
             with self.subTest(left=left.product.key):
@@ -139,7 +141,7 @@ class BottomSideTest(unittest.TestCase):
                 self.assertEqual(self.missing_joins(circuit), 1)
 
     def test_a_link_between_faces_changes_layer_on_the_way(self) -> None:
-        link = DirectLink(Nets.POWER, Endpoint("U1", "1"), Endpoint("U2", "1"))
+        link = DirectLink(Nets.GROUND, Endpoint("U1", "2"), Endpoint("U2", "2"))
         circuit = two_parts(Side.TOP, Side.BOTTOM)
         self.routed(circuit, RouteStage(links=(link,)))
         self.assertGreater(len(circuit.vias()), 0)

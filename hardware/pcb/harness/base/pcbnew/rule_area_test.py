@@ -16,6 +16,7 @@ from pcb.harness import (
     BoardComponent,
     Circuit,
     CopperLayer,
+    Net,
     Placement,
     Point,
     Trace,
@@ -38,6 +39,9 @@ JUDGED = (
     "via_diameter",
     "annular_width",
     "drill_out_of_range",
+    "hole_clearance",
+    "shorting_items",
+    "tracks_crossing",
 )
 
 
@@ -108,6 +112,37 @@ class RuleAreaTest(unittest.TestCase):
             )
 
 
+def copper_findings[BoardNet: Net](
+    circuit: Circuit[BoardNet], rules: DesignRules
+) -> Counter[str]:
+    """Save the circuit with its rules and count what KiCad's own check rejects."""
+    from pcb.harness.base.pcbnew.render.project import write_schematic_project
+
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        write_schematic_project(circuit, root, "fixture")
+        write_rules(circuit, rules, root, "fixture")
+        subprocess.run(
+            (
+                "kicad-cli",
+                "pcb",
+                "drc",
+                "--format",
+                "json",
+                "--severity-all",
+                "-o",
+                str(root / "drc.json"),
+                str(root / "fixture.kicad_pcb"),
+            ),
+            capture_output=True,
+            check=True,
+            timeout=60,
+        )
+        report = cast(_Report, json.loads((root / "drc.json").read_text()))
+    found = Counter(violation["type"] for violation in report["violations"])
+    return Counter({name: found[name] for name in JUDGED if found[name]})
+
+
 @unittest.skipUnless(
     importlib.util.find_spec("pcbnew") and shutil.which("kicad-cli"), "KiCad required"
 )
@@ -119,8 +154,6 @@ class NativeRuleAreaTest(unittest.TestCase):
         copper: Callable[[Circuit[Nets]], None],
         areas: tuple[RuleArea, ...] = (STRIP,),
     ) -> Counter[str]:
-        from pcb.harness.base.pcbnew.render.project import write_schematic_project
-
         circuit = Circuit(Nets, outline=BoardOutline(40, 20))
         sample = cast(BoardComponent[Pin], sample_board().components()[0])
         circuit.place(
@@ -132,29 +165,7 @@ class NativeRuleAreaTest(unittest.TestCase):
             pins={Pin.A: Nets.POWER, Pin.B: Nets.GROUND},
         )
         copper(circuit)
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            write_schematic_project(circuit, root, "fixture")
-            write_rules(circuit, replace(BOARD, areas=areas), root, "fixture")
-            subprocess.run(
-                (
-                    "kicad-cli",
-                    "pcb",
-                    "drc",
-                    "--format",
-                    "json",
-                    "--severity-all",
-                    "-o",
-                    str(root / "drc.json"),
-                    str(root / "fixture.kicad_pcb"),
-                ),
-                capture_output=True,
-                check=True,
-                timeout=60,
-            )
-            report = cast(_Report, json.loads((root / "drc.json").read_text()))
-        found = Counter(violation["type"] for violation in report["violations"])
-        return Counter({name: found[name] for name in JUDGED if found[name]})
+        return copper_findings(circuit, replace(BOARD, areas=areas))
 
     @staticmethod
     def pair(

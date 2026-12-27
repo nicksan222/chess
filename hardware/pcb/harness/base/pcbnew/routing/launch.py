@@ -11,6 +11,7 @@ from . import paths as grid_router
 from .definition import NetRoute
 from .engine import (
     RoutingContext,
+    draw_route,
     find_route,
     footprint,
     meet_pads,
@@ -139,15 +140,6 @@ def route_launched_nets(
             native.add_trace(
                 board, net, start, launch, layer=layer, width=declaration.width_mm
             )
-            grid_router.apply_route(
-                board, net, launch, primary.GetPosition(), route, settings=ctx.settings
-            )
+            draw_route(ctx, net, launch, primary.GetPosition(), route)
         else:
-            grid_router.apply_route(
-                board,
-                net,
-                pads[pi].GetPosition(),
-                primary.GetPosition(),
-                route,
-                settings=ctx.settings,
-            )
+            draw_route(ctx, net, pads[pi].GetPosition(), primary.GetPosition(), route)

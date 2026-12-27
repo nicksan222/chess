@@ -5,20 +5,17 @@ from enum import StrEnum
 import pcbnew
 
 from ...component import BoardComponent
-from ...geometry import Side
+from ..package_copper import PackageClearance
 from . import copper
+from .rules import Box, CopperRules
 
 
-def _courtyard(
-    board: pcbnew.BOARD, reference: str, layer: int
-) -> tuple[int, int, int, int]:
-    """The component's F.CrtYd rectangle (left, top, right, bottom) in board units."""
-    module = board.FindFootprintByReference(reference)
-    if module is None:
-        raise ValueError("the package clearance needs its footprint")
+def courtyard(footprint: pcbnew.FOOTPRINT) -> Box:
+    """The extent of a footprint's courtyard on the face it is placed on."""
+    layer = pcbnew.B_CrtYd if footprint.IsFlipped() else pcbnew.F_CrtYd
     points = [
         p
-        for shape in module.GraphicalItems()
+        for shape in footprint.GraphicalItems()
         if shape.GetLayer() == layer
         for p in (shape.GetStart(), shape.GetEnd())
     ]
@@ -26,8 +23,13 @@ def _courtyard(
     return min(xs), min(ys), max(xs), max(ys)
 
 
+def _grown(box: Box, by: int) -> Box:
+    left, top, right, bottom = box
+    return left - by, top - by, right + by, bottom + by
+
+
 def _clip(
-    start: pcbnew.VECTOR2I, end: pcbnew.VECTOR2I, box: tuple[int, int, int, int]
+    start: pcbnew.VECTOR2I, end: pcbnew.VECTOR2I, box: Box
 ) -> tuple[float, float] | None:
     """Liang-Barsky: the parameter span of start->end inside `box`, if any."""
     t0, t1 = 0.0, 1.0
@@ -58,26 +60,42 @@ def _along(start: pcbnew.VECTOR2I, end: pcbnew.VECTOR2I, t: float) -> pcbnew.VEC
     )
 
 
+def stub_pieces(
+    footprint: pcbnew.FOOTPRINT,
+    rule: PackageClearance,
+    start: pcbnew.VECTOR2I,
+    end: pcbnew.VECTOR2I,
+) -> tuple[tuple[pcbnew.VECTOR2I, pcbnew.VECTOR2I], ...]:
+    """Cut a stub where it leaves the margin in which narrow copper is allowed.
+
+    The first piece may be narrow; a second one, if any, lies outside.
+    """
+    escape = _grown(courtyard(footprint), pcbnew.FromMM(rule.escape_margin_mm))
+    inside = _clip(start, end, escape)
+    if inside is None or inside[1] >= 1.0:
+        return ((start, end),)
+    border = _along(start, end, inside[1])
+    return ((start, border), (border, end))
+
+
 def split_package_escapes(
-    board: pcbnew.BOARD, component: BoardComponent[StrEnum], track_width_mm: float
+    board: pcbnew.BOARD, component: BoardComponent[StrEnum], rules: CopperRules
 ) -> None:
     """Limit a package's narrow copper exception to its courtyard escape margin."""
     rule = component.definition.routing.clearance
     if rule is None:
         return
-    bottom_side = component.placement.side is Side.BOTTOM
-    layer = pcbnew.B_Cu if bottom_side else pcbnew.F_Cu
-    left, top, right, bottom = _courtyard(
-        board, component.reference, pcbnew.B_CrtYd if bottom_side else pcbnew.F_CrtYd
-    )
-    margin = pcbnew.FromMM(rule.escape_margin_mm)
-    escape = (left - margin, top - margin, right + margin, bottom + margin)
+    footprint = board.FindFootprintByReference(component.reference)
+    if footprint is None:
+        raise ValueError("the package clearance needs its footprint")
+    layer = pcbnew.B_Cu if footprint.IsFlipped() else pcbnew.F_Cu
+    package = courtyard(footprint)
+    escape = _grown(package, pcbnew.FromMM(rule.escape_margin_mm))
     for track in list(board.GetTracks()):
         if isinstance(track, pcbnew.PCB_VIA) or track.GetLayer() != layer:
             continue
         start, end = track.GetStart(), track.GetEnd()
-        half = track.GetWidth() // 2
-        touching = (left - half, top - half, right + half, bottom + half)
+        touching = _grown(package, track.GetWidth() // 2)
         inside = _clip(start, end, escape)
         if _clip(start, end, touching) is None or inside is None:
             continue
@@ -86,11 +104,10 @@ def split_package_escapes(
             continue
 
         net, width = track.GetNet(), pcbnew.ToMM(track.GetWidth())
-        outer = max(width, track_width_mm)
         board.Remove(track)
         cut0, cut1 = _along(start, end, t0), _along(start, end, t1)
         copper.add_trace(board, net, cut0, cut1, layer=layer, width=width)
-        if t0 > 0.0:
-            copper.add_trace(board, net, start, cut0, layer=layer, width=outer)
-        if t1 < 1.0:
-            copper.add_trace(board, net, cut1, end, layer=layer, width=outer)
+        for a, b, needed in ((start, cut0, t0 > 0.0), (cut1, end, t1 < 1.0)):
+            if needed:
+                outer = max(width, rules.for_track(rules.board, a, b).track_width_mm)
+                copper.add_trace(board, net, a, b, layer=layer, width=outer)

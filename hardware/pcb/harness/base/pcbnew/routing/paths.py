@@ -17,19 +17,21 @@ from __future__ import annotations
 import heapq
 import math
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from itertools import pairwise
 from typing import TypedDict, Unpack
 
 import pcbnew
 
 from . import copper as native
+from .rules import AreaCopper, Box, CopperRules
 from .settings import RoutingSettings
 
 # Routing grid pitch. Endpoints are snapped to it; `apply_route` re-attaches the
 # exact (off-grid) pad positions with short stubs.
 GRID_MM = 0.25
 DEFAULT_SETTINGS = RoutingSettings()
+DEFAULT_RULES = CopperRules(DEFAULT_SETTINGS)
 
 
 def mm(value: int) -> float:
@@ -144,13 +146,25 @@ def _rasterize_segment(
 
 @dataclass(frozen=True, slots=True)
 class GridScan:
-    """What to rasterize: a board, the net whose copper stays open, and the window."""
+    """What to rasterize: a board, the net whose copper stays open, and the window.
+
+    With an `area`, the map holds for copper that follows that area's rules, so the
+    gap depends on whether the obstacle lies in the area too.
+    """
 
     board: pcbnew.BOARD
     netcode: int
     bounds: CellBounds
     layers: tuple[int, ...]
     settings: RoutingSettings = DEFAULT_SETTINGS
+    rules: CopperRules = DEFAULT_RULES
+    area: AreaCopper | None = None
+
+    def beside(self, obstacle: pcbnew.PAD | pcbnew.PCB_TRACK) -> RoutingSettings:
+        """The sizes of the net's own copper and the gap it keeps to an obstacle."""
+        if self.area is None:
+            return self.settings
+        return self.rules.beside(self.settings, self.area, obstacle)
 
 
 def _block_pads(
@@ -158,7 +172,7 @@ def _block_pads(
 ) -> None:
     """Pads are the fixed obstacles; same-net pads stay open as destinations."""
     board, netcode, bounds = scan.board, scan.netcode, scan.bounds
-    layers, settings = scan.layers, scan.settings
+    layers = scan.layers
     for footprint in board.GetFootprints():
         for pad in footprint.Pads():
             is_hole = pad.GetAttribute() in {
@@ -182,6 +196,7 @@ def _block_pads(
             via_targets = (
                 (via_forbidden,) if is_hole or pad.GetLayerSet().CuStack() else ()
             )
+            settings = scan.beside(pad)
             for targets, extra in (
                 (track_targets, settings.track_keepout_mm),
                 (via_targets, settings.via_keepout_mm),
@@ -219,10 +234,11 @@ def _block_tracks(
 ) -> None:
     """Copper already routed for other nets, including earlier routing stages."""
     board, netcode, bounds = scan.board, scan.netcode, scan.bounds
-    layers, settings = scan.layers, scan.settings
+    layers = scan.layers
     for track in board.GetTracks():
         if track.GetNetCode() == netcode and netcode != 0:
             continue
+        settings = scan.beside(track)
         if isinstance(track, pcbnew.PCB_VIA):
             _block_vias(track, bounds, blocked, via_forbidden, settings)
             continue
@@ -324,6 +340,39 @@ VIA_COST = 16
 UNREACHED = 1 << 60
 
 
+def _cell_range(box: Box) -> CellBounds:
+    """The cells whose centres lie in a rectangle of KiCad units."""
+    pitch = pcbnew.FromMM(GRID_MM)
+    left, top, right, bottom = box
+    return -(-left // pitch), -(-top // pitch), right // pitch, bottom // pitch
+
+
+def _overlap(first: CellBounds, second: CellBounds) -> CellBounds:
+    """The cells both windows share; the result may be empty."""
+    return (
+        max(first[0], second[0]),
+        max(first[1], second[1]),
+        min(first[2], second[2]),
+        min(first[3], second[3]),
+    )
+
+
+def _is_in(cell: tuple[int, int], bounds: CellBounds) -> bool:
+    return bounds[0] <= cell[0] <= bounds[2] and bounds[1] <= cell[1] <= bounds[3]
+
+
+def _via_window(board: pcbnew.BOARD, settings: RoutingSettings) -> CellBounds:
+    """Vias are bigger than tracks, so they need a larger edge inset."""
+    edge = board.GetBoardEdgesBoundingBox()
+    inset = settings.edge_clearance_mm + settings.via_diameter_mm / 2
+    return (
+        math.ceil((mm(edge.GetLeft()) + inset) / GRID_MM),
+        math.ceil((mm(edge.GetTop()) + inset) / GRID_MM),
+        math.floor((mm(edge.GetRight()) - inset) / GRID_MM),
+        math.floor((mm(edge.GetBottom()) - inset) / GRID_MM),
+    )
+
+
 def _search_window(
     board: pcbnew.BOARD,
     endpoints: tuple[pcbnew.VECTOR2I, pcbnew.VECTOR2I],
@@ -369,14 +418,6 @@ def _search_window(
         math.floor(right / GRID_MM),
         math.floor(bottom / GRID_MM),
     )
-    # Vias are bigger than tracks, so they need a larger edge inset.
-    via_inset = settings.edge_clearance_mm + settings.via_diameter_mm / 2
-    via_bounds = (
-        math.ceil((mm(edge.GetLeft()) + via_inset) / GRID_MM),
-        math.ceil((mm(edge.GetTop()) + via_inset) / GRID_MM),
-        math.floor((mm(edge.GetRight()) - via_inset) / GRID_MM),
-        math.floor((mm(edge.GetBottom()) - via_inset) / GRID_MM),
-    )
     # Search window: the endpoints' box grown by `margin`, clipped to the board.
     bounds = (
         max(board_bounds[0], min(start_cell[0], end_cell[0]) - margin),
@@ -393,7 +434,7 @@ def _search_window(
             raise ValueError(
                 f"snapped {label} endpoint is outside routing cell bounds {bounds}"
             )
-    return bounds, via_bounds
+    return bounds, _via_window(board, settings)
 
 
 def _neighbours(
@@ -427,13 +468,62 @@ def _neighbours(
 
 @dataclass(frozen=True, slots=True)
 class _SearchGrid:
-    """The obstacle maps and windows one A* search moves through."""
+    """The obstacle maps and windows one A* search moves through.
+
+    `areas` holds a grid of its own for every rule area in the window, the one
+    declared last first. Its windows are the cells where copper of the area's
+    sizes is wholly inside the area.
+    """
 
     layers: tuple[int, ...]
     blocked: dict[int, Cells]
     via_forbidden: Cells
     bounds: CellBounds
     via_bounds: CellBounds
+    areas: tuple[_SearchGrid, ...] = ()
+
+    def under(self, left: GridNode, right: GridNode) -> _SearchGrid:
+        """The grid whose rules a step between two nodes follows."""
+        is_via = left.layer_index != right.layer_index
+        for area in self.areas:
+            window = area.via_bounds if is_via else area.bounds
+            if _is_in(left.cell, window) and _is_in(right.cell, window):
+                return area
+        return self
+
+    def open_cells(self, *cells: tuple[int, int]) -> None:
+        """Endpoints sit on pads of the routed net, so they must be reachable even
+        if a neighbour's keepout touches their cell."""
+        for grid in (self, *self.areas):
+            for blocked in grid.blocked.values():
+                blocked.difference_update(cells)
+
+
+def _area_grids(
+    scan: GridScan, via_keepouts: frozenset[tuple[int, int]]
+) -> tuple[_SearchGrid, ...]:
+    """One obstacle map for each rule area that the search window touches."""
+    grids: list[_SearchGrid] = []
+    for area in reversed(scan.rules.areas):
+        window = _overlap(scan.bounds, _cell_range(area.box))
+        if window[0] > window[2] or window[1] > window[3]:
+            continue
+        sizes = scan.rules.inside(scan.settings, area)
+        blocked, via_forbidden = blocked_cells(
+            replace(scan, bounds=window, settings=sizes, area=area), via_keepouts
+        )
+        tracks = _overlap(window, _cell_range(area.centres(sizes.track_width_mm)))
+        vias = _overlap(tracks, _cell_range(area.centres(sizes.via_diameter_mm)))
+        grids.append(
+            _SearchGrid(
+                scan.layers,
+                blocked,
+                via_forbidden,
+                tracks,
+                _overlap(vias, _via_window(scan.board, sizes)),
+            )
+        )
+    return tuple(grids)
 
 
 def _move_allowed(
@@ -441,6 +531,8 @@ def _move_allowed(
 ) -> bool:
     """Whether a track or via may enter (nx, ny) on layer index `nl`."""
     nx, ny, nl = target
+    if grid.areas:
+        grid = grid.under(node, GridNode(nx, ny, nl))
     layers, blocked, via_forbidden = grid.layers, grid.blocked, grid.via_forbidden
     bounds, via_bounds = grid.bounds, grid.via_bounds
     if not (bounds[0] <= nx <= bounds[2] and bounds[1] <= ny <= bounds[3]):
@@ -472,10 +564,13 @@ def _move_allowed(
 
 
 def _reconstruct(
-    found: GridNode, starts: list[GridNode], previous: dict[GridNode, GridNode]
+    found: GridNode,
+    starts: list[GridNode],
+    previous: dict[GridNode, GridNode],
+    grid: _SearchGrid,
 ) -> list[GridNode]:
-    """Walk predecessors back to a start node, keeping endpoints, layer changes
-    and corners only."""
+    """Walk predecessors back to a start node, keeping endpoints, layer changes,
+    corners and the places where a track enters or leaves a rule area."""
     path = [found]
     while path[-1] not in starts:
         path.append(previous[path[-1]])
@@ -483,7 +578,9 @@ def _reconstruct(
     simple = [path[0]]
     for index in range(1, len(path) - 1):
         before, here, after = path[index - 1], path[index], path[index + 1]
-        if here.direction_from(before) != after.direction_from(here):
+        if here.direction_from(before) != after.direction_from(here) or (
+            grid.areas and grid.under(before, here) is not grid.under(here, after)
+        ):
             simple.append(here)
     simple.append(path[-1])
     return simple
@@ -509,6 +606,7 @@ class FindRouteOptions(RoutingOptions, total=False):
 
     additional_via_keepouts: frozenset[tuple[int, int]]
     settings: RoutingSettings
+    rules: CopperRules
 
 
 def find_route(
@@ -530,23 +628,10 @@ def find_route(
     fixes the layer the route starts on and `required_end_layer_index` the layer it
     must finish on (None = any). `allow_vias` permits layer changes; `diagonals`
     permits 45-degree steps. `additional_via_keepouts` are extra cells where vias
-    are banned. Raises RuntimeError when no path exists, and ValueError when the
-    endpoints themselves are illegal; callers rely on the former to try fallbacks.
-    """
-    """Find a path whose point layers are indices into ``layers``.
-
-    ``routing_bounds_mm`` is an absolute KiCad-coordinate rectangle ordered
-    (left, top, right, bottom), with Y increasing downward. It limits track
-    centre lines (including exact endpoint stubs), not the full copper width.
-    Board-edge restrictions additionally reserve clearance for tracks and vias.
-
-    Other parameters: `margin_mm` pads the search window around the endpoints'
-    bounding box (bigger is slower but finds detours). `preferred_layer_index`
-    fixes the layer the route starts on and `required_end_layer_index` the layer it
-    must finish on (None = any). `allow_vias` permits layer changes; `diagonals`
-    permits 45-degree steps. `additional_via_keepouts` are extra cells where vias
-    are banned. Raises RuntimeError when no path exists, and ValueError when the
-    endpoints themselves are illegal; callers rely on the former to try fallbacks.
+    are banned. `rules` names the areas with their own copper sizes; a step follows
+    an area's rules when its copper lies wholly inside the area. Raises RuntimeError
+    when no path exists, and ValueError when the endpoints themselves are illegal;
+    callers rely on the former to try fallbacks.
     """
     margin_mm = options.get("margin_mm", 150.0)
     preferred_layer_index = options.get("preferred_layer_index")
@@ -557,22 +642,22 @@ def find_route(
     additional_via_keepouts = options.get("additional_via_keepouts", frozenset())
     routing_bounds_mm = options.get("routing_bounds_mm")
     settings = options.get("settings", DEFAULT_SETTINGS)
+    rules = options.get("rules", CopperRules(settings))
     _require_layer_indices(layers, preferred_layer_index, required_end_layer_index)
 
     start_cell, end_cell = grid_cell(start), grid_cell(end)
     bounds, via_bounds = _search_window(
         board, (start, end), margin_mm, routing_bounds_mm, settings
     )
-    blocked, via_forbidden = blocked_cells(
-        GridScan(board, net.GetNetCode(), bounds, layers, settings),
-        additional_via_keepouts,
+    scan = GridScan(board, net.GetNetCode(), bounds, layers, settings, rules)
+    grid = _SearchGrid(
+        layers,
+        *blocked_cells(scan, additional_via_keepouts),
+        bounds,
+        via_bounds,
+        _area_grids(scan, additional_via_keepouts),
     )
-    grid = _SearchGrid(layers, blocked, via_forbidden, bounds, via_bounds)
-    # The endpoints sit on pads of this net, so they must be reachable even if a
-    # neighbour's keepout touches their cell.
-    for layer in layers:
-        blocked[layer].discard(start_cell)
-        blocked[layer].discard(end_cell)
+    grid.open_cells(start_cell, end_cell)
 
     # A* search. Start on any layer (or the preferred one) and finish on any layer
     # (or the required one).
@@ -624,13 +709,14 @@ def find_route(
             serial += 1
     if found is None:
         raise RuntimeError(f"no route for {net.GetNetname()} in {bounds}")
-    return Route(tuple(_reconstruct(found, starts, previous)), layers)
+    return Route(tuple(_reconstruct(found, starts, previous, grid)), layers)
 
 
 class ApplyRouteOptions(TypedDict, total=False):
-    """Optional `apply_route` keywords."""
+    """Optional `apply_route` keywords; they must match those of the search."""
 
     settings: RoutingSettings
+    rules: CopperRules
 
 
 def apply_route(
@@ -647,6 +733,7 @@ def apply_route(
     them to the first/last grid cell. Each layer change becomes a via at that cell.
     """
     settings = options.get("settings", DEFAULT_SETTINGS)
+    rules = options.get("rules", CopperRules(settings))
     points = list(route.points)
     first = position(points[0].cell)
     last = position(points[-1].cell)
@@ -660,7 +747,7 @@ def apply_route(
             a,
             b,
             layer=route.layers[layer_index],
-            width=settings.track_width_mm,
+            width=rules.for_track(settings, a, b).track_width_mm,
         )
 
     trace(start, first, points[0].layer_index)
@@ -670,7 +757,6 @@ def apply_route(
         if left.layer_index == right.layer_index:
             trace(at, destination, left.layer_index)
         else:
-            native.add_via(
-                board, net, at, settings.via_diameter_mm, settings.via_drill_mm
-            )
+            sizes = rules.for_via(settings, at)
+            native.add_via(board, net, at, sizes.via_diameter_mm, sizes.via_drill_mm)
     trace(last, end, points[-1].layer_index)
