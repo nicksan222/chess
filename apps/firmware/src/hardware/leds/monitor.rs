@@ -267,6 +267,23 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn a_dark_frame_ends_the_wait_for_the_next_retry() {
+        let chain = FakeChain::default();
+        let mut monitor = monitor(&chain);
+        let at = times(Instant::now());
+        chain.state().bus_down = true;
+        monitor.update(&scene(one_square()), at(0));
+        chain.state().bus_down = false;
+        chain.take_steps();
+        monitor.update(&scene(one_square()), at(100));
+        assert_eq!(chain.take_steps(), [], "the retry is not due yet");
+
+        monitor.update(&scene(LedFrame::DARK), at(200));
+        monitor.update(&scene(one_square()), at(300));
+        assert_eq!(chain.take_steps()[0], Step::Enable(true));
+    }
+
+    #[tokio::test]
     async fn a_weak_supply_lowers_the_frame() {
         let chain = FakeChain::default();
         let mut monitor = monitor(&chain);
