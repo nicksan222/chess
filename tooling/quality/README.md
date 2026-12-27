@@ -18,7 +18,7 @@ just --justfile tooling/quality/justfile dependencies   # cargo deny, cargo shea
 | `pins-only-in-pins`: BCM/GPIO numbers only in `apps/firmware/src/hardware/pins.rs` | ast-grep, [`../ast-grep/rules/pins-only-in-pins.yml`](../ast-grep/rules/pins-only-in-pins.yml) | Test items |
 | Crate boundaries: `crates/*` never reach `firmware`, `tokio`, `gpiocdev` or `nmrs`; internal dependencies only as listed | cargo-deny `[bans]`: `wrappers` in [`../../deny.toml`](../../deny.toml), and [`portable.deny.toml`](portable.deny.toml) run with each `crates/*` manifest as the sole root | None |
 | Shell scripts: `*.sh` and `.githooks/pre-commit` | ShellCheck (from the dev container's Ubuntu packages) | None |
-| Workflows: `.github/workflows/*.yml` and their `run:` scripts | actionlint (a checksum-verified release binary) | None |
+| Workflows: `.github/workflows/*.yml`, their `run:` scripts and the scripts they call | actionlint (a checksum-verified release binary); `changed-scopes-test.sh` and `cache-test.sh` beside the scripts they test | None |
 | Spelling in code, comments and docs | typos, [`../../typos.toml`](../../typos.toml) | Generated output, lockfiles, Lichess fixtures; domain words (`THT`, SPICE `Rsource`) listed with reasons |
 | Text hygiene: UTF-8, LF, final newline, no trailing whitespace, no tabs | editorconfig-checker, [`../../.editorconfig`](../../.editorconfig) and `.editorconfig-checker.json` | Markdown keeps trailing spaces (hard line breaks); generated output and lockfiles are excluded; indentation width is left to rustfmt, Ruff and `just --fmt` |
 | Yocto manifest sync | A plain test, `apps/firmware/tests/yocto_manifest.rs` | None |
