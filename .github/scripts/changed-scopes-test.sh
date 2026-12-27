@@ -49,6 +49,17 @@ check_scope unknown/config $'pcb=true\ncad=true\nhardware=true\nrust=true\nquali
 
 check_scope $'hardware/cad/odd\nname.py' $'pcb=false\ncad=true\nhardware=true\nrust=false\nquality=false'
 
+# A file that moves away is missing at its old path, whatever the new one means.
+git mv docs/superpowers/specs/tracks.csv docs/tracks.csv
+git commit --quiet -m move
+result=$(bash "$classifier" "$base" HEAD)
+[[ "$result" == $'pcb=true\ncad=true\nhardware=true\nrust=false\nquality=false' ]] || {
+    printf 'Unexpected scopes for a moved track plan:\n%s\n' "$result" >&2
+    exit 1
+}
+base=$(git rev-parse HEAD)
+cases=$((cases + 1))
+
 # An unrelated change on the base branch must not expand a documentation-only PR.
 git checkout --quiet -b topic
 check_scope docs/topic.md $'pcb=false\ncad=false\nhardware=false\nrust=false\nquality=false'

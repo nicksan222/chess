@@ -18,7 +18,8 @@ from pcb.release.record import RECORDS
 from shared.dimensions import UNVERIFIED_DIMENSIONS
 
 PCB = Path(__file__).resolve().parent
-# Everything that decides what is ordered, and the generated files themselves.
+# Everything that decides what is ordered or that a fingerprint of the generated files
+# reads, and those files themselves.
 RELEASED = (
     "hardware/pcb",
     "hardware/cad",
@@ -26,6 +27,7 @@ RELEASED = (
     "hardware/build_support.py",
     ".devcontainer",
     "pyproject.toml",
+    "apps/firmware/tests/display/screenshots/main-menu.png",
 )
 
 

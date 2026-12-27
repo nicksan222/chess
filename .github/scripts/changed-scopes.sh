@@ -7,7 +7,7 @@
 #
 # Files are diffed from the merge base (`base...head`), so commits that landed
 # on the base branch after the pull request branched never count as its
-# changes. Unknown paths enable every scope, so a new top-level directory can
+# changes. A renamed file counts at its old and at its new path. Unknown paths enable every scope, so a new top-level directory can
 # never silently skip a check. Only paths known to be inert (documentation and
 # repository metadata) skip everything.
 set -euo pipefail
@@ -22,7 +22,7 @@ quality=false
 # Check diff success before classification; process substitution hides its status.
 changes=$(mktemp)
 trap 'rm -f "$changes"' EXIT
-git diff --name-only -z "$base...$head" > "$changes"
+git diff --name-only --no-renames -z "$base...$head" > "$changes"
 
 while IFS= read -r -d '' file; do
     case "$file" in
