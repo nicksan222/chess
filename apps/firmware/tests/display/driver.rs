@@ -245,6 +245,36 @@ fn a_flush_cut_short_sends_the_whole_picture_next_time() {
 }
 
 #[test]
+fn a_flush_cut_short_leaves_no_row_that_is_taken_for_the_old_picture() {
+    let panel = FakePanel::new();
+    let mut display = running(&panel);
+    draw_scene(&mut display);
+    panel.fail_after(20);
+    display.flush().unwrap_err();
+    panel.repair();
+    panel.take_steps();
+
+    // The picture from before the failure is wanted again.
+    display.clear(Rgb565::BLACK).unwrap();
+    display.flush().unwrap();
+    assert_eq!(panel.take_windows(), [(0, 479)]);
+}
+
+#[test]
+fn a_panel_that_lost_its_memory_gets_the_unchanged_picture_again() {
+    let panel = FakePanel::new();
+    let mut display = running(&panel);
+    draw_scene(&mut display);
+    display.flush().unwrap();
+
+    panel.brown_out();
+    display.initialize().unwrap();
+    display.flush().unwrap();
+    let picture = panel.picture(Orientation::FacingWhite);
+    assert_eq!(picture.diff(&reference()), None);
+}
+
+#[test]
 fn writing_is_fast_again_after_a_status_read_fails() {
     let panel = FakePanel::new();
     let mut display = running(&panel);
