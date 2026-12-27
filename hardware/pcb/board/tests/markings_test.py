@@ -162,6 +162,29 @@ def test_a_name_over_a_via_is_found(routed_file: Path) -> None:
     assert "J6" in texts_over_holes(board)
 
 
+def misread_texts(board: pcbnew.BOARD) -> set[str]:
+    """Texts upside down or in mirror writing for someone who looks at their side."""
+    return {
+        text.GetText()
+        for text in printed_texts(board)
+        if round(text.GetDrawRotation().AsDegrees()) not in {0, 90}
+        or text.IsMirrored() != (text.GetLayer() == pcbnew.B_SilkS)
+    }
+
+
+def test_every_text_and_name_is_the_right_way_round(routed_file: Path) -> None:
+    assert not misread_texts(pcbnew.LoadBoard(str(routed_file)))
+
+
+def test_a_turned_or_mirrored_text_is_found(routed_file: Path) -> None:
+    board = pcbnew.LoadBoard(str(routed_file))
+    texts = {text.GetText(): text for text in printed_texts(board)}
+    texts["SCREEN"].Rotate(texts["SCREEN"].GetPosition(), pcbnew.EDA_ANGLE(180))
+    texts["U74"].SetMirrored(True)
+    texts["ROCKER SWITCH"].SetMirrored(False)
+    assert misread_texts(board) == {"SCREEN", "U74", "ROCKER SWITCH"}
+
+
 def test_no_two_texts_overlap() -> None:
     boxes = [(label.side, label.text, text_box(label)) for label in LABELS]
     pairs = {
