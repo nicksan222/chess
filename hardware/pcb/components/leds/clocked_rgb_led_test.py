@@ -1,60 +1,89 @@
-"""Native pad and logical-pin regression checks for SK9822-A."""
+"""One LED of the chain: seen from the light side, data enters at the lower right."""
 
 import unittest
 
-import pcbnew
-
-from pcb.components.leds.clocked_rgb_led import ClockedRgbLed
-from pcb.harness import BoardOutline, Circuit, Net, Placement
-from pcb.harness.base.pcbnew.render.board import render_board
+from pcb.components.fan_out import fan_out
+from pcb.components.leds.clocked_rgb_led import SK9822_DEFINITION, ClockedRgbLed
+from pcb.components.native_part import NativePad, native_pads, reference_obstacles
+from pcb.harness import BoardOutline, Circuit, Net, PadShape, PinRole, Placement
+from shared.electronics.sk9822 import Sk9822Pin
 
 
 class Nets(Net):
-    A = "A"
-    B = "B"
+    SUPPLY = "LED_5V"
+    GROUND = "GND"
+    DATA_IN = "DATA_IN"
+    CLOCK_IN = "CLOCK_IN"
+    DATA_OUT = "DATA_OUT"
+    CLOCK_OUT = "CLOCK_OUT"
+
+
+def board() -> Circuit[Nets]:
+    circuit = Circuit(Nets, outline=BoardOutline(40, 40))
+    circuit.place(
+        ClockedRgbLed,
+        reference="U69",
+        placement=Placement(0, 0),
+        purpose="component contract check",
+        data_in=Nets.DATA_IN,
+        clock_in=Nets.CLOCK_IN,
+        ground=Nets.GROUND,
+        five_volts=Nets.SUPPLY,
+        clock_out=Nets.CLOCK_OUT,
+        data_out=Nets.DATA_OUT,
+    )
+    return circuit
 
 
 class ClockedRgbLedTest(unittest.TestCase):
-    def test_product_pin_mapping_and_native_lands(self) -> None:
-        circuit = Circuit(Nets, outline=BoardOutline(160, 160))
-        component = circuit.place(
-            ClockedRgbLed,
-            reference="U1",
-            placement=Placement(0, 0),
-            purpose="component contract check",
-            data_in=Nets.A,
-            clock_in=Nets.B,
-            ground=Nets.A,
-            five_volts=Nets.B,
-            clock_out=Nets.A,
-            data_out=Nets.B,
+    def test_the_native_land_is_the_drawn_one(self) -> None:
+        """Opsco SK9822-A sheet, p5 "Recommended pads" and p4 for the pin order.
+
+        Six pads of 1.80 x 1.20: 3.40 free between the columns, 0.40 between the rows.
+        """
+
+        def drawn(x_mm: float, y_mm: float, net: str) -> NativePad:
+            return NativePad(x_mm, y_mm, 1.8, 1.2, PadShape.RECTANGLE, net)
+
+        pads = native_pads(board())
+        self.assertEqual(
+            pads,
+            {
+                "1": drawn(2.6, -1.6, "DATA_IN"),
+                "2": drawn(2.6, 0, "CLOCK_IN"),
+                "3": drawn(2.6, 1.6, "GND"),
+                "4": drawn(-2.6, 1.6, "LED_5V"),
+                "5": drawn(-2.6, 0, "CLOCK_OUT"),
+                "6": drawn(-2.6, -1.6, "DATA_OUT"),
+            },
         )
-        self.assertEqual(component.definition.product.part_number, "SK9822-A")
-        native = render_board(circuit)
-        footprint = next(iter(native.GetFootprints()))
-        pads = {pad.GetNumber(): pad for pad in footprint.Pads()}
-        expected = (
-            ("6", -2.6, -1.6, 1.8, 1.2, 0.0, 2, "B"),
-            ("5", -2.6, -0.0, 1.8, 1.2, 0.0, 2, "A"),
-            ("4", -2.6, 1.6, 1.8, 1.2, 0.0, 2, "B"),
-            ("3", 2.6, 1.6, 1.8, 1.2, 0.0, 2, "A"),
-            ("2", 2.6, -0.0, 1.8, 1.2, 0.0, 2, "B"),
-            ("1", 2.6, -1.6, 1.8, 1.2, 0.0, 1, "A"),
+        self.assertAlmostEqual(pads["2"].x_mm - pads["5"].x_mm - 1.8, 3.4)
+        self.assertAlmostEqual(pads["2"].y_mm - pads["1"].y_mm - 1.2, 0.4)
+
+    def test_the_pin_roles_follow_the_chain(self) -> None:
+        """Both inputs are on one side and both outputs on the other (sheet p4)."""
+        self.assertEqual(SK9822_DEFINITION.product.part_number, "SK9822-A")
+        self.assertEqual(
+            SK9822_DEFINITION.pin_roles,
+            {
+                Sk9822Pin.DATA_IN: PinRole.INPUT,
+                Sk9822Pin.CLOCK_IN: PinRole.INPUT,
+                Sk9822Pin.GROUND: PinRole.POWER_INPUT,
+                Sk9822Pin.FIVE_VOLTS: PinRole.POWER_INPUT,
+                Sk9822Pin.CLOCK_OUT: PinRole.OUTPUT,
+                Sk9822Pin.DATA_OUT: PinRole.OUTPUT,
+            },
         )
-        self.assertEqual(set(pads), {row[0] for row in expected})
-        for number, x, y, width, height, drill, shape, net in expected:
-            with self.subTest(pad=number):
-                pad = pads[number]
-                self.assertAlmostEqual(
-                    pcbnew.ToMM(pad.GetPosition().x), 80 + x, places=5
-                )
-                self.assertAlmostEqual(
-                    pcbnew.ToMM(pad.GetPosition().y), 80 - y, places=5
-                )
-                self.assertAlmostEqual(pcbnew.ToMM(pad.GetSize().x), width, places=5)
-                self.assertAlmostEqual(pcbnew.ToMM(pad.GetSize().y), height, places=5)
-                self.assertAlmostEqual(
-                    pcbnew.ToMM(pad.GetDrillSize().x), drill, places=5
-                )
-                self.assertEqual(pad.GetShape(), shape)
-                self.assertEqual(pad.GetNetname(), net)
+
+    def test_the_marks_show_pin_one_and_the_name(self) -> None:
+        marks = SK9822_DEFINITION.markings
+        assert marks.pin_one is not None
+        # Below pad 1 at the lower right, and below the 5.0 mm wide body.
+        self.assertGreater(marks.pin_one.x_mm, 1.7)
+        self.assertLess(marks.pin_one.y_mm + 0.25, -2.5)
+        self.assertEqual(reference_obstacles(board()), [])
+
+    def test_every_pin_can_leave_the_package(self) -> None:
+        circuit = board()
+        self.assertEqual(fan_out(circuit, power=(Nets.SUPPLY, Nets.GROUND)), {})
+        self.assertEqual({via.net for via in circuit.vias()}, set(Nets))
