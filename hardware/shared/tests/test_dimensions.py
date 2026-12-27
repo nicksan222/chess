@@ -225,6 +225,13 @@ class PrintingTest(unittest.TestCase):
             )
         )
 
+    def test_a_part_fits_when_turned_but_not_into_the_bed_margin(self) -> None:
+        volume = (600.0, 500.0, 400.0)
+        self.assertEqual(d.usable_build_volume(volume), (590.0, 490.0, 390.0))
+        self.assertTrue(d.fits_build_volume((390.0, 590.0, 490.0), volume))
+        self.assertFalse(d.fits_build_volume((390.5, 590.0, 490.0), volume))
+        self.assertEqual(d.LONGEST_PRINTED_PART_MM, 426.0)
+
     def test_small_parts_keep_their_own_fit_clearance(self) -> None:
         self.assertEqual(d.FDM_MAX_FIT_CLEARANCE_MM, 0.5)
         self.assertGreater(d.PCB_POCKET_CLEARANCE_MM, d.FDM_MAX_FIT_CLEARANCE_MM)

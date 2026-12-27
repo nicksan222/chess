@@ -10,6 +10,7 @@ from itertools import pairwise
 
 from shared import dimensions
 from shared.hall_banks import SquarePosition, square_at
+from shared.squares import SquareLayout
 
 
 class OrientationTest(unittest.TestCase):
@@ -129,6 +130,60 @@ class TopologyCheckTest(unittest.TestCase):
         stacked = replace(layout.squares[0], centre_mm=layout.squares[1].centre_mm)
         with self.assertRaisesRegex(ValueError, "centres must be unique"):
             replace(layout, squares=(stacked, *layout.squares[1:])).validate_topology()
+
+    def test_two_leds_or_sensors_in_one_place_are_refused(self) -> None:
+        layout = dimensions.BOARD_SQUARES
+        first, second = layout.squares[:2]
+        to_the_next = second.centre_mm[0] - first.centre_mm[0]
+        for moved, message in (
+            (
+                replace(first, led_offset_mm=(13.0 + to_the_next, 13.0)),
+                "LED positions must be unique",
+            ),
+            (
+                replace(first, hall_offset_mm=(to_the_next, 0.0)),
+                "Hall positions must be unique",
+            ),
+        ):
+            with (
+                self.subTest(message=message),
+                self.assertRaisesRegex(ValueError, message),
+            ):
+                replace(
+                    layout, squares=(moved, *layout.squares[1:])
+                ).validate_topology()
+
+    def test_a_square_of_another_grid_is_refused(self) -> None:
+        layout = dimensions.BOARD_SQUARES
+        other = replace(layout.squares[0], grid_count=9)
+        with self.assertRaisesRegex(ValueError, "LED chain indices"):
+            replace(layout, squares=(other, *layout.squares[1:])).validate_topology()
+
+
+class BuildTest(unittest.TestCase):
+    def test_offsets_run_right_and_up_from_the_centre_of_the_square(self) -> None:
+        layout = self._build(8)
+        corner = layout.by_name("H1")
+        self.assertEqual(corner.centre_mm, (-35.0, -35.0))
+        self.assertEqual(corner.led_position_mm, (-34.0, -33.0))
+        self.assertEqual(corner.hall_position_mm, (-32.0, -39.0))
+
+    def test_only_an_eight_by_eight_board_is_built(self) -> None:
+        for grid_count in (7, 9):
+            with (
+                self.subTest(grid_count=grid_count),
+                self.assertRaisesRegex(ValueError, "exactly 8x8"),
+            ):
+                self._build(grid_count)
+
+    def _build(self, grid_count: int) -> SquareLayout:
+        return SquareLayout.build(
+            grid_count=grid_count,
+            square_size=10.0,
+            playing_span=80.0,
+            led_offset_mm=(1.0, 2.0),
+            hall_offset_mm=(3.0, -4.0),
+        )
 
 
 if __name__ == "__main__":

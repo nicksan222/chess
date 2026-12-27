@@ -15,6 +15,7 @@ from shared.electronics import (
     DisplayConnectorPin,
     EfuseComponent,
     EfusePin,
+    ElectronicComponent,
     Endpoint,
     HallSensorComponent,
     HallSensorPin,
@@ -35,6 +36,7 @@ from shared.electronics import (
     TvsDiodePin,
     UsbCReceptacleComponent,
     UsbCReceptaclePin,
+    sk9822,
 )
 
 _MODEL_CLAIMS = (
@@ -93,6 +95,17 @@ class ComponentModelTest(unittest.TestCase):
             with self.subTest(part=part.key):
                 self.assertEqual(sum(claims(part.key) for claims in _MODEL_CLAIMS), 1)
 
+    def test_a_component_needs_a_reference_and_an_approved_part(self) -> None:
+        with self.assertRaisesRegex(ValueError, "reference must not be empty"):
+            ResistorComponent("")
+
+        class NoPart(ElectronicComponent[ResistorPin]):
+            pin_type = ResistorPin
+            specs = ()
+
+        with self.assertRaisesRegex(TypeError, "must own an approved component"):
+            NoPart("R1")
+
     def test_a_model_refuses_parts_pins_and_names_it_does_not_own(self) -> None:
         self.assertFalse(ResistorComponent.supports_part_key(LED_CURRENT_SWITCH.key))
         self.assertTrue(ResistorComponent.supports_part_key(RES_1K.key))
@@ -104,6 +117,43 @@ class ComponentModelTest(unittest.TestCase):
             )
         with self.assertRaisesRegex(KeyError, "no logical pin"):
             switch.get_pin_by_number("7")
+
+
+class LedChainTest(unittest.TestCase):
+    """The figures of the SK9822 that the firmware and the current budget rely on."""
+
+    def test_frames_match_the_datasheet(self) -> None:
+        self.assertEqual(sk9822.FRAME_COLOUR_ORDER, ("green", "red", "blue"))
+        self.assertEqual(sk9822.START_FRAME_BITS, 32)
+        self.assertEqual(sk9822.BRIGHTNESS_LEVELS, 32)
+        self.assertEqual(sk9822.BLANK_LED_FRAME, b"\xe0\x00\x00\x00")
+        self.assertEqual(sk9822.CLOCK_HZ_MAX, 10_000_000)
+
+    def test_the_end_frame_clocks_the_last_led(self) -> None:
+        for leds, bits in ((1, 32), (64, 32), (65, 33), (144, 72)):
+            with self.subTest(leds=leds):
+                self.assertEqual(sk9822.end_frame_bits(leds), bits)
+
+    def test_supply_limits_match_the_datasheet(self) -> None:
+        self.assertEqual(
+            (
+                sk9822.SUPPLY_MIN_VOLTS,
+                sk9822.SUPPLY_RECOMMENDED_MAX_VOLTS,
+                sk9822.SUPPLY_ABSOLUTE_MAX_VOLTS,
+            ),
+            (4.5, 5.3, 5.5),
+        )
+
+    def test_the_brightest_frame_stays_below_the_switch_limit(self) -> None:
+        """Data sheet section 3: 64 LEDs, all white at 3/31 brightness."""
+        white = 3 * sk9822.CHANNEL_AMPS_MAX
+        frame = 64 * (white * 3 / (sk9822.BRIGHTNESS_LEVELS - 1) + sk9822.STATIC_AMPS)
+        self.assertAlmostEqual(sk9822.LED_FRAME_AMPS_MAX, frame, places=3)
+        self.assertLess(sk9822.LED_FRAME_AMPS_MAX, 0.547)
+
+    def test_the_switch_has_time_to_charge_the_led_capacitor(self) -> None:
+        self.assertEqual(sk9822.LED_ENABLE_BLANKING_S, 0.010)
+        self.assertEqual(sk9822.LED_FAULT_MASK_S, 0.020)
 
 
 class PinTableTest(unittest.TestCase):
