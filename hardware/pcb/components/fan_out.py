@@ -1,4 +1,4 @@
-"""Lead every pin of a single part out to a via and let KiCad judge the copper.
+"""Lead every pin of the parts out to a via and let KiCad judge the copper.
 
 Used by the tests only: a package whose stubs or vias would touch is found beside its
 own file and not first on the full board.
@@ -21,18 +21,19 @@ def fan_out[BoardNet: Net](
     power: tuple[BoardNet, ...] = (),
     areas: tuple[RuleArea, ...] = (),
 ) -> Counter[str]:
-    """Add the escapes of the only part on a board and count KiCad's findings.
+    """Add the escapes of the parts on a small board and count KiCad's findings.
 
     The ``power`` nets go straight down to a plane and the others leave as signals do. A
     net that the package's own copper leads out gets no second escape.
     """
-    (placed,) = circuit.components()
-    part = cast(BoardComponent[StrEnum], placed)
-    led = {part.net(path.pin) for path in part.definition.routing.paths}
+    parts = tuple(cast(BoardComponent[StrEnum], part) for part in circuit.components())
+    led = {
+        part.net(path.pin) for part in parts for path in part.definition.routing.paths
+    }
     signals = tuple(
         NetRoute(net) for net in circuit.net_type if net not in led | set(power)
     )
-    plan = RoutingPlan(part.reference, power, (), (RouteStage(nets=signals),))
+    plan = RoutingPlan(parts[0].reference, power, (), (RouteStage(nets=signals),))
     settings = RoutingSettings()
     route(circuit, plan, settings, areas)
     return copper_findings(circuit, DesignRules(settings, areas=areas))

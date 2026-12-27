@@ -6,6 +6,7 @@ from dataclasses import replace
 
 import pcbnew
 
+from pcb.components.capacitors.capacitor_10_microfarad import Capacitor10Microfarad
 from pcb.components.fan_out import fan_out
 from pcb.components.native_part import NativePad, native_pads, reference_obstacles
 from pcb.components.power.electronic_fuse import EFUSE_DEFINITION, ElectronicFuse
@@ -24,6 +25,8 @@ from pcb.harness import (
 )
 from pcb.harness.base.pcbnew.render.board import render_board
 from shared.components import EFUSE
+from shared.dimensions.strip import STRIP_PLACEMENTS
+from shared.electronics.base import ComponentReference
 from shared.electronics.efuse import EfusePin
 
 
@@ -195,6 +198,26 @@ class ElectronicFuseTest(unittest.TestCase):
                 Nets.TIMER: 1,
             },
         )
+
+    def test_the_output_copper_clears_the_capacitor_beside_it(self) -> None:
+        """At the planned distance the capacitor's ground via drops next to the bar."""
+        fuse = STRIP_PLACEMENTS[ComponentReference.INPUT_EFUSE]
+        planned = STRIP_PLACEMENTS[ComponentReference.EFUSE_OUTPUT_1]
+        circuit = board()
+        circuit.place(
+            Capacitor10Microfarad,
+            reference="C2",
+            placement=Placement(
+                planned.x_mm - fuse.x_mm,
+                planned.y_mm - fuse.y_mm,
+                planned.rotation_degrees,
+            ),
+            purpose="first output capacitor",
+            terminal_a=Nets.FIVE_VOLTS,
+            terminal_b=Nets.GROUND,
+        )
+        power = (Nets.GROUND, Nets.FIVE_VOLTS)
+        self.assertEqual(fan_out(circuit, power=power), {})
 
     def test_every_port_is_the_end_of_its_own_pin(self) -> None:
         routing = EFUSE_DEFINITION.routing
