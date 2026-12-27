@@ -74,7 +74,7 @@ def _write_export(generated: Path) -> None:
         generated / "drc.json",
         {"violations": [], "unconnected_items": [], "schematic_parity": []},
     )
-    write_json(generated / "erc.json", {"sheets": []})
+    write_json(generated / "erc.json", {"sheets": [{"path": "/", "violations": []}]})
     checks = generated / "electrical-checks"
     checks.mkdir()
     write_json(

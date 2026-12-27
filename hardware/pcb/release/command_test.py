@@ -120,6 +120,25 @@ class ReleaseCommandTest(SmallExportCase):
         empty = replace(self.case, generated=self.root / "nowhere")
         self.assertEqual(self._open(Stage.PROTOTYPE, empty), PROTOTYPE_GATES)
 
+    def test_damaged_file_opens_its_gate_and_does_not_end_the_command(self) -> None:
+        for name, file, damaged in (
+            ("Order files", "assembly-bom.csv", "Comment,Designator\ncut off\n"),
+            ("Order files", "positions.csv", "Designator,Mid X\nR1\n"),
+            (
+                "Board checks",
+                "electrical-checks/results.json",
+                '{"complete": true, "cases": ["passed"]}',
+            ),
+        ):
+            path = self.generated / file
+            content = path.read_bytes()
+            path.write_text(damaged)
+            with self.subTest(file):
+                self.assertEqual(
+                    self._open(Stage.PROTOTYPE, self.case), ["Committed output", name]
+                )
+            path.write_bytes(content)
+
     def test_unreadable_file_does_not_hide_what_was_found_before(self) -> None:
         (self.generated / "bom.csv").unlink()
         (self.generated / "output-hashes.json").unlink()

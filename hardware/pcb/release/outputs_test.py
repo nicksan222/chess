@@ -60,12 +60,20 @@ class UncommittedFilesTest(unittest.TestCase):
             (repository / "pcb").mkdir()
             (repository / "pcb/board.py").write_text("one")
             (repository / "notes.md").write_text("elsewhere")
-            self.assertEqual(uncommitted_files(repository, ("pcb",)), ("pcb/",))
+            git("config", "status.showUntrackedFiles", "no")  # Hides new files.
+            self.assertEqual(uncommitted_files(repository, ("pcb",)), ("pcb/board.py",))
             git("add", "pcb")
             git("commit", "--quiet", "--message", "first")
             self.assertEqual(uncommitted_files(repository, ("pcb",)), ())
             (repository / "pcb/board.py").write_text("two")
             self.assertEqual(uncommitted_files(repository, ("pcb",)), ("pcb/board.py",))
+
+    def test_folder_that_git_cannot_read_does_not_count_as_committed(self) -> None:
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            self.assertRaises(subprocess.CalledProcessError),
+        ):
+            uncommitted_files(Path(directory), (".",))
 
 
 class RuleCheckTest(SmallExportCase):
@@ -98,6 +106,14 @@ class ElectricalRuleTest(SmallExportCase):
 
     def test_report_without_findings_is_accepted(self) -> None:
         self.assertEqual(tuple(electrical_rule_findings(self.generated, ())), ())
+
+    def test_report_that_covers_no_sheet_is_rejected(self) -> None:
+        """KiCad names at least the first page, so an empty list judged nothing."""
+        write_json(self.generated / "erc.json", {"sheets": []})
+        self.assertEqual(
+            tuple(electrical_rule_findings(self.generated, ())),
+            ("KiCad's electrical report covers no sheet",),
+        )
 
     def test_explained_finding_is_accepted_and_another_one_is_not(self) -> None:
         self._write("missing_unit")

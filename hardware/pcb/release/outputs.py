@@ -19,7 +19,7 @@ from pcb.harness.checks.pcbnew.reports import (
     erc_findings,
 )
 
-from .reading import read_object
+from .reading import as_object, read_object
 
 # KiCad saves the state of its windows beside a project. Git ignores it.
 _WINDOW_STATE = ".kicad_prl"
@@ -43,7 +43,8 @@ def freshness_findings(generated: Path, source_digest: str) -> Iterator[str]:
 def uncommitted_files(repository: Path, paths: tuple[str, ...]) -> tuple[str, ...]:
     """What Git does not have yet below ``paths``, so nobody could look it up later."""
     status = subprocess.run(
-        ("git", "status", "--porcelain", "--", *paths),
+        # Stated here, because a person's Git settings may hide new files.
+        ("git", "status", "--porcelain", "--untracked-files=all", "--", *paths),
         cwd=repository,
         check=True,
         capture_output=True,
@@ -71,6 +72,8 @@ def electrical_rule_findings(
         count = sum(1 for _ in erc_findings(report))
         yield f"nobody has judged the {count} findings of KiCad's electrical check"
         return
+    if not read_object(report)["sheets"]:
+        yield "KiCad's electrical report covers no sheet"
     try:
         check_erc(report, allowances)
     except ValueError as error:
@@ -80,7 +83,7 @@ def electrical_rule_findings(
 def board_check_findings(generated: Path, tests: Path) -> Iterator[str]:
     """The recorded circuit tests: all passed, and none added since they ran."""
     results = read_object(generated / "electrical-checks/results.json")
-    cases = cast(dict[str, dict[str, str]], results["cases"])
+    cases = cast(dict[str, dict[str, str]], as_object(results["cases"], "cases"))
     if results["complete"] is not True or not cases:
         yield "the recorded run is incomplete"
     for name, case in cases.items():
