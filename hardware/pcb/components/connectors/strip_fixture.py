@@ -1,0 +1,102 @@
+"""Read a connector back from KiCad at its real place in the control strip.
+
+A cable or a Pi meets the contacts where they are, so a mirrored land pattern makes
+the board useless. These helpers ask KiCad where every pad ends up, in board
+millimetres and seen from the top, instead of repeating the harness's arithmetic.
+"""
+
+from dataclasses import dataclass
+
+import pcbnew
+
+from pcb.harness import BoardOutline, Circuit, Net, Placement, Side
+from pcb.harness.base.pcbnew.render.board import render_board
+from pcb.harness.base.pcbnew.render.units import drawing_point
+from shared.dimensions import (
+    PCB_CENTER_OFFSET_Y_MM,
+    PCB_SIZE_MM,
+    STRIP_PLACEMENTS,
+)
+from shared.electronics.base import ComponentReference
+
+BOARD = BoardOutline(PCB_SIZE_MM[0], PCB_SIZE_MM[1])
+
+
+def strip_placement(reference: ComponentReference) -> Placement:
+    """The shared place of a strip part, measured from the middle of the board."""
+    place = STRIP_PLACEMENTS[reference]
+    return Placement(
+        place.x_mm,
+        place.y_mm - PCB_CENTER_OFFSET_Y_MM,
+        place.rotation_degrees,
+        Side.BOTTOM if place.bottom else Side.TOP,
+    )
+
+
+@dataclass(frozen=True)
+class NativeLand:
+    """One pad as KiCad stores it, with its extent along the board's own axes."""
+
+    x_mm: float
+    y_mm: float
+    width_mm: float
+    height_mm: float
+    hole_mm: tuple[float, float]
+    net: str
+    on_top: bool
+    on_bottom: bool
+
+    @property
+    def place(self) -> tuple[float, float]:
+        return self.x_mm, self.y_mm
+
+    @property
+    def size(self) -> tuple[float, float]:
+        return self.width_mm, self.height_mm
+
+
+def native_lands[BoardNet: Net](
+    circuit: Circuit[BoardNet], reference: ComponentReference
+) -> dict[str, NativeLand]:
+    """Every numbered pad of one placed part."""
+    return {
+        pad.GetNumber(): _land(pad)
+        for pad in _footprint(circuit, reference).Pads()
+        if pad.GetAttribute() != pcbnew.PAD_ATTRIB_NPTH
+    }
+
+
+def bare_holes[BoardNet: Net](
+    circuit: Circuit[BoardNet], reference: ComponentReference
+) -> set[tuple[float, float, float]]:
+    """Place and diameter of every unplated hole; KiCad gives them no number."""
+    holes = (
+        _land(pad)
+        for pad in _footprint(circuit, reference).Pads()
+        if pad.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH
+    )
+    return {(*hole.place, hole.hole_mm[0]) for hole in holes}
+
+
+def _footprint[BoardNet: Net](
+    circuit: Circuit[BoardNet], reference: ComponentReference
+) -> pcbnew.FOOTPRINT:
+    footprint = render_board(circuit).FindFootprintByReference(reference)
+    if footprint is None:
+        raise ValueError(f"{reference} is not on the board")
+    return footprint
+
+
+def _land(pad: pcbnew.PAD) -> NativeLand:
+    at, box = drawing_point(pad.GetPosition(), BOARD), pad.GetBoundingBox()
+    hole = pad.GetDrillSize()
+    return NativeLand(
+        round(at.x_mm, 4),
+        round(at.y_mm + PCB_CENTER_OFFSET_Y_MM, 4),
+        round(pcbnew.ToMM(box.GetRight() - box.GetLeft()), 4),
+        round(pcbnew.ToMM(box.GetBottom() - box.GetTop()), 4),
+        (round(pcbnew.ToMM(hole.x), 4), round(pcbnew.ToMM(hole.y), 4)),
+        pad.GetNetname(),
+        pad.IsOnLayer(pcbnew.F_Cu),
+        pad.IsOnLayer(pcbnew.B_Cu),
+    )
