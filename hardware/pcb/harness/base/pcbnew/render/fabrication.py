@@ -29,6 +29,9 @@ _OUNCE_MM = 0.035
 _COPPER_WEIGHTS_OZ = (0.5, 1.0, 2.0)
 # JLCPCB's names start with the layer count and the thickness: JLC 06 16 1H-7628.
 _JLCPCB_STACK = re.compile(r"JLC(\d\d)(\d\d)\w*-\w+")
+# A slot milled along a path. A program that knows only drill hits (a slot is then G85)
+# skips these lines without a word, and the slot is missing on the board.
+_ROUTING_MOVE = re.compile(r"^(G00|M15)", re.MULTILINE)
 
 
 class ToolRunner(Protocol):
@@ -104,6 +107,8 @@ def package_fabrication(
         content = (directory / member).read_text()
         if not content.startswith("M48") or not content.rstrip().endswith("M30"):
             raise ValueError(f"invalid drill file: {member}")
+        if _ROUTING_MOVE.search(content):
+            raise ValueError(f"{member}: a slot must be a G85 drill hit")
     with ZipFile(archive, "w", ZIP_DEFLATED) as output:
         for member in (*gerbers, *drills, ORDER_NOTE):
             output.write(directory / member, member)
@@ -147,7 +152,7 @@ def write_fabrication[BoardNet: Net](
         "mm",
         "--excellon-separate-th",
         "--excellon-oval-format",
-        "route",
+        "alternate",  # JLCPCB's KiCad guide asks for it, as "alternate drill mode".
         "--generate-report",
         "--report-path",
         str(cam / "drill-report.txt"),

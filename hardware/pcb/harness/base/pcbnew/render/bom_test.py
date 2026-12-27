@@ -58,7 +58,16 @@ def _hole(pin: Pin, x_mm: float, y_mm: float = 0) -> Pad[Pin]:
 
 LANDS = (Pad(Pin.A, Point(-1, 0.5), 1, 1), Pad(Pin.B, Point(1, 0), 1, 1))
 LEADS = (_hole(Pin.A, -1.25, 0.5), _hole(Pin.B, 1.25))
-HYBRID = (LANDS[0], _hole(Pin.B, 1.25))
+SLOTTED_LEG = Pad(
+    Pin.B,
+    Point(1.25, 0),
+    1.6,
+    1.9,
+    PadKind.THROUGH_HOLE,
+    PadShape.OVAL,
+    slot_mm=(0.9, 1.2),
+)
+HYBRID = (LANDS[0], SLOTTED_LEG)
 
 
 def definition(
