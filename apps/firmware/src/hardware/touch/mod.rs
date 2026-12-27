@@ -155,7 +155,10 @@ mod tests {
     use std::{sync::Mutex, time::Duration};
 
     use super::*;
-    use crate::{hardware::HardwareEvent, tuning::Tuning};
+    use crate::{
+        hardware::{HardwareEvent, HardwareEventSubscription},
+        tuning::Tuning,
+    };
 
     const FINGER: Option<Touch> = Some(Touch::Finger(Point::new(5, 6)));
 
@@ -185,38 +188,50 @@ mod tests {
         }
     }
 
+    fn start(reader: &FakeReader, events: &HardwareEventBus) -> TouchPanel {
+        let (reader, tuning) = (reader.clone(), Tuning::DEFAULT);
+        TouchPanel::start(
+            move || Ok(reader.clone()),
+            events,
+            tuning.touch,
+            tuning.recovery,
+        )
+        .unwrap()
+    }
+
+    /// Waits for the next touch that is published.
+    async fn next(published: &mut HardwareEventSubscription) -> Option<Touch> {
+        let event = tokio::time::timeout(Duration::from_secs(1), published.recv()).await;
+        let HardwareEvent::Touch(touch) = event.unwrap().unwrap() else {
+            panic!("a touch panel publishes touches only");
+        };
+        touch
+    }
+
     #[tokio::test]
     async fn changes_are_published_until_the_panel_is_dropped() {
         let reader = FakeReader(Arc::new(Mutex::new(Ok(FINGER))));
-        let opened = reader.clone();
         let events = HardwareEventBus::new();
         let mut published = events.subscribe();
-        let panel = TouchPanel::start(
-            move || Ok(opened.clone()),
-            &events,
-            Tuning::DEFAULT.touch,
-            Tuning::DEFAULT.recovery,
-        )
-        .unwrap();
-
-        let second = Duration::from_secs(1);
-        for (reading, expected) in [
-            (Ok(FINGER), FINGER),
-            (Ok(None), None),
-            (
-                Err(TouchError::Bus("down".to_owned())),
-                Some(Touch::Unclear),
-            ),
-        ] {
-            reader.set(reading);
-            let event = tokio::time::timeout(second, published.recv()).await;
-            assert_eq!(event.unwrap(), Ok(HardwareEvent::Touch(expected)));
-        }
+        let panel = start(&reader, &events);
+        assert_eq!(next(&mut published).await, FINGER);
+        reader.set(Ok(None));
+        assert_eq!(next(&mut published).await, None);
 
         drop(panel);
         reader.set(Ok(FINGER));
-        tokio::time::sleep(Duration::from_millis(100)).await;
+        tokio::time::sleep(5 * Tuning::DEFAULT.touch.poll_interval).await;
         assert_eq!(published.try_recv(), Ok(None));
+    }
+
+    #[tokio::test]
+    async fn a_controller_that_cannot_be_read_is_published_as_unclear() {
+        let down = TouchError::Bus("down".to_owned());
+        let reader = FakeReader(Arc::new(Mutex::new(Err(down))));
+        let events = HardwareEventBus::new();
+        let mut published = events.subscribe();
+        let _panel = start(&reader, &events);
+        assert_eq!(next(&mut published).await, Some(Touch::Unclear));
     }
 
     #[test]
