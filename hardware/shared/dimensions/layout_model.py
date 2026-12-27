@@ -19,10 +19,11 @@ from shared.components.rubber_foot import RUBBER_FOOT_DIAMETER_MM
 from shared.components.screen_screw import SCREEN_SCREW_THREAD_DIAMETER_MM
 from shared.components.threaded_insert import INSERT_MIN_WALL_MM
 
-from .board import PCB_PART_EDGE_CLEARANCE_MM
+from .board import PCB_BOTTOM_EDGE_KEEPOUT_MM, PCB_PART_EDGE_CLEARANCE_MM
 from .case import (
     CASE_FINGER_NOTCH_BOTTOM_Z_MM,
     CASE_INSERT_HOLE_DIAMETER_MM,
+    CASE_PCB_LEDGE_OVERLAP_MM,
     CASE_ROCKER_POCKET_WIDTH_MM,
     PCB_MOUNTING_HOLE_DIAMETER_MM,
     PCB_SCREW_COPPER_KEEPOUT_RADIUS_MM,
@@ -96,7 +97,8 @@ _SIGNALS_ABOVE_PI_MM = 6.0
 
 _ON_THE_BOARD = (BodyKind.BOARD_PART, BodyKind.SENSOR_CELL, BodyKind.SCREW_HEAD)
 
-_BOARD_PART_TO_LEDGE_MM = 0.4
+# The play of the board in its pocket.
+_BOARD_PART_TO_LEDGE_MM = PCB_BOTTOM_EDGE_KEEPOUT_MM - CASE_PCB_LEDGE_OVERLAP_MM
 _HANGING_TO_LEDGE_MM = 1.0
 _ABOVE_FLOOR_MM = 0.8
 # Left of a screen screw's play in its post, to centre the glass in the plate.

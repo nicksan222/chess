@@ -54,7 +54,7 @@ board in front of the Pi                                               | 5.0    
 +5V path past the screw (110, -170)                                    | 21.025 | 20.0
 +5V path beside the screw (110, -170)                                  | 25.2   | 20.0
 signals between the Pi opening and UART pad 1 on top                   | 11.1   | 6.0
-J1 PI_SOCKET to the case ledge                                         | 2.95   | 0.4
+J1 PI_SOCKET to the case ledge                                         | 2.95   | 0.7
 C1 CAP_470U above the floor                                            | 5.4    | 0.8
 Raspberry Pi 3 Model B board and underside to the case ledge           | 2.0    | 1.0
 Raspberry Pi 3 Model B board and underside above the floor             | 3.96   | 0.8
@@ -147,7 +147,7 @@ class ContractLayoutTest(unittest.TestCase):
             with self.subTest(subject=subject):
                 check = measured[subject]
                 self.assertAlmostEqual(check.distance_mm, float(distance), places=3)
-                self.assertEqual(check.required_mm, float(required))
+                self.assertAlmostEqual(check.required_mm, float(required))
 
     def test_the_model_holds_every_part(self) -> None:
         """A part that is missing here could never be reported."""
@@ -306,6 +306,13 @@ class BoardFaultTest(LayoutTestCase):
         self.assert_caught(
             _moved(ComponentReference.LED_BULK, -153.0, -182.0),
             "C140 CAP_470U to the case ledge",
+        )
+
+    def test_a_part_that_the_ledge_reaches_when_the_board_shifts(self) -> None:
+        """The board can lie 0.7 mm off centre in its pocket; here 0.5 mm are left."""
+        self.assert_caught(
+            _moved(ComponentReference.LED_BULK, -152.75, -182.0),
+            "C140 CAP_470U to the case ledge: 0.50 mm, needs 0.7 mm",
         )
 
     def test_openings_that_leave_a_weak_board(self) -> None:
