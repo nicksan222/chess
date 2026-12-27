@@ -10,7 +10,7 @@ import importlib.util
 import shutil
 import unittest
 from dataclasses import replace
-from typing import cast
+from typing import TYPE_CHECKING, Unpack, cast
 
 from pcb.harness import (
     BoardComponent,
@@ -29,6 +29,11 @@ from pcb.harness.base.pcbnew.render.board_test import Nets, Pin, sample_board
 from pcb.harness.base.pcbnew.rule_area_test import copper_findings
 
 from .settings import RoutingSettings
+
+if TYPE_CHECKING:
+    import pcbnew
+
+    from .paths import RoutingOptions
 
 SLIT = RuleArea("Slit", (-3, -2, 3, 2), 0.2, 0.2, 0.6, 0.3)
 
@@ -145,13 +150,13 @@ class AreaSearchTest(unittest.TestCase):
         self.assertEqual(copper_findings(circuit, rules), {})
 
     @staticmethod
-    def change_layer(areas: tuple[RuleArea, ...]) -> list[tuple[float, float]]:
-        """Go from the top to the bottom between two tracks 1.1 mm apart.
-
-        Returns the diameter and drill of the vias that the route placed.
-        """
-        import pcbnew
-
+    def searched(
+        ground_tracks: tuple[tuple[Point, Point], ...],
+        ends: tuple[Point, Point],
+        areas: tuple[RuleArea, ...],
+        **options: Unpack[RoutingOptions],
+    ) -> pcbnew.BOARD:
+        """A board on which one path search ran past 0.2 mm ground tracks."""
         from ..render.board import render_board
         from ..render.units import native_point
         from .copper import add_trace
@@ -162,22 +167,36 @@ class AreaSearchTest(unittest.TestCase):
         board = render_board(sample_board())
         signal, ground = board.FindNet("+3V3"), board.FindNet("GND")
         assert signal is not None and ground is not None
-        for y in (-2.35, -3.65):
-            left, right = (native_point(Point(x, y), outline) for x in (-7, 7))
+        for track in ground_tracks:
+            left, right = (native_point(point, outline) for point in track)
             add_trace(board, ground, left, right, width=0.2)
-        start, end = (native_point(Point(x, -3), outline) for x in (-3, 3))
+        start, end = (native_point(point, outline) for point in ends)
         rules = CopperRules.on_page(RoutingSettings(), areas, outline)
-        route = find_route(
-            board,
-            signal,
-            start,
-            end,
+        route = find_route(board, signal, start, end, rules=rules, **options)
+        apply_route(board, signal, start, end, route, rules=rules)
+        return board
+
+    def change_layer(
+        self, areas: tuple[RuleArea, ...], *, to_ground: float, reach: float
+    ) -> list[tuple[float, float]]:
+        """Go from the top to the bottom on y = -3, between two ground tracks.
+
+        The search may go `reach` away from the line. Returns the diameter and drill
+        of the vias that the route placed.
+        """
+        import pcbnew
+
+        board = self.searched(
+            tuple(
+                (Point(-7, -3 + side * to_ground), Point(7, -3 + side * to_ground))
+                for side in (-1, 1)
+            ),
+            (Point(-3, -3), Point(3, -3)),
+            areas,
             preferred_layer_index=0,
             required_end_layer_index=1,
-            routing_bounds_mm=(6, 7.7, 14, 8.3),
-            rules=rules,
+            routing_bounds_mm=(6, 8 - reach, 14, 8 + reach),
         )
-        apply_route(board, signal, start, end, route, rules=rules)
         return [
             (
                 pcbnew.ToMM(track.GetWidth(pcbnew.F_Cu)),
@@ -189,9 +208,38 @@ class AreaSearchTest(unittest.TestCase):
 
     def test_a_layer_change_uses_the_vias_of_the_area(self) -> None:
         beside = replace(SLIT, area=(-8, -4, 8, -2))
-        self.assertEqual(self.change_layer((beside,)), [(0.6, 0.3)])
+        vias = self.change_layer((beside,), to_ground=0.65, reach=0.3)
+        self.assertEqual(vias, [(0.6, 0.3)])
         with self.assertRaisesRegex(RuntimeError, "no route"):
-            self.change_layer(())
+            self.change_layer((), to_ground=0.65, reach=0.3)
+
+    def test_an_area_too_low_for_its_vias_leaves_the_boards_via(self) -> None:
+        low = replace(SLIT, area=(-8, -3.25, 8, -2.75))
+        vias = self.change_layer((low,), to_ground=1.5, reach=0.1)
+        self.assertEqual(vias, [(0.9, 0.4)])
+
+    def test_an_endpoint_is_reachable_although_its_cell_looks_too_near(self) -> None:
+        """Contacts 0.5 mm apart sit off the grid, so the cell of one may lie in the
+        keepout of the next while the copper itself keeps its gap."""
+        import pcbnew
+
+        fine = replace(SLIT, area=(-8, -4, 8, -2), track_width_mm=0.15)
+        fine = replace(fine, clearance_mm=0.15)
+        neighbour = (Point(-3, -3.33), Point(-3, -3.8))
+        board = self.searched(
+            (neighbour,),
+            (Point(-3, -2.88), Point(3, -3)),
+            (fine,),
+            layers=(pcbnew.F_Cu,),
+            allow_vias=False,
+        )
+        tracks = tuple(board.GetTracks())
+        (ground,) = (track for track in tracks if track.GetNetname() == "GND")
+        self.assertGreater(len(tracks), 1)
+        for track in tracks:
+            if track is not ground:
+                gap = track.GetEffectiveShape().GetClearance(ground.GetEffectiveShape())
+                self.assertGreaterEqual(pcbnew.ToMM(gap), 0.15)
 
 
 if __name__ == "__main__":

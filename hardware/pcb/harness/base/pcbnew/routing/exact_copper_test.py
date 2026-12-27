@@ -15,6 +15,7 @@ from pcb.harness import (
     ComponentDefinition,
     CopperLayer,
     CopperPath,
+    DirectLink,
     Endpoint,
     Net,
     NetRoute,
@@ -287,6 +288,20 @@ class EscapeConflictTest(unittest.TestCase):
                 self.assertEqual(
                     [(via.diameter_mm, via.drill_mm) for via in circuit.vias()],
                     [sizes] * 3,
+                )
+
+    def test_a_direct_link_takes_the_width_of_its_area(self) -> None:
+        from .run import route
+
+        link = DirectLink(Nets.GROUND, Endpoint("U1", "2"), Endpoint("U2", "2"))
+        plan = RoutingPlan("U1", (), (), (RouteStage(links=(link,)),))
+        area = RuleArea("Around", (-9, -3, 9, 3), 0.2, 0.2, 0.6, 0.3)
+        for areas, width in (((), 0.31), ((area,), 0.2)):
+            circuit = two_parts(Side.TOP, Side.TOP)
+            route(circuit, plan, RoutingSettings(), areas)
+            with self.subTest(areas=areas):
+                self.assertEqual(
+                    [track.width_mm for track in circuit.traces()], [width]
                 )
 
     def test_two_optional_vias_conflict_only_if_both_stay(self) -> None:

@@ -14,7 +14,9 @@ from pcb.harness import (
     Circuit,
     ComponentDefinition,
     CopperLayer,
+    CopperPath,
     Courtyard,
+    Endpoint,
     LandPattern,
     Net,
     NetRoute,
@@ -137,6 +139,20 @@ class FinePitchTest(unittest.TestCase):
         circuit = self.escaped(wide=(Nets.N2,))
         widths = {trace.net: trace.width_mm for trace in circuit.traces()}
         self.assertEqual(widths, {net: 0.4 if net is Nets.N2 else 0.2 for net in Nets})
+
+    def test_a_path_widens_outside_the_package_to_what_holds_there(self) -> None:
+        """0.2 mm copper may run on where an area allows it, and only there."""
+        from .run import route
+
+        way = CopperPath(Nets.N2, (Endpoint("U1", "2"), Point(-7, 0.325)), width_mm=0.2)
+        plan = RoutingPlan("U1", (), (), (RouteStage(paths=(way,)),))
+        for areas, widths in (((), {0.2, 0.31}), ((AROUND,), {0.2})):
+            circuit = self.bare(ROUTING.clearance)
+            route(circuit, plan, RoutingSettings(), areas)
+            with self.subTest(areas=areas):
+                self.assertEqual({trace.width_mm for trace in circuit.traces()}, widths)
+                rules = DesignRules(RoutingSettings(), areas=areas)
+                self.assertEqual(copper_findings(circuit, rules), {})
 
     def test_the_lands_themselves_need_the_packages_gap(self) -> None:
         """Without the package's rule KiCad rejects the bare land pattern."""
