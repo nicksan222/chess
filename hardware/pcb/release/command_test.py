@@ -99,6 +99,23 @@ class ReleaseCommandTest(SmallExportCase):
                 )
             self.edit(file, new, old)
 
+    def test_sourcing_gate_asks_about_soldered_and_loose_parts(self) -> None:
+        for key in ("CAP_470U", "THREADED_INSERT"):
+            spec = COMPONENTS[key]
+            old = replace(spec.sourcing, checked=self.case.today - timedelta(days=31))
+            with (
+                self.subTest(key),
+                patch.dict(COMPONENTS, {key: replace(spec, sourcing=old)}),
+            ):
+                details = {
+                    gate.name: gate.detail
+                    for gate in gates(Stage.PROTOTYPE, self.case)
+                    if not gate.met
+                }
+                self.assertIn(
+                    f"{key}: its pages were read 31 days ago", details["Sourcing"]
+                )
+
     def test_missing_export_opens_every_gate_that_reads_it(self) -> None:
         empty = replace(self.case, generated=self.root / "nowhere")
         self.assertEqual(self._open(Stage.PROTOTYPE, empty), PROTOTYPE_GATES)
