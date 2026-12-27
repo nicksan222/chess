@@ -116,6 +116,11 @@ class PadTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unplated"):
             Pad(Pin.A, Point(0, 0), 1, 1, plated=False)
 
+    def test_mask_margin_must_be_a_real_distance(self) -> None:
+        for margin in (-0.05, float("nan")):
+            with self.subTest(margin), self.assertRaisesRegex(ValueError, "mask"):
+                Pad(Pin.A, Point(0, 0), 1, 1, solder_mask_margin_mm=margin)
+
     def test_unplated_hole_carries_no_copper(self) -> None:
         """Any size beyond the hole, or a square shape, would leave copper behind."""
 
