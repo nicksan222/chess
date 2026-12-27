@@ -10,8 +10,8 @@ White sits at −X, Black at +X, the strip is at −Y. `positions.csv` uses
 PosX = x + 160 and PosY = y − 160.
 
 **Evidence labels**: *read* = taken from a datasheet, drawing or shop page;
-*calculated* = arithmetic only; *script* = checked by a throwaway script, not by
-KiCad, Blender or SPICE; *bench* = still to be measured.
+*calculated* = arithmetic, or a model of the routed copper; *bench* = still to be
+measured. Section 9 says which checks run in the repository.
 
 ## 1. Parts
 
@@ -41,15 +41,15 @@ KiCad, Blender or SPICE; *bench* = still to be measured.
 | Display connector | 1 | HCTL HC-FPC-05-09-18RLTAG, 18-pin 0.5 mm, contacts both sides | C5213754 | 14,820 | 27 Dec | no | Hirose FH34SRJ-18S-0.5SH(50) (DigiKey 13,794, active). Makers number pin 1 from opposite ends: name pins by net |
 | Pi socket | 1 | 2.54-2*20 female, 8.5 mm high | C2977589 | 23,970 | 27 Dec | no | Megastar C7499354 (14,374); Sullins PPPC202LFBN-RC (C3322233, 50; DigiKey 47,349, active) |
 | Rocker header | 1 | JST B2B-XH-A | C158012 | 240,644 | 24 Dec | yes | DigiKey 149,127, same part |
-| 100 nF 0603 | about 138 | CC0603KRX7R9BB104 | C14663 | 4,000, down from 13,601,159 on 24 Dec | 27 Dec | DigiKey | DigiKey 9,470,714; Walsin 0603B104K500CT (C314282, 1,344,000; DigiKey 4,767,218, active); any X7R 50 V. LCSC has none of Samsung CL10B104KB8NNNC (C1591) |
+| 100 nF 0603 | 140 | CC0603KRX7R9BB104 | C14663 | 4,000, down from 13,601,159 on 24 Dec | 27 Dec | DigiKey | DigiKey 9,470,714; Walsin 0603B104K500CT (C314282, 1,344,000; DigiKey 4,767,218, active); any X7R 50 V. LCSC has none of Samsung CL10B104KB8NNNC (C1591) |
 | 10 nF 0603 | 2 | CC0603KRX7R9BB103 | C100042 | 3,552,400 | 27 Dec | DigiKey | DigiKey 3,020,652; Fenghua 0603B103K500NT (C57112, 1,049,200), not from DigiKey, which sells another maker's part under that number; any X7R 50 V |
 | 1 nF 0603 | 1 | CC0603KRX7R9BB102 | C100040 | 747,900 | 27 Dec | DigiKey | DigiKey 506,623; Samsung CL10B102KB8NNNC (C1588, only 50; DigiKey 1,060,541, active); any X7R 50 V |
 | 10 µF 0805 | 6 | CL21A106KAYNNNE | C15850 | 1,999,980 | 27 Dec | DigiKey | DigiKey 61,786; any X5R 25 V |
-| 1 k 0603 | recount | RC0603FR-071KL | C22548 | 7,911,900 | 27 Dec | DigiKey, sold out | UNI-ROYAL 0603WAF1001T5E (C21190, 5,571,000); Panasonic ERJ-3EKF1001V (C118155, 1,217,100; DigiKey 3,293,585, active); any |
-| 10 k 0603 | recount | RC0603FR-0710KL | C98220 | 6,606,400 | 27 Dec | DigiKey | DigiKey 429,881; UNI-ROYAL 0603WAF1002T5E (C25804, 12,653,300); any |
-| 100 k 0603 | recount | RC0603FR-07100KL | C14675 | 8,491,200 | 27 Dec | DigiKey, sold out | UNI-ROYAL 0603WAF1003T5E (C25803, 6,841,800); Panasonic ERJ-3EKF1003V (C189597, 234,900; DigiKey 121,344, active); any |
-| 33 Ω 0603 | recount | RC0603FR-0733RL | C108661 | 2,102,800 | 27 Dec | DigiKey, sold out | UNI-ROYAL 0603WAF330JT5E (C23140, 1,337,400); any |
-| 56 Ω 0603 | recount | RC0603FR-0756RL | C126360 | 90,900 | 27 Dec | DigiKey | DigiKey 96,013; UNI-ROYAL 0603WAF560JT5E (C25196, 332,200); any |
+| 1 k 0603 | 2 | RC0603FR-071KL | C22548 | 7,911,900 | 27 Dec | DigiKey, sold out | UNI-ROYAL 0603WAF1001T5E (C21190, 5,571,000); Panasonic ERJ-3EKF1001V (C118155, 1,217,100; DigiKey 3,293,585, active); any |
+| 10 k 0603 | 5 | RC0603FR-0710KL | C98220 | 6,606,400 | 27 Dec | DigiKey | DigiKey 429,881; UNI-ROYAL 0603WAF1002T5E (C25804, 12,653,300); any |
+| 100 k 0603 | 1 | RC0603FR-07100KL | C14675 | 8,491,200 | 27 Dec | DigiKey, sold out | UNI-ROYAL 0603WAF1003T5E (C25803, 6,841,800); Panasonic ERJ-3EKF1003V (C189597, 234,900; DigiKey 121,344, active); any |
+| 33 Ω 0603 | 2 | RC0603FR-0733RL | C108661 | 2,102,800 | 27 Dec | DigiKey, sold out | UNI-ROYAL 0603WAF330JT5E (C23140, 1,337,400); any |
+| 56 Ω 0603 | 7 | RC0603FR-0756RL | C126360 | 90,900 | 27 Dec | DigiKey | DigiKey 96,013; UNI-ROYAL 0603WAF560JT5E (C25196, 332,200); any |
 | Touch ESD array | 0 or 1 | ProTek SRV05-4-P-T7, footprint placed, fitting optional | C85364 | 174,870 | 27 Dec | HQonline | HQonline 45,480; R+O SRV05-4 on the same land (C7420376, 480,000) |
 
 Removed: 12 switches, OLED and its connector, barrel jack, fuse, Q1, Q2, U75 and
@@ -170,8 +170,8 @@ Measure a real supply first.
   pour carries `+5V` behind the openings and beside the Pi: x −94..138, y −162..−146, and
   x 107..138 down to y −202.
 - Strip rules: 0.20 mm track and gap, 0.6/0.3 mm via. At the display connector 0.15 mm
-  track and gap, 0.5 mm via. The current rules elsewhere stay, except at the eight TSSOP-16
-  expanders. Their pads are 0.20 mm apart, so they need a local rule like the eFuse's (0.16 mm
+  track and gap, 0.5 mm via. The squares have wider rules, except at the eight TSSOP-16
+  expanders. Their pads are 0.20 mm apart, so they have a local rule like the eFuse's (0.16 mm
   gap, 0.20 mm track).
 - One ground via within about 2 mm of every layer change on the display clock and the LED clock.
 - Openings: screen x −46..41, y −229.1..−170.9; Pi sockets x 66..91, y −235..−180; corner
@@ -296,8 +296,8 @@ tolerance of the Pi's pull-ups is assumed.
   the screen.
 - Two finger notches in the rim, 15 mm wide, x ±40 on the −Y side, y −253..−248, down to z 25.
 - LED pockets 1.0 mm deep. Grooves 1.0 × 1.0 mm. Thinnest skin under the squares 1.6 mm.
-- Large parts get their own clearance setting. `FDM_MAX_FIT_CLEARANCE_MM` stays for small parts.
-  The print volume guard becomes 600 × 500 × 500 mm.
+- Large parts have their own clearance setting. `FDM_MAX_FIT_CLEARANCE_MM` is for small parts.
+  The print volume that is checked is 600 × 500 × 500 mm.
 - Service tolerance assumed: ±0.2 % (PCBWay). A ±0.4 % service needs larger gaps and holes.
   Flatness asked for on the order: 1 mm over the full length of case and plate, confirmed in writing.
 
@@ -331,22 +331,15 @@ A1→H1, H1→H8, H8→A8, A8→A1. Every physical square changes colour. No cop
 
 The LED chain becomes H1–H8, G8–G1, F1–F8 and so on, ending at A1.
 
-**Trap:** `hardware/pcb/board/board.py:973` turns each LED by its rank. Rank will run along X, so
-the rule must use the physical row, or the LEDs on half the board are rotated.
-
-Files with square names: `hardware/shared/{squares,hall_banks,wiring}.py` and their tests,
-`hardware/pcb/board/{board,wiring}.py`, `hardware/cad/board/tests/dimensions_test.py`,
-`apps/firmware/src/hardware/hall/bank.rs`, `docs/{host,hardware}.md`, and the PCB and CAD READMEs.
-The tests in `apps/firmware/src/hardware/hall/{change,monitor,scanner}.rs` also depend on which
-squares share an expander: use H1 and G4 in `change.rs`, H2 in `monitor.rs`; in `scanner.rs` expect H8
-before A1 and use H5, H6, H7 for the failed expander.
+Each LED is turned by the row in which the chain passes it, not by its rank: rank runs
+along X. `hardware/pcb/board/led_chain.py` owns this rule.
 
 ## 7. Image and boot settings
 
 - One image, machine `raspberrypi-armv8`, `DEFAULTTUNE = "cortexa53-nocrypto"`,
   `VC4DTBO = "vc4-kms-v3d"`, UART on.
-- Move the Raspberry Pi layer to a commit whose boot files date from 17 May 2026 or later (for
-  example `dff320e`). Newer 4B boards need them.
+- The Raspberry Pi layer is pinned to a commit whose boot files date from 17 May 2026 or later
+  (`dff320e`). Newer 4B boards need them.
 - Install by name, so a missing package fails the build: the I²C, SPI, spidev, PWM, i2c-gpio and
   Wi-Fi kernel modules, and the Wi-Fi firmware for all five models. Ship the `spi0-1cs`,
   `spi1-1cs` and `pwm` overlay files.
@@ -372,50 +365,60 @@ gpio=23,24=pu
   177 ms, two menu rows about 50 ms.
 - Touch chip at 0x38 (FT6336U) or 0x5D / 0x14 (GT911 on the substitute). Reset low for at least 5 ms, then
   wait 300 ms.
-- `firmware.service`: add `WatchdogSec`, `StartLimitIntervalSec=0` and `Restart=always`. Enable the
-  Pi's hardware watchdog.
-- `crates/menu` gains one method that activates a row by its index. The crate stays unaware of screens.
+- `firmware.service` has `WatchdogSec`, `StartLimitIntervalSec=0` and `Restart=always`. The Pi's
+  hardware watchdog is on.
+- `crates/menu` can activate a row by its index. The crate stays unaware of screens.
 - Expander pins that read sensors must always stay inputs: the new sensors drive their
   output both high and low.
 
-## 8. Generator gaps to close
+## 8. What the generator offers
 
-| Needed | Today |
+All of these are in `hardware/pcb/harness`, and this board uses each of them.
+
+| Feature | Declared as |
 |---|---|
-| Openings in the board | rectangle only (`hardware/pcb/harness/base/pcbnew/outline.py`) |
-| Copper on part of a layer | planes always fill the board (`.../render/layout.py`) |
-| Tracks from bottom-side pads | the router assumes the top (`.../routing/copper.py`) |
-| Explicit declared tracks and per-area rules | not available |
-| Alignment marks, visible names, pin-1 marks, back text, revision | not available or hidden layer |
-| Declared layer stack, copper and finish | only layer count and thickness are set |
-| Pin roles, so electrical checks mean something | every pin is "unspecified"; 1,251 findings are written and never checked |
-| Slotted and unplated holes, pads without paste | not available |
-| No-copper areas | not available |
-| Clearance check on escape vias | missing |
+| Openings in the board, with rounded corners | `Cutout` in `BoardOutline` |
+| Copper on part of a layer | `Plane` with a polygon |
+| Areas without copper, on some or all layers | `Keepout` |
+| Parts on the underside, and tracks from their pads | `Placement` with `Side.BOTTOM` |
+| Tracks written out from pin to pin | `CopperPath` |
+| Finer tracks and gaps in a named area | `RuleArea` |
+| Layer stack, copper thickness and finish | `Stackup` |
+| Board name, revision and date | `BoardIdentity` |
+| Alignment marks | `Fiducial` |
+| Part names, pin-1 and polarity marks, text on both sides | `PackageMarkings`, `Label` |
+| What each pin does, for the electrical check | `PinRole` |
+| Slots, unplated holes, pads without paste | `Pad` |
+| A gap check of every track and via while it is placed | nothing to declare |
 
-## 9. What was checked, and what was not
+## 9. What is checked, and what is not
 
-**Checked by script or calculation**
+**Checked by the repository**
 
-- Collisions: 1,451 to 1,466 checks for each of the five Pi models, none failed. An earlier version
-  of the script caught 11 of 11 deliberate faults. It does not check the card against the case, in
-  place or while the board is lowered, nor the card pocket, ledge cut, wall slots or finger notches.
-  A reviewer checked those separately and found them clear.
-- Strip tracks: 19,087 clearance checks against each other and 38,606 against parts, none failed. Each
-  of the 23 planned nets is one unbroken path.
-- Six layers: 223 of 223 signals connected in a trial with the repo's router and a stand-in for
-  KiCad, using the old power parts. Only 2 of 20 runs managed it, both with the display connector left
-  of the screen opening. All ten runs with it on the right left 5 to 12 signals open, always in the
-  strip. The trial came before the 5.5 mm screw clearance: at the 16 screws under the squares, 20 of
-  its tracks pass 3.85 to 5.25 mm from the hole centre and must move.
-- `+5V` drop with both antenna areas: 32.5 mV at 2.82 A in a simplified copper calculation.
-- Voltages: recalculated for five supply cases and two Pi models.
-- Stock: a second reviewer re-read most lines on 2026-12-24.
+| What | Where |
+|---|---|
+| Collisions between parts, openings, case and screen, for each of the five Pi models | `hardware/shared/dimensions/layout_model.py`, on every import |
+| The planned tracks of the strip, against each other and against the parts | `hardware/shared/dimensions/track_plan.py` |
+| Calculated: the voltages of section 3 and the over-voltage window | tests in `hardware/pcb/board/tests` |
+| Simulated with SPICE: plugging in, the rocker, the start of the LEDs, a piece on a sensor, the edges of the clocks | the same tests |
+| KiCad's rule check: no violation, no open connection, the same circuit as the schematic | every board generation |
+| KiCad's electrical check: no finding without a written reason | every board generation |
+| The limits of "Routed board" in section 4 | every board generation, `hardware/pcb/board/copper_checks.py` |
+| Closed and printable parts, their fit and their way into place | every generation of the case, with Blender |
+| Pins, sensor table and boot settings against the firmware and its image | tests in `hardware/shared` and `apps/firmware` |
+
+A generation that fails one of its checks publishes nothing. The calculated copper
+values are written to `hardware/pcb/generated/generation.log`.
+
+The electrical check accepts one kind of finding: footprints are drawn into the board and
+come from no library. A second check compares every symbol with its footprint instead.
+
+Stock was read by hand. A second reviewer read most lines again on 2026-12-24.
 
 **Not done**
 
-- KiCad rule and electrical checks, SPICE, Blender, a Yocto build and the repo's own checks: those tools are
-  not in the workspace where this was written.
+- Building the complete image. Its recipes are read and its build is planned, without
+  running it.
 - Any measurement on a real part.
 - A price from JLCPCB. PCBWay's calculator showed $498 for five bare six-layer
   boards of this size with ENIG, and $630 with eight layers. No copy
