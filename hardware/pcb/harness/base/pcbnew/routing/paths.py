@@ -25,7 +25,7 @@ import pcbnew
 
 from . import copper as native
 from .rules import AreaCopper, Box, CopperRules
-from .settings import RoutingSettings
+from .settings import GRID_MARGIN_MM, RoutingSettings
 
 # Routing grid pitch. Endpoints are snapped to it; `apply_route` re-attaches the
 # exact (off-grid) pad positions with short stubs.
@@ -74,6 +74,15 @@ def _cells_in_box(
             yield ix, iy
 
 
+def _cell_reach(reach_mm: float) -> float:
+    """How far a round obstacle blocks cells, so that no track between them is near.
+
+    Half way between two free cells a track is closest to an obstacle beside it. The
+    margin in `reach_mm` covers that from 0.38 mm on; finer copper needs more.
+    """
+    return max(reach_mm, math.hypot(reach_mm - GRID_MARGIN_MM, GRID_MM / 2))
+
+
 def _rasterize_circle(
     position: pcbnew.VECTOR2I,
     radius: float,
@@ -83,7 +92,7 @@ def _rasterize_circle(
 ) -> None:
     """Mark every cell within `radius + extra` of a circle's centre."""
     centre_x, centre_y = mm(position.x), mm(position.y)
-    reach = radius + extra
+    reach = _cell_reach(radius + extra)
     for ix, iy in _cells_in_box(
         centre_x - reach, centre_x + reach, centre_y - reach, centre_y + reach, bounds
     ):
@@ -126,7 +135,7 @@ def _rasterize_segment(
     """
     start, end = track.GetStart(), track.GetEnd()
     ax, ay, bx, by = mm(start.x), mm(start.y), mm(end.x), mm(end.y)
-    reach = mm(track.GetWidth()) / 2 + extra
+    reach = _cell_reach(mm(track.GetWidth()) / 2 + extra)
     dx, dy = bx - ax, by - ay
     length = dx * dx + dy * dy
     for ix, iy in _cells_in_box(

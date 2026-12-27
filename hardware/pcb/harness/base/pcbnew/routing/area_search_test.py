@@ -132,6 +132,18 @@ class AreaSearchTest(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "no route"):
             self.routed(*wall(1), *lane(2.55), areas=(SLIT,))
 
+    @unittest.skipUnless(shutil.which("kicad-cli"), "KiCad CLI required")
+    def test_a_track_keeps_its_gap_between_two_cells(self) -> None:
+        """A track end half way between two cells is nearer to the copper that
+        joins them than to either cell."""
+        fine = replace(SLIT, track_width_mm=0.15, clearance_mm=0.15)
+        tip = CopperPath(
+            Nets.GROUND, (Point(0.125, 1.5), Point(0.125, 0.296)), width_mm=0.15
+        )
+        circuit = self.routed(tip, areas=(fine,))
+        rules = DesignRules(RoutingSettings(), process_clearance_mm=0.15, areas=(fine,))
+        self.assertEqual(copper_findings(circuit, rules), {})
+
     @staticmethod
     def change_layer(areas: tuple[RuleArea, ...]) -> list[tuple[float, float]]:
         """Go from the top to the bottom between two tracks 1.1 mm apart.
