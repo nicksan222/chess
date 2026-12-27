@@ -68,10 +68,13 @@ quickly:
 from pcb.board.board import Board
 
 board = Board()
-board.sensors["A1"]          # by square
-board.leds["H8"]
-board.sensor_banks["H1-G4"]  # by the squares that an expander reads
-board.strip_parts            # the parts of the strip, by their shared name
+# By the name of the square.
+sensor = board.sensors["A1"]
+led = board.leds["H8"]
+# By the squares that an expander reads.
+expander = board.sensor_banks["H1-G4"]
+# The parts of the strip, by their shared name.
+strip = board.strip_parts
 ```
 
 ## How the copper is declared
