@@ -10,35 +10,6 @@ from .nodes import NodeMap
 from .number import spice_number
 
 
-def _button_contact(
-    reference: str, model: SpiceModel, nets: tuple[Net, ...], nodes: NodeMap
-) -> str:
-    if len(nets) != 2:
-        raise ValueError("button contact needs two terminals")
-    first, second = (nodes.node(net) for net in nets)
-    resistance = _parameter(model, "on_resistance", "ohm", positive=True)
-    return (
-        f"Scontact_{reference} {first} {second} state_{reference} 0 SW_{reference}\n"
-        f".model SW_{reference} SW(Ron={spice_number(resistance)} Roff=1e12 Vt=0.5 Vh=0)"
-    )
-
-
-def _open_drain_sensor(
-    reference: str, model: SpiceModel, nets: tuple[Net, ...], nodes: NodeMap
-) -> str:
-    if len(nets) != 3:
-        raise ValueError("open-drain sensor needs output, supply and ground terminals")
-    output, supply, ground = (nodes.node(net) for net in nets)
-    resistance = _parameter(model, "on_resistance", "ohm", positive=True)
-    leakage = _parameter(model, "off_leakage", "ampere", positive=False)
-    return (
-        f"Soutput_{reference} {output} {ground} state_{reference} 0 SW_{reference}\n"
-        f".model SW_{reference} SW(Ron={spice_number(resistance)} Roff=1e12 Vt=0.5 Vh=0)\n"
-        f"Ileak_{reference} {output} {ground} {spice_number(leakage)}\n"
-        f"Rbias_{reference} {supply} {ground} 1e12"
-    )
-
-
 def _push_pull_sensor(
     reference: str, model: SpiceModel, nets: tuple[Net, ...], nodes: NodeMap
 ) -> str:
@@ -79,12 +50,7 @@ def _two_terminal(
 ) -> str:
     if len(nets) != 2:
         raise ValueError(f"{model.key} model needs two terminals")
-    prefix = {
-        "resistor": "R",
-        "capacitor": "C",
-        "diode": "D",
-        "button_static": "SW",
-    }[model.key]
+    prefix = {"resistor": "R", "capacitor": "C", "diode": "D"}[model.key]
     if not re.fullmatch(rf"{prefix}[A-Za-z0-9_]+", reference):
         raise ValueError(f"{model.key} reference must start with {prefix}")
     first, second = (nodes.node(net) for net in nets)
@@ -94,9 +60,6 @@ def _two_terminal(
     if model.key == "capacitor":
         capacitance = _parameter(model, "capacitance", "farad", positive=True)
         return f"{reference} {first} {second} {spice_number(capacitance)}"
-    if model.key == "button_static":
-        resistance = _parameter(model, "contact_resistance", "ohm", positive=True)
-        return f"Rcontact_{reference} {first} {second} {spice_number(resistance)}"
     saturation = _parameter(model, "saturation_current", "ampere", positive=True)
     ideality = _parameter(model, "ideality_factor", "ratio", positive=True)
     series = _parameter(model, "series_resistance", "ohm", positive=False)
@@ -119,22 +82,15 @@ def render_model(
     """
     if len(nets) != len(model.terminals):
         raise ValueError(f"{reference}: model terminal/net count differs")
-    if model.key in {
-        "open_drain_sensor",
-        "push_pull_sensor",
-        "input_pullup_bank",
-        "button_contact",
-    } and not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", reference):
+    if model.key in {"push_pull_sensor", "input_pullup_bank"} and not re.fullmatch(
+        r"[A-Za-z][A-Za-z0-9_]*", reference
+    ):
         raise ValueError("unsafe component model reference")
-    if model.key == "button_contact":
-        return _button_contact(reference, model, nets, nodes)
-    if model.key == "open_drain_sensor":
-        return _open_drain_sensor(reference, model, nets, nodes)
     if model.key == "push_pull_sensor":
         return _push_pull_sensor(reference, model, nets, nodes)
     if model.key == "input_pullup_bank":
         return _input_pullup_bank(reference, model, nets, nodes)
-    if model.key in {"resistor", "capacitor", "diode", "button_static"}:
+    if model.key in {"resistor", "capacitor", "diode"}:
         return _two_terminal(reference, model, nets, nodes)
     raise ValueError(f"unsupported model: {model.key}")
 
@@ -143,7 +99,6 @@ def _parameter(model: SpiceModel, name: str, unit: str, *, positive: bool) -> fl
     """Return one validated parameter; reject extras and mismatched units."""
     expected_count = {
         "diode": 3,
-        "open_drain_sensor": 2,
         "push_pull_sensor": 2,
         "input_pullup_bank": 2,
     }.get(model.key, 1)
