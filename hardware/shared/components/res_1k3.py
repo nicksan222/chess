@@ -8,7 +8,7 @@ from datetime import date
 
 from shared.sourcing import Distributor, Lifecycle, Source, Sourcing
 
-from .chips import RESISTOR_0603, lcsc_datasheet
+from .chips import RESISTOR_0603, YAGEO_RC_RESISTORS, lcsc_datasheet
 from .spec import part
 
 RES_1K3 = part(
@@ -18,7 +18,7 @@ RES_1K3 = part(
     "Yageo",
     "RC0603FR-071K3L",
     RESISTOR_0603.body_mm,
-    lcsc_datasheet("b426be3ce22c6de3e0c3a2248e49159e", "C125319"),
+    lcsc_datasheet(YAGEO_RC_RESISTORS, "C125319"),
     envelope_mm=RESISTOR_0603.envelope_mm,
     sourcing=Sourcing(
         date(2026, 12, 27),

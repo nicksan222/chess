@@ -1,7 +1,7 @@
 """What the board's chip resistors have in common: lands, pins and constructor.
 
 Each resistor has its own file with the approved product and its value. The land is the
-one that the maker recommends, so two makers of the same size can have different ones.
+one that the maker recommends, and a maker without a reviewed one is refused.
 """
 
 from collections.abc import Mapping
@@ -15,16 +15,13 @@ from pcb.harness.components.resistor import Resistor, ResistorPin
 from shared.components import ComponentSpec
 from shared.components.chips import RESISTOR_0603, RESISTOR_1206
 
-# UNI-ROYAL chip resistor sheet V.9 (LCSC document f42da6c80a0747bae77c2f98f4e46d1d), p8
-# section 11.3: gap A, pad length B, pad width C and overall length D. For 0603 it gives
-# A 0.9, B 0.65, C 0.8 and D 2.1, each +-0.05. Those do not add up (0.9 + 2 x 0.65 is
-# 2.2), so the gap is 0.85: D is then 2.15 and all four sizes are within tolerance.
-# Yageo chip resistor mounting V.10 (2018-02-13), p4 Table 1.
+# Yageo "Chip resistors mounting" V.10 (2018-02-13), p4 Table 1, reflow soldering: pad
+# length C, pad width D and gap B. 0603: C 0.9, D 0.8, B 0.8 and overall length A 2.6.
+# 1206: C 1.0, D 1.5, B 2.2 and A 4.2.
 _LANDS: Mapping[tuple[str, str], ChipLand] = MappingProxyType(
     {
-        ("UNI-ROYAL", RESISTOR_0603.package): ChipLand(0.65, 0.8, 0.85),
-        ("UNI-ROYAL", RESISTOR_1206.package): ChipLand(1.1, 1.6, 2.0),
         ("Yageo", RESISTOR_0603.package): ChipLand(0.9, 0.8, 0.8),
+        ("Yageo", RESISTOR_1206.package): ChipLand(1.0, 1.5, 2.2),
     }
 )
 

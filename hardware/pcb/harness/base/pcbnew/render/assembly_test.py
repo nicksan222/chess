@@ -115,7 +115,7 @@ class AssemblyTest(unittest.TestCase):
         rows = {
             row["JLCPCB Part #"]: row for row in _rows(self.root / "assembly-bom.csv")
         }
-        resistor = rows["C21190"]
+        resistor = rows["C22548"]
         self.assertEqual(resistor["Designator"], "R1, R2, R3")
         self.assertEqual(resistor["Quantity"], "3")
         self.assertEqual(resistor["Comment"], RES_1K.description)

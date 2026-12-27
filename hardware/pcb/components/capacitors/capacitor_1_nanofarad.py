@@ -1,4 +1,4 @@
-"""Samsung CL10B102KB8NNNC: 1 nF 50 V X7R in 0603, the eFuse overload timer."""
+"""Yageo CC0603KRX7R9BB102: 1 nF 50 V X7R in 0603, the eFuse overload timer."""
 
 from pcb.components.capacitors.chip_capacitor import (
     ChipCapacitor,

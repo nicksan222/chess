@@ -1,4 +1,4 @@
-"""UNI-ROYAL 0603WAF4702T5E: 47 kohm 1 % in 0603, top of the eFuse enable divider."""
+"""Yageo RC0603FR-0747KL: 47 kohm 1 % in 0603, top of the eFuse enable divider."""
 
 from pcb.components.resistors.chip_resistor import (
     ChipResistor,

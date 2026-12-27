@@ -57,9 +57,9 @@ class OrderFilesTest(SmallExportCase):
     def test_part_number_or_maker_of_another_product_is_rejected(self) -> None:
         """The assembler would see two answers to which part goes on the board."""
         for file, old, new in (
-            ("assembly-bom.csv", "0603WAF1001T5E", "0603WAF1002T5E"),
-            ("assembly-bom.csv", "UNI-ROYAL", "Yageo"),
-            ("positions.csv", "0603WAF1001T5E", "0603WAF1002T5E"),
+            ("assembly-bom.csv", "RC0603FR-071KL", "RC0603FR-0710KL"),
+            ("assembly-bom.csv", "Yageo", "UNI-ROYAL"),
+            ("positions.csv", "RC0603FR-071KL", "RC0603FR-0710KL"),
         ):
             self.edit(file, old, new)
             with self.subTest(file=file, wrong=new):
@@ -73,17 +73,17 @@ class OrderFilesTest(SmallExportCase):
             self.edit(file, new, old)
 
     def test_wrong_lcsc_code_is_rejected(self) -> None:
-        self.edit("assembly-bom.csv", "C21190", "C25804")
-        self.assertIn("assembly-bom.csv: R1 is a RES_1K, not C25804", self._findings())
+        self.edit("assembly-bom.csv", "C22548", "C98220")
+        self.assertIn("assembly-bom.csv: R1 is a RES_1K, not C98220", self._findings())
 
     def test_wrong_quantity_is_rejected(self) -> None:
-        self.edit("assembly-bom.csv", "C21190,3", "C21190,2")
+        self.edit("assembly-bom.csv", "C22548,3", "C22548,2")
         self.assertEqual(
-            self._findings(), ("assembly-bom.csv: C21190 counts 2, lists 3",)
+            self._findings(), ("assembly-bom.csv: C22548 counts 2, lists 3",)
         )
 
     def test_line_that_jlcpcb_would_cut_is_rejected(self) -> None:
-        problem = "assembly-bom.csv: C21190 lists more than 200 parts on one line"
+        problem = "assembly-bom.csv: C22548 lists more than 200 parts on one line"
         names = [f"R{number}" for number in range(1, 202)]
         self.edit("assembly-bom.csv", "R1, R2, R3", ", ".join(names[:200]))
         self.assertNotIn(problem, self._findings())
