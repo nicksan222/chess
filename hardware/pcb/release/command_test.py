@@ -26,6 +26,7 @@ PROTOTYPE_GATES = [
     "Declared work",
     "Sourcing",
     "Order files",
+    "Printed parts",
 ]
 
 
@@ -73,6 +74,7 @@ class ReleaseCommandTest(SmallExportCase):
             ("Committed output", replace(self.case, uncommitted=("board.py",))),
             ("KiCad electrical check", replace(self.case, erc_allowances=None)),
             ("Sourcing", replace(self.case, today=later)),
+            ("Printed parts", replace(self.case, printed_parts=self.root / "no")),
         ):
             with self.subTest(name):
                 self.assertEqual(self._open(Stage.PROTOTYPE, case), [name])
@@ -138,7 +140,8 @@ class ReleaseCommandTest(SmallExportCase):
         self.assertIn("CAP_470U: remove its acceptance", gate.detail)
 
     def test_missing_export_opens_every_gate_that_reads_it(self) -> None:
-        empty = replace(self.case, generated=self.root / "nowhere")
+        nowhere = self.root / "nowhere"
+        empty = replace(self.case, generated=nowhere, printed_parts=nowhere)
         self.assertEqual(self._open(Stage.PROTOTYPE, empty), PROTOTYPE_GATES)
 
     def test_damaged_file_opens_its_gate_and_does_not_end_the_command(self) -> None:
@@ -187,7 +190,7 @@ class ReleaseCommandTest(SmallExportCase):
         self.assertIn("OPEN  Committed output", verdict.text)
         self.assertIn("hardware/pcb/board/board.py: not committed", verdict.text)
         self.assertIn("To meet it: run `just pcb`", verdict.text)
-        self.assertIn("1 of 7 gates are open", verdict.text)
+        self.assertIn("1 of 8 gates are open", verdict.text)
         self.assertFalse(self.records.exists())
 
     def test_met_stage_is_recorded_with_the_source_and_the_files(self) -> None:
@@ -200,7 +203,8 @@ class ReleaseCommandTest(SmallExportCase):
         self.assertEqual(record["source_digest"], DIGEST)
         self.assertEqual(record["date"], self.case.today.isoformat())
         self.assertEqual(record["outputs"], hash_outputs(self.generated))
-        self.assertEqual(len(cast(list[object], record["gates"])), 7)
+        self.assertEqual(record["printed_parts"], hash_outputs(self.case.printed_parts))
+        self.assertEqual(len(cast(list[object], record["gates"])), 8)
         self.assertIn("no proof that the board works", str(record["meaning"]))
 
     def test_prototype_stage_never_reads_as_proof(self) -> None:

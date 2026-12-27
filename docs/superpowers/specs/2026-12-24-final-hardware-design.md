@@ -201,7 +201,7 @@ Each check below must also be shown to **fail** on a deliberately broken input.
 | Layout | No collisions between parts, openings, case and any of the five Pi models. No copper on top within 5.5 mm of a screw, none in the two antenna areas, and a ground via within 2 mm of every layer change on the two clocks. KiCad rule, connection and electrical-role checks are clean |
 | Case | STL files exist, are closed and have the right size. The parts can be assembled, not only fit in place |
 | Parts | Every part is active, has two sources or a named substitute, and at least ten boards' worth of stock on a recent date |
-| Freshness | Committed board files match the source. The release command lists this as open while they do not |
+| Freshness | Committed board and case files match the source. The release command lists this as open while they do not |
 
 The release command, `just pcb-release`, lists every unmet item and has two levels:
 `prototype`, ready to order a first small batch, and `proven`, physically proven. No test

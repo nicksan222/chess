@@ -10,6 +10,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import cast
 
+from cad.harness.base.provenance import artifacts_current
 from pcb.harness.base.pcbnew.render.report import (
     OUTPUT_HASHES,
     hash_outputs,
@@ -117,3 +118,12 @@ def _changed_test_findings(generated: Path, tests: Path) -> Iterator[str]:
 def declared_work_findings(generated: Path) -> Iterator[str]:
     """The work that the board itself still lists as open."""
     yield from cast(list[str], read_object(generated / "manifest.json")["remaining"])
+
+
+def printed_part_findings(printed_parts: Path) -> Iterator[str]:
+    """The case, its source, and the circuit board that it was built around."""
+    if not artifacts_current(printed_parts):
+        yield (
+            "the print files are incomplete, were changed, or belong to another source "
+            "or another circuit board"
+        )

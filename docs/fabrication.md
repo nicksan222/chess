@@ -12,7 +12,8 @@ part or board.
 1. Buy the loose parts and do the seven checks that need no board. They are the first group
    in [bring-up](bring-up.md#checks-before-the-boards-are-ordered). The prototype stage below
    reminds you of them but cannot stop you: their records are asked for only later.
-2. Generate the board and run `just pcb-release prototype`. Close every gate it lists.
+2. Generate the board, then the printed parts, and run `just pcb-release prototype`. Close
+   every gate it lists.
 3. Order a small batch: five boards, two of them assembled, and one set of printed parts.
    Get the total price first and have it approved by whoever pays.
 4. [Assemble](assembly.md) one board and do the five checks that need it.
@@ -49,6 +50,7 @@ which Git ignores.
 | Declared work | Is the board's list of open work empty? |
 | Sourcing | Is every part marked as active or accepted by the owner, in stock, and seen on a shop page that was read recently? |
 | Order files | Are they complete, and do they all describe the same board? |
+| Printed parts | Were the print files made from this source and around this board, and are they unchanged since? |
 
 **Proven: real parts were measured.** It asks the prototype questions again, and then for:
 
@@ -77,7 +79,7 @@ reason and the date of the decision. The list is empty until they do.
 - When the part is no longer needed, or a page calls it active, the gate asks you to remove the
   entry.
 
-An entry changes the source, so run `just pcb` again.
+An entry changes the source, so run `just pcb` and `just cad` again.
 
 ### The shop pages
 
@@ -89,7 +91,8 @@ Read them again:
 - before you take a substitute. The part's file states the check that a substitute needs.
 
 Write what you read, with the date, into the part's file in `hardware/shared/components/`, then
-run `just pcb` again. The lists are made from those files.
+run `just pcb` and `just cad` again. The lists are made from those files, and the release command
+wants both outputs from the same source.
 
 Read the capability page of the board maker again too, and compare it with section 4 of the
 [data sheet](superpowers/specs/2026-12-24-final-hardware-data.md#4-pcb).

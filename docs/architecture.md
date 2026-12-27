@@ -52,6 +52,7 @@ flowchart LR
 
 - **Board and case** read the same contracts. A size that changes there changes in both.
 - **The case** is built around the 3D model that the board export writes.
+- **The release command** is part of `hardware/pcb` and judges the output of both.
 - **The firmware** keeps its own list of pins and sensors, because it is written in Rust.
   Tests compare it with the contracts and fail when one side moves alone.
 

@@ -12,11 +12,17 @@ from pcb.release.outputs import (
     declared_work_findings,
     electrical_rule_findings,
     freshness_findings,
+    printed_part_findings,
     rule_check_findings,
     uncommitted_files,
 )
 from pcb.release.reading import read_object
-from pcb.release.small_export_test import DIGEST, SmallExportCase, write_json
+from pcb.release.small_export_test import (
+    DIGEST,
+    PRINT_FILE,
+    SmallExportCase,
+    write_json,
+)
 
 
 class FreshnessTest(SmallExportCase):
@@ -195,6 +201,38 @@ class BoardCheckTest(SmallExportCase):
         self.assertEqual(
             self._findings(), ("the export does not say which circuit tests it ran",)
         )
+
+
+class PrintedPartsTest(SmallExportCase):
+    def setUp(self) -> None:
+        super().setUp()
+        self.printed = self.case.printed_parts
+
+    def _assert_rejected(self) -> None:
+        (finding,) = printed_part_findings(self.printed)
+        self.assertIn("print files", finding)
+
+    def test_files_of_this_source_are_accepted(self) -> None:
+        self.assertEqual(tuple(printed_part_findings(self.printed)), ())
+
+    def test_missing_and_changed_print_files_are_rejected(self) -> None:
+        (self.printed / PRINT_FILE).write_text("solid other\nendsolid other\n")
+        self._assert_rejected()
+        (self.printed / PRINT_FILE).unlink()
+        self._assert_rejected()
+
+    def test_files_of_an_older_source_are_rejected(self) -> None:
+        path = self.printed / "manifest.json"
+        write_json(path, read_object(path) | {"source_digest": "older"})
+        self._assert_rejected()
+
+    def test_files_made_around_another_circuit_board_are_rejected(self) -> None:
+        fingerprints = ("source_digest", "pcb_sha256", "glb_sha256", "snapshot_sha256")
+        board = dict.fromkeys(fingerprints, "other")
+        write_json(self.printed / "3d-models.json", board)
+        path = self.printed / "manifest.json"
+        write_json(path, read_object(path) | {"pcb_provenance": board})
+        self._assert_rejected()
 
 
 class DeclaredWorkTest(SmallExportCase):

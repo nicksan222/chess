@@ -23,6 +23,7 @@ from .outputs import (
     declared_work_findings,
     electrical_rule_findings,
     freshness_findings,
+    printed_part_findings,
     rule_check_findings,
 )
 from .reading import read_object
@@ -38,6 +39,7 @@ class ReleaseCase:
     name: str
     generated: Path
     tests: Path  # The circuit tests whose results the export must hold.
+    printed_parts: Path
     evidence: Path
     today: date
     source_digest: str
@@ -107,6 +109,12 @@ def _prototype_gates(case: ReleaseCase) -> tuple[Gate, ...]:
             lambda: order_file_findings(generated, case.name),
             met="complete, and all of them describe the same board",
             remedy=_GENERATE,
+        ),
+        judge(
+            "Printed parts",
+            lambda: printed_part_findings(case.printed_parts),
+            met="made from this source, around this circuit board, and unchanged since",
+            remedy="run `just cad` and commit the output",
         ),
     )
 

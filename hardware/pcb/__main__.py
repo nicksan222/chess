@@ -18,9 +18,10 @@ from pcb.release.record import RECORDS
 from shared.dimensions import UNVERIFIED_DIMENSIONS
 
 PCB = Path(__file__).resolve().parent
-# Everything that decides what the export contains, and the export itself.
+# Everything that decides what is ordered, and the generated files themselves.
 RELEASED = (
     "hardware/pcb",
+    "hardware/cad",
     "hardware/shared",
     "hardware/build_support.py",
     ".devcontainer",
@@ -56,6 +57,7 @@ def _release_case() -> ReleaseCase:
         name=NAME,
         generated=GENERATED,
         tests=PCB / "board/tests",
+        printed_parts=PCB.parent / "cad/generated",
         evidence=EVIDENCE,
         today=datetime.now().astimezone().date(),
         source_digest=source_digest(),
