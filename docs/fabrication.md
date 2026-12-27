@@ -11,7 +11,8 @@ part or board.
 
 1. Buy the loose parts and do the seven checks that need no board. They are the first group
    in [bring-up](bring-up.md#checks-before-the-boards-are-ordered). The prototype stage below
-   reminds you of them but cannot stop you: their records are asked for only later.
+   reminds you of them, and of the dimensions that are still assumed. It cannot stop you:
+   only the proven stage asks for the records.
 2. Generate the board, then the printed parts, and run `just pcb-release prototype`. Close
    every gate it lists.
 3. Order a small batch: five boards, two of them assembled, and one set of printed parts.

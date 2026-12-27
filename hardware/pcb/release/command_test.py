@@ -216,6 +216,17 @@ class ReleaseCommandTest(SmallExportCase):
                 for check in BEFORE_ORDER:
                     self.assertIn(check.question, text)
 
+    def test_prototype_stage_names_the_assumed_dimensions(self) -> None:
+        """They leave the stage met, so a person has to read them before the order."""
+        heading = "nobody has confirmed"
+        case = replace(self.case, assumptions={"PI_MODELS": "Measure the card."})
+        verdict = release(Stage.PROTOTYPE, case, self.records)
+        self.assertTrue(verdict.met)
+        self.assertIn(heading, verdict.text)
+        self.assertIn("- PI_MODELS: Measure the card.", verdict.text)
+        confirmed = release(Stage.PROTOTYPE, self.case, self.records)
+        self.assertNotIn(heading, confirmed.text)
+
     def test_proven_stage_needs_every_bench_record(self) -> None:
         checks = (*BEFORE_ORDER, *ON_PROTOTYPE)
         self.assertEqual(

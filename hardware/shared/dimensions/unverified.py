@@ -1,9 +1,10 @@
 """Dimensions that only a real part or a bench check can confirm.
 
-The PCB release gate imports this list into its ASSUMPTIONS, so each entry must be cleared
-by a citation or a physical measurement before release, not here. Each key must name a
-real dimension constant (a shared test enforces it), and the reason says what is missing
-and how to close it.
+The `proven` stage of the release command stays open while an entry is left: its gate
+"Assumed dimensions" reads this list. The `prototype` stage only prints it. Remove an entry
+once a citation or a measurement confirms the dimension. Each key must name a real
+dimension constant (a shared test enforces it), and the reason says what is missing and
+how to close it.
 """
 
 from types import MappingProxyType

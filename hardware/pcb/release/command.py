@@ -4,10 +4,11 @@ The command judges and, at most, writes one local record. It never uploads, orde
 publishes anything.
 """
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
-from .bench import BEFORE_ORDER
+from .bench import BEFORE_ORDER, assumption_findings
 from .gate import Stage
 from .gates import ReleaseCase, gates
 from .record import MEANING, write_record
@@ -41,7 +42,7 @@ def release(stage: Stage, case: ReleaseCase, records: Path) -> Verdict:
         record = write_record(records, stage, case, answers)
         lines.append(f"All {len(answers)} gates are met. Record: {record}")
         lines.append(_NOTHING_SENT)
-    lines += ["", *_limits(stage)]
+    lines += ["", *_limits(stage, case.assumptions)]
     return Verdict(not unmet, "\n".join(lines))
 
 
@@ -49,7 +50,7 @@ def _indented(lines: tuple[str, ...]) -> tuple[str, ...]:
     return tuple(f"      {line}" for line in lines)
 
 
-def _limits(stage: Stage) -> tuple[str, ...]:
+def _limits(stage: Stage, assumptions: Mapping[str, str]) -> tuple[str, ...]:
     """What the stage says once it is met, and what it leaves to the owner."""
     if stage is Stage.PROVEN:
         return (f"What a met proven stage says: {MEANING[stage]}",)
@@ -57,5 +58,15 @@ def _limits(stage: Stage) -> tuple[str, ...]:
         f"What a met prototype stage says: {MEANING[stage]}",
         "The design asks for these bench checks before boards are ordered:",
         *(f"- {check.question}" for check in BEFORE_ORDER),
+        *_assumed_dimensions(assumptions),
         "Look at the maker's preview, and approve the total price, before you pay.",
+    )
+
+
+def _assumed_dimensions(assumptions: Mapping[str, str]) -> tuple[str, ...]:
+    if not assumptions:
+        return ()
+    return (
+        "The files rest on these dimensions, which nobody has confirmed on a real part:",
+        *(f"- {line}" for line in assumption_findings(assumptions)),
     )

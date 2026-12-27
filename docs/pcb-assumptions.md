@@ -89,8 +89,8 @@ LED clock to the buffer and the first LED.
 ## Dimensions
 
 [`unverified.py`](../hardware/shared/dimensions/unverified.py) lists the dimensions that
-need a real part, with the reason for each. The stage `proven` of the release command
-stays open while an entry is left.
+need a real part, with the reason for each. The release command prints them in the stage
+`prototype`. The stage `proven` stays open while an entry is left.
 
 | Entry | What it is |
 |---|---|
