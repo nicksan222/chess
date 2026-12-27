@@ -11,7 +11,7 @@ brief explicitly assigns.
 Read `AGENTS.md` and the affected package README. Confirm the revision and diff
 behind any reused result before relying on it. Choose evidence appropriate to
 the risk instead of repeating every check: portable Rust tests, production
-runtime end-to-end and button or display behavior, shared contract and
+runtime end-to-end and touch or display behavior, shared contract and
 dimension checks, native ERC/DRC, parity and SPICE, CAD mesh and assembly views,
 Linux VM, AArch64 linkage or Yocto metadata. Validate negative, startup and fault
 cases and the interface contracts on both sides, not just a clean screenshot.

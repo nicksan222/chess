@@ -11,7 +11,7 @@ acquisition changes. Verify claims against the exact approved-part datasheets
 referenced from `hardware/shared/components/` and current code; historical
 prose can be stale.
 
-The Pi Zero 2 W is the sole processor: do not invent a microcontroller or a
+The Raspberry Pi is the sole processor: do not invent a microcontroller or a
 sensor IRQ. Hall acquisition is polled across the TCA9554 banks; check exact
 parts and mappings in shared code rather than copying numbers from prose.
 Native board pads and nets are the electrical source, not a parallel schematic
