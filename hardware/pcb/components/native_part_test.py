@@ -39,7 +39,7 @@ class Pin(StrEnum):
 
 
 DEFINITION = ComponentDefinition(
-    product=Product("PART", "Maker", "PN", "case", (2, 3, 1), "https://example.com"),
+    product=Product("PART", "Maker", "PART-1", "case", (2, 3, 1), "https://example.com"),
     pin_type=Pin,
     courtyard=Courtyard(8, 6),
     land_pattern=LandPattern(
