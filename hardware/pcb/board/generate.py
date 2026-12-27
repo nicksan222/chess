@@ -10,6 +10,7 @@ import argparse
 import subprocess
 from pathlib import Path
 
+import pcbnew
 from build_support import staged_output
 
 from pcb.board.assembly import PcbSnapshot
@@ -33,6 +34,7 @@ from pcb.harness.base.pcbnew.render.project import write_schematic_project
 from pcb.harness.base.pcbnew.render.report import write_report
 from pcb.harness.base.spice.render.suite import run_suite
 from pcb.harness.checks.pcbnew.netlist import apply_netlist
+from pcb.harness.checks.pcbnew.planes import check_planes
 from pcb.harness.checks.pcbnew.reports import (
     ErcAllowance,
     check_erc,
@@ -121,6 +123,7 @@ def generate(destination: Path = GENERATED) -> Path:
         )
         check_schematic_parity(stage / "drc.json")
         check_routed_copper(stage / "drc.json")
+        check_planes(pcbnew.LoadBoard(str(board_path)))
         run(
             stage,
             "kicad-cli",
