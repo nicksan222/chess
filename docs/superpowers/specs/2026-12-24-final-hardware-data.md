@@ -235,7 +235,7 @@ pin order passes the same check with only the last leg of each display track mov
 | KiCad rule check, whole board | 0 errors, 0 open connections | 0, 0 |
 | `+5V`, eFuse to Pi pins 2 and 4, 2.82 A | 39.9 mV | 50 mV |
 | Ground, Pi to USB-C socket, 2.82 A | 11.9 mV | 12.4 mV, used in section 3 |
-| VBUS, USB-C socket to eFuse, 2.82 A | 9.7 mV | 10.2 mV, used in section 3 |
+| VBUS, USB-C socket to eFuse, 2.82 A | 9.8 mV | 10.2 mV, used in section 3 |
 | `LED_5V` to the farthest LED and back, 0.398 A | 3.1 mV | 3.6 mV, used in section 3 |
 | 3V3, Pi pin 1 to the farthest part, 0.15 A | 1.6 mV | 10 mV |
 | I²C rise time, SDA / SCL, 1.8 k + 5 % | 285 / 287 ns | 500 ns |
@@ -247,6 +247,22 @@ Copper at 60 °C, 1 oz outside and 0.5 oz inside, in cells of 0.5 mm. Cells of 0
 `+5V` result by less than 1 % and that of ground by 2 %, without another verdict. Rise times count
 9.5 pF for each pad (TCA9554 maximum) and leave out the touch module and its cable. The 5 %
 tolerance of the Pi's pull-ups is assumed.
+
+**What the shop makes** (JLCPCB's page of PCB capabilities, multilayer with 1 oz outside, read on
+2026-12-27 through a page summariser: read it again before an order)
+
+| Feature | Finest on this board | Shop's limit |
+|---|---|---|
+| Track / gap | 0.15 / 0.15 mm, only at the display connector | 0.09 / 0.09 mm |
+| Via hole / via | 0.3 / 0.5 mm, only at the display connector | 0.15 / 0.25 mm |
+| Via hole to other copper | rule 0.25 mm | 0.20 mm |
+| Ring around the hole of a part | 0.20 mm, legs of the USB-C shell | 0.15 mm, 0.20 mm advised |
+| Hole of a part to other copper | over 0.30 mm | 0.28 mm to a track, 0.30 mm inside |
+| Hole of a part to the next one | over 0.45 mm | 0.45 mm |
+| Plated slot, unplated hole | 0.6 mm, 0.6 mm | 0.35 mm, 0.50 mm |
+| Copper to a routed edge | 0.5 mm | 0.2 mm |
+| Print: height, line | 1.0 mm, 0.15 mm | 1.0 mm, 0.15 mm |
+| Board of six layers | 320 × 400 mm | 586 × 656 mm |
 
 ## 5. Case
 
