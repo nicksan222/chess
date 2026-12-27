@@ -5,6 +5,7 @@
 | `kas/firmware.yml` | Pinned Yocto layers and build configuration |
 | `meta-firmware/` | Firmware package and flashable image recipes |
 | `Cargo.toml`, `Cargo.lock` | Isolated manifest so BitBake resolves only the firmware graph |
+| `check-image.sh` | Compares a built image with the recipes |
 | `cache.sh` | Saves and restores the build cache in an OCI registry |
 
 Build the image from the repository root:
@@ -15,6 +16,10 @@ just --justfile apps/firmware/justfile image
 
 It takes hours. `just --justfile apps/firmware/justfile image-check` reads the
 recipes and plans the same build without running it.
+
+A build ends with a check of what is in the image: every package, driver and overlay
+that the recipes name, and the boot settings at the end of `config.txt`. The list of
+all its packages is kept as `dist/firmware/firmware-rpi.manifest`.
 
 ## The image
 

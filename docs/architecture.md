@@ -47,14 +47,15 @@ flowchart LR
     S["hardware/shared<br>contracts"] --> P["hardware/pcb<br>board and order files"]
     S --> C["hardware/cad<br>printed parts"]
     P -->|3D model of the board| C
-    S -.->|compared by tests| F["apps/firmware<br>pins and sensor table"]
+    S -.->|compared by tests| F["apps/firmware<br>pins, sensor table, LED limits"]
 ```
 
 - **Board and case** read the same contracts. A size that changes there changes in both.
 - **The case** is built around the 3D model that the board export writes.
 - **The release command** is part of `hardware/pcb` and judges the output of both.
 - **The firmware** keeps its own list of pins and sensors, because it is written in Rust.
-  Tests compare it with the contracts and fail when one side moves alone.
+  The bus numbers and the LED limits stand there too. Tests compare them all with the
+  contracts and fail when one side moves alone.
 
 Everything in `hardware/pcb/generated` and `hardware/cad/generated` is output. Change the
 source and generate again.

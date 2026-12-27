@@ -25,7 +25,9 @@ use monitor::{Monitor, Scene};
 
 pub use brightness::Brightness;
 pub use chain::{Chain, LedChain, LedError, SPI_HERTZ};
-pub use current::{MAX_FRAME_CURRENT_MA, WEAK_SUPPLY_FRAME_CURRENT_MA, frame_current_ma};
+#[cfg(test)]
+pub(crate) use current::frame_current_ma;
+pub use current::{MAX_FRAME_CURRENT_MA, WEAK_SUPPLY_FRAME_CURRENT_MA};
 pub use encoding::{ColourOrder, encode, encode_within};
 pub use frame::{LED_COUNT, LedFrame};
 
@@ -103,7 +105,7 @@ impl Leds {
     ///
     /// # Errors
     ///
-    /// Fails when the worker had stopped with a panic.
+    /// Fails when the runtime cancels the worker before the LEDs are off.
     pub async fn shutdown(self) -> io::Result<()> {
         drop(self.scene);
         self.worker.await.map_err(io::Error::other)

@@ -13,18 +13,21 @@ pub const MAX_FRAME_CURRENT_MA: u32 = 398;
 /// Most current a frame may draw while the Pi reports low voltage.
 pub const WEAK_SUPPLY_FRAME_CURRENT_MA: u32 = 175;
 
-/// 1 mA for each LED, lit or not.
+/// What one LED draws, lit or not.
+const LED_STANDING_MA: u32 = 1;
+/// What one colour of one LED adds at most.
+const CHANNEL_MA: u32 = 18;
 #[allow(
     clippy::cast_possible_truncation,
     reason = "the chain has 64 LEDs and usize does not convert in a const"
 )]
-const STANDING_MA: u32 = LED_COUNT as u32;
-const CHANNEL_MA: u32 = 18;
+const STANDING_MA: u32 = LED_COUNT as u32 * LED_STANDING_MA;
 /// A channel at full level and full colour value, in the units of [`demand`].
 const FULL_CHANNEL: u32 = Brightness::MAX.level() as u32 * u8::MAX as u32;
 
 /// The current `frame` would draw at `brightness`, rounded up.
-pub fn frame_current_ma(frame: &LedFrame, brightness: Brightness) -> u32 {
+#[cfg(test)]
+pub(crate) fn frame_current_ma(frame: &LedFrame, brightness: Brightness) -> u32 {
     STANDING_MA + (demand(frame, brightness) * CHANNEL_MA).div_ceil(FULL_CHANNEL)
 }
 

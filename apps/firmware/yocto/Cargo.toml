@@ -34,6 +34,12 @@ serde_json = "1.0.154"
 tokio = { version = "1.53.1", features = ["macros", "net", "rt", "signal", "sync", "time"] }
 zbus = { version = "5.19.0", default-features = false, features = ["async-io"] }
 
+# A panic ends the whole firmware, and systemd starts it again. Unwinding would end
+# only the task that panicked: the event loop would go on feeding the watchdog while
+# the screen or the touch panel stays dead.
+[profile.release]
+panic = "abort"
+
 # This manifest deliberately starts a small, nested workspace so Cargo resolves
 # only the firmware dependency graph when BitBake invokes it with --frozen.
 [workspace]

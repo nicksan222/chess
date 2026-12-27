@@ -154,11 +154,11 @@ impl Firmware {
         }
     }
 
-    /// Runs until the application loop stops, reporting task failures and lag.
+    /// Runs until the application loop stops, and says why it did.
     ///
     /// # Errors
     ///
-    /// Fails when the loop task panics or its subscriptions close or lag.
+    /// Fails when the loop's subscriptions close or lag, or when it is cancelled.
     pub async fn wait(&mut self) -> io::Result<()> {
         (&mut self.worker)
             .await

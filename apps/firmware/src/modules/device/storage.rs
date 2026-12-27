@@ -76,8 +76,8 @@ impl Storage {
     }
 }
 
-/// The data behind these locks is replaced as a whole, so a panic elsewhere
-/// cannot have left it half written.
+/// Only a build that unwinds can poison a lock. The data behind it is whole even
+/// then, because it is only ever replaced as a whole.
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }

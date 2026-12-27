@@ -88,7 +88,7 @@ sensors. The touch bus has number 7 because the 4 Model B already uses 3 to 6.
 The image writes them into `config.txt`. Their source, with a reason for each line, is
 [`kas/firmware.yml`](../apps/firmware/yocto/kas/firmware.yml). A
 [test](../apps/firmware/tests/yocto_manifest_image.rs) checks that every line is there
-and in order.
+and in order, and that the lines and the devices above fit the pins of the firmware.
 
 | Setting | Effect |
 |---|---|
@@ -208,7 +208,7 @@ adapter can destroy the Pi. Do not connect the supply wire of the adapter.
 | One expander | Keeps the other squares working, tries it again in every scan and shows "Sensors not working" |
 | Screen or LEDs | Sets the device up again after growing waits. The rest keeps running |
 | Settings cannot be stored | Keeps them in memory |
-| The firmware ends or hangs | systemd starts it again |
+| The firmware hangs, or any part of it crashes | It ends, and systemd starts it again. With its end the LEDs go off, while the screen keeps its last picture |
 | A setting has a value that is not allowed | Ends at its start, again and again. The screen stays dark |
 | Linux itself hangs | The Pi's hardware watchdog resets the Pi |
 

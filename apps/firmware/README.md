@@ -193,4 +193,4 @@ The log comes out of the [serial console](../../docs/host.md#serial-console).
 | Pin numbers stand in `src/hardware/pins.rs` | ast-grep `pins-only-in-pins` |
 | Hardware code knows no menu, module or loop | ast-grep `hardware-no-application-policy` |
 | Only `src/tuning/` reads the environment, only `src/events/` creates event channels, nothing runs another program | Clippy |
-| The pins and the sensor table match the board | Tests in [`hardware/shared`](../../hardware/shared/README.md) |
+| The pins, the buses, the sensor table and the LED limits match the board | Tests in [`hardware/shared`](../../hardware/shared/README.md) |

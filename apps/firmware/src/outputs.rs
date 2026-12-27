@@ -76,7 +76,7 @@ impl Outputs {
     ///
     /// # Errors
     ///
-    /// Fails when one of the workers had stopped with a panic.
+    /// Fails when the runtime cancels one of the workers before that.
     pub async fn shutdown(self) -> io::Result<()> {
         self.stop.send_replace(true);
         let (screen, leds) = self.follower.await.map_err(io::Error::other)?;
