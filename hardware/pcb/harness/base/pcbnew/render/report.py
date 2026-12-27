@@ -142,9 +142,10 @@ Source: `pcb.board.board.Board()`. Regenerate with
 
 - `{name}.kicad_pro` opens the project in KiCad. The schematics hold their own symbols and
   the footprints come from the parts' land patterns.
-- `schematic.pdf`, `board-top.png`, `board-bottom.png` (seen from below) and
-  `board-3d.png` are pictures of it. `board-routing.png` shows the signal tracks, and
-  `board-connections.svg` the declared connections as straight dashed lines.
+- `schematic.pdf` begins with an index of its pages and of the parts on each.
+- `board-top.png`, `board-bottom.png` (seen from below), `board-3d-top.png` and
+  `board-3d-bottom.png` are pictures of it. `board-routing.png` shows the signal tracks,
+  and `board-connections.svg` the declared connections as straight dashed lines.
 - `{name}.glb` is the 3D model that the case is built around. `models/` holds the part
   bodies and `3d-models.json` says how exact each one is.
 

@@ -3,6 +3,7 @@
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+from ...geometry import Side
 from ...net import Net
 from ..layout import BoardLayout
 from ..route import CopperLayer
@@ -15,6 +16,27 @@ _INNER_NAMES = {
         (layer for layer in CopperLayer if layer not in _OUTER_NAMES), 1
     )
 }
+
+# KiCad fits the board into the picture before it turns it, so the corners need room.
+_TURNED_ZOOM = 0.8
+
+
+def three_d_picture(
+    board_path: Path,
+    picture: Path,
+    side: Side,
+    size: tuple[int, int] = (2400, 1800),
+    zoom: float = _TURNED_ZOOM,
+) -> tuple[str, ...]:
+    """The KiCad command that draws the board at an angle, its front edge near the viewer."""
+    tilt = -35 if side is Side.TOP else 35
+    width, height = size
+    return (
+        *("kicad-cli", "pcb", "render", "--side", side.value),
+        *("--rotate", f"{tilt},0,25", "--zoom", str(zoom)),
+        *("--width", str(width), "--height", str(height)),
+        *("-o", str(picture), str(board_path)),
+    )
 
 
 def routing_picture_layers[BoardNet: Net](layout: BoardLayout[BoardNet]) -> str:
