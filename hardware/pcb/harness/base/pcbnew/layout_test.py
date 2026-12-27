@@ -44,6 +44,12 @@ class ClearAreaTest(unittest.TestCase):
         self.assertTrue(antenna.covers(CopperLayer.INNER_3))
         self.assertFalse(areas["H1 screw head"].covers(CopperLayer.INNER_3))
 
+    def test_a_metal_spacer_keeps_both_faces_clear(self) -> None:
+        faces = (CopperLayer.TOP, CopperLayer.BOTTOM)
+        spacer = MountingHole("H1", Point(0, 0), 2.7, 6.4, keepout_layers=faces)
+        layout: BoardLayout[Nets] = BoardLayout(holes=(spacer,))
+        self.assertEqual([area.layers for area in layout.clear_areas()], [faces])
+
     def test_plain_layout_has_no_clear_areas(self) -> None:
         layout: BoardLayout[Nets] = BoardLayout(
             holes=(MountingHole("H1", Point(0, 0), 4),)
@@ -61,6 +67,8 @@ class DeclarationTest(unittest.TestCase):
     def test_screw_head_circle_must_be_larger_than_its_hole(self) -> None:
         with self.assertRaisesRegex(ValueError, "H1.*larger"):
             MountingHole("H1", Point(0, 0), 4.2, keepout_diameter_mm=4.2)
+        with self.assertRaisesRegex(ValueError, "needs a copper layer"):
+            MountingHole("H1", Point(0, 0), 2.7, 6.4, keepout_layers=())
 
     def test_keepout_needs_a_name_and_an_ordered_area(self) -> None:
         with self.assertRaisesRegex(ValueError, "name"):
