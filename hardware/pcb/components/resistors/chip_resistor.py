@@ -37,11 +37,10 @@ def chip_resistor_definition(spec: ComponentSpec) -> ComponentDefinition[Resisto
         raise ValueError(
             f"{spec.key}: no reviewed land for {spec.manufacturer} {spec.package}"
         )
-    product = approved_product(spec)
     return ComponentDefinition(
-        product=product,
+        product=approved_product(spec),
         pin_type=ResistorPin,
-        courtyard=land.courtyard(product.body_mm),
+        courtyard=land.courtyard(spec.require_envelope_mm()),
         land_pattern=land.pattern(ResistorPin.TERMINAL_A, ResistorPin.TERMINAL_B),
         pin_roles=dict.fromkeys(ResistorPin, PinRole.PASSIVE),
     )

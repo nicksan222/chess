@@ -43,11 +43,10 @@ def chip_capacitor_definition(spec: ComponentSpec) -> ComponentDefinition[Capaci
         raise ValueError(
             f"{spec.key}: no reviewed land for {spec.manufacturer} {spec.package}"
         )
-    product = approved_product(spec)
     return ComponentDefinition(
-        product=product,
+        product=approved_product(spec),
         pin_type=CapacitorPin,
-        courtyard=land.courtyard(product.body_mm),
+        courtyard=land.courtyard(spec.require_envelope_mm()),
         land_pattern=land.pattern(CapacitorPin.TERMINAL_A, CapacitorPin.TERMINAL_B),
         pin_roles=dict.fromkeys(CapacitorPin, PinRole.PASSIVE),
     )

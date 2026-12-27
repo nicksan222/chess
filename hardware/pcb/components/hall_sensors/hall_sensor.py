@@ -6,7 +6,7 @@ input: a second driver on the same net would work against it.
 """
 
 from pcb.components.approved_product import approved_product
-from pcb.components.chip_land import SOLDER_MASK_MARGIN_MM
+from pcb.components.chip_land import COURTYARD_MARGIN_MM, SOLDER_MASK_MARGIN_MM
 from pcb.harness import (
     BoardComponent,
     BoardRegistry,
@@ -29,11 +29,17 @@ from shared.electronics.hall_sensor import HallSensorPin
 # TI SLVSDC7H p31, "Example board layout" DBZ0003A, 4214838/F.
 _PAD_LENGTH_MM, _PAD_WIDTH_MM = 1.3, 0.6
 _COLUMN_X_MM, _ROW_Y_MM = 1.05, 0.95
+# The shared layout sets the sensor and its capacitor closer together than other parts.
+# What the capacitor's own courtyard leaves of their gap is 0.15 mm.
+_CELL_MARGIN_MM = 0.15
 
 HALL_SENSOR_DEFINITION = ComponentDefinition(
     product=approved_product(HALL_SENSOR, length_along_y=True),
     pin_type=HallSensorPin,
-    courtyard=Courtyard(3.9, 3.3),
+    courtyard=Courtyard(
+        2 * _COLUMN_X_MM + _PAD_LENGTH_MM + 2 * COURTYARD_MARGIN_MM,
+        HALL_SENSOR.require_envelope_mm()[1] + 2 * _CELL_MARGIN_MM,
+    ),
     routing=PackageRouting(signal_mm=3.0),
     # TI SLVSDC7H section 6.5: at 1 mA the output is at most 0.3 V above ground or
     # 0.35 V below the supply. The piece is an ideal on/off stimulus: whether its magnet

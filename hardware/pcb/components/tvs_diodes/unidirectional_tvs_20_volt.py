@@ -25,12 +25,11 @@ from shared.electronics.passives import TvsDiodePin
 # in its SMBJ sheet (JC.07/04/25 v4, p5): pads at least 2.16 long and 2.26 wide, at most
 # 2.74 apart. A gap of 2.30 leaves 0.51 of land outside the longest MDD part for solder.
 _LAND = ChipLand(pad_length_mm=2.16, pad_width_mm=2.26, gap_mm=2.30)
-_PRODUCT = approved_product(TVS_20V)
 
 TVS_20V_DEFINITION = ComponentDefinition(
-    product=_PRODUCT,
+    product=approved_product(TVS_20V),
     pin_type=TvsDiodePin,
-    courtyard=_LAND.courtyard(_PRODUCT.body_mm),
+    courtyard=_LAND.courtyard(TVS_20V.require_envelope_mm()),
     # A surge of tens of amperes needs a wide stub and several vias to the ground plane.
     routing=PackageRouting(power_width_mm=1.0, power_via_count=3),
     land_pattern=_LAND.pattern(TvsDiodePin.CATHODE, TvsDiodePin.ANODE),

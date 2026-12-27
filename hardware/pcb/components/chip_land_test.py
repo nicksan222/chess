@@ -25,13 +25,13 @@ class ChipLandTest(unittest.TestCase):
             self.assertEqual(pad.center.y_mm, 0)
             self.assertEqual(pad.solder_mask_margin_mm, 0.05)
 
-    def test_courtyard_leaves_a_quarter_millimetre_around_pads_and_body(self) -> None:
-        for body_mm, expected in (
+    def test_courtyard_leaves_a_quarter_millimetre_around_pads_and_part(self) -> None:
+        for envelope_mm, expected in (
             ((1.6, 0.8, 0.5), (2.7, 1.4)),  # The pads reach further both ways.
-            ((3.0, 1.1, 0.5), (3.5, 1.6)),  # The body does.
+            ((3.0, 1.1, 0.5), (3.5, 1.6)),  # The part does.
         ):
-            with self.subTest(body=body_mm):
-                courtyard = LAND.courtyard(body_mm)
+            with self.subTest(envelope=envelope_mm):
+                courtyard = LAND.courtyard(envelope_mm)
                 self.assertAlmostEqual(courtyard.width_mm, expected[0])
                 self.assertAlmostEqual(courtyard.height_mm, expected[1])
 

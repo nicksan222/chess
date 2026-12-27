@@ -47,9 +47,9 @@ class ChipLand:
             ),
         )
 
-    def courtyard(self, body_mm: tuple[float, float, float]) -> Courtyard:
-        """Room for the pads or the body, whichever reach further, and a margin."""
-        length, width, _ = body_mm
+    def courtyard(self, envelope_mm: tuple[float, float, float]) -> Courtyard:
+        """Room for the pads or the largest part, whichever reach further."""
+        length, width, _ = envelope_mm
         copper_mm = self.gap_mm + 2 * self.pad_length_mm
         return Courtyard(
             max(length, copper_mm) + 2 * COURTYARD_MARGIN_MM,

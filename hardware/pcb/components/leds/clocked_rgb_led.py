@@ -5,7 +5,7 @@ light side with the supply pins at the top.
 """
 
 from pcb.components.approved_product import approved_product
-from pcb.components.chip_land import SOLDER_MASK_MARGIN_MM
+from pcb.components.chip_land import COURTYARD_MARGIN_MM, SOLDER_MASK_MARGIN_MM
 from pcb.harness import (
     BoardComponent,
     BoardRegistry,
@@ -40,7 +40,11 @@ SK9822_DEFINITION = ComponentDefinition(
         fidelity="datasheet body envelope",
     ),
     pin_type=Sk9822Pin,
-    courtyard=Courtyard(7.5, 5.5),
+    # The pads reach further left and right, the largest package further up and down.
+    courtyard=Courtyard(
+        2 * _COLUMN_X_MM + _PAD_LENGTH_MM + 2 * COURTYARD_MARGIN_MM,
+        SK9822.require_envelope_mm()[1] + 2 * COURTYARD_MARGIN_MM,
+    ),
     routing=PackageRouting(power_mm=1.25, power_axis=EscapeAxis.VERTICAL),
     land_pattern=LandPattern(
         Sk9822Pin,
