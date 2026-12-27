@@ -5,8 +5,10 @@ own file and not first on the full board.
 """
 
 from collections import Counter
+from enum import StrEnum
+from typing import cast
 
-from pcb.harness import Circuit, Net, NetRoute, RouteStage, RoutingPlan
+from pcb.harness import BoardComponent, Circuit, Net, NetRoute, RouteStage, RoutingPlan
 from pcb.harness.base.pcbnew.design_rules import DesignRules, RuleArea
 from pcb.harness.base.pcbnew.routing.run import route
 from pcb.harness.base.pcbnew.routing.settings import RoutingSettings
@@ -21,10 +23,15 @@ def fan_out[BoardNet: Net](
 ) -> Counter[str]:
     """Add the escapes of the only part on a board and count KiCad's findings.
 
-    The ``power`` nets go straight down to a plane, the others leave as signals do.
+    The ``power`` nets go straight down to a plane and the others leave as signals do. A
+    net that the package's own copper leads out gets no second escape.
     """
-    (part,) = circuit.components()
-    signals = tuple(NetRoute(net) for net in circuit.net_type if net not in power)
+    (placed,) = circuit.components()
+    part = cast(BoardComponent[StrEnum], placed)
+    led = {part.net(path.pin) for path in part.definition.routing.paths}
+    signals = tuple(
+        NetRoute(net) for net in circuit.net_type if net not in led | set(power)
+    )
     plan = RoutingPlan(part.reference, power, (), (RouteStage(nets=signals),))
     settings = RoutingSettings()
     route(circuit, plan, settings, areas)

@@ -1,7 +1,8 @@
 """MDD SMBJ20A: the one-way surge clamp on the USB-C input.
 
 Its cathode is on VBUS. It does not conduct in normal use; a surge that passes its
-breakdown voltage of 22.2 to 24.5 V flows through it to ground. Turned around it would short the input.
+breakdown voltage of 22.2 to 24.5 V flows through it to ground. Turned around it would
+short the input.
 """
 
 from pcb.components.approved_product import approved_product
@@ -22,7 +23,7 @@ from shared.electronics.passives import TvsDiodePin
 
 # The MDD sheet draws the SMB case but no land. Littelfuse gives one for the same case
 # in its SMBJ sheet (JC.07/04/25 v4, p5): pads at least 2.16 long and 2.26 wide, at most
-# 2.74 apart. 2.30 apart leaves 0.51 of land outside the longest MDD part for the fillet.
+# 2.74 apart. A gap of 2.30 leaves 0.51 of land outside the longest MDD part for solder.
 _LAND = ChipLand(pad_length_mm=2.16, pad_width_mm=2.26, gap_mm=2.30)
 _PRODUCT = approved_product(TVS_20V)
 
