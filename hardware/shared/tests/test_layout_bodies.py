@@ -7,9 +7,18 @@ makers' drawings and the official Raspberry Pi drawings, worked out apart from t
 
 import unittest
 from collections.abc import Iterable
+from dataclasses import replace
 
-from shared.dimensions import PI_MODELS
-from shared.dimensions.layout_bodies import CONTRACT, Body, fixed_bodies, pi_bodies
+from shared.dimensions import PI_MODELS, BoardPlacement
+from shared.dimensions.layout_bodies import (
+    CONTRACT,
+    Body,
+    BodyKind,
+    fixed_bodies,
+    pi_bodies,
+)
+from shared.dimensions.shapes import gap
+from shared.electronics.base import ComponentReference
 
 # Name | left, right | front, rear | bottom, top: the extent of each kind of body. For a
 # round one these are the ends of its diameters.
@@ -104,6 +113,17 @@ _SPACERS = """
 spacer (94, -232)              | 91.11    96.89    | -234.89  -229.11  | 10.36  21.4
 spacer screw (94, -232)        | 91.5     96.5     | -234.5   -229.5   | 23.0   25.1
 """
+# Bodies that meet on purpose, so their distance is not checked: name and partners.
+_MATES = {
+    "display cable": {"screen 18-pin slot", "J5 DISPLAY_CONNECTOR"},
+    "J5 DISPLAY_CONNECTOR": {"screen 18-pin slot", "display cable"},
+    "rocker": {"rocker lead"},
+    "USB-C plug": {"J6 USB_C_RECEPTACLE", "J6 USB_C_RECEPTACLE tails"},
+    "J1 PI_SOCKET": {"J1 PI_SOCKET tails"},
+    "J7 ROCKER_HEADER": set[str](),
+    "board screw (110, -170)": set[str](),
+    "LED H1": set[str](),
+}
 
 
 def _rows(table: str) -> dict[str, tuple[float, ...]]:
@@ -142,6 +162,43 @@ class BodyTest(unittest.TestCase):
             self.assert_extents(bodies, boxes | _rows(_SPACERS))
             # Four spacers with a screw each, and nothing that the table does not name.
             self.assertEqual(len(bodies), len(boxes) + 8, model.name)
+
+    def test_only_parts_that_mate_may_touch(self) -> None:
+        bodies = tuple(fixed_bodies(CONTRACT))
+        by_name = {body.name: body for body in bodies}
+        for name, mates in _MATES.items():
+            with self.subTest(body=name):
+                body = by_name[name]
+                touching = {
+                    other.name
+                    for other in bodies
+                    if other is not body and other.joints & body.joints
+                }
+                self.assertEqual(touching, mates)
+
+    def test_the_tall_parts_of_a_pi_clear_its_spacers_and_the_socket(self) -> None:
+        """The model skips these pairs, because a Pi's flat boxes cover its own holes."""
+        socket = next(b for b in fixed_bodies(CONTRACT) if b.name == "J1 PI_SOCKET")
+        for model in PI_MODELS:
+            bodies = pi_bodies(model)
+            spacers = [body for body in bodies if body.kind is BodyKind.SPACER]
+            for tall in bodies:
+                if "socket" in tall.name or "PoE pins" in tall.name:
+                    for near in (socket, *spacers):
+                        with self.subTest(tall=tall.name, near=near.name):
+                            self.assertGreaterEqual(gap(tall.shape, near.shape), 0.4)
+
+    def test_a_connector_without_a_part_is_refused(self) -> None:
+        reference = ComponentReference.POWER_INPUT
+        empty = replace(
+            CONTRACT,
+            placements={
+                **CONTRACT.placements,
+                reference: BoardPlacement(None, (-75.0, -236.0), 0.0),
+            },
+        )
+        with self.assertRaisesRegex(ValueError, "No part is placed at"):
+            tuple(fixed_bodies(empty))
 
 
 if __name__ == "__main__":

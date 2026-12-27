@@ -6,9 +6,10 @@ must appear, so a rule that stops working is noticed here and not on a printed p
 
 import unittest
 from collections.abc import Callable, Mapping
+from dataclasses import replace
 from unittest.mock import patch
 
-from shared.dimensions import PI_MODELS, validation
+from shared.dimensions import BOARD_SQUARES, PI_MODELS, validation
 from shared.dimensions.layout_bodies import CONTRACT
 from shared.dimensions.raspberry_pi import PiModel
 
@@ -48,6 +49,11 @@ _PLAYING_AREA: tuple[Fault, ...] = (
         validation.validate_playing_area,
         {"HALL_SENSOR_BODY_MM": (39.5, 2.0)},
         "within one square",
+    ),
+    (
+        validation.validate_playing_area,
+        {"BOARD_SQUARES": replace(BOARD_SQUARES, squares=BOARD_SQUARES.squares[1:])},
+        "one entry per board square",
     ),
     (
         validation.validate_playing_area,
@@ -366,6 +372,17 @@ _LIMITS: tuple[tuple[Callable[[], None], str, object, object], ...] = (
 class ValidationTest(unittest.TestCase):
     def test_the_contract_is_valid(self) -> None:
         validation.validate()
+
+    def test_validate_runs_every_rule(self) -> None:
+        rules = [name for name in vars(validation) if name.startswith("validate_")]
+        self.assertEqual(len(rules), 10)
+        for rule in rules:
+            with (
+                self.subTest(rule=rule),
+                patch.object(validation, rule, side_effect=ValueError(rule)),
+                self.assertRaisesRegex(ValueError, rule),
+            ):
+                validation.validate()
 
     def test_each_broken_value_is_refused(self) -> None:
         for check, values, message in (
