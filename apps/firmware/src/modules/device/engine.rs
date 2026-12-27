@@ -231,10 +231,15 @@ mod tests {
             storage: None,
             power: PowerControl::Fake(Arc::clone(&shutdowns)),
         });
+        for request in [Request::ChangeBrightness, Request::TurnScreen] {
+            fixture.request(request);
+            fixture.next().await;
+        }
         fixture.request(Request::ShutDown);
+        // The last picture faces the same player and is no brighter.
         let going_down = Status {
             power: Power::ShuttingDown,
-            ..Status::default()
+            ..DIM_AND_TURNED
         };
         assert_eq!(
             fixture.next().await,
