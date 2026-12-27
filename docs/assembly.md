@@ -2,8 +2,8 @@
 
 This page builds one chess board from finished parts: the assembled circuit board, the three
 printed parts and the loose parts of the
-[shopping list](../hardware/pcb/generated/shopping-list.md). You need no soldering iron for
-wires, only one for the threaded inserts.
+[shopping list](../hardware/pcb/generated/shopping-list.md). Nothing has to be soldered. The
+soldering iron in the list of tools only melts the threaded inserts into the plastic.
 
 **Is this the first board of a batch? Do [bring-up](bring-up.md) first.** It starts with the bare
 circuit board and ends with everything working on the bench. Come back here with a board
@@ -14,11 +14,12 @@ that works.
 The order below is checked with rigid 3D models: every part can reach its seat. Nobody has built
 one yet.
 
-## Four mistakes that destroy something
+## Five mistakes that destroy something
 
 | Mistake | What happens |
 |---|---|
 | The memory card is in the Pi while the circuit board goes into the case or comes out | The card stands out past the Pi, under the edge of the case. The card or its socket breaks |
+| You are charged when you touch the circuit board | A spark that you do not feel can damage a chip. Touch grounded metal first, and hold the board by its edges |
 | The display cable sits crooked, twisted or the wrong way round | Supply, ground and signals meet the wrong contacts. That can destroy the screen and the Pi's pins |
 | A screw is longer than listed | In the screen it goes through the standoff into the module. In the case it meets the bottom of its hole and pushes the insert out |
 | The Pi gets power through its own USB port while it is on the board | The current goes past the board's protection |
@@ -95,7 +96,7 @@ cannot go back to the shop once the inserts are in.
    | 3B, 3B+, 4B, 3A+ | The outer four |
    | Zero 2 WH | The front pair and the middle pair |
 
-3. **Pi, without its card.** Its parts face the board, and the end with the card socket points to
+3. **Pi, without its card.** A Zero 2 must be the WH version, with its pins fitted. Its parts face the board, and the end with the card socket points to
    the right edge. On the large models the USB and network sockets stand in the smaller
    opening. Push the 40 pins into the socket all the way.
 4. **Four screws from below.** Fit all four.
@@ -144,14 +145,15 @@ height. The glass must end between level with the plate and 0.2 mm below it.
 
 ## Step 6: card and hatch
 
-1. Turn the board over on a soft cloth. The hatch is at the right front corner.
-2. Put the card in through the hatch. Its contacts face the Pi's circuit board. Move it up first and
-   then towards the Pi, straight, until it stops. There is only half a millimetre of room behind
-   it.
+1. Lay the closed board upside down on a soft cloth. The hatch is the opening in the corner,
+   beside the air slots.
+2. Put the card in through the hatch. Its contacts face the Pi's circuit board. Push it straight in
+   until it lies level with the Pi's card socket. Then slide it away from the side wall into the
+   socket, until it stops. There is only half a millimetre of room behind it.
 3. Fit the hatch cover with two M3 x 8 screws.
 
-Now plug in the USB-C supply and switch on. The [software guide](host.md) says what you should
-see.
+Turn the board the right way up, plug in the USB-C supply and switch on. The screen shows a status
+bar and the main menu.
 
 ## Pieces
 
@@ -163,7 +165,7 @@ finished board before you glue all 32. The foot's measurements are in [cad.md](c
 **Power plug out, hatch open, card out. Always in this order, before anything else.** Shut the
 board down from its menu first, so that nothing is being written.
 
-Pull the card to the right until it is free of the Pi, then down through the hatch. Then:
+Slide the card towards the side wall until it is free of the Pi, then out through the hatch. Then:
 
 | To reach | Take off |
 |---|---|
