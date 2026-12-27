@@ -18,7 +18,7 @@ from shared.components import (
     ComponentSpec,
 )
 from shared.kit import OFF_BOARD_QUANTITIES
-from shared.sourcing import Distributor, Lifecycle, Source, Sourcing
+from shared.sourcing import Distributor, LibraryTurn, Lifecycle, Source, Sourcing
 
 READ_ON = date(2026, 12, 24)
 LCSC = Source(Distributor.LCSC, "C140921", 640)
@@ -101,6 +101,17 @@ class SourcingRuleTest(unittest.TestCase):
             _findings(GOOD, today=READ_ON + timedelta(days=31)),
             ("HALL_SENSOR: its pages were read 31 days ago, on 2026-12-24",),
         )
+
+    def test_drawing_at_jlcpcb_is_good_for_thirty_days_too(self) -> None:
+        """JLCPCB changes its drawings, and a turned drawing turns the part."""
+        seen = replace(LCSC, library_turn=LibraryTurn(180, READ_ON - timedelta(1)))
+        compared = replace(GOOD, sources=(seen, DIGIKEY))
+        today = READ_ON + timedelta(days=30)
+        self.assertEqual(
+            _findings(compared, today=today),
+            ("HALL_SENSOR: JLCPCB's drawing was read 31 days ago, on 2026-12-23",),
+        )
+        self.assertEqual(_findings(compared, today=today, assembled=False), ())
 
     def test_date_in_the_future_is_rejected(self) -> None:
         self.assertEqual(
