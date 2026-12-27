@@ -10,7 +10,7 @@ from shared.electronics.base import ComponentReference
 from shared.electronics.raspberry_pi_header import RaspberryPiHeaderPin as Pin
 
 from .host_gpio_socket_40_pin import PI_SOCKET_DEFINITION, HostGpioSocket40Pin
-from .strip_fixture import BOARD, NativeLand, native_lands, strip_placement
+from .strip_fixture import BOARD, native_lands, pin_one_mark, strip_placement
 
 J1 = ComponentReference.HOST_GPIO_HEADER
 
@@ -24,21 +24,21 @@ class Nets(Net):
         vars()[pin.name] = pin.name
 
 
-def lands_at(placement: Placement) -> dict[str, NativeLand]:
+def socket(placement: Placement | None = None) -> Circuit[Nets]:
     circuit = Circuit(Nets, outline=BOARD)
     circuit.place(
         HostGpioSocket40Pin,
         reference=J1,
-        placement=placement,
+        placement=placement or strip_placement(J1),
         purpose="host",
         **{pin.name.lower(): Nets[pin.name] for pin in Pin},
     )
-    return native_lands(circuit, J1)
+    return circuit
 
 
 class HostGpioSocket40PinTest(unittest.TestCase):
     def test_every_hole_lies_over_the_pis_own_pin(self) -> None:
-        lands = lands_at(strip_placement(J1))
+        lands = native_lands(socket(), J1)
         self.assertEqual(set(lands), {str(pin) for pin in Pin})
         for pin in Pin:
             with self.subTest(pin=pin.name):
@@ -49,7 +49,7 @@ class HostGpioSocket40PinTest(unittest.TestCase):
 
     def test_the_corners_match_the_data_sheet(self) -> None:
         """Written out, because the loop above trusts the shared formula."""
-        lands = lands_at(strip_placement(J1))
+        lands = native_lands(socket(), J1)
         self.assertEqual(lands["1"].place, (147.13, -230.73))
         self.assertEqual(lands["2"].place, (147.13, -233.27))
         self.assertEqual(lands["39"].place, (98.87, -230.73))
@@ -58,13 +58,15 @@ class HostGpioSocket40PinTest(unittest.TestCase):
     def test_a_socket_turned_round_meets_other_pins(self) -> None:
         """Half a turn would put 5 V on ground, so the position check must see it."""
         place = strip_placement(J1)
-        turned = lands_at(replace(place, rotation_degrees=place.rotation_degrees + 180))
+        turned = native_lands(
+            socket(replace(place, rotation_degrees=place.rotation_degrees + 180)), J1
+        )
         self.assertEqual(turned["40"].place, (147.13, -230.73))
         self.assertNotEqual(turned["1"].place, pi_header_pin_xy(1))
 
     def test_holes_match_the_makers_drawing(self) -> None:
         """ZHOURI 2.54-2*N, sheet 1: 2.54 mm both ways, holes of 1.02 mm."""
-        lands = lands_at(strip_placement(J1))
+        lands = native_lands(socket(), J1)
         for land in lands.values():
             self.assertEqual(land.hole_mm, (1.02, 1.02))
             self.assertEqual(land.size, (PI_HEADER_PAD_DIAMETER_MM,) * 2)
@@ -81,7 +83,6 @@ class HostGpioSocket40PinTest(unittest.TestCase):
         assert pattern is not None
         square = {pad.pin for pad in pattern.pads if pad.shape is PadShape.RECTANGLE}
         self.assertEqual(square, {Pin.THREE_VOLTS_THREE})
-        first = next(pad for pad in pattern.pads if pad.pin in square)
-        assert marks.pin_one is not None and marks.reference_at is not None
-        self.assertEqual(marks.pin_one.y_mm, first.center.y_mm)
-        self.assertLess(marks.pin_one.x_mm, first.center.x_mm)
+        self.assertIsNotNone(marks.reference_at)
+        # On the inner side of pin 1, away from the row of the even pins.
+        self.assertEqual(pin_one_mark(socket(), J1), (147.13, -228.9))

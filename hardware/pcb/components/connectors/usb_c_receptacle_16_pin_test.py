@@ -28,7 +28,13 @@ from pcb.harness.base.pcbnew.rule_area_test import copper_findings
 from shared.electronics.base import ComponentReference
 from shared.electronics.usb_c_receptacle import UsbCReceptaclePin as Pin
 
-from .strip_fixture import BOARD, bare_holes, native_lands, strip_placement
+from .strip_fixture import (
+    BOARD,
+    bare_holes,
+    native_lands,
+    pin_one_mark,
+    strip_placement,
+)
 from .usb_c_receptacle_16_pin import USB_C_RECEPTACLE_DEFINITION, UsbCReceptacle16Pin
 
 J6 = ComponentReference.POWER_INPUT
@@ -211,7 +217,7 @@ class UsbCReceptacle16PinTest(unittest.TestCase):
         self.assertEqual(definition.pin_roles, dict.fromkeys(Pin, PinRole.PASSIVE))
         marks = definition.markings
         assert marks.pin_one is not None and marks.reference_at is not None
-        self.assertEqual(marks.pin_one.x_mm, -3.20)
+        self.assertEqual(pin_one_mark(on_the_board(), J6), (-71.8, -231.825))
         # Both marks stay readable behind the body once the socket is soldered.
         for mark in (marks.pin_one, marks.reference_at):
             self.assertGreater(mark.y_mm, definition.product.body_mm[1] / 2 + 0.5)

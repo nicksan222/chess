@@ -31,7 +31,7 @@ from .display_connector_18_pin import (
     DISPLAY_CONNECTOR_DEFINITION,
     DisplayConnector18Pin,
 )
-from .strip_fixture import BOARD, native_lands, strip_placement
+from .strip_fixture import BOARD, native_lands, pin_one_mark, strip_placement
 
 J5 = ComponentReference.DISPLAY_CONNECTOR
 PLAN = (
@@ -167,6 +167,9 @@ class DisplayConnector18PinTest(unittest.TestCase):
         # Beside contact 1 and beside the housing, so it stays in sight.
         self.assertEqual(marks.pin_one.y_mm, 2.0)
         self.assertLess(marks.pin_one.x_mm + 0.25, -definition.product.body_mm[0] / 2)
+        circuit = Circuit(Nets, outline=BOARD)
+        place_connector(circuit)
+        self.assertEqual(pin_one_mark(circuit, J5), (56.5, -206.0))
 
     def test_the_fine_area_covers_the_lands_and_the_planned_vias(self) -> None:
         area = place_connector(Circuit(Nets)).escape_area()

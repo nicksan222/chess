@@ -78,6 +78,19 @@ def bare_holes[BoardNet: Net](
     return {(*hole.place, hole.hole_mm[0]) for hole in holes}
 
 
+def pin_one_mark[BoardNet: Net](
+    circuit: Circuit[BoardNet], reference: ComponentReference
+) -> tuple[float, float]:
+    """Where the dot is printed that shows the assembler the first contact."""
+    (dot,) = (
+        mark
+        for mark in _footprint(circuit, reference).GraphicalItems()
+        if mark.GetShape() == pcbnew.SHAPE_T_CIRCLE
+        and mark.GetLayer() in (pcbnew.F_SilkS, pcbnew.B_SilkS)
+    )
+    return _place(dot.GetCenter())
+
+
 def _footprint[BoardNet: Net](
     circuit: Circuit[BoardNet], reference: ComponentReference
 ) -> pcbnew.FOOTPRINT:
@@ -87,12 +100,16 @@ def _footprint[BoardNet: Net](
     return footprint
 
 
+def _place(native: pcbnew.VECTOR2I) -> tuple[float, float]:
+    """Board millimetres, seen from the top."""
+    at = drawing_point(native, BOARD)
+    return round(at.x_mm, 4), round(at.y_mm + PCB_CENTER_OFFSET_Y_MM, 4)
+
+
 def _land(pad: pcbnew.PAD) -> NativeLand:
-    at, box = drawing_point(pad.GetPosition(), BOARD), pad.GetBoundingBox()
-    hole = pad.GetDrillSize()
+    box, hole = pad.GetBoundingBox(), pad.GetDrillSize()
     return NativeLand(
-        round(at.x_mm, 4),
-        round(at.y_mm + PCB_CENTER_OFFSET_Y_MM, 4),
+        *_place(pad.GetPosition()),
         round(pcbnew.ToMM(box.GetRight() - box.GetLeft()), 4),
         round(pcbnew.ToMM(box.GetBottom() - box.GetTop()), 4),
         (round(pcbnew.ToMM(hole.x), 4), round(pcbnew.ToMM(hole.y), 4)),

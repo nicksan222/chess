@@ -8,7 +8,7 @@ from shared.electronics.base import ComponentReference
 from shared.electronics.small_connectors import RockerHeaderPin as Pin
 
 from .rocker_header_2_pin import ROCKER_HEADER_DEFINITION, RockerHeader2Pin
-from .strip_fixture import BOARD, native_lands, strip_placement
+from .strip_fixture import BOARD, native_lands, pin_one_mark, strip_placement
 
 J7 = ComponentReference.ROCKER_HEADER
 
@@ -62,10 +62,10 @@ class RockerHeader2PinTest(unittest.TestCase):
         self.assertEqual(definition.pin_roles, dict.fromkeys(Pin, PinRole.PASSIVE))
         pattern, marks = definition.land_pattern, definition.markings
         assert pattern is not None
-        assert marks.pin_one is not None and marks.reference_at is not None
+        self.assertIsNotNone(marks.reference_at)
         self.assertEqual(
             {pad.pin: pad.shape for pad in pattern.pads},
             {Pin.SUPPLY: PadShape.RECTANGLE, Pin.ENABLE: PadShape.CIRCLE},
         )
-        # Outside the body on the side of contact 1.
-        self.assertLess(marks.pin_one.x_mm, -definition.product.body_mm[0] / 2)
+        # Beside the body, on the side of contact 1.
+        self.assertEqual(pin_one_mark(board(), J7), (-126.6, -214.475))
