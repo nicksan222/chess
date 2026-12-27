@@ -76,7 +76,7 @@ image-check: _docker
         -v "{{ root }}:{{ root }}" -v "{{ cache }}:/build" -w "{{ root }}" \
         {{ kas_image }} shell -c 'bitbake -n firmware-image' "{{ config }}"
 
-# Build and collect the flashable Yocto image, once it holds what the recipes name.
+# Build the flashable Yocto image, check what is in it and collect it.
 image: _docker
     #!/usr/bin/env bash
     set -euo pipefail

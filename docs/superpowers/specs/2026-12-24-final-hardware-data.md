@@ -384,7 +384,7 @@ All of these are in `hardware/pcb/harness`, and this board uses each of them.
 | KiCad's electrical check: no finding without a written reason | every board generation |
 | The limits of "Routed board" in section 4 | every board generation, `hardware/pcb/board/copper_checks.py` |
 | Closed and printable parts, their fit and their way into place | every generation of the case, with Blender |
-| Pins, sensor table and boot settings against the firmware and its image | tests in `hardware/shared` and `apps/firmware` |
+| Pins, sensor table, LED limits and boot settings against the firmware and its image | tests in `hardware/shared` and `apps/firmware` |
 
 A generation that fails one of its checks publishes nothing. The calculated copper
 values are written to `hardware/pcb/generated/generation.log`.

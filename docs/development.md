@@ -96,7 +96,7 @@ protection asks for one job, `Required checks`.
 |---|---|
 | `just firmware-binary` | Links the firmware for the Pi |
 | `just firmware-check` | Reads the image recipes and plans the build, without building. Needs Docker |
-| `just firmware` | Builds the image into `dist/firmware`. Needs Docker |
+| `just firmware` | Builds the image, checks what is in it and puts it into `dist/firmware`. Needs Docker |
 | `just firmware-update-crates` | Writes the crate list of the image again, after a change of `apps/firmware/yocto/Cargo.lock` |
 
 To release a version:

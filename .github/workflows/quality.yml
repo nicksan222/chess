@@ -41,8 +41,8 @@ jobs:
           prepare: "false"
           command: just rust-test
 
-      # They compare values written in the firmware with the board. A pull request that
-      # changes only the firmware runs no hardware job.
+      # These tests compare the values written in the firmware with the board, and a pull
+      # request that changes only the firmware runs no hardware job.
       - name: 🤝 Test hardware contracts
         if: ${{ inputs.rust }}
         uses: ./.github/actions/run-in-devcontainer
