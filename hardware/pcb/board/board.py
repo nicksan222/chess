@@ -533,7 +533,12 @@ class Board(Circuit[BoardNet]):
         from pcb.board.wiring import routing_plan
         from pcb.harness.base.pcbnew.routing.run import route
 
-        route(self, routing_plan(self), self.design_rules.routing)
+        route(
+            self,
+            routing_plan(self),
+            self.design_rules.routing,
+            self.design_rules.areas,
+        )
 
     def sensor(self, square: str) -> HallSensor:
         """Return the individual Hall sensor placed on this square."""
