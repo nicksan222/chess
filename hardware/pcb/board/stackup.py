@@ -64,6 +64,8 @@ STACKUP = Stackup(
         StackLayer("B.Mask", StackKind.SOLDER_MASK, 0.0305, *_MASK),
     ),
     finish="ENIG",
+    # Black or white would break off between the pins of the two finest connectors.
+    mask_color="Green",
 )
 COPPER_LAYERS = STACKUP.copper_count()
 # How thick the copper of a layer is, for the calculated losses of the supply rails.

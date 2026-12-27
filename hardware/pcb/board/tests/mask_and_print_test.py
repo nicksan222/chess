@@ -15,6 +15,8 @@ from pathlib import Path
 
 import pcbnew
 
+from pcb.board.stackup import STACKUP
+
 # Between two mask openings. This holds for green; black and white need 0.13 mm.
 SHOP_MASK_WEB_MM = 0.10
 SHOP_PRINT_TO_PAD_MM = 0.15
@@ -108,6 +110,10 @@ def print_beside_pads(board: pcbnew.BOARD) -> set[tuple[str, str]]:
         for opening in openings_of_face
         if printed.near(opening, SHOP_PRINT_TO_PAD_MM)
     }
+
+
+def test_the_mask_is_ordered_in_the_colour_of_that_limit() -> None:
+    assert STACKUP.mask_color == "Green"
 
 
 def test_solder_mask_and_print_can_be_made(routed_file: Path) -> None:

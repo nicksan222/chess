@@ -21,7 +21,12 @@ class WriteStackupTest(unittest.TestCase):
         plain = six_layers()
         mask = replace(plain.layers[0], material="LPI", epsilon_r=3.8)
         coated = replace(plain, layers=(mask, *plain.layers[1:-1], mask))
-        for name, stack in (("plain mask", plain), ("described mask", coated)):
+        coloured = replace(coated, mask_color="Green")
+        for name, stack in (
+            ("plain mask", plain),
+            ("described mask", coated),
+            ("coloured mask", coloured),
+        ):
             board = pcbnew.BOARD()
             board.SetCopperLayerCount(6)
             with self.subTest(name), tempfile.TemporaryDirectory() as directory:

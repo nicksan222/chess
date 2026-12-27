@@ -61,10 +61,14 @@ class StackLayer:
 
 @dataclass(frozen=True)
 class Stackup:
-    """Every layer from the top solder mask to the bottom one, and the finish."""
+    """Every layer from the top solder mask to the bottom one, and the finish.
+
+    ``mask_color`` belongs here because the shop makes thinner strips of some colours.
+    """
 
     layers: tuple[StackLayer, ...]
     finish: str
+    mask_color: str = ""
 
     def __post_init__(self) -> None:
         """Reject a stack that could not be pressed or read back unambiguously."""
