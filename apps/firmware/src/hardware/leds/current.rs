@@ -26,7 +26,8 @@ const STANDING_MA: u32 = LED_COUNT as u32 * LED_STANDING_MA;
 const FULL_CHANNEL: u32 = Brightness::MAX.level() as u32 * u8::MAX as u32;
 
 /// The current `frame` would draw at `brightness`, rounded up.
-pub fn frame_current_ma(frame: &LedFrame, brightness: Brightness) -> u32 {
+#[cfg(test)]
+pub(crate) fn frame_current_ma(frame: &LedFrame, brightness: Brightness) -> u32 {
     STANDING_MA + (demand(frame, brightness) * CHANNEL_MA).div_ceil(FULL_CHANNEL)
 }
 

@@ -23,7 +23,9 @@ use monitor::{Monitor, Scene};
 
 pub use brightness::Brightness;
 pub use chain::{Chain, LedChain, LedError, SPI_HERTZ};
-pub use current::{MAX_FRAME_CURRENT_MA, WEAK_SUPPLY_FRAME_CURRENT_MA, frame_current_ma};
+#[cfg(test)]
+pub(crate) use current::frame_current_ma;
+pub use current::{MAX_FRAME_CURRENT_MA, WEAK_SUPPLY_FRAME_CURRENT_MA};
 pub use encoding::{ColourOrder, encode, encode_within};
 pub use frame::{LED_COUNT, LedFrame};
 
