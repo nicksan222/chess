@@ -85,3 +85,7 @@ class MarginInsideTest(unittest.TestCase):
 
     def test_a_shape_that_sticks_out_has_a_negative_margin(self) -> None:
         self.assertAlmostEqual(margin_inside(Circle(1, 5, 2), Rect(0, 10, 0, 10)), -1.0)
+
+
+if __name__ == "__main__":
+    unittest.main()

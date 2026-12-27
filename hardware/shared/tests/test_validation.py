@@ -363,6 +363,12 @@ _LIMITS: tuple[tuple[Callable[[], None], str, object, object], ...] = (
     ),
     (validation.validate_playing_area, "HALL_SENSOR_BODY_MM", (38.3, 2.0), (38.5, 2.0)),
     (
+        validation.validate_plate,
+        "LED_PACKAGE_MAX_SIZE_MM",
+        (5.79, 5.1, 1.7),
+        (5.81, 5.1, 1.7),
+    ),
+    (
         validation.validate_printable_minimums,
         "PCB_SUPPORT_BOSS_DIAMETER_MM",
         7.21,
@@ -464,6 +470,7 @@ class SummaryTest(unittest.TestCase):
         self.assertTrue(summary.startswith("CAD dimensions valid: "))
         self.assertIn("case 346 x 426 x 30 mm", summary)
         self.assertIn("board 320 x 400 mm", summary)
+        self.assertIn("plate 339.6 x 419.6 mm", summary)
 
 
 if __name__ == "__main__":
