@@ -118,17 +118,18 @@ STRIP_PLACEMENTS = MappingProxyType(
         _Ref.EFUSE_OUTPUT_2: BoardPlacement(CAP_10U, (-67.5, -221.0), 270.0),
         _Ref.EFUSE_OUTPUT_3: BoardPlacement(CAP_10U, (-65.0, -221.0), 270.0),
         _Ref.FIVE_VOLT_BULK: BoardPlacement(CAP_470U, (-88.0, -212.0), bottom=True),
-        # eFuse settings, in two rows above it.
-        _Ref.EFUSE_CURRENT_LIMIT: BoardPlacement(RES_1K3, (-81.0, -216.0), 90.0),
-        _Ref.EFUSE_SLEW_RATE: BoardPlacement(CAP_10N, (-78.6, -216.0), 90.0),
-        _Ref.EFUSE_OVERLOAD_TIMER: BoardPlacement(CAP_1N, (-76.2, -216.0), 90.0),
-        _Ref.EFUSE_OVERVOLTAGE_FILTER: BoardPlacement(CAP_10N, (-73.8, -216.0), 90.0),
+        # eFuse settings, in two rows above it. Each part stands on the side of its pin,
+        # so the current limit, timer and slew rate get short tracks, as TI asks.
         _Ref.EFUSE_OVERVOLTAGE_TOP: BoardPlacement(
-            RES_47K_PRECISION, (-71.4, -216.0), 270.0
+            RES_47K_PRECISION, (-81.0, -216.0), 270.0
         ),
         _Ref.EFUSE_OVERVOLTAGE_BOTTOM: BoardPlacement(
-            RES_13K_PRECISION, (-69.0, -216.0), 90.0
+            RES_13K_PRECISION, (-78.6, -216.0), 90.0
         ),
+        _Ref.EFUSE_OVERVOLTAGE_FILTER: BoardPlacement(CAP_10N, (-76.2, -216.0), 90.0),
+        _Ref.EFUSE_OVERLOAD_TIMER: BoardPlacement(CAP_1N, (-73.8, -216.0), 90.0),
+        _Ref.EFUSE_CURRENT_LIMIT: BoardPlacement(RES_1K3, (-71.4, -216.0), 90.0),
+        _Ref.EFUSE_SLEW_RATE: BoardPlacement(CAP_10N, (-69.0, -216.0), 90.0),
         _Ref.EFUSE_ENABLE_TOP: BoardPlacement(RES_47K, (-81.0, -212.5), 270.0),
         _Ref.EFUSE_ENABLE_BOTTOM: BoardPlacement(RES_24K, (-78.6, -212.5), 90.0),
         _Ref.EFUSE_ENABLE_FILTER: BoardPlacement(CAP_100N, (-76.2, -212.5), 90.0),
@@ -145,13 +146,14 @@ STRIP_PLACEMENTS = MappingProxyType(
         _Ref.LED_ENABLE_PULL_DOWN: BoardPlacement(RES_47K, (-113.5, -172.0), 180.0),
         _Ref.LED_FAULT_PULL_UP: BoardPlacement(RES_10K, (-113.5, -174.5)),
         _Ref.LED_BULK: BoardPlacement(CAP_470U, (-104.0, -182.0), bottom=True),
-        # LED data and clock: the buffer drives the first LED through 56 ohms.
+        # LED data and clock: the buffer drives the first LED through 56 ohms. The clock is
+        # behind the data, the order in which the lines arrive there, so they never cross.
         _Ref.LED_LEVEL_SHIFTER: BoardPlacement(AHCT125, (-127.0, -172.0), 270.0),
         _Ref.LED_LEVEL_SHIFTER_BYPASS: BoardPlacement(CAP_100N, (-120.5, -172.0), 90.0),
-        _Ref.LED_DATA_TERMINATION: BoardPlacement(RES_56, (-133.5, -170.5), 180.0),
-        _Ref.LED_CLOCK_TERMINATION: BoardPlacement(RES_56, (-133.5, -173.5), 180.0),
-        _Ref.LED_DATA_PULL_DOWN: BoardPlacement(RES_10K, (-133.5, -167.5)),
-        _Ref.LED_CLOCK_PULL_DOWN: BoardPlacement(RES_10K, (-133.5, -176.5)),
+        _Ref.LED_CLOCK_PULL_DOWN: BoardPlacement(RES_10K, (-133.5, -167.5)),
+        _Ref.LED_CLOCK_TERMINATION: BoardPlacement(RES_56, (-133.5, -170.5), 180.0),
+        _Ref.LED_DATA_TERMINATION: BoardPlacement(RES_56, (-133.5, -173.5), 180.0),
+        _Ref.LED_DATA_PULL_DOWN: BoardPlacement(RES_10K, (-133.5, -176.5)),
         # Series resistors stand at the Pi pins that drive the four fast lines.
         _Ref.LED_CLOCK_HOST_SERIES: BoardPlacement(RES_33, (98.87, -236.35), 270.0),
         _Ref.LED_DATA_HOST_SERIES: BoardPlacement(RES_33, (101.41, -236.35), 270.0),

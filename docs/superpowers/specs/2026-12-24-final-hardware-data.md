@@ -206,14 +206,14 @@ Measure a real supply first.
 | Surge clamp, eFuse | (−75, −227.5), (−75, −220) |
 | Input capacitors 4.7 µF, 100 nF | (−80, −221), (−82.5, −221) |
 | Output capacitors 10 µF | x −70, −67.5, −65 at y −221 |
-| Limit, dVdt, ITIMER, OVLO capacitor, 47 k, 13 k | x −81 to −69 in steps of 2.4, y −216 |
+| OVLO 47 k, 13 k, OVLO capacitor, ITIMER, limit, dVdt | x −81 to −69 in steps of 2.4, y −216 |
 | EN 47 k, 24 k, 100 nF, FLT 100 k | x −81 to −73.8 in steps of 2.4, y −212.5 |
 | CC resistors | (−84, −229), (−66, −229) |
 | Rocker 220 Ω, 1 k | (−124, −218), (−124, −214.8) |
 | LED switch, its capacitors, limit | (−104, −172), (−108.5, −172) and (−99.5, −172), (−104, −176) |
 | LED enable 1 k, 47 k, FAULT 10 k | x −113.5, y −169.5, −172, −174.5 |
 | LED buffer, capacitor | (−127, −172), (−120.5, −172) |
-| 56 Ω data, clock; 10 k data, clock | (−133.5, −170.5), (−133.5, −173.5); (−133.5, −167.5), (−133.5, −176.5) |
+| 56 Ω clock, data; 10 k clock, data | (−133.5, −170.5), (−133.5, −173.5); (−133.5, −167.5), (−133.5, −176.5) |
 | Display 10 µF, 100 nF, backlight 1 k | (51.5, −209.5), (49, −209.5), (53, −191.5) |
 | Touch 10 k | (53, −189), (53, −186.5) |
 | 56 Ω display clock, data, both upright | (119.19, −226), (124.27, −226) |
