@@ -50,7 +50,7 @@ class FitReport:
 
 
 def fit_bodies(objects: Iterable[bpy.types.Object]) -> list[bpy.types.Object]:
-    """The meshes that take up space: no artwork and nothing pressed into its hole."""
+    """The meshes that take up space: no artwork."""
     return [
         part for part in objects if part.type == "MESH" and part.get("fit_check", True)
     ]

@@ -241,18 +241,26 @@ class OffBoardAssemblyTest(unittest.TestCase):
             film = named(objects, "LED_Diffuser_A1")
             glass = named(objects, f"{_SCREEN}_Glass")
             screw = named(objects, "Plate_Screw_1")
-            # Into a screw of the screen, into a pocket wall, over the edge, across the slot.
+            insert = named(objects, "Plate_Insert_2")
+            # Into a screw of the screen, into a pocket wall, over the edge, across the
+            # slot, out of its hole.
             moved(cable, (0.0, -20.0, 0.0))
             moved(film, (0.0, 0.3, 0.0))
             moved(glass, (0.7, 0.0, 0.0))
             moved(screw, (1.0, 0.0, 0.0))
+            moved(insert, (0.0, 0.0, 0.5))
             self.assertIn(
                 ("Proxy_Display_Cable", "Screen_Screw_4"),
                 {tuple(sorted(pair)) for pair in collisions(objects)},
             )
             self.assertEqual(
-                plate_collisions([cable, film, glass, screw]),
-                {"LED_Diffuser_A1", f"{_SCREEN}_Glass", "Plate_Screw_1"},
+                plate_collisions([cable, film, glass, screw, insert]),
+                {
+                    "LED_Diffuser_A1",
+                    f"{_SCREEN}_Glass",
+                    "Plate_Screw_1",
+                    "Plate_Insert_2",
+                },
             )
 
 

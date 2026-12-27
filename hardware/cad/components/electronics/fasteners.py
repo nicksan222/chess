@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from cad.components import solids
+from cad.components.printable.board_case import BoardCase
 from cad.harness.base.component import Component
 from shared import dimensions as d
 from shared.components import PCB_SCREW, THREADED_INSERT
@@ -37,6 +38,7 @@ if TYPE_CHECKING:
 
 _M3_MM = PCB_SCREW_THREAD_DIAMETER_MM
 _INSERT = ring(THREADED_INSERT.require_body_mm()[0], _M3_MM, INSERT_LENGTH_MM)
+_IN_THE_CASE = (BoardCase().reference,)
 
 
 @dataclass(frozen=True, slots=True)
@@ -47,8 +49,8 @@ class Turned:
     section: Section
     z_mm: float
     finish: Finish
-    # A part pressed into plastic overlaps its hole on purpose.
-    pressed_in: bool = False
+    # The products it is joined with: an insert is wider than its hole in the case.
+    mates: tuple[str, ...] = ()
 
 
 class Fasteners(Component):
@@ -85,8 +87,7 @@ def repeated(
 ) -> tuple[bpy.types.Object, ...]:
     """One kind of round part at every place, numbered from 1."""
     original = solids.turned(kind.name, kind.section, collection)
-    dress(original, owner, kind.finish)
-    original["fit_check"] = not kind.pressed_in
+    dress(original, owner, kind.finish, mates=kind.mates)
     return solids.copies(
         original,
         [
@@ -135,7 +136,7 @@ class BoardFasteners(Fasteners):
             _INSERT,
             d.PCB_UNDERSIDE_Z_MM - INSERT_LENGTH_MM,
             BRASS,
-            pressed_in=True,
+            mates=_IN_THE_CASE,
         ),
     )
 
@@ -159,7 +160,7 @@ class PlateFasteners(Fasteners):
             _INSERT,
             d.TILE_PLATE_UNDERSIDE_Z_MM - INSERT_LENGTH_MM,
             BRASS,
-            pressed_in=True,
+            mates=_IN_THE_CASE,
         ),
     )
 
@@ -178,7 +179,7 @@ class HatchFasteners(Fasteners):
             -d.CASE_HATCH_COVER_THICKNESS_MM,
             STEEL,
         ),
-        Turned("Hatch_Insert", _INSERT, 0.0, BRASS, pressed_in=True),
+        Turned("Hatch_Insert", _INSERT, 0.0, BRASS, mates=_IN_THE_CASE),
     )
 
     def __init__(self) -> None:
