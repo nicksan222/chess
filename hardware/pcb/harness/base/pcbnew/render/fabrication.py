@@ -208,7 +208,7 @@ def _board_lines[BoardNet: Net](
         f"Layer stack: {stack_name or NOT_DECLARED}",
         f"Copper: {_copper_weights(layout.stackup)}",
         f"Surface finish: {layout.stackup.finish if layout.stackup else NOT_DECLARED}",
-        # JLCPCB keeps 0.10 mm of green mask between two pads, of black or white 0.13 mm.
+        # JLCPCB keeps narrower strips of green between contacts than of black or white.
         "Solder mask: green",
     )
 

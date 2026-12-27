@@ -257,6 +257,7 @@ tolerance of the Pi's pull-ups is assumed.
 | Hole of a part to the next one | over 0.45 mm | 0.45 mm |
 | Plated slot, unplated hole | 0.6 mm, 0.6 mm | 0.35 mm, 0.50 mm |
 | Copper to a routed edge | 0.5 mm | 0.2 mm |
+| Mask between two pads | 0.10 mm from opening to opening, contacts of J5 and J6 | "Pad spacing" 0.10 mm in green, 0.13 mm in black or white |
 | Print: height, line | 1.0 mm, 0.15 mm | 1.0 mm, 0.15 mm |
 | Board of six layers | 320 × 400 mm | 586 × 656 mm |
 

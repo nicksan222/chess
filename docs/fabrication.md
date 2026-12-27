@@ -115,7 +115,7 @@ right.
 | Thickness | 1.6 mm | The case, the screws and the Pi spacers fit this height |
 | Copper | 1 oz outside, 0.5 oz inside | Carries the 5 V current |
 | Surface finish | ENIG | Flat pads for the fine contacts, and bare test pads that do not tarnish |
-| Solder mask | Green | The contacts of the display connector leave 0.10 mm of mask between them. That is enough in green, but not in black or white |
+| Solder mask | Green | Only 0.10 mm of mask stands between the contacts of J5 and between those of J6. JLCPCB promises that in green, but not in black or white |
 | Edge rails | On the two 400 mm sides, removed after assembly | The front edge must stay free, because the USB-C socket stands over it. A board with rails does not go into the case |
 | Overhang | J6 reaches 0.3 mm past the lower side | It is intended. Say so, or the maker may move the socket or cut it |
 | Assembly | Both sides, Standard service | Six parts sit on the underside |
