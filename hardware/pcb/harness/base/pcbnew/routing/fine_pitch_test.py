@@ -19,7 +19,6 @@ from pcb.harness import (
     Endpoint,
     LandPattern,
     Net,
-    NetRoute,
     PackageClearance,
     PackageRouting,
     Pad,
@@ -63,9 +62,10 @@ class Nets(Net):
 STAGGERED = tuple((str(pin), 2.4) for pin in tuple(Pin)[::2])
 ROUTING = PackageRouting(
     clearance=PackageClearance(0.16, 0.2, 0.6),
-    signal_mm=1.3,
-    signal_axis=EscapeAxis.HORIZONTAL,
-    signal_by_pin=STAGGERED,
+    power_mm=1.3,
+    power_axis=EscapeAxis.HORIZONTAL,
+    power_by_pin=STAGGERED,
+    power_width_mm=0.2,
 )
 # The TSSOP outline: 0.45 mm lands on a 0.65 mm pitch leave 0.20 mm between them.
 TSSOP = ComponentDefinition(
@@ -95,7 +95,6 @@ class FinePitchTest(unittest.TestCase):
         routing: PackageRouting = ROUTING,
         side: Side = Side.TOP,
         areas: tuple[RuleArea, ...] = (AROUND,),
-        wide: tuple[Nets, ...] = (),
     ) -> Circuit[Nets]:
         """The package with every pin fanned out and nothing else connected."""
         from .run import route
@@ -109,13 +108,7 @@ class FinePitchTest(unittest.TestCase):
             purpose="fan-out",
             pins=dict(zip(Pin, Nets, strict=True)),
         )
-        stage = RouteStage(
-            nets=tuple(
-                NetRoute(net, width_mm=0.4 if net in wide else 0.31) for net in Nets
-            )
-        )
-        plan = RoutingPlan("U1", (), (), (stage,))
-        route(circuit, plan, RoutingSettings(), areas)
+        route(circuit, RoutingPlan(tuple(Nets)), RoutingSettings(), areas)
         return circuit
 
     def test_every_pin_escapes_on_either_face(self) -> None:
@@ -136,16 +129,11 @@ class FinePitchTest(unittest.TestCase):
                 self.assertEqual(len(circuit.vias()), len(Pin))
 
     def test_an_area_may_not_undercut_the_packages_gap(self) -> None:
-        """The path search would follow the area where KiCad follows the package."""
+        """The area would promise a gap that KiCad does not grant at the package."""
         finer = replace(AROUND, clearance_mm=0.15)
         with self.assertRaisesRegex(ValueError, "0.15 mm at U1, .* needs 0.16 mm"):
             self.escaped(areas=(finer,))
         self.escaped(areas=(AROUND, replace(finer, name="Beside", area=(9, 5, 14, 9))))
-
-    def test_a_deliberately_wide_net_leaves_the_package_wide(self) -> None:
-        circuit = self.escaped(wide=(Nets.N2,))
-        widths = {trace.net: trace.width_mm for trace in circuit.traces()}
-        self.assertEqual(widths, {net: 0.4 if net is Nets.N2 else 0.2 for net in Nets})
 
     def test_a_path_widens_outside_the_package_to_what_holds_there(self) -> None:
         """0.2 mm copper may run on where an area allows it, and only there."""
@@ -159,7 +147,7 @@ class FinePitchTest(unittest.TestCase):
             way = CopperPath(
                 Nets.N2, (Endpoint("U1", "2"), Point(x, 0.325)), layer, width_mm=0.2
             )
-            plan = RoutingPlan("U1", (), (), (RouteStage(paths=(way,)),))
+            plan = RoutingPlan(stages=(RouteStage(paths=(way,)),))
             for areas, widths in (((), {0.2, 0.31}), ((AROUND,), {0.2})):
                 circuit = self.bare(ROUTING.clearance, side)
                 route(circuit, plan, RoutingSettings(), areas)
@@ -194,20 +182,13 @@ class FinePitchTest(unittest.TestCase):
 
     def test_vias_in_one_row_are_rejected_by_name(self) -> None:
         with self.assertRaisesRegex(
-            ValueError, r"escape via of U1/2 \(N2\) and escape \w+ of U1/1 \(N1\)"
+            ValueError, r"power via of U1/7 \(N7\) and power via of U1/8 \(N8\)"
         ):
-            self.escaped(replace(ROUTING, signal_by_pin=()))
+            self.escaped(replace(ROUTING, power_by_pin=()))
 
     def test_the_boards_own_vias_do_not_fit_between_the_stubs(self) -> None:
-        with self.assertRaisesRegex(ValueError, "copper conflict: escape .* of U1/"):
+        with self.assertRaisesRegex(ValueError, "copper conflict: power .* of U1/"):
             self.escaped(areas=())
-
-    def test_an_area_around_the_package_cannot_thin_its_stubs(self) -> None:
-        """KiCad lists the package's rule last, so its track width decides."""
-        finer = replace(AROUND, track_width_mm=0.15)
-        circuit = self.escaped(areas=(finer,))
-        rules = DesignRules(RoutingSettings(), areas=(finer,))
-        self.assertEqual(copper_findings(circuit, rules), {})
 
 
 if __name__ == "__main__":

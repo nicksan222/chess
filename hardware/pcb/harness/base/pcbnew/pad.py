@@ -76,7 +76,6 @@ class Pad[Pin: StrEnum]:
     # Optional rectangle-anchored polygon, in pad-local millimetres/Y-up.
     polygon: tuple[Point, ...] = ()
     solder_mask_margin_mm: float | None = None
-    thermal_spoke_width_mm: float | None = None
     solid_zone_connection: bool = False
     slot_mm: tuple[float, float] | None = None
     plated: bool = True
@@ -113,13 +112,9 @@ class Pad[Pin: StrEnum]:
             raise ValueError("pad drill must be finite and nonnegative")
         self._validate_geometry()
         self._validate_polygon()
-        for value in (self.solder_mask_margin_mm, self.thermal_spoke_width_mm):
-            if value is not None and (not math.isfinite(value) or value < 0):
-                raise ValueError(
-                    "pad mask and thermal settings must be finite and nonnegative"
-                )
-        if self.thermal_spoke_width_mm == 0:
-            raise ValueError("thermal spoke width must be positive")
+        margin = self.solder_mask_margin_mm
+        if margin is not None and (not math.isfinite(margin) or margin < 0):
+            raise ValueError("pad mask margin must be finite and nonnegative")
         if not isinstance(cast(object, self.physical_number), str) or not re.fullmatch(
             r"[A-Za-z0-9_]+", self.physical_number
         ):

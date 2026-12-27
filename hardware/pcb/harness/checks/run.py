@@ -1,4 +1,4 @@
-"""Validate the new board, its component catalog and the reusable harness."""
+"""Validate the board, its component catalog and the reusable harness."""
 
 import subprocess
 import sys

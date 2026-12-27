@@ -7,8 +7,8 @@ firmware and image, each generated and checked by the repository's own tools.
 
 **Architecture:** `hardware/shared` stays the only source of dimensions, parts, pins and square
 mapping. The PCB harness first learns the features the board needs; then the shared contracts
-change together with their three consumers (PCB, CAD, firmware). Copper on the strip is declared
-track by track; the automatic router keeps the squares.
+change together with their three consumers (PCB, CAD, firmware). Copper is declared track by
+track on the whole board.
 
 **Tech stack:** Python 3.12, KiCad 9 (`pcbnew`, `kicad-cli`), ngspice, Blender 4.5, Rust 2024
 (`embedded-graphics`, `mipidsi`, `embedded-hal` 1.0), Yocto through kas.

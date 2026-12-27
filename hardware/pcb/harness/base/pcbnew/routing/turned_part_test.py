@@ -58,7 +58,7 @@ class TurnedPartTest(unittest.TestCase):
             purpose="fan-out fixture",
             pins={Pin.A: Nets.POWER, Pin.B: Nets.GROUND},
         )
-        route(circuit, RoutingPlan("U1", tuple(Nets), (), ()), RoutingSettings())
+        route(circuit, RoutingPlan(tuple(Nets)), RoutingSettings())
         board = render_board(circuit)
         (footprint,) = board.GetFootprints()
         lands = {pad.GetNetname(): pad for pad in footprint.Pads()}

@@ -30,14 +30,8 @@ class CopperRulesTest(unittest.TestCase):
 
         return CopperRules.on_page(BOARD, areas or (STRIP, CONNECTOR), OUTLINE)
 
-    def width(
-        self,
-        start: tuple[float, float],
-        end: tuple[float, float],
-        net: RoutingSettings = BOARD,
-    ) -> float:
-        sizes = self.rules().for_track(net, self.at(*start), self.at(*end))
-        return sizes.track_width_mm
+    def width(self, start: tuple[float, float], end: tuple[float, float]) -> float:
+        return self.rules().for_track(self.at(*start), self.at(*end)).track_width_mm
 
     @staticmethod
     def at(x: float, y: float) -> pcbnew.VECTOR2I:
@@ -70,10 +64,6 @@ class CopperRulesTest(unittest.TestCase):
         """`test_a_slanted_track_may_not_touch_the_border` shows KiCad's reason."""
         self.assertEqual(self.width((2, -7.899), (8, -7.899)), 0.31)
 
-    def test_a_deliberately_wide_net_keeps_its_width(self) -> None:
-        wide = replace(BOARD, track_width_mm=1.0)
-        self.assertEqual(self.width((2, -4), (8, -4), wide), 1.0)
-
     def test_a_via_takes_the_sizes_of_its_area(self) -> None:
         rules = self.rules()
         for at, diameter, drill in (
@@ -84,7 +74,7 @@ class CopperRulesTest(unittest.TestCase):
             ((10.2, 3), 0.6, 0.3),
         ):
             with self.subTest(at=at):
-                sizes = rules.for_via(BOARD, self.at(*at))
+                sizes = rules.for_via(self.at(*at))
                 self.assertEqual(
                     (sizes.via_diameter_mm, sizes.via_drill_mm), (diameter, drill)
                 )
@@ -95,10 +85,10 @@ class CopperRulesTest(unittest.TestCase):
         def end(diameter: float) -> pcbnew.VECTOR2I:
             return self.at(-0.05 + diameter, -4)
 
-        at, sizes = self.rules().settle_via(BOARD, end)
+        at, sizes = self.rules().settle_via(end)
         self.assertEqual((at, sizes.via_diameter_mm), (end(0.6), 0.6))
         # This stub points away from the area, so the board's via has to do.
-        at, sizes = self.rules().settle_via(BOARD, lambda size: self.at(-size, -4))
+        at, sizes = self.rules().settle_via(lambda size: self.at(-size, -4))
         self.assertEqual((at, sizes.via_diameter_mm), (self.at(-0.9, -4), 0.9))
 
     def test_two_items_share_a_gap_only_if_both_are_inside(self) -> None:
@@ -123,34 +113,8 @@ class CopperRulesTest(unittest.TestCase):
         start, end = self.at(11, 3), self.at(15, 3)
         for areas, width in (((STRIP, CONNECTOR), 0.15), ((CONNECTOR, STRIP), 0.2)):
             with self.subTest(last=areas[-1].name):
-                sizes = self.rules(*areas).for_track(BOARD, start, end)
+                sizes = self.rules(*areas).for_track(start, end)
                 self.assertEqual(sizes.track_width_mm, width)
-
-    def test_an_obstacle_outside_the_area_keeps_the_boards_gap(self) -> None:
-        import pcbnew
-
-        board = pcbnew.BOARD()
-        rules = self.rules()
-        strip, connector = rules.areas
-
-        def gap(x: float, attribute: int = pcbnew.PAD_ATTRIB_SMD) -> tuple[float, ...]:
-            footprint = pcbnew.FOOTPRINT(board)
-            board.Add(footprint)
-            pad = pcbnew.PAD(footprint)
-            footprint.Add(pad)
-            pad.SetAttribute(attribute)
-            pad.SetSize(pcbnew.VECTOR2I(pcbnew.FromMM(0.5), pcbnew.FromMM(0.5)))
-            pad.SetPosition(self.at(x, 3))
-            return tuple(
-                rules.beside(BOARD, area, pad).clearance_mm
-                for area in (strip, connector)
-            )
-
-        self.assertEqual(gap(13), (0.2, 0.16))
-        # In the strip but not in the connector's area: the strip's gap holds.
-        self.assertEqual(gap(5), (0.2, 0.2))
-        self.assertEqual(gap(-5), (0.3, 0.3))
-        self.assertEqual(gap(13, pcbnew.PAD_ATTRIB_NPTH), (0.3, 0.3))
 
 
 if __name__ == "__main__":

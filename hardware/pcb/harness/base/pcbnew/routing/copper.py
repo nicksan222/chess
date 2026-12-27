@@ -1,12 +1,12 @@
-"""Native copper primitives shared by exact escapes and grid paths."""
+"""Tracks and vias as KiCad objects."""
 
 from typing import TypedDict, Unpack
 
 import pcbnew
 
 
-class TraceStyle(TypedDict, total=False):
-    """Optional `add_trace` keywords: copper layer id and width in millimetres."""
+class TraceStyle(TypedDict):
+    """The copper layer id of a track and its width in millimetres."""
 
     layer: int
     width: float
@@ -30,8 +30,8 @@ def new_trace(
     trace = pcbnew.PCB_TRACK(board)
     trace.SetStart(start)
     trace.SetEnd(end)
-    trace.SetWidth(pcbnew.FromMM(style.get("width", 0.31)))
-    trace.SetLayer(style.get("layer", pcbnew.F_Cu))
+    trace.SetWidth(pcbnew.FromMM(style["width"]))
+    trace.SetLayer(style["layer"])
     trace.SetNet(net)
     return trace
 
@@ -61,13 +61,3 @@ def new_via(
     via.SetDrill(pcbnew.FromMM(drill_mm))
     via.SetNet(net)
     return via
-
-
-def add_via(
-    board: pcbnew.BOARD,
-    net: pcbnew.NETINFO_ITEM,
-    at: pcbnew.VECTOR2I,
-    diameter_mm: float = 0.9,
-    drill_mm: float = 0.4,
-) -> None:
-    board.Add(new_via(board, net, at, diameter_mm, drill_mm))

@@ -36,11 +36,10 @@ class PiPin:
 
     high_volts_min: float
     leakage_amps_max: float
-    pull_down_ohms_max: float
 
 
-BCM2837 = PiPin(3.0, 5e-6, 65e3)  # 3B, 3B+, 3A+ and, as RP3A0, the Zero 2 W.
-BCM2711 = PiPin(2.6, 10e-6, 73e3)  # 4B.
+BCM2837 = PiPin(3.0, 5e-6)  # 3B, 3B+, 3A+ and, as RP3A0, the Zero 2 W.
+BCM2711 = PiPin(2.6, 10e-6)  # 4B.
 EVERY_PI = pytest.mark.parametrize("pin", [BCM2837, BCM2711], ids=["3B", "4B"])
 
 

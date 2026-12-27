@@ -1,13 +1,13 @@
 """Lay exact copper only where it keeps its distance from everything around it.
 
-Escape stubs, package paths and declared paths have fixed geometry: no search
-moves them aside. Two of them that meet used to become a rule violation far from
-its cause, so each is compared with the copper on the board before it is added.
+All copper has a fixed place that somebody declared, and nothing moves it aside. KiCad's
+rule check would name two pieces that meet by their place on the board. Comparing each
+piece before it is added names the two declarations instead.
 """
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Unpack
@@ -18,11 +18,12 @@ from ...component import ComponentDefinition
 from ..outline import BoardOutline
 from ..render.route import LAYER_IDS
 from . import copper
-from .paths import DRILL_KEEPOUT_MM
 from .rules import Box, CopperRules, item_box
 from .settings import RoutingSettings
 from .width import courtyard
 
+# From a hole without copper to the copper of any net.
+_HOLE_GAP_MM = 0.25
 # KiCad forgives this much, so a gap that is exact on paper passes both checks.
 _TOLERANCE = pcbnew.FromMM(0.0005)
 
@@ -48,10 +49,6 @@ class _Placed:
     reference: str | None = None
     bare_hole: bool = False
 
-    @property
-    def identity(self) -> str:
-        return self.item.m_Uuid.AsString()
-
     def is_near(self, package: _FinePitch) -> bool:
         if self.reference is not None:
             return self.reference == package.reference
@@ -68,14 +65,6 @@ def _gap(first: Box, second: Box) -> int:
     )
 
 
-@dataclass(frozen=True)
-class _Doubt:
-    """A conflict that vanishes if one of its optional vias is removed."""
-
-    message: str
-    vias: frozenset[str]
-
-
 class ExactCopper:
     """Adds stubs, vias and declared paths, and names both items of a conflict."""
 
@@ -85,12 +74,10 @@ class ExactCopper:
         rules: CopperRules,
         packages: Mapping[str, ComponentDefinition[StrEnum]],
         outline: BoardOutline,
-        optional_via_nets: frozenset[str] = frozenset(),
     ) -> None:
         self._board = board
         self._rules = rules
         self._outline = outline
-        self._optional_via_nets = optional_via_nets
         footprints = {each.GetReference(): each for each in board.GetFootprints()}
         # In the order in which the rule file lists them: the last match wins.
         self._fine_pitch = tuple(
@@ -104,20 +91,17 @@ class ExactCopper:
             if definition.routing.clearance is not None
         )
         self._require_package_gaps()
-        self._pads = tuple(
+        self._placed = [
             self._pad(footprint, pad)
             for footprint in footprints.values()
             for pad in footprint.Pads()
-        )
-        self._tracks: list[_Placed] = []
-        self._names: dict[str, str] = {}
-        self._doubts: list[_Doubt] = []
+        ]
 
     def _require_package_gaps(self) -> None:
         """Reject an area that undercuts the rule of a package it touches.
 
-        The package's rule wins in KiCad, but a path search only knows the area's
-        gap and would lay copper that KiCad's check then rejects.
+        The package's rule wins in KiCad, so the area would promise a gap that does
+        not hold there.
         """
         for area in self._rules.areas:
             gap_mm = area.settings.clearance_mm
@@ -153,55 +137,16 @@ class ExactCopper:
         )
         self._add(name, via)
 
-    def settle(self) -> None:
-        """Reject the conflicts whose optional vias are all still on the board."""
-        present = {track.m_Uuid.AsString() for track in self._board.GetTracks()}
-        self._reject(doubt.message for doubt in self._doubts if doubt.vias <= present)
-
-    @staticmethod
-    def _reject(conflicts: Iterable[str]) -> None:
-        if messages := tuple(conflicts):
-            raise ValueError("copper conflict: " + "; ".join(messages))
-
     def _add(self, name: str, item: pcbnew.PCB_TRACK) -> None:
-        new = self._describe(item, f"{name} ({item.GetNetname()})")
-        self._read_tracks()
-        certain: list[str] = []
-        for old in (*self._pads, *self._tracks):
-            message = self._conflict(new, old)
-            if message is None:
-                continue
-            optional = frozenset(
-                each.identity for each in (new, old) if self._is_optional(each)
-            )
-            if optional:
-                self._doubts.append(_Doubt(message, optional))
-            else:
-                certain.append(message)
-        self._reject(certain)
+        name = f"{name} ({item.GetNetname()})"
+        new = _Placed(item, name, item_box(item), item.GetNetCode())
+        conflicts = [
+            message for old in self._placed if (message := self._conflict(new, old))
+        ]
+        if conflicts:
+            raise ValueError("copper conflict: " + "; ".join(conflicts))
         self._board.Add(item)
-        self._names[new.identity] = new.name
-        self._tracks.append(new)
-
-    def _is_optional(self, copper: _Placed) -> bool:
-        return (
-            isinstance(copper.item, pcbnew.PCB_VIA)
-            and copper.item.GetNetname() in self._optional_via_nets
-        )
-
-    def _read_tracks(self) -> None:
-        """Take up copper that a path search has added in the meantime."""
-        tracks = tuple(self._board.GetTracks())
-        if len(tracks) != len(self._tracks):
-            self._tracks = [self._describe(track) for track in tracks]
-
-    def _describe(self, item: pcbnew.PCB_TRACK, name: str | None = None) -> _Placed:
-        if name is None:
-            name = self._names.get(item.m_Uuid.AsString())
-        if name is None:
-            kind = "via" if isinstance(item, pcbnew.PCB_VIA) else "track"
-            name = f"routed {kind} ({item.GetNetname()})"
-        return _Placed(item, name, item_box(item), item.GetNetCode())
+        self._placed.append(new)
 
     @staticmethod
     def _pad(footprint: pcbnew.FOOTPRINT, pad: pcbnew.PAD) -> _Placed:
@@ -227,14 +172,14 @@ class ExactCopper:
         if new.net == old.net:
             return None
         # No rule asks for more than the board's own gap.
-        reach = max(self._rules.board.clearance_mm, DRILL_KEEPOUT_MM)
+        reach = max(self._rules.board.clearance_mm, _HOLE_GAP_MM)
         if _gap(new.box, old.box) >= pcbnew.FromMM(reach):
             return None
         for layer in LAYER_IDS.values():
             if not new.item.IsOnLayer(layer):
                 continue
             if old.bare_hole and isinstance(old.item, pcbnew.PAD):
-                shape, required = old.item.GetEffectiveHoleShape(), DRILL_KEEPOUT_MM
+                shape, required = old.item.GetEffectiveHoleShape(), _HOLE_GAP_MM
             elif old.item.IsOnLayer(layer):
                 shape = old.item.GetEffectiveShape(layer)
                 required = self._required_mm(new, old, layer)

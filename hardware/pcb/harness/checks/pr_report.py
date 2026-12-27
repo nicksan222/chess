@@ -5,9 +5,10 @@ the same files at a Git ref, `main` by default) into one Markdown comment that s
 what changed in *design* terms: components, nets, placements, design rules, copper
 geometry and ERC/DRC counts. Reviewers read that instead of diffing KiCad files.
 
-Inputs: `netlist.json`, `layout.json`, `manifest.json`, `erc.json`, `drc.json` and
-`chess-board.kicad_pcb` under `--current`, and, from `git show <ref>:...`, `netlist.json`, `layout.json` and the board. Output: the Markdown file (`--output`). The HTML comment
-markers let CI find and update its single comment, and tell it whether the design
+Inputs: `netlist.json`, `layout.json` and the board, project and rule files of KiCad,
+under `--current` and from `git show <ref>:...`; `manifest.json`, `erc.json` and
+`drc.json` only under `--current`. Output: the Markdown file (`--output`). The HTML
+comment markers let CI find and update its single comment, and tell it whether the design
 actually changed. Read-only with respect to the repository and generated files.
 """
 
@@ -16,6 +17,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import os
+import re
 import subprocess
 import tempfile
 from collections import Counter
@@ -29,6 +31,9 @@ from shared.json_values import parse_json
 # Where generated artifacts live, relative to the repo root; also the path used to
 # read the base ref's copies through `git show`.
 GENERATED = Path("hardware/pcb/generated")
+BOARD_FILE = "chess-board.kicad_pcb"
+PROJECT_FILE = "chess-board.kicad_pro"
+RULE_FILE = "chess-board.kicad_dru"
 # Hidden marker identifying this report's comment so CI updates it instead of
 # posting a new one each run.
 MARKER = "<!-- pcb-review-report -->"
@@ -148,12 +153,25 @@ def _base_json(ref: str, name: str) -> dict[str, object] | None:
     return _json_object(parse_json(contents), f"{ref}:{name}")
 
 
-def _project(netlist: Mapping[str, object]) -> dict[str, object]:
-    """Unwrap `netlist.json` to its board projection (`projects.board`)."""
-    if "projects" not in netlist:
-        return {"nets": dict(netlist)}
-    projects = _json_object(netlist.get("projects"), "netlist projects")
-    return _json_object(projects.get("board"), "netlist board")
+# One rule of KiCad's rule file: its name, then what it applies to and its limits.
+_NAMED_RULE = re.compile(
+    r'^\(rule "(?P<name>[^"]+)"(?P<content>.*?)\)\s*(?=^\(|\Z)',
+    re.DOTALL | re.MULTILINE,
+)
+
+
+def design_rules(project: bytes | None, rule_file: bytes | None) -> dict[str, object]:
+    """The limits of a project file, and then the named rules in the order of their file."""
+    rules: dict[str, object] = {}
+    if project is not None:
+        settings = _json_object(parse_json(project), "project")
+        for name in ("board", "design_settings", "rules"):
+            settings = _json_object(settings[name], f"project {name}")
+        rules.update(sorted(settings.items()))
+    if rule_file is not None:
+        for rule in _NAMED_RULE.finditer(rule_file.decode()):
+            rules[rule["name"]] = " ".join(rule["content"].split())
+    return rules
 
 
 def _endpoint(value: object) -> str:
@@ -274,7 +292,7 @@ def _base_board(ref: str) -> BoardSnapshot | None:
     KiCad can only load a board from a file, so the committed bytes are written to
     a temporary directory first.
     """
-    contents = _git_file(ref, GENERATED / "chess-board.kicad_pcb")
+    contents = _git_file(ref, GENERATED / BOARD_FILE)
     if contents is None:
         return None
     with tempfile.TemporaryDirectory(prefix="pcb-pr-report-") as directory:
@@ -382,7 +400,7 @@ def _differing_keys(
 def _component_changes(
     base: Mapping[str, object], current: Mapping[str, object]
 ) -> tuple[str, list[str]]:
-    """Added/removed/modified components between two netlist projections.
+    """Added/removed/modified components between two layouts.
 
     Returns (summary line for the table, detail bullets). A modified component lists
     only the names of the fields that differ. The other `_*_changes` helpers below
@@ -406,11 +424,9 @@ def _component_changes(
 
 
 def _net_changes(
-    base: Mapping[str, object], current: Mapping[str, object]
+    before: Mapping[str, object], after: Mapping[str, object]
 ) -> tuple[str, list[str]]:
     """Added, removed and rewired nets; a rewired net shows +/- pin differences."""
-    before = _json_object(base.get("nets", {}), "base nets")
-    after = _json_object(current.get("nets", {}), "current nets")
     added, removed, rewired = _added_removed_changed(before, after)
     details: list[str] = []
     for name in added:
@@ -461,30 +477,27 @@ def _placement_changes(
     return f"{len(after)} footprints ({len(changed)} changed)", details
 
 
-def _flatten(value: object, prefix: str = "") -> dict[str, object]:
-    """Flatten nested dicts to dotted keys ("rules.min_clearance") for easy diffing."""
-    if not isinstance(value, dict):
-        return {prefix: value}
-    mapping = cast(dict[object, object], value)
-    flattened: dict[str, object] = {}
-    for key, child in mapping.items():
-        name = f"{prefix}.{key}" if prefix else str(key)
-        flattened.update(_flatten(child, name))
-    return flattened
-
-
 def _rule_changes(
-    base_layout: Mapping[str, object], current_layout: Mapping[str, object]
+    before: Mapping[str, object], after: Mapping[str, object]
 ) -> tuple[str, list[str]]:
-    """Changed design-rule settings (from the project's design settings)."""
-    before = _flatten(base_layout.get("rules", {}))
-    after = _flatten(current_layout.get("rules", {}))
-    changed = _differing_keys(before, after)
+    """Changed limits and named rules, in the order of `design_rules`.
+
+    `_limited` cuts a long list. The limits of the whole board must not fall off its end.
+    """
+    changed = [
+        name for name in {**after, **before} if before.get(name) != after.get(name)
+    ]
     details = [
         f"`{key}`: `{before.get(key, 'not set')}` → `{after.get(key, 'not set')}`"
         for key in changed
     ]
-    return f"{len(changed)} settings changed", details
+    summary = f"{len(changed)} settings changed"
+    kept_before = [name for name in before if name in after]
+    kept_after = [name for name in after if name in before]
+    if kept_before != kept_after:
+        summary += ", other order"
+        details.append("The order of the rules counts: KiCad obeys the last that fits")
+    return summary, details
 
 
 def _copper_changes(
@@ -594,30 +607,34 @@ def build_report(
     The `semantic_changes` flag feeds `CHANGE_MARKER` so CI can drop the comment when
     nothing about the design changed.
     """
-    current_netlist = _project(_load_json(current / "netlist.json"))
-    base_netlist_document = _base_json(base_ref, "netlist.json")
-    base_netlist = _project(base_netlist_document) if base_netlist_document else {}
     current_layout = _load_json(current / "layout.json")
     base_layout = _base_json(base_ref, "layout.json") or {}
-    current_netlist["components"] = current_layout["components"]
-    if "components" in base_layout:
-        base_netlist["components"] = base_layout["components"]
-    current_board = board_snapshot(current / "chess-board.kicad_pcb")
+    current_board = board_snapshot(current / BOARD_FILE)
     base_board = _base_board(base_ref)
 
     component_summary, component_details = _component_changes(
-        base_netlist, current_netlist
+        base_layout, current_layout
     )
-    net_summary, net_details = _net_changes(base_netlist, current_netlist)
+    net_summary, net_details = _net_changes(
+        _base_json(base_ref, "netlist.json") or {},
+        _load_json(current / "netlist.json"),
+    )
     placement_summary, placement_details = _placement_changes(
         base_layout, current_layout
     )
-    rule_summary, rule_details = _rule_changes(base_layout, current_layout)
+    rule_summary, rule_details = _rule_changes(
+        design_rules(
+            _git_file(base_ref, GENERATED / PROJECT_FILE),
+            _git_file(base_ref, GENERATED / RULE_FILE),
+        ),
+        design_rules(
+            (current / PROJECT_FILE).read_bytes(), (current / RULE_FILE).read_bytes()
+        ),
+    )
     copper_summary, copper_details = _copper_changes(base_board, current_board)
 
     manifest = _load_json(current / "manifest.json")
-    checks = _json_list(manifest.get("checks", []), "manifest checks")
-    revision = current_netlist.get("revision", "unknown revision")
+    tests = _json_object(manifest["electrical_checks"], "manifest electrical checks")
     semantic_changes = any(
         (
             component_details,
@@ -636,7 +653,7 @@ def build_report(
     if repository:
         board_link = (
             f"https://github.com/{repository}/blob/{head_ref}/"
-            "hardware/pcb/generated/chess-board.kicad_pcb"
+            f"{(GENERATED / BOARD_FILE).as_posix()}"
         )
 
     lines = [
@@ -644,7 +661,7 @@ def build_report(
         CHANGE_MARKER.format(changed=str(semantic_changes).lower()),
         "## PCB change report",
         "",
-        f"**{revision}: {status}**",
+        f"**Revision {manifest['revision']}: {status}**",
         "",
         f"Compared `{base_ref[:12]}` to `{head_ref[:12]}`.",
         "",
@@ -664,7 +681,7 @@ def build_report(
         *_details("Copper changes", copper_details),
         "### Evidence",
         "",
-        f"- Passed: {', '.join(str(check) for check in checks)}",
+        f"- Circuit tests: {tests['passed']} of {tests['planned']} passed",
         *([f"- [Open the generated board]({board_link})"] if board_link else []),
         *(
             [

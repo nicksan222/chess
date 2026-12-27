@@ -145,7 +145,7 @@ class OrderNoteTest(unittest.TestCase):
         self.assertNotIn("Do not order yet", order_note(_six_layer_board(), PACKAGE))
 
     def test_stack_name_for_another_board_is_rejected(self) -> None:
-        """The board may still go to eight layers; the ordered name must follow."""
+        """The name gives the number of layers and the thickness; both must fit."""
         for name in ("JLC08161H-2116", "JLC06121H-7628"):
             package = replace(PACKAGE, stack_name=name)
             with self.subTest(name), self.assertRaisesRegex(ValueError, name):

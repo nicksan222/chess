@@ -60,8 +60,8 @@ class IdentityTest(unittest.TestCase):
     def test_overlaid_tracks_get_the_same_ids_in_any_order(self) -> None:
         """KiCad returns the tracks of a loaded board in the order of random IDs.
 
-        The router can lay one segment twice, once from each end. Which of the two
-        comes first must not decide which identifier each one gets.
+        Two paths of one net can lay one segment twice, once from each end. Which of the
+        two comes first must not decide which identifier each one gets.
         """
         import pcbnew
 

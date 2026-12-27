@@ -80,8 +80,8 @@ strip = board.strip_parts
 ## How the copper is declared
 
 - **Paths** (`CopperPath`) are written out from pin to pin, with every bend.
-- **Links** (`DirectLink`) name two pins. They get a straight track when the way is free.
-  The router finds a way around when it is not. The LEDs of one row are joined like this.
+- **Links** (`DirectLink`) name two pins at the same height and get one straight track. The
+  LEDs of one row are joined like this.
 - **Supply pins** get a via to their plane from the router. The parts of the power input and
   of the LED supply are left out, because their copper is written out as paths.
 - **The order** is in [`wiring/__init__.py`](board/wiring/__init__.py). Copper that comes
@@ -89,9 +89,8 @@ strip = board.strip_parts
 - **Rule areas** (`RuleArea`) give a named rectangle finer tracks, gaps and vias. The
   router and KiCad read the same rule. It counts only for copper that is wholly inside.
 
-A path that comes too close to other copper stops the routing. The error names both.
-
-The harness can also route a whole net by itself (`NetRoute`). This board does not use it.
+Nothing is routed around an obstacle. A path or a link that comes too close to other copper
+stops the routing, and the error names both.
 
 ## What a generation checks
 

@@ -529,15 +529,10 @@ class FeatureBoardTest(unittest.TestCase):
         import pcbnew
 
         from pcb.harness.base.pcbnew.render.schematic import symbol_pins
-        from pcb.harness.base.pcbnew.routing.engine import RoutingScope, context
+        from pcb.harness.base.pcbnew.routing.engine import context
 
         circuit = feature_board()
-        routing = context(
-            cast(Circuit[Net], circuit),
-            self.board,
-            RoutingSettings(),
-            RoutingScope("U1", frozenset(), frozenset()),
-        )
+        routing = context(cast(Circuit[Net], circuit), self.board, RoutingSettings())
         self.assertNotIn(
             pcbnew.PAD_ATTRIB_NPTH,
             [pad.GetAttribute() for pad in routing.pads_by_endpoint.values()],
@@ -550,47 +545,6 @@ class FeatureBoardTest(unittest.TestCase):
         self.assertEqual(
             [number for number, _ in symbol_pins(connector)], ["1", "2", "SH1", "SH2"]
         )
-
-    def test_connector_route_joins_every_contact_but_no_peg(self) -> None:
-        """The ground contact, both shell legs and the pegs all name one pin."""
-        from pcb.harness.base.pcbnew.render.board import render_board
-        from pcb.harness.base.pcbnew.routing.definition import NetRoute, PinLaunch
-        from pcb.harness.base.pcbnew.routing.engine import RoutingScope, context
-        from pcb.harness.base.pcbnew.routing.launch import route_launched_nets
-
-        circuit = Circuit(Nets, outline=BoardOutline(40, 20))
-        for reference, definition, x_mm in (
-            ("U1", TEST_PAD, -10),
-            ("J1", CONNECTOR, 10),
-        ):
-            circuit.place(
-                BoardComponent,
-                reference=reference,
-                definition=definition,
-                placement=Placement(x_mm, 0),
-                purpose="route fixture",
-                pins={Pin.A: Nets.POWER, Pin.B: Nets.GROUND},
-            )
-        board = render_board(circuit)
-        routing = context(
-            cast(Circuit[Net], circuit),
-            board,
-            RoutingSettings(),
-            RoutingScope("U1", frozenset(), frozenset()),
-        )
-        launch = PinLaunch("U1", (CopperLayer.BOTTOM,))
-        route_launched_nets(routing, (NetRoute(Nets.GROUND, launch=launch),))
-        ends = {
-            xy(end)
-            for track in board.GetTracks()
-            for end in (track.GetStart(), track.GetEnd())
-        }
-        connector = board.FindFootprintByReference("J1")
-        assert connector is not None
-        joined = {
-            pad.GetNumber() for pad in connector.Pads() if xy(pad.GetPosition()) in ends
-        }
-        self.assertEqual(joined, {"2", "SH1", "SH2"})
 
     def test_schematic_agrees_with_the_board(self) -> None:
         """Marks, holes and pegs have no symbol, and KiCad must not expect one."""

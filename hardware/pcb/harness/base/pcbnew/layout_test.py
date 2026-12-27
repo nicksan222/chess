@@ -20,7 +20,7 @@ class Nets(Net):
 
 
 class ClearAreaTest(unittest.TestCase):
-    """Every no-copper area reaches the router, KiCad and the checks as one list."""
+    """Every no-copper area reaches KiCad and the checks as one list."""
 
     def test_screw_fiducial_and_antenna_become_clear_areas(self) -> None:
         layout: BoardLayout[Nets] = BoardLayout(

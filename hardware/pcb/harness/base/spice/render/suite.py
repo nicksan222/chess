@@ -6,34 +6,15 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-# Ends a suite that hangs. It says nothing about the board, so it leaves room for a machine
-# that others use as well: the board's suite takes four minutes on one with twice as much
-# work as cores.
-MOST_SECONDS = 900
+# Generous, for a slow or busy machine: every simulation has a short limit of its own.
+LIMIT_SECONDS = 900
 
 
 def run_suite(tests: Path, directory: Path) -> dict[str, object]:
     """Run collected pytest cases; failures, skips and empty suites cannot pass."""
     directory.mkdir(parents=True, exist_ok=True)
-    junit = directory / "junit.xml"
-    result = subprocess.run(
-        (
-            sys.executable,
-            "-m",
-            "pytest",
-            str(tests),
-            "-q",
-            "-rA",
-            "-o",
-            "python_files=*_test.py test_*.py",
-            f"--junitxml={junit}",
-        ),
-        capture_output=True,
-        text=True,
-        check=False,
-        timeout=MOST_SECONDS,
-    )
-    (directory / "tests.log").write_text(result.stdout + result.stderr)
+    junit, log = directory / "junit.xml", directory / "tests.log"
+    returncode = _run_pytest(tests, junit, log)
     cases: dict[str, dict[str, str]] = {}
     if junit.exists():
         for case in ET.parse(junit).iter("testcase"):
@@ -54,10 +35,35 @@ def run_suite(tests: Path, directory: Path) -> dict[str, object]:
         "passed": passed,
         "blocked": sum(case["status"] == "blocked" for case in cases.values()),
         "failed": sum(case["status"] == "failed" for case in cases.values()),
-        "complete": result.returncode == 0 and bool(cases) and passed == len(cases),
+        "complete": returncode == 0 and bool(cases) and passed == len(cases),
         "cases": cases,
     }
     (directory / "results.json").write_text(json.dumps(summary, indent=2) + "\n")
-    if result.returncode:
-        raise ValueError(f"electrical tests failed:\n{result.stdout}{result.stderr}")
+    if returncode:
+        raise ValueError(f"electrical tests failed:\n{log.read_text()}")
     return summary
+
+
+def _run_pytest(tests: Path, junit: Path, log: Path) -> int:
+    """Write each result to the log as it comes, so that a stopped run names its test."""
+    command = (
+        *(sys.executable, "-u", "-m", "pytest", str(tests), "-v", "-rA"),
+        *("-o", "python_files=*_test.py test_*.py", f"--junitxml={junit}"),
+    )
+    with log.open("w") as output:
+        try:
+            result = subprocess.run(
+                command,
+                stdout=output,
+                stderr=subprocess.STDOUT,
+                check=False,
+                timeout=LIMIT_SECONDS,
+            )
+        except subprocess.TimeoutExpired as error:
+            # The caller may delete the log with everything else that failed.
+            last_lines = "\n".join(log.read_text().splitlines()[-5:])
+            raise TimeoutError(
+                f"electrical tests took longer than {LIMIT_SECONDS} s; "
+                f"{log} ends with:\n{last_lines}"
+            ) from error
+    return result.returncode

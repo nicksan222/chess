@@ -84,10 +84,6 @@ def render_pad[Pin: StrEnum](
         native.AddPrimitivePoly(pcbnew.F_Cu, points, 0, True)
     if pad.solder_mask_margin_mm is not None:
         native.SetLocalSolderMaskMargin(pcbnew.FromMM(pad.solder_mask_margin_mm))
-    if pad.thermal_spoke_width_mm is not None:
-        native.SetLocalThermalSpokeWidthOverride(
-            pcbnew.FromMM(pad.thermal_spoke_width_mm)
-        )
     if pad.solid_zone_connection:
         native.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
     if pad.kind is PadKind.SURFACE:

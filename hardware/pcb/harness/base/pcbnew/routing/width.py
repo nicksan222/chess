@@ -5,7 +5,6 @@ from enum import StrEnum
 import pcbnew
 
 from ...component import BoardComponent
-from ..package_copper import PackageClearance
 from . import copper
 from .rules import Box, CopperRules
 
@@ -60,24 +59,6 @@ def _along(start: pcbnew.VECTOR2I, end: pcbnew.VECTOR2I, t: float) -> pcbnew.VEC
     )
 
 
-def stub_pieces(
-    footprint: pcbnew.FOOTPRINT,
-    rule: PackageClearance,
-    start: pcbnew.VECTOR2I,
-    end: pcbnew.VECTOR2I,
-) -> tuple[tuple[pcbnew.VECTOR2I, pcbnew.VECTOR2I], ...]:
-    """Cut a stub where it leaves the margin in which narrow copper is allowed.
-
-    The first piece may be narrow; a second one, if any, lies outside.
-    """
-    escape = _grown(courtyard(footprint), pcbnew.FromMM(rule.escape_margin_mm))
-    inside = _clip(start, end, escape)
-    if inside is None or inside[1] >= 1.0:
-        return ((start, end),)
-    border = _along(start, end, inside[1])
-    return ((start, border), (border, end))
-
-
 def split_package_escapes(
     board: pcbnew.BOARD, component: BoardComponent[StrEnum], rules: CopperRules
 ) -> None:
@@ -109,5 +90,5 @@ def split_package_escapes(
         copper.add_trace(board, net, cut0, cut1, layer=layer, width=width)
         for a, b, needed in ((start, cut0, t0 > 0.0), (cut1, end, t1 < 1.0)):
             if needed:
-                outer = max(width, rules.for_track(rules.board, a, b).track_width_mm)
+                outer = max(width, rules.for_track(a, b).track_width_mm)
                 copper.add_trace(board, net, a, b, layer=layer, width=outer)

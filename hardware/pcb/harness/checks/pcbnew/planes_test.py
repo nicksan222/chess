@@ -99,11 +99,8 @@ class PlanesTest(unittest.TestCase):
 
     def test_a_net_may_have_several_whole_planes(self) -> None:
         from .planes import check_planes
-        from .routing import require_routed_copper
 
-        board = self.board(cut(0, (-9, 0)))
-        check_planes(board)
-        require_routed_copper(board, ("GND", "+3V3"))
+        check_planes(self.board(cut(0, (-9, 0))))
 
     def test_a_plane_cut_in_two_is_found(self) -> None:
         from .planes import check_planes
@@ -196,30 +193,23 @@ class PlanesTest(unittest.TestCase):
         check_planes(board)
 
     def test_an_empty_plane_is_not_a_plane(self) -> None:
-        from pcb.harness.base.spice.render.program import SimulationUnavailable
-
         from .planes import check_planes
-        from .routing import require_routed_copper
 
         board = saved_board(self.circuit(cut(0, (-9, 0))), ())
         with self.assertRaisesRegex(ValueError, "in 0 pieces, 1 declared: no copper"):
             check_planes(board)
-        with self.assertRaisesRegex(SimulationUnavailable, "no filled GND plane"):
-            require_routed_copper(board, ("GND",))
 
     def test_every_plane_of_a_net_must_be_filled(self) -> None:
-        from pcb.harness.base.spice.render.program import SimulationUnavailable
-
-        from .routing import require_routed_copper
+        from .planes import check_planes
 
         circuit = self.circuit(cut(0, (-9, 0)))
-        for filled in ((0,), (2,)):
+        for filled, empty in (((0, 1), "inner_4"), ((1, 2), "inner_1")):
             board = saved_board(circuit, filled)
             with (
-                self.subTest(filled=filled),
-                self.assertRaisesRegex(SimulationUnavailable, "no filled GND plane"),
+                self.subTest(empty=empty),
+                self.assertRaisesRegex(ValueError, f"^GND plane on {empty} is in 0"),
             ):
-                require_routed_copper(board, ("GND",))
+                check_planes(board)
 
 
 if __name__ == "__main__":

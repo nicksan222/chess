@@ -40,8 +40,8 @@ the saved project against KiCad’s DRC parity results before previews are expor
 The electrical scenarios of the board are in `board/tests/`. The simulation programs that
 they run, and the report of what ran, live in `harness/base/spice/render/`. Their
 negative controls ensure missing measurements, exceeded limits and unavailable
-fixtures cannot pass silently. `pcbnew.routing.require_routed_copper` blocks
-models that need routes or filled planes when those inputs are absent.
+fixtures cannot pass silently. `pcbnew.planes.check_planes` stops a generation
+whose planes are empty or in more pieces than declared.
 
 The catalog native sweep exercises each footprint in isolation. It checks that
 pads receive their declared nets; it cannot prove that traces connect pads on a
