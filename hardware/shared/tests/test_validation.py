@@ -1,0 +1,296 @@
+"""Every rule of `validate()` rejects a set of dimensions that breaks it.
+
+Each case changes one or two values the way a wrong edit would and names the message that
+must appear, so a rule that stops working is noticed here and not on a printed part.
+"""
+
+import unittest
+from collections.abc import Callable, Mapping
+from unittest.mock import patch
+
+from shared.dimensions import PI_MODELS, validation
+from shared.dimensions.layout_bodies import CONTRACT
+from shared.dimensions.raspberry_pi import PiModel
+
+Fault = tuple[Callable[[], None], Mapping[str, object], str]
+
+_BOARD_FORMAT: tuple[Fault, ...] = (
+    (validation.validate_board_format, {"GRID_COUNT": 7}, "eight squares by eight"),
+    (
+        validation.validate_board_format,
+        {"BOARD_FORMAT": "tournament"},
+        "scale guardrails",
+    ),
+    (
+        validation.validate_board_format,
+        {"SQUARE_SIZE_MM": 60.0, "PLAYING_SPAN_MM": 480.0},
+        "Square size",
+    ),
+    (
+        validation.validate_board_format,
+        {"PCB_SIZE_MM": (320.0, 460.0, 1.6)},
+        "compact product range",
+    ),
+    (validation.validate_board_format, {"CASE_HEIGHT_MM": 80.0}, "too tall"),
+    (
+        validation.validate_board_format,
+        {"PRINTED_PART_SIZES_MM": ((700.0, 426.0, 30.0),)},
+        "exceeds the service",
+    ),
+)
+_PLAYING_AREA: tuple[Fault, ...] = (
+    (
+        validation.validate_playing_area,
+        {"LED_POSITION_MM": (17.0, 12.0)},
+        "neighbouring square",
+    ),
+    (
+        validation.validate_playing_area,
+        {"HALL_SENSOR_BODY_MM": (39.5, 2.0)},
+        "within one square",
+    ),
+    (
+        validation.validate_playing_area,
+        {"EXPANDER_BODY_MM": (4.4, 5.0, 4.5)},
+        "foul a component",
+    ),
+    (
+        validation.validate_playing_area,
+        {"EXPANDER_POSITIONS_BY_BANK_MM": {"A": (0.0, 0.0), "B": (0.0, 0.0)}},
+        "need eight positions",
+    ),
+    (
+        validation.validate_playing_area,
+        {"EXPANDER_OFFSET_MM": (0.0, -2.0)},
+        "row of LED links",
+    ),
+)
+_PLATE: tuple[Fault, ...] = (
+    (
+        validation.validate_printable_minimums,
+        {"TILE_PLATE_PI_RELIEF_DEPTH_MM": 2.5},
+        "plate over the Pi",
+    ),
+    (
+        validation.validate_printable_minimums,
+        {"PCB_SUPPORT_BOSS_DIAMETER_MM": 6.0},
+        "support boss wall",
+    ),
+    (
+        validation.validate_plate,
+        {"TILE_PLATE_LED_POCKET_MM": (5.5, 5.5, 1.0)},
+        "largest LED package",
+    ),
+    (
+        validation.validate_plate,
+        {"TILE_PLATE_LED_WINDOW_MM": (3.0, 3.0)},
+        "whole emitter",
+    ),
+    (
+        validation.validate_plate,
+        {"TILE_PLATE_LED_WINDOW_MM": (5.8, 5.8)},
+        "surrounding roof",
+    ),
+    (
+        validation.validate_plate,
+        {"LED_DIFFUSER_SIDE_MM": 7.0},
+        "Diffuser film",
+    ),
+    (
+        validation.validate_plate,
+        {"TILE_PLATE_GROOVE_DEPTH_MM": 1.6},
+        "too thin under a dark square or a groove",
+    ),
+)
+_PIECE_SEATS: tuple[Fault, ...] = (
+    (
+        validation.validate_piece_seats,
+        {"PIECE_LOCATING_FOOT_HEIGHT_MM": 1.0},
+        "without bottoming out",
+    ),
+    (
+        validation.validate_piece_seats,
+        {"TILE_PLATE_PIECE_SEAT_INNER_SIDE_MM": 0.0},
+        "positive center island",
+    ),
+    (
+        validation.validate_piece_seats,
+        {"PIECE_LOCATING_FOOT_INNER_SIDE_MM": 16.8},
+        "printable widths",
+    ),
+    (
+        validation.validate_piece_seats,
+        {"PIECE_LOCATING_FOOT_INNER_SIDE_MM": 13.5},
+        "clear its center island",
+    ),
+    (
+        validation.validate_piece_seats,
+        {"PIECE_LOCATING_FOOT_SIDE_MM": 18.0},
+        "printable side clearance",
+    ),
+    (
+        validation.validate_piece_seats,
+        {"TILE_PLATE_PIECE_SEAT_DEPTH_MM": 2.0},
+        "solid floor above the sensor",
+    ),
+    (
+        validation.validate_piece_seats,
+        {"LED_POSITION_MM": (12.0, 12.0)},
+        "overlaps the LED pocket",
+    ),
+)
+_BOARD_IN_CASE: tuple[Fault, ...] = (
+    (
+        validation.validate_board_pocket,
+        {"CASE_PCB_LEDGE_OVERLAP_MM": 1.0},
+        "does not support every board edge",
+    ),
+    (
+        validation.validate_board_pocket,
+        {"PCB_BOTTOM_EDGE_KEEPOUT_MM": 3.0},
+        "reaches past the bottom-side edge keepout",
+    ),
+    (
+        validation.validate_large_part_gaps,
+        {"PCB_POCKET_CLEARANCE_MM": 0.4},
+        "would not take the board",
+    ),
+    (
+        validation.validate_large_part_gaps,
+        {"TILE_PLATE_GAP_PER_SIDE_MM": 0.5},
+        "would not enter the case",
+    ),
+    (
+        validation.validate_large_part_gaps,
+        {"PCB_MOUNTING_HOLE_DIAMETER_MM": 3.4},
+        "outside the play of its board hole",
+    ),
+)
+_SCREWS: tuple[Fault, ...] = (
+    (
+        validation.validate_screws,
+        {"CASE_INSERT_HOLE_DEPTH_MM": 5.0},
+        "insert does not fit",
+    ),
+    (
+        validation.validate_screws,
+        {"PCB_SCREW_LENGTH_MM": 5.0},
+        "board screw catches too little",
+    ),
+    (
+        validation.validate_screws,
+        {"PCB_SCREW_LENGTH_MM": 12.0},
+        "board screw bottoms out",
+    ),
+    (
+        validation.validate_screws,
+        {"PLATE_SCREW_LENGTH_MM": 10.0},
+        "plate screw bottoms out",
+    ),
+    (
+        validation.validate_screws,
+        {"TILE_PLATE_SCREW_HEAD_TOP_BELOW_SURFACE_MM": -0.1},
+        "stands proud",
+    ),
+    (
+        validation.validate_screws,
+        {"TILE_PLATE_SCREW_SEAT_MM": 0.8, "PLATE_SCREW_LENGTH_MM": 7.0},
+        "too thin under a screw head",
+    ),
+    (
+        validation.validate_screws,
+        {"RUBBER_FOOT_HEIGHT_MM": 3.0},
+        "lower than the feet",
+    ),
+    (
+        validation.validate_screws,
+        {"SCREEN_SCREW_ENGAGEMENT_MM": 4.2},
+        "module's standoffs",
+    ),
+    (
+        validation.validate_screws,
+        {"SCREEN_POST_COUNTERBORE_DEPTH_MM": 2.0},
+        "does not sink into the floor",
+    ),
+    (
+        validation.validate_screws,
+        {"CASE_FOOT_POSITIONS_MM": CONTRACT.feet[:-1]},
+        "14 feet",
+    ),
+    (
+        validation.validate_screws,
+        {"PCB_SUPPORT_POSITIONS_MM": (*CONTRACT.board_screws[:-1], (-120.0, -120.0))},
+        "20 board screws",
+    ),
+)
+_ROCKER: tuple[Fault, ...] = (
+    (
+        validation.validate_rocker,
+        {"CASE_ROCKER_APERTURE_MM": (19.0, 13.0)},
+        "smaller than the panel cutout",
+    ),
+    (
+        validation.validate_rocker,
+        {"CASE_ROCKER_PANEL_THICKNESS_MM": 3.0},
+        "panel-thickness row",
+    ),
+    (
+        validation.validate_rocker,
+        {"CASE_ROCKER_POCKET_Z_MM": (4.0, 18.9)},
+        "snap-in latches",
+    ),
+    (
+        validation.validate_rocker,
+        {"CASE_ROCKER_POCKET_Z_MM": (2.5, 18.9)},
+        "snap-in latches",
+    ),
+)
+
+
+class ValidationTest(unittest.TestCase):
+    def test_the_contract_is_valid(self) -> None:
+        validation.validate()
+
+    def test_each_broken_value_is_refused(self) -> None:
+        for check, values, message in (
+            *_BOARD_FORMAT,
+            *_PLAYING_AREA,
+            *_PLATE,
+            *_PIECE_SEATS,
+            *_BOARD_IN_CASE,
+            *_SCREWS,
+            *_ROCKER,
+        ):
+            with (
+                self.subTest(**values),
+                patch.dict(vars(validation), values),
+                self.assertRaisesRegex(ValueError, message),
+            ):
+                check()
+
+    def test_a_collision_stops_the_import(self) -> None:
+        """`validate()` runs the collision model, and for every Pi model."""
+        seen: list[str] = []
+
+        def record(model: PiModel) -> tuple[str, ...]:
+            seen.append(model.name)
+            return ("boss (1, 2) to the Pi: 0.10 mm",) if len(seen) == 5 else ()
+
+        with (
+            patch.object(validation, "violations", record),
+            self.assertRaisesRegex(ValueError, "With Raspberry Pi.*boss"),
+        ):
+            validation.validate()
+        self.assertEqual(seen, [model.name for model in PI_MODELS])
+
+
+class SummaryTest(unittest.TestCase):
+    def test_the_summary_names_the_domain_and_the_main_sizes(self) -> None:
+        summary = validation.describe("CAD")
+        self.assertTrue(summary.startswith("CAD dimensions valid: "))
+        self.assertIn("case 346 x 426 x 30 mm", summary)
+        self.assertIn("board 320 x 400 mm", summary)
+
+
+if __name__ == "__main__":
+    unittest.main()

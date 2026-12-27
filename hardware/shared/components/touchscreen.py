@@ -2,7 +2,7 @@
 
 ST7796S display and FT6336U touch controller behind one 18-pin slot. The geometry below
 is read from the maker's STEP file, in the module's own frame: origin at the lower left
-corner of its circuit board seen from the glass side, X along the long side, and heights
+corner of its circuit board seen from the back, X along the long side, and heights
 measured from the back of that circuit board, positive away from the glass.
 """
 

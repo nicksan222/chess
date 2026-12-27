@@ -2,7 +2,8 @@
 
 8.5 mm is the insulator height that sets the distance between the board and the Pi, and
 with it the 11 mm spacers. ZHOURI drawing 2.54-2*N: length 51.05 +-0.2 mm, height
-8.5 +-0.2 mm, 2.5 A per contact. Zero orientation: see `RaspberryPiHeaderPin`.
+8.5 +-0.2 mm, 2.5 A per contact. The land pattern is drawn as seen from the top of the
+board, so its long side runs along Y at zero rotation.
 """
 
 from datetime import date
@@ -20,7 +21,7 @@ PI_SOCKET = part(
     "2.54-2*20",
     (51.05, 5.08, 8.5),
     lcsc_datasheet("3b14debf07a36a1891d4e7bca44d0f5d", "C2977589"),
-    envelope_mm=(51.3, 5.1, 8.7),
+    envelope_mm=(5.1, 51.3, 8.7),
     sourcing=Sourcing(
         date(2026, 12, 24),
         Lifecycle.NOT_STATED,
@@ -30,4 +31,4 @@ PI_SOCKET = part(
 )
 
 # Solder tails on the far face: X x Y x height above that face.
-PI_SOCKET_TAILS_MM = (50.3, 4.6, 1.6)
+PI_SOCKET_TAILS_MM = (4.6, 50.3, 1.6)

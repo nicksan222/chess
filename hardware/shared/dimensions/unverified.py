@@ -1,31 +1,39 @@
-"""Dimensions still resting on an unread datasheet or a measured drawing.
+"""Dimensions that only a real part or a bench check can confirm.
 
-The PCB release gate imports this list into its ASSUMPTIONS, so each entry must
-be cleared by a citation or a physical measurement before release, not here.
-Each key must name a real dimension constant (a shared test enforces it), and the reason
-says what is missing and how to close it.
+The PCB release gate imports this list into its ASSUMPTIONS, so each entry must be cleared
+by a citation or a physical measurement before release, not here. Each key must name a
+real dimension constant (a shared test enforces it), and the reason says what is missing
+and how to close it.
 """
 
 from types import MappingProxyType
 
 UNVERIFIED_DIMENSIONS = MappingProxyType(
     {
+        "PI_MODELS": (
+            "No official drawing gives the parts under a 3A+, 3B, 3B+ or 4B or the card "
+            "position of a 3B and 4B. Measure card, underside and socket heights on one "
+            "board of each model used."
+        ),
+        "SCREEN_POST_POSITIONS_MM": (
+            "Standoff places, height and M2.5 thread are read from the maker's STEP file. "
+            "Try one screw and measure the four standoffs on the sample."
+        ),
+        "SCREEN_CABLE_RESERVE_MM": (
+            "The path of the 50 mm cable and the side its contact 1 arrives on are "
+            "calculated. Fit the sample cable and check pin 1 with a meter."
+        ),
+        "CASE_USB_OPENING_X_MM": (
+            "The USB-C plug body of the supply (12 x 7 mm) is not in its data sheet. "
+            "Measure the plugs of both approved supplies."
+        ),
         "CASE_ROCKER_BAY_DEPTH_MM": (
-            "Rocker body and tabs reach 18.5 +/- 1.0 mm behind the panel (E-Switch "
-            "RA1 sheet p2); the two TE 2-520275-2 receptacles and wire exit are "
-            "not drawn. 50.5 mm reserved."
+            "The rocker's lead with its push-on sockets is not drawn by its maker. "
+            "50.5 mm behind the front face are kept free; fit the sample lead."
         ),
-        "CASE_JACK_BAY_DEPTH_MM": (
-            "722A body and lugs reach 15.3 mm behind the panel (drawing 20.8 - "
-            "5.46); 30 mm reserved for the soldered 18 AWG wires and their bend."
-        ),
-        "PI_SD_SOCKET_ON_PI_MM": (
-            "microSD socket centre measured from the rendered RP-008358-DS-1 "
-            "view; the drawing does not dimension it."
-        ),
-        "PI_SD_SOCKET_HEIGHT_MM": (
-            "microSD socket height on the Pi Zero 2 W assumed (1.4 mm); sets the "
-            "slot height."
+        "TILE_PLATE_SCREEN_OPENING_MM": (
+            "The glass outline is read from the maker's STEP file. Measure the sample "
+            "before the plate is printed: the gap is 0.6 mm per side."
         ),
     }
 )

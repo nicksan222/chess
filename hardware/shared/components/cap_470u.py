@@ -30,3 +30,5 @@ CAP_470U = part(
 )
 
 CAP_470U_LEAD_PITCH_MM = 3.5
+# Solder joints on the far face: X x Y x height above that face.
+CAP_470U_TAILS_MM = (5.3, 1.8, 1.6)

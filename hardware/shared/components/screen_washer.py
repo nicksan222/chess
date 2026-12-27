@@ -16,4 +16,5 @@ SCREEN_WASHER = part(
     sourcing=Sourcing(date(2026, 12, 24), Lifecycle.STANDARD, ()),
 )
 
+SCREEN_WASHER_DIAMETER_MM = 6.0
 SCREEN_WASHER_THICKNESS_MM = 0.5

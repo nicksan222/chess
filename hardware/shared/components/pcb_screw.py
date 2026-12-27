@@ -20,5 +20,6 @@ PCB_SCREW = part(
     sourcing=Sourcing(date(2026, 12, 24), Lifecycle.STANDARD, ()),
 )
 
+PCB_SCREW_LENGTH_MM = 8.0
 PCB_SCREW_HEAD_HEIGHT_MM = 3.0
 PCB_SCREW_THREAD_DIAMETER_MM = 3.0
