@@ -2,9 +2,9 @@
 
 Role: the mesh checks `project.save_printable` runs before a part is saved, plus the
 overlap measurement `board-assembly` uses to prove parts do not collide. These catch
-problems a render hides: an invalid or open mesh, a zero-volume result from a failed boolean,
-a part too large for its reference build volume. They check geometry only, not whether a
-print service can actually make the part.
+problems a render hides: an invalid or open mesh, a zero-volume result from a failed
+boolean, a loose piece, a part too large for its reference build volume. They check
+geometry only, not whether a print service can actually make the part.
 """
 
 from collections.abc import Iterable
@@ -65,7 +65,8 @@ def validate_fdm_part(
     """Require a positive, manifold mesh inside the selected print envelope.
 
     Order: Blender's own mesh repair must change nothing, dimensions must be positive and
-    fit `build_volume_mm`, then no boundary or non-manifold edges and a non-zero volume.
+    fit `build_volume_mm`, then no boundary or non-manifold edges, one connected surface
+    and a volume above zero, which also proves that the surface faces outwards.
     On success the measurements are stored on the object as custom properties, which the
     saved .blend and the project metadata then carry.
     """
@@ -91,7 +92,8 @@ def validate_fdm_part(
     edges = cast(Iterable[bmesh.types.BMEdge], bm.edges)
     boundary_edges = sum(edge.is_boundary for edge in edges)
     non_manifold_edges = sum(not edge.is_manifold for edge in edges)
-    volume = abs(bm.calc_volume(signed=True))
+    volume = bm.calc_volume(signed=True)
+    shells = _shell_count(bm)
     bm.free()
 
     if boundary_edges != 0 or non_manifold_edges != 0:
@@ -99,6 +101,8 @@ def validate_fdm_part(
             f"{part.name} is not manifold: {boundary_edges} boundary and "
             f"{non_manifold_edges} non-manifold edges"
         )
+    if shells != 1:
+        raise RuntimeError(f"{part.name} has {shells} separate shells instead of one")
     if volume <= 0.0:
         raise RuntimeError(f"{part.name} has no printable volume")
 
@@ -109,6 +113,23 @@ def validate_fdm_part(
     part["mesh_boundary_edges"] = boundary_edges
     part["mesh_non_manifold_edges"] = non_manifold_edges
     part["mesh_volume_mm3"] = round(volume, 2)
+
+
+def _shell_count(mesh: bmesh.types.BMesh) -> int:
+    """How many connected surfaces there are: loose pieces and sealed voids count."""
+    unseen = set(cast(Iterable[bmesh.types.BMVert], mesh.verts))
+    shells = 0
+    while unseen:
+        shells += 1
+        front = [unseen.pop()]
+        while front:
+            vertex = front.pop()
+            for edge in cast(Iterable[bmesh.types.BMEdge], vertex.link_edges):
+                neighbour = edge.other_vert(vertex)
+                if neighbour in unseen:
+                    unseen.remove(neighbour)
+                    front.append(neighbour)
+    return shells
 
 
 def overlap_volume_mm3(
