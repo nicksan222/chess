@@ -63,8 +63,8 @@ pub(crate) struct State {
     written: usize,
     half_pixel: Option<u8>,
     pub(crate) address_mode: u8,
-    pixel_format: u8,
-    pub(crate) inverted: bool,
+    pub(crate) pixel_format: u8,
+    inverted: bool,
     power_mode: u8,
     data: bool,
     held_in_reset: Option<u64>,
@@ -72,6 +72,8 @@ pub(crate) struct State {
     hertz: u32,
     /// Messages still accepted before the bus fails, if it is dying.
     accepts: Option<usize>,
+    /// The same for changes of the clock.
+    accepts_clocks: Option<usize>,
     /// Status bytes given instead of the real ones, such as a floating MISO.
     stuck_status: Option<u8>,
 }
@@ -181,16 +183,17 @@ impl State {
         };
         self.stuck_status.unwrap_or(real)
     }
+}
 
-    fn accept(&mut self) -> Result<(), Broken> {
-        match &mut self.accepts {
-            Some(0) => Err(Broken),
-            Some(left) => {
-                *left -= 1;
-                Ok(())
-            }
-            None => Ok(()),
+/// Takes one off what is still accepted; `None` accepts everything.
+fn accept(left: &mut Option<usize>) -> Result<(), Broken> {
+    match left {
+        Some(0) => Err(Broken),
+        Some(left) => {
+            *left -= 1;
+            Ok(())
         }
+        None => Ok(()),
     }
 }
 
@@ -220,6 +223,7 @@ impl FakePanel {
             now_ns: 0,
             hertz: FASTEST_WRITE_HERTZ,
             accepts: None,
+            accepts_clocks: None,
             stuck_status: None,
         };
         state.power_on();
@@ -275,6 +279,7 @@ impl FakePanel {
     /// The picture as the player it faces sees it.
     pub(crate) fn picture(&self, orientation: Orientation) -> SimulatorDisplay<Rgb565> {
         let state = self.state();
+        assert!(state.inverted, "this glass shows a negative by default");
         let mut picture = SimulatorDisplay::new(Size::new(WIDTH.into(), HEIGHT.into()));
         let last = state.memory.len() - 1;
         let pixels = picture
@@ -299,8 +304,15 @@ impl FakePanel {
         self.state().accepts = Some(messages);
     }
 
+    /// Lets the clock change `changes` more times, then keeps it as it is.
+    pub(crate) fn fail_clock_after(&self, changes: usize) {
+        self.state().accepts_clocks = Some(changes);
+    }
+
     pub(crate) fn repair(&self) {
-        self.state().accepts = None;
+        let mut state = self.state();
+        state.accepts = None;
+        state.accepts_clocks = None;
     }
 
     /// Resets the panel behind the driver's back, as a brown-out would.
@@ -338,7 +350,7 @@ impl spi::ErrorType for Spi {
 impl SpiDevice for Spi {
     fn transaction(&mut self, operations: &mut [Operation<'_, u8>]) -> Result<(), Broken> {
         let mut state = self.0.state();
-        state.accept()?;
+        accept(&mut state.accepts)?;
         match operations {
             [Operation::Write(bytes)] => {
                 assert!(state.hertz <= FASTEST_WRITE_HERTZ, "written too fast");
@@ -365,7 +377,9 @@ impl SpiDevice for Spi {
 
 impl ClockedSpi for Spi {
     fn set_clock(&mut self, hertz: u32) -> Result<(), Broken> {
-        self.0.state().hertz = hertz;
+        let mut state = self.0.state();
+        accept(&mut state.accepts_clocks)?;
+        state.hertz = hertz;
         Ok(())
     }
 }

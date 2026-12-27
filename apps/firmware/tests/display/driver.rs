@@ -201,6 +201,11 @@ fn a_changed_setting_is_noticed_even_while_the_panel_runs() {
     let mut display = running(&panel);
     panel.state().address_mode ^= 0x40;
     assert_eq!(display.is_healthy(), Ok(false));
+
+    display.initialize().unwrap();
+    // 18 bits a pixel, as after a reset.
+    panel.state().pixel_format = 0x06;
+    assert_eq!(display.is_healthy(), Ok(false));
 }
 
 #[test]
@@ -245,5 +250,18 @@ fn writing_is_fast_again_after_a_status_read_fails() {
     let mut display = running(&panel);
     panel.fail_after(1);
     display.is_healthy().unwrap_err();
+    assert_eq!(panel.state().hertz(), 15_000_000);
+}
+
+#[test]
+fn a_restart_makes_writing_fast_again_when_the_clock_could_not_be_changed_back() {
+    let panel = FakePanel::new();
+    let mut display = running(&panel);
+    panel.fail_clock_after(1);
+    display.is_healthy().unwrap_err();
+    assert_eq!(panel.state().hertz(), 4_000_000);
+
+    panel.repair();
+    display.initialize().unwrap();
     assert_eq!(panel.state().hertz(), 15_000_000);
 }
