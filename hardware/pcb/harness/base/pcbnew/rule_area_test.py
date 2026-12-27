@@ -22,6 +22,7 @@ from pcb.harness import (
     Trace,
     Via,
 )
+from pcb.harness.base.pcbnew.layout import BoardLayout, Plane
 from pcb.harness.base.pcbnew.outline import BoardOutline
 from pcb.harness.base.pcbnew.render.board_test import Nets, Pin, sample_board
 
@@ -42,6 +43,7 @@ JUDGED = (
     "hole_clearance",
     "shorting_items",
     "tracks_crossing",
+    "items_not_allowed",
 )
 
 
@@ -169,6 +171,12 @@ class NativeRuleAreaTest(unittest.TestCase):
         areas: tuple[RuleArea, ...] = (STRIP,),
     ) -> Counter[str]:
         circuit = Circuit(Nets, outline=BoardOutline(40, 20))
+        self.place_sample(circuit)
+        copper(circuit)
+        return copper_findings(circuit, replace(BOARD, areas=areas))
+
+    @staticmethod
+    def place_sample(circuit: Circuit[Nets]) -> None:
         sample = cast(BoardComponent[Pin], sample_board().components()[0])
         circuit.place(
             BoardComponent,
@@ -178,8 +186,6 @@ class NativeRuleAreaTest(unittest.TestCase):
             purpose="puts both nets on the board",
             pins={Pin.A: Nets.POWER, Pin.B: Nets.GROUND},
         )
-        copper(circuit)
-        return copper_findings(circuit, replace(BOARD, areas=areas))
 
     @staticmethod
     def pair(
@@ -213,6 +219,39 @@ class NativeRuleAreaTest(unittest.TestCase):
     def test_fine_copper_passes_inside_the_area(self) -> None:
         self.assertEqual(self.findings(self.pair(4, 14, 0.2, 0.2)), {})
         self.assertEqual(self.findings(self.via(8, 0, 0.6, 0.3)), {})
+
+    def test_the_area_holds_on_every_copper_layer(self) -> None:
+        for layer in (CopperLayer.INNER_1, CopperLayer.INNER_4, CopperLayer.BOTTOM):
+
+            def copper(circuit: Circuit[Nets], layer: CopperLayer = layer) -> None:
+                circuit.layout = BoardLayout(copper_layers=6)
+                for net, y in ((Nets.POWER, 0.0), (Nets.GROUND, 0.4)):
+                    circuit.trace(Trace(net, Point(4, y), Point(14, y), layer, 0.2))
+
+            with self.subTest(layer=layer):
+                self.assertEqual(self.findings(copper), {})
+
+    def test_a_plane_flows_through_the_area(self) -> None:
+        import pcbnew
+
+        from .render.board import render_board
+        from .render.rule_area import draw_rule_areas
+        from .render.units import native_point
+
+        circuit = Circuit(Nets, outline=BoardOutline(40, 20))
+        circuit.layout = BoardLayout(
+            copper_layers=4, planes=(Plane(Nets.GROUND, CopperLayer.INNER_1),)
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "plane.kicad_pcb"
+            self.place_sample(circuit)
+            pcbnew.SaveBoard(str(path), render_board(circuit))
+            draw_rule_areas(circuit, (STRIP,), path)
+            board = pcbnew.LoadBoard(str(path))
+        (plane,) = (zone for zone in board.Zones() if not zone.GetIsRuleArea())
+        pcbnew.ZONE_FILLER(board).Fill([plane])
+        fill = plane.GetFilledPolysList(plane.GetLayer())
+        self.assertTrue(fill.Contains(native_point(Point(9, 0), BoardOutline(40, 20))))
 
     def test_the_same_copper_fails_outside_the_area(self) -> None:
         self.assertEqual(

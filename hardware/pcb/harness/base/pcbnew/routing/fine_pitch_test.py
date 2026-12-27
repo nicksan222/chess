@@ -144,15 +144,25 @@ class FinePitchTest(unittest.TestCase):
         """0.2 mm copper may run on where an area allows it, and only there."""
         from .run import route
 
-        way = CopperPath(Nets.N2, (Endpoint("U1", "2"), Point(-7, 0.325)), width_mm=0.2)
-        plan = RoutingPlan("U1", (), (), (RouteStage(paths=(way,)),))
-        for areas, widths in (((), {0.2, 0.31}), ((AROUND,), {0.2})):
-            circuit = self.bare(ROUTING.clearance)
-            route(circuit, plan, RoutingSettings(), areas)
-            with self.subTest(areas=areas):
-                self.assertEqual({trace.width_mm for trace in circuit.traces()}, widths)
-                rules = DesignRules(RoutingSettings(), areas=areas)
-                self.assertEqual(copper_findings(circuit, rules), {})
+        rules = DesignRules(RoutingSettings())
+        for side, x, layer in (
+            (Side.TOP, -7, CopperLayer.TOP),
+            (Side.BOTTOM, 7, CopperLayer.BOTTOM),
+        ):
+            way = CopperPath(
+                Nets.N2, (Endpoint("U1", "2"), Point(x, 0.325)), layer, width_mm=0.2
+            )
+            plan = RoutingPlan("U1", (), (), (RouteStage(paths=(way,)),))
+            for areas, widths in (((), {0.2, 0.31}), ((AROUND,), {0.2})):
+                circuit = self.bare(ROUTING.clearance, side)
+                route(circuit, plan, RoutingSettings(), areas)
+                with self.subTest(side=side, areas=areas):
+                    self.assertEqual(
+                        {trace.width_mm for trace in circuit.traces()}, widths
+                    )
+                    self.assertEqual(
+                        copper_findings(circuit, replace(rules, areas=areas)), {}
+                    )
 
     def test_the_lands_themselves_need_the_packages_gap(self) -> None:
         """Without the package's rule KiCad rejects the bare land pattern."""
@@ -161,13 +171,15 @@ class FinePitchTest(unittest.TestCase):
         self.assertEqual(copper_findings(self.bare(ROUTING.clearance), rules), {})
 
     @staticmethod
-    def bare(clearance: PackageClearance | None) -> Circuit[Nets]:
+    def bare(
+        clearance: PackageClearance | None, side: Side = Side.TOP
+    ) -> Circuit[Nets]:
         circuit = Circuit(Nets, outline=BoardOutline(30, 20))
         circuit.place(
             BoardComponent,
             reference="U1",
             definition=replace(TSSOP, routing=PackageRouting(clearance=clearance)),
-            placement=Placement(0, 0),
+            placement=Placement(0, 0, side=side),
             purpose="lands only",
             pins=dict(zip(Pin, Nets, strict=True)),
         )
