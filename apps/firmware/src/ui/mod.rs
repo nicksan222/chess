@@ -13,6 +13,8 @@ mod view;
 
 pub use gesture::Gestures;
 pub use layout::{ROW_COUNT, Target, target_at};
+#[cfg(test)]
+pub(crate) use render::clipped;
 pub use render::draw;
 pub use screen::{Presentation, Screen};
 pub use text::{Font, fits};

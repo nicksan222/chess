@@ -1,9 +1,10 @@
-use ::menu::MenuState;
+use ::menu::{Input, MenuState};
 
 use crate::{
-    hardware::{HardwareEvent, pins::ButtonEvent},
-    menu::MAIN_MENU,
+    hardware::{HardwareEvent, supply::Supply, touch::Touch},
+    menu::{MAIN_MENU, view},
     modules::{self, ModuleEvent, ModuleStatus, Modules, Request},
+    ui::{Gestures, Presentation, UiEvent, View},
 };
 
 /// A processed firmware state, suitable for displays and test assertions.
@@ -11,8 +12,8 @@ use crate::{
 pub struct Snapshot {
     pub processed_events: u64,
     pub last_event: Option<HardwareEvent>,
-    pub selected_index: usize,
-    pub menu_depth: usize,
+    /// What the screen shows.
+    pub view: View,
     /// Blocking menu operation holding input, if any.
     pub blocking: Option<Request>,
     /// Menu request raised by the last hardware event, if any.
@@ -21,19 +22,18 @@ pub struct Snapshot {
     pub reported_events: u64,
     /// What every module last reported or observed.
     pub modules: ModuleStatus,
+    /// Whether the board gets enough power.
+    pub supply: Supply,
 }
 
 impl Snapshot {
-    fn initial() -> Self {
-        Self {
-            processed_events: 0,
-            last_event: None,
-            selected_index: 0,
-            menu_depth: 0,
-            blocking: None,
-            requested_action: None,
-            reported_events: 0,
-            modules: ModuleStatus::default(),
+    /// The view together with how the player wants to see it.
+    pub fn presentation(&self) -> Presentation {
+        let preferences = self.modules.device.preferences;
+        Presentation {
+            view: self.view.clone(),
+            orientation: preferences.orientation,
+            backlight: preferences.brightness.backlight(),
         }
     }
 }
@@ -42,6 +42,7 @@ impl Snapshot {
 /// caller's watch channel and is updated in place, so nothing is cloned per event.
 pub(super) struct State {
     menu: MenuState<'static, Request>,
+    gestures: Gestures,
     modules: Modules,
 }
 
@@ -49,22 +50,40 @@ impl State {
     pub(super) fn new(modules: Modules) -> Self {
         Self {
             menu: MenuState::new(&MAIN_MENU),
+            gestures: Gestures::default(),
             modules,
         }
     }
 
-    pub(super) fn initial_snapshot() -> Snapshot {
-        Snapshot::initial()
+    pub(super) fn initial_snapshot(&self) -> Snapshot {
+        let modules = ModuleStatus::default();
+        let supply = Supply::default();
+        Snapshot {
+            processed_events: 0,
+            last_event: None,
+            view: view(&self.menu, &modules, supply, None),
+            blocking: None,
+            requested_action: None,
+            reported_events: 0,
+            modules,
+            supply,
+        }
     }
 
     pub(super) fn handle(&mut self, event: HardwareEvent, snapshot: &mut Snapshot) {
-        snapshot.requested_action = None;
         self.modules.event(event, &mut snapshot.modules);
-        if let Some(request) = self.request_for(event) {
+        snapshot.requested_action = match event {
+            HardwareEvent::Touch(touch) => self.touch(touch, snapshot),
+            HardwareEvent::Supply(supply) => {
+                snapshot.supply = supply;
+                None
+            }
+            HardwareEvent::Piece(_) => None,
+        };
+        if let Some(request) = snapshot.requested_action {
             self.modules.request(request);
-            snapshot.requested_action = Some(request);
         }
-        self.refresh_snapshot(snapshot);
+        self.refresh(snapshot);
         snapshot.processed_events += 1;
         snapshot.last_event = Some(event);
     }
@@ -72,17 +91,19 @@ impl State {
     /// Presents a result a module reported, possibly from background work.
     pub(super) fn report(&mut self, event: ModuleEvent, snapshot: &mut Snapshot) {
         modules::report(event, &mut self.menu, &mut snapshot.modules);
-        snapshot.blocking = self.menu.blocking_action().copied();
+        self.refresh(snapshot);
         snapshot.reported_events += 1;
     }
 
-    /// Feeds a button press to the menu and returns the request it raised, if any.
-    fn request_for(&mut self, event: HardwareEvent) -> Option<Request> {
-        let HardwareEvent::Button(ButtonEvent::Pressed(button)) = event else {
-            return None;
+    /// Follows the finger and returns the request its tap raised, if any.
+    fn touch(&mut self, touch: Option<Touch>, snapshot: &Snapshot) -> Option<Request> {
+        let orientation = snapshot.modules.device.preferences.orientation;
+        let touch = touch.map(|touch| touch.seen_from(orientation));
+        let event = match self.gestures.follow(touch, &snapshot.view)? {
+            UiEvent::Tapped(row) => self.menu.activate_index(row),
+            UiEvent::Back => self.menu.handle(Input::Escape),
         };
-        let input = crate::menu::input(button)?;
-        match self.menu.handle(input) {
+        match event {
             ::menu::Event::Activated(action) | ::menu::Event::BlockingStarted(action) => {
                 Some(*action)
             }
@@ -92,10 +113,13 @@ impl State {
         }
     }
 
-    fn refresh_snapshot(&self, snapshot: &mut Snapshot) {
-        let menu = self.menu.snapshot();
-        snapshot.selected_index = menu.selected_index();
-        snapshot.menu_depth = menu.depth();
+    fn refresh(&self, snapshot: &mut Snapshot) {
         snapshot.blocking = self.menu.blocking_action().copied();
+        snapshot.view = view(
+            &self.menu,
+            &snapshot.modules,
+            snapshot.supply,
+            self.gestures.pressed(),
+        );
     }
 }

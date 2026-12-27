@@ -12,7 +12,6 @@ use std::{
 };
 
 use firmware::{
-    hardware::pins::{Button, ButtonEvent},
     harness::FirmwareHarness,
     modules::{
         Config, Request,
@@ -20,9 +19,13 @@ use firmware::{
     },
 };
 
-use crate::Navigator;
+use crate::{
+    Navigator,
+    navigator::{BACK, CANCEL, row},
+};
 
 const CHECK: Request = Request::Updates(fw::Request::Check);
+const CANCEL_CHECK: Request = Request::Updates(fw::Request::CancelCheck);
 const INSTALL: Request = Request::Updates(fw::Request::Install);
 
 /// Serves one canned HTTP response on a local port, counting requests.
@@ -74,7 +77,7 @@ async fn a_newer_release_reaches_the_snapshot() {
 }
 
 #[tokio::test]
-async fn the_menu_holds_input_until_the_result_arrives() {
+async fn a_running_check_holds_the_screen_until_it_is_cancelled() {
     // Accepts connections but never answers, so the check stays in flight.
     let silent = TcpListener::bind("127.0.0.1:0").unwrap();
     let config = Config {
@@ -88,14 +91,22 @@ async fn the_menu_holds_input_until_the_result_arrives() {
 
     let checking = panel.open(CHECK).await;
     assert_eq!(checking.blocking, Some(CHECK));
-    let blocked = panel
+    panel
         .firmware
-        .trigger(ButtonEvent::Pressed(Button::Up))
+        .until(|snapshot| snapshot.modules.firmware == Status::Checking)
         .await
         .unwrap();
-    assert_eq!(blocked.selected_index, checking.selected_index);
-    assert_eq!(blocked.modules.firmware, Status::Checking);
-    assert_eq!(blocked.requested_action, None);
+    for elsewhere in [BACK, row(0), row(4)] {
+        let blocked = panel.tap(elsewhere).await;
+        assert_eq!(blocked.blocking, Some(CHECK), "{elsewhere}");
+        assert_eq!(blocked.view, checking.view, "{elsewhere}");
+        assert_eq!(blocked.requested_action, None, "{elsewhere}");
+    }
+
+    let cancelled = panel.tap(CANCEL).await;
+    assert_eq!(cancelled.blocking, None);
+    assert_eq!(cancelled.requested_action, Some(CANCEL_CHECK));
+    assert_eq!(cancelled.view.title, "Update");
     panel.firmware.shutdown().await.unwrap();
 }
 

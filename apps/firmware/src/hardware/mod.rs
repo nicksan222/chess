@@ -2,9 +2,6 @@
 
 pub mod backlight;
 pub mod backoff;
-pub mod button_panel;
-mod buttons;
-mod debounce;
 pub mod display;
 pub mod events;
 pub mod hall;

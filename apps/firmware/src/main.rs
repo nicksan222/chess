@@ -1,9 +1,14 @@
 use std::{env, io};
 
 use firmware::{
-    board::{GPIO_CHIP, I2C_BUS},
-    hardware::{button_panel::ButtonPanel, hall::HallSensors},
-    modules::firmware::{NAME, version},
+    board::{HWMON_CLASS, SENSOR_BUS},
+    devices,
+    hardware::{hall::HallSensors, supply::SupplyMonitor, touch::TouchPanel},
+    modules::{
+        Config,
+        firmware::{NAME, version},
+    },
+    outputs::{Devices, Outputs},
     runtime::Firmware,
     tuning::Tuning,
 };
@@ -35,10 +40,26 @@ fn main() -> io::Result<()> {
     tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()?
-        .block_on(async {
-            let mut firmware = Firmware::start()?;
-            let _buttons = ButtonPanel::open(GPIO_CHIP, &firmware.events(), tuning.buttons)?;
-            let _hall = HallSensors::open(I2C_BUS, &firmware.events(), tuning.hall)?;
-            firmware.wait().await
-        })
+        .block_on(run(&tuning))
+}
+
+/// Runs until the event loop fails.
+async fn run(tuning: &Tuning) -> io::Result<()> {
+    let mut firmware = Firmware::start(&Config::device())?;
+    let events = firmware.events();
+    let _hall = HallSensors::open(SENSOR_BUS, &events, tuning.hall)?;
+    let _supply = SupplyMonitor::start(HWMON_CLASS, &events, tuning.supply)?;
+    let _touch = TouchPanel::start(devices::touch, &events, tuning.touch, tuning.recovery)?;
+    let outputs = Outputs::start(
+        &firmware,
+        Devices {
+            panel: devices::panel,
+            backlight: devices::backlight(),
+            leds: devices::leds,
+        },
+        tuning,
+    )?;
+    let result = firmware.wait().await;
+    let dark = outputs.shutdown().await;
+    result.and(dark)
 }

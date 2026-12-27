@@ -25,13 +25,6 @@ tuning! {
         /// reported. The sensors themselves only sample every 27-75 ms.
         stable_scans: 2 scans in 1..=20 from "FIRMWARE_HALL_STABLE_SCANS";
     }
-    /// Control-panel buttons.
-    buttons: ButtonTuning {
-        /// How often each button line is sampled.
-        poll_interval: 5 ms in 1..=100 from "FIRMWARE_BUTTON_POLL_INTERVAL_MS";
-        /// How long a new level must hold before it counts as a press or release.
-        debounce: 20 ms in 1..=500 from "FIRMWARE_BUTTON_DEBOUNCE_MS";
-    }
     /// The touch controller.
     touch: TouchTuning {
         /// How often the controller's interrupt line is looked at.
@@ -71,7 +64,7 @@ const PREFIX: &str = "FIRMWARE_";
 /// One tunable value as it is written in the environment.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct Variable {
-    /// The environment variable, such as `FIRMWARE_BUTTON_DEBOUNCE_MS`.
+    /// The environment variable, such as `FIRMWARE_HALL_SCAN_INTERVAL_MS`.
     pub name: &'static str,
     /// Documentation of the group the variable belongs to.
     pub group: &'static str,
@@ -165,6 +158,19 @@ mod tests {
     }
 
     #[test]
+    fn defaults_are_the_declared_values() {
+        assert_eq!(Tuning::DEFAULT, Tuning::default());
+        assert_eq!(
+            Tuning::DEFAULT.hall,
+            HallTuning {
+                scan_interval: Duration::from_millis(25),
+                stable_scans: 2,
+            }
+        );
+        assert_eq!(Tuning::DEFAULT.leds.colour_order, ColourOrder::GreenRedBlue);
+    }
+
+    #[test]
     fn the_colour_order_is_chosen_by_its_number() {
         for (number, expected) in [
             ("0", ColourOrder::GreenRedBlue),
@@ -175,18 +181,6 @@ mod tests {
             assert_eq!(tuning.leds.colour_order, expected);
         }
         assert!(Tuning::from_vars(vars(&[("FIRMWARE_LED_COLOUR_ORDER", "3")])).is_err());
-    }
-
-    #[test]
-    fn button_defaults_match_the_previous_constants() {
-        assert_eq!(Tuning::DEFAULT, Tuning::default());
-        assert_eq!(
-            Tuning::DEFAULT.buttons,
-            ButtonTuning {
-                poll_interval: Duration::from_millis(5),
-                debounce: Duration::from_millis(20),
-            }
-        );
     }
 
     #[test]
@@ -222,56 +216,54 @@ mod tests {
     fn overrides_replace_only_their_own_value() {
         let tuning = Tuning::from_vars(vars(&[
             ("PATH", "/usr/bin"),
-            ("FIRMWARE_BUTTON_DEBOUNCE_MS", " 45 "),
+            ("FIRMWARE_HALL_SCAN_INTERVAL_MS", " 45 "),
         ]))
         .unwrap();
-        assert_eq!(tuning.buttons.debounce, Duration::from_millis(45));
-        assert_eq!(
-            tuning.buttons.poll_interval,
-            ButtonTuning::DEFAULT.poll_interval
-        );
+        assert_eq!(tuning.hall.scan_interval, Duration::from_millis(45));
+        assert_eq!(tuning.hall.stable_scans, HallTuning::DEFAULT.stable_scans);
+        assert_eq!(tuning.touch, TouchTuning::DEFAULT);
     }
 
     #[test]
     fn a_value_that_is_not_a_number_is_rejected() {
         let error =
-            Tuning::from_vars(vars(&[("FIRMWARE_BUTTON_DEBOUNCE_MS", "20ms")])).unwrap_err();
+            Tuning::from_vars(vars(&[("FIRMWARE_HALL_SCAN_INTERVAL_MS", "20ms")])).unwrap_err();
         assert_eq!(
             error,
             TuningError::NotANumber {
-                name: "FIRMWARE_BUTTON_DEBOUNCE_MS",
+                name: "FIRMWARE_HALL_SCAN_INTERVAL_MS",
                 value: "20ms".to_owned(),
-                range: 1..=500,
+                range: 5..=1000,
                 unit: "ms",
             }
         );
         assert_eq!(
             error.to_string(),
-            r#"FIRMWARE_BUTTON_DEBOUNCE_MS="20ms" is not a whole number; expected 1 to 500 ms"#
+            r#"FIRMWARE_HALL_SCAN_INTERVAL_MS="20ms" is not a whole number; expected 5 to 1000 ms"#
         );
     }
 
     #[test]
     fn a_value_out_of_range_is_rejected() {
-        for value in ["0", "101", "-5"] {
-            let error = Tuning::from_vars(vars(&[("FIRMWARE_BUTTON_POLL_INTERVAL_MS", value)]))
-                .unwrap_err();
+        for value in ["4", "101", "-5"] {
+            let error =
+                Tuning::from_vars(vars(&[("FIRMWARE_TOUCH_POLL_INTERVAL_MS", value)])).unwrap_err();
             assert!(
                 error
                     .to_string()
-                    .starts_with(&format!("FIRMWARE_BUTTON_POLL_INTERVAL_MS={value:?} ")),
+                    .starts_with(&format!("FIRMWARE_TOUCH_POLL_INTERVAL_MS={value:?} ")),
                 "{error}"
             );
             assert!(
-                error.to_string().ends_with("expected 1 to 100 ms"),
+                error.to_string().ends_with("expected 5 to 100 ms"),
                 "{error}"
             );
         }
         assert_eq!(
-            Tuning::from_vars(vars(&[("FIRMWARE_BUTTON_POLL_INTERVAL_MS", "101")]))
+            Tuning::from_vars(vars(&[("FIRMWARE_TOUCH_POLL_INTERVAL_MS", "101")]))
                 .unwrap_err()
                 .to_string(),
-            r#"FIRMWARE_BUTTON_POLL_INTERVAL_MS="101" is out of range; expected 1 to 100 ms"#
+            r#"FIRMWARE_TOUCH_POLL_INTERVAL_MS="101" is out of range; expected 5 to 100 ms"#
         );
     }
 
@@ -279,17 +271,17 @@ mod tests {
     fn unknown_firmware_variables_are_reported_and_others_ignored() {
         let mut tuning = Tuning::DEFAULT;
         assert_eq!(
-            tuning.apply("FIRMWARE_BUTTON_DEBOUNCE", "30"),
+            tuning.apply("FIRMWARE_HALL_SCAN_INTERVAL", "30"),
             Ok(Applied::Unknown)
         );
         assert_eq!(tuning.apply("HOME", "/root"), Ok(Applied::Unrelated));
         assert_eq!(
-            tuning.apply("FIRMWARE_BUTTON_DEBOUNCE_MS", "30"),
+            tuning.apply("FIRMWARE_HALL_SCAN_INTERVAL_MS", "30"),
             Ok(Applied::Overridden)
         );
         // A typo is a warning, not a startup failure.
         assert_eq!(
-            Tuning::from_vars(vars(&[("FIRMWARE_BUTTON_DEBOUNCE", "abc")])),
+            Tuning::from_vars(vars(&[("FIRMWARE_HALL_SCAN_INTERVAL", "abc")])),
             Ok(Tuning::DEFAULT)
         );
     }
