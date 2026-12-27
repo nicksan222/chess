@@ -10,6 +10,7 @@ use crate::{
     events::ReceiveError,
     hardware::HardwareEventBus,
     modules::{Config, Facade, Facades, ModuleEventBus, Modules},
+    system::{Heartbeat, Supervisor},
 };
 use state::State;
 
@@ -36,13 +37,14 @@ impl std::fmt::Debug for Firmware {
 impl Firmware {
     /// Starts the real application loop with no physical adapters attached.
     /// Hardware workers attach through `events()`; tests inject through it too.
-    /// Stopping the loop cancels background work its modules started.
+    /// The loop itself tells `supervisor` that it runs, so a loop that hangs
+    /// falls silent. Stopping it cancels background work its modules started.
     ///
     /// # Errors
     ///
     /// Fails without an active async runtime, or when a module uses one
     /// registered after it.
-    pub fn start(config: &Config) -> io::Result<Self> {
+    pub fn start(config: &Config, supervisor: Supervisor) -> io::Result<Self> {
         let runtime = Handle::try_current().map_err(|error| {
             io::Error::other(format!(
                 "starting firmware requires an async runtime: {error}"
@@ -63,12 +65,15 @@ impl Firmware {
             state.report(event, &mut snapshot);
         }
         let (updates, receiver) = watch::channel(snapshot);
+        let mut heartbeat = Heartbeat::new(supervisor);
         let worker = runtime.spawn(async move {
             loop {
                 tokio::select! {
-                    // Results first, so a finished operation unblocks the menu
-                    // before the next input is interpreted.
+                    // The heartbeat first, so that many events do not look like a
+                    // hang. Then results, so a finished operation unblocks the
+                    // menu before the next input is interpreted.
                     biased;
+                    () = heartbeat.beat() => {}
                     event = reported.recv() => {
                         let event = event?;
                         updates.send_modify(|snapshot| state.report(event, snapshot));

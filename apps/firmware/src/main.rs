@@ -10,6 +10,7 @@ use firmware::{
     },
     outputs::{Devices, Outputs},
     runtime::Firmware,
+    system::{Supervisor, termination},
     tuning::Tuning,
 };
 use logger::{LevelFilter, error, implementations::SystemdLogger, info, register};
@@ -43,9 +44,11 @@ fn main() -> io::Result<()> {
         .block_on(run(&tuning))
 }
 
-/// Runs until the event loop fails.
+/// Runs until systemd stops the firmware or its event loop fails. Either way the
+/// screen and the LEDs end dark.
 async fn run(tuning: &Tuning) -> io::Result<()> {
-    let mut firmware = Firmware::start(&Config::device())?;
+    let supervisor = Supervisor::from_env()?;
+    let mut firmware = Firmware::start(&Config::device(), supervisor.clone())?;
     let events = firmware.events();
     let _hall = HallSensors::open(SENSOR_BUS, &events, tuning.hall)?;
     let _supply = SupplyMonitor::start(HWMON_CLASS, &events, tuning.supply)?;
@@ -59,7 +62,14 @@ async fn run(tuning: &Tuning) -> io::Result<()> {
         },
         tuning,
     )?;
-    let result = firmware.wait().await;
+    supervisor.ready();
+
+    let result = tokio::select! {
+        failure = firmware.wait() => failure,
+        asked = termination() => asked,
+    };
+    info!("stopping");
+    supervisor.stopping();
     let dark = outputs.shutdown().await;
     result.and(dark)
 }

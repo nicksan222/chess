@@ -8,6 +8,7 @@ use crate::{
     hardware::{HardwareEvent, touch::Touch},
     modules::{Config, Facade, ModuleEvent},
     runtime::{Firmware, Snapshot},
+    system::Supervisor,
 };
 
 /// An isolated real firmware instance, with hardware replaced by event injection.
@@ -34,7 +35,7 @@ impl FirmwareHarness {
     /// Fails without an active async runtime or when module startup fails.
     pub fn with_config(config: &Config) -> io::Result<Self> {
         Ok(Self {
-            firmware: Firmware::start(config)?,
+            firmware: Firmware::start(config, Supervisor::default())?,
         })
     }
 

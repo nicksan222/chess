@@ -7,11 +7,12 @@ use firmware::{
     hardware::{HardwareEvent, HardwareEventBus, PieceEvent, hall::HallSensors},
     modules::Config,
     runtime::Firmware,
+    system::Supervisor,
     tuning::HallTuning,
 };
 
 fn start_firmware() -> Firmware {
-    Firmware::start(&Config::offline()).unwrap()
+    Firmware::start(&Config::offline(), Supervisor::default()).unwrap()
 }
 
 async fn next_piece(firmware: &mut Firmware, after: u64) -> PieceEvent {

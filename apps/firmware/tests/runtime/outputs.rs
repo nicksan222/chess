@@ -30,6 +30,7 @@ use firmware::{
     modules::{Config, device},
     outputs::{Devices, Outputs},
     runtime::{Firmware, Snapshot},
+    system::Supervisor,
     tuning::Tuning,
     ui::draw,
 };
@@ -153,7 +154,7 @@ impl Chain for NeverLit {
 }
 
 fn start_firmware() -> Firmware {
-    Firmware::start(&Config::offline()).unwrap()
+    Firmware::start(&Config::offline(), Supervisor::default()).unwrap()
 }
 
 /// Starts the outputs on `screen`, counting how often the LEDs are asked for.

@@ -10,6 +10,7 @@ pub mod menu;
 pub mod modules;
 pub mod outputs;
 pub mod runtime;
+pub mod system;
 #[cfg(test)]
 mod testing;
 pub mod tuning;
