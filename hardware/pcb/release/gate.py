@@ -4,7 +4,7 @@ A gate reads files and records that already exist. It never repairs, creates or 
 anything, and a question that could not be answered leaves it open.
 """
 
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 from enum import StrEnum
 from zipfile import BadZipFile
@@ -34,10 +34,15 @@ def judge(
     name: str, findings: Callable[[], Iterable[str]], *, met: str, remedy: str
 ) -> Gate:
     """Answer one question from its findings; without findings the gate is met."""
-    try:
-        missing = tuple(findings())
-    except _UNREADABLE as error:
-        missing = (f"cannot be judged: {type(error).__name__}: {error}",)
+    missing = tuple(_answered(findings))
     if missing:
         return Gate(name, False, "\n".join((*missing, f"To meet it: {remedy}")))
     return Gate(name, True, met)
+
+
+def _answered(findings: Callable[[], Iterable[str]]) -> Iterator[str]:
+    """Keep the findings made before a file turned out to be unreadable."""
+    try:
+        yield from findings()
+    except _UNREADABLE as error:
+        yield f"cannot be judged: {type(error).__name__}: {error}"

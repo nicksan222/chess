@@ -1,0 +1,159 @@
+"""The questions of each stage, in the order in which a person would settle them."""
+
+from collections.abc import Callable, Iterable, Mapping
+from dataclasses import dataclass
+from datetime import date
+from pathlib import Path
+from typing import cast
+
+from pcb.harness.checks.pcbnew.reports import ErcAllowance
+
+from .bench import (
+    BEFORE_ORDER,
+    ON_PROTOTYPE,
+    BenchCheck,
+    assumption_findings,
+    bench_findings,
+)
+from .gate import Gate, Stage, judge
+from .order_files import order_file_findings, placed_products
+from .outputs import (
+    board_check_findings,
+    declared_work_findings,
+    electrical_rule_findings,
+    freshness_findings,
+    rule_check_findings,
+)
+from .reading import read_object
+from .sourcing import BOARDS, MAX_AGE, board_demands, kit_demands, sourcing_findings
+
+_GENERATE = "correct the board, run `just pcb` and commit the output"
+
+
+@dataclass(frozen=True)
+class ReleaseCase:
+    """Everything the gates look at. Tests hand them a small example instead."""
+
+    name: str
+    generated: Path
+    tests: Path  # The circuit tests whose results the export must hold.
+    evidence: Path
+    today: date
+    source_digest: str
+    uncommitted: tuple[str, ...]
+    erc_allowances: tuple[ErcAllowance, ...] | None  # None: nobody judged the report.
+    assumptions: Mapping[str, str]
+
+
+def gates(stage: Stage, case: ReleaseCase) -> tuple[Gate, ...]:
+    """Answer every question of the stage. The proven stage repeats the first one."""
+    prototype = _prototype_gates(case)
+    return prototype if stage is Stage.PROTOTYPE else prototype + _bench_gates(case)
+
+
+def _prototype_gates(case: ReleaseCase) -> tuple[Gate, ...]:
+    """What a computer can decide about the files."""
+    generated = case.generated
+    return (
+        judge(
+            "Committed output",
+            lambda: (
+                *freshness_findings(generated, case.source_digest),
+                *(f"{path}: not committed" for path in case.uncommitted),
+            ),
+            met="made from this source, unchanged since, and committed",
+            remedy="run `just pcb` and commit the source together with its output",
+        ),
+        judge(
+            "KiCad rule check",
+            lambda: rule_check_findings(generated),
+            met="no violation, no open connection, board and schematic agree",
+            remedy=_GENERATE,
+        ),
+        judge(
+            "KiCad electrical check",
+            lambda: electrical_rule_findings(generated, case.erc_allowances),
+            met="no finding without a written reason",
+            remedy="correct the circuit, or explain a finding in `ERC_ALLOWANCES` in "
+            "hardware/pcb/board/generate.py, then generate again",
+        ),
+        judge(
+            "Board checks",
+            lambda: board_check_findings(generated, case.tests),
+            met="every circuit test of the board passed and is on record",
+            remedy=_GENERATE,
+        ),
+        judge(
+            "Declared work",
+            lambda: declared_work_findings(generated),
+            met="the board lists no open work",
+            remedy="finish it and remove it from `fabrication_pending` in "
+            "hardware/pcb/board/board.py",
+        ),
+        judge(
+            "Sourcing",
+            lambda: sourcing_findings(
+                (
+                    *board_demands(placed_products(generated).values()),
+                    *kit_demands(),
+                ),
+                case.today,
+            ),
+            met=f"every part can be bought for {BOARDS} boards, "
+            f"by pages of the last {MAX_AGE.days} days",
+            remedy="read the shop's page again and update the part's file in "
+            "hardware/shared/components, or choose another part",
+        ),
+        judge(
+            "Order files",
+            lambda: order_file_findings(generated, case.name),
+            met="complete, and all of them describe the same board",
+            remedy=_GENERATE,
+        ),
+    )
+
+
+def _bench_gates(case: ReleaseCase) -> tuple[Gate, ...]:
+    """What only measurements can show."""
+    return (
+        *(
+            _bench_gate(
+                check,
+                lambda check=check: bench_findings(check, case.evidence, case.today),
+            )
+            for check in BEFORE_ORDER
+        ),
+        *(
+            _bench_gate(
+                check,
+                lambda check=check: bench_findings(
+                    check, case.evidence, case.today, _revision(case.generated)
+                ),
+            )
+            for check in ON_PROTOTYPE
+        ),
+        judge(
+            "Assumed dimensions",
+            lambda: assumption_findings(case.assumptions),
+            met="every dimension is confirmed",
+            remedy="measure the part, correct the dimension if needed, and remove it "
+            "from hardware/shared/dimensions/unverified.py",
+        ),
+    )
+
+
+def _bench_gate(check: BenchCheck, findings: Callable[[], Iterable[str]]) -> Gate:
+    return judge(
+        f"Bench: {check.question}",
+        findings,
+        met=f"recorded in {check.name}.json",
+        remedy="measure it as docs/bring-up.md describes and record the result",
+    )
+
+
+def _revision(generated: Path) -> str:
+    """The revision printed on the board, which a record must name."""
+    revision = cast(str | None, read_object(generated / "manifest.json")["revision"])
+    if not revision:
+        raise ValueError("the board declares no revision")
+    return revision

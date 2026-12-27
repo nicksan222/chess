@@ -28,7 +28,14 @@ class JudgeTest(unittest.TestCase):
 
         gate = judge("Rule check", look, met="0 findings", remedy="generate")
         self.assertFalse(gate.met)
-        self.assertIn("cannot be judged: FileNotFoundError: drc.json", gate.detail)
+        self.assertEqual(
+            gate.detail.splitlines(),
+            [
+                "first finding",
+                "cannot be judged: FileNotFoundError: drc.json",
+                "To meet it: generate",
+            ],
+        )
 
     def test_programming_error_is_not_hidden_as_a_finding(self) -> None:
         def look() -> Iterator[str]:
