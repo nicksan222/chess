@@ -101,6 +101,11 @@ def pin_types(component: BoardComponent[StrEnum]) -> dict[str, str]:
     return types
 
 
+def _in_bom(component: BoardComponent[StrEnum]) -> str:
+    """KiCad's parts-list flag, which the footprint of the same part repeats."""
+    return "(in_bom no)" if component.definition.bare_copper else "(in_bom yes)"
+
+
 def _symbol(component: BoardComponent[StrEnum]) -> str:
     product = component.definition.product
     height = (len(symbol_pins(component)) + 1) * 2.54
@@ -112,7 +117,7 @@ def _symbol(component: BoardComponent[StrEnum]) -> str:
         for index, (number, pin) in enumerate(symbol_pins(component), 1)
     )
     return (
-        f'(symbol "Board:{key}" (pin_names (offset 1.016)) (in_bom yes) (on_board yes) '
+        f'(symbol "Board:{key}" (pin_names (offset 1.016)) {_in_bom(component)} (on_board yes) '
         f"{_property('Reference', 'U', 0, 2.54)} {_property('Value', product.part_number, 0, 0)} "
         f'(symbol "{key}_0_1" (rectangle (start -17.78 0) (end 22.86 {-height:g}) '
         "(stroke (width 0.254) (type default)) (fill (type background)))) "
@@ -299,7 +304,7 @@ def write_schematic[BoardNet: Net](
             )
             content.append(
                 f'(symbol (lib_id "Board:{product.key}") (at {x:g} {y:g} 0) (unit 1) '
-                f'(in_bom yes) (on_board yes) (dnp no) (uuid "{symbol_id}") {properties} '
+                f'{_in_bom(component)} (on_board yes) (dnp no) (uuid "{symbol_id}") {properties} '
                 f"{pages.instance(sheet_name, component.reference)})"
             )
             for number, (physical_pin, pin) in enumerate(symbol_pins(component), 1):

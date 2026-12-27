@@ -52,6 +52,8 @@ class ComponentDefinition[Pin: StrEnum]:
     silkscreen marks an assembler needs.
     ``pin_roles`` states what every terminal does electrically; a part without
     roles is drawn with unspecified pins, which KiCad's rule check cannot judge.
+    ``bare_copper`` marks pads that belong to the board itself, such as test pads:
+    they have nets and a place, but nobody buys or mounts them.
     """
 
     product: Product
@@ -68,6 +70,7 @@ class ComponentDefinition[Pin: StrEnum]:
     pin_roles: Mapping[Pin, PinRole] = field(
         default_factory=dict[Pin, PinRole], hash=False
     )
+    bare_copper: bool = False
 
     def __post_init__(self) -> None:
         """Reject empty pinouts and simulation terminals from another kind."""
