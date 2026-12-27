@@ -32,6 +32,32 @@ tuning! {
         /// How long a new level must hold before it counts as a press or release.
         debounce: 20 ms in 1..=500 from "FIRMWARE_BUTTON_DEBOUNCE_MS";
     }
+    /// The LED under each square.
+    leds: LedTuning {
+        /// How often lit LEDs are sent their colours again and their power switch
+        /// is asked for a fault.
+        refresh_interval: 100 ms in 20..=1000 from "FIRMWARE_LED_REFRESH_INTERVAL_MS";
+        /// Which colour each LED takes first, second and third: 0 is green, red,
+        /// blue; 1 is blue, green, red; 2 is red, green, blue.
+        colour_order: 0 order in 0..=2 from "FIRMWARE_LED_COLOUR_ORDER";
+    }
+    /// Bringing back a screen, touch controller or LED chain that failed.
+    recovery: RecoveryTuning {
+        /// How often a working device is asked whether it still has its settings.
+        check_interval: 2000 ms in 500..=60_000 from "FIRMWARE_RECOVERY_CHECK_INTERVAL_MS";
+        /// The wait before the first retry. It doubles after every failure in a row.
+        retry_delay: 1000 ms in 100..=60_000 from "FIRMWARE_RECOVERY_RETRY_DELAY_MS";
+        /// The longest wait between two retries.
+        longest_retry_delay: 10_000 ms in 1000..=600_000 from "FIRMWARE_RECOVERY_LONGEST_RETRY_DELAY_MS";
+    }
+    /// The Pi's own low-voltage warning.
+    supply: SupplyTuning {
+        /// How often the warning is read.
+        poll_interval: 1000 ms in 100..=60_000 from "FIRMWARE_SUPPLY_POLL_INTERVAL_MS";
+        /// How long the warning must stay away before the supply counts as good
+        /// again and the LEDs get their full current back.
+        recovery_delay: 30_000 ms in 1000..=600_000 from "FIRMWARE_SUPPLY_RECOVERY_DELAY_MS";
+    }
 }
 
 /// Every tuning variable shares this prefix; other names are not ours.
@@ -124,12 +150,26 @@ mod tests {
     use std::time::Duration;
 
     use super::*;
+    use crate::hardware::leds::ColourOrder;
 
     fn vars(pairs: &[(&str, &str)]) -> Vec<(String, String)> {
         pairs
             .iter()
             .map(|&(name, value)| (name.to_owned(), value.to_owned()))
             .collect()
+    }
+
+    #[test]
+    fn the_colour_order_is_chosen_by_its_number() {
+        for (number, expected) in [
+            ("0", ColourOrder::GreenRedBlue),
+            ("1", ColourOrder::BlueGreenRed),
+            ("2", ColourOrder::RedGreenBlue),
+        ] {
+            let tuning = Tuning::from_vars(vars(&[("FIRMWARE_LED_COLOUR_ORDER", number)])).unwrap();
+            assert_eq!(tuning.leds.colour_order, expected);
+        }
+        assert!(Tuning::from_vars(vars(&[("FIRMWARE_LED_COLOUR_ORDER", "3")])).is_err());
     }
 
     #[test]

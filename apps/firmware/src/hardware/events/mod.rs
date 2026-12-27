@@ -1,14 +1,14 @@
 //! Values reported by the physical hardware adapters.
 //!
-//! These events describe physical controls and piece presence without exposing
-//! the GPIO, I2C, or sensing technology used to observe them. Game rules and
+//! These events describe physical controls, piece presence and the supply without
+//! exposing the GPIO, I2C, or sensing technology used to observe them. Game rules and
 //! chess-piece identity belong outside the hardware layer.
 
 mod piece;
 
 use crate::events::{Bus, Subscription};
 
-use super::pins::ButtonEvent;
+use super::{pins::ButtonEvent, supply::Supply};
 
 pub use piece::PieceEvent;
 
@@ -17,6 +17,7 @@ pub use piece::PieceEvent;
 pub enum HardwareEvent {
     Button(ButtonEvent),
     Piece(PieceEvent),
+    Supply(Supply),
 }
 
 /// Shared bus carrying every physical input observation.
@@ -33,6 +34,12 @@ impl From<ButtonEvent> for HardwareEvent {
 impl From<PieceEvent> for HardwareEvent {
     fn from(event: PieceEvent) -> Self {
         Self::Piece(event)
+    }
+}
+
+impl From<Supply> for HardwareEvent {
+    fn from(supply: Supply) -> Self {
+        Self::Supply(supply)
     }
 }
 
