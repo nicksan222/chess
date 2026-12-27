@@ -395,7 +395,7 @@ lit = bytes([0xE0 | level, *(colours[name] for name in FRAME_COLOUR_ORDER)])
 
 def frame(lit_leds: int) -> bytes:
     leds = lit * lit_leds + BLANK_LED_FRAME * (CHAIN - lit_leds)
-    return bytes(4) + leds + b"\xff" * (end_frame_bits(CHAIN) // 8)
+    return bytes(4) + leds + bytes(end_frame_bits(CHAIN) // 8)
 
 
 spi = spidev.SpiDev()

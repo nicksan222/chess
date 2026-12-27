@@ -13,10 +13,12 @@ from shared.components import SK9822
 from shared.electronics.base import ElectronicComponent
 
 # §11(1) series data: a 32-bit start frame of zeros, then per LED "111" + 5-bit
-# global brightness followed by three colour bytes, then an end frame of ones. The
-# sheet draws 32 end bits; each LED delays the data by half a clock, so the end frame
-# must also supply N/2 extra clocks: use `end_frame_bits(N)` (32 is exactly enough at
-# N = 64).
+# global brightness followed by three colour bytes, then an end frame of zeros:
+# `end_frame_bits`. The sheet draws 32 ones there and does not say when an LED takes over
+# its colours. Measurements of the SK9822 do: in the first clock after 32 zeros
+# (https://cpldcpu.com/2016/12/13/sk9822-a-clone-of-the-apa102/). After ones, a frame
+# would stay hidden until the next one starts. The APA102 shows its colours as soon as it
+# has them and takes zeros as well.
 # This sheet sends green, red, blue. Makers of the same part number disagree about the
 # order, so the firmware treats it as a setting; this is its default, to be confirmed
 # by eye on the first LED.
@@ -55,8 +57,14 @@ LED_FRAME_AMPS_MAX = 0.398
 
 
 def end_frame_bits(led_count: int) -> int:
-    """End-frame length: at least 32 bits and at least N/2 clocks."""
-    return max(32, -(-led_count // 2))
+    """Zeros after the last LED that make the whole chain show the frame just sent.
+
+    An LED needs 32 zeros and one clock more. Each LED passes the data on half a clock
+    late, so the last one is (N - 1) / 2 clocks behind. The sum is rounded up to whole
+    32-bit words, which the rest of the frame consists of too.
+    """
+    clocks = 32 + 1 + led_count // 2
+    return -(-clocks // 32) * 32
 
 
 class Sk9822Pin(StrEnum):

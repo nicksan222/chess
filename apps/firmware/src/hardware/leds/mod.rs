@@ -11,6 +11,8 @@ mod encoding;
 #[cfg(test)]
 mod fake;
 mod frame;
+#[cfg(test)]
+mod model;
 mod monitor;
 
 use std::io;

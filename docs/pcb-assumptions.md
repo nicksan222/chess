@@ -41,6 +41,7 @@ the code.
 | The LEDs stay dark when their supply rises without data | The board holds the first data and clock input low. The data sheet leaves the state open | Light, or more than their idle current, before the first frame | `leds-dark` |
 | Each colour takes at most 18 mA and each LED 1 mA on its own | The data sheet, whose own pages disagree by 1 mA per colour | A white frame at the limit that takes more | - |
 | The colour order is green, red, blue | The maker's sheet. Sheets of the same part disagree | A wrong colour on the first LED. The firmware has a setting for it | - |
+| The LEDs show a frame once zeros follow it | Published measurements of this LED. The maker's sheet draws ones there and does not say when a frame shows | An LED test in which every colour comes one frame late, or not at all | - |
 | The assembler follows the moisture rules of the LED | The data sheet asks for soldering within 24 hours of opening the bag, or baking | LEDs that crack or fail after soldering | - |
 
 ## Fast lines
