@@ -26,7 +26,7 @@ There are three distinct suites:
 with its actual component registry. The native renderer calls the latter before
 returning or saving a board. It also checks alignment marks, keeps every solder
 land out of board openings and no-copper areas, and rejects a printed reference
-that crosses a pad. Registry validation also checks declared courtyard overlap,
+that crosses a pad or has no board under it. Registry validation also checks declared courtyard overlap,
 containment by the board edge and its openings, complete pin assignments and
 explicit peer connections. An intentional unused pin must have an explained `NoConnect`.
 

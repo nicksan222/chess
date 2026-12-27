@@ -8,7 +8,7 @@ import pcbnew
 from pcb.harness import BoardComponent, BoardOutline, Circuit, NoConnect, Placement
 from pcb.harness.base.pcbnew.render.board import render_board
 from pcb.harness.base.pcbnew.render.board_test import Nets, Pin, sample_board
-from pcb.harness.base.pcbnew.render.feature_board_test import feature_board
+from pcb.harness.base.pcbnew.render.feature_board_test import feature_board, native
 
 from .board import validate_board
 
@@ -235,6 +235,14 @@ class DamagedFeatureTest(unittest.TestCase):
             text.SetPosition(next(iter(self.footprint(owner).Pads())).GetPosition())
             with self.subTest(owner):
                 self.assert_rejected(f"C1: top reference text crosses pad {owner}/")
+
+    def test_reference_with_no_board_under_it_is_rejected(self) -> None:
+        """KiCad reports text across an edge, but not text inside an opening."""
+        text = self.footprint("C1").Reference()
+        for name, x_mm, y_mm in (("opening", -10, 0), ("outside", 40, 0)):
+            text.SetPosition(native(x_mm, y_mm))
+            with self.subTest(name):
+                self.assert_rejected("C1: reference text must lie on the board")
 
     def test_reference_on_the_other_face_does_not_cover_a_pad(self) -> None:
         bottom_pad = next(iter(self.footprint("TP1").Pads()))

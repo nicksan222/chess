@@ -32,7 +32,7 @@ SILK_LAYERS = {Side.TOP: pcbnew.F_SilkS, Side.BOTTOM: pcbnew.B_SilkS}
 def render_label(board: pcbnew.BOARD, label: Label, outline: BoardOutline) -> None:
     """Add one line of text to the board's own silkscreen."""
     if (
-        not label.text
+        not label.text.strip()
         or any(
             not math.isfinite(value) or value <= 0
             for value in (label.height_mm, label.width_mm)
@@ -40,6 +40,8 @@ def render_label(board: pcbnew.BOARD, label: Label, outline: BoardOutline) -> No
         or not math.isfinite(label.rotation_degrees)
     ):
         raise ValueError("labels need text and positive dimensions")
+    if outline.copper_margin(label.center) <= 0:
+        raise ValueError(f"label {label.text!r} must lie on the board")
     text = pcbnew.PCB_TEXT(board)
     text.SetText(label.text)
     text.SetPosition(native_point(label.center, outline))
@@ -61,6 +63,8 @@ def render_line(board: pcbnew.BOARD, line: Line, outline: BoardOutline) -> None:
     """Add one straight stroke to the board's own silkscreen."""
     if line.start == line.end or not math.isfinite(line.width_mm) or line.width_mm <= 0:
         raise ValueError("silkscreen lines need distinct endpoints and positive width")
+    if outline.track_margin(line.start, line.end) <= 0:
+        raise ValueError("silkscreen lines must lie on the board")
     shape = pcbnew.PCB_SHAPE(board)
     shape.SetShape(pcbnew.SHAPE_T_SEGMENT)
     shape.SetStart(native_point(line.start, outline))

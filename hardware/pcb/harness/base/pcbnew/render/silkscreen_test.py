@@ -5,7 +5,7 @@ import unittest
 
 from pcb.harness.base.geometry import Side
 from pcb.harness.base.pcbnew.layout import Label, Line
-from pcb.harness.base.pcbnew.outline import BoardOutline
+from pcb.harness.base.pcbnew.outline import BoardOutline, Cutout
 from pcb.harness.base.pcbnew.point import Point
 
 
@@ -68,12 +68,30 @@ class RenderLabelTest(unittest.TestCase):
         center = Point(0, 0)
         for label in (
             Label("", center),
+            Label(" ", center),
             Label("A", center, height_mm=0),
             Label("A", center, width_mm=float("nan")),
             Label("A", center, rotation_degrees=float("inf")),
         ):
             with self.subTest(label=label), self.assertRaisesRegex(ValueError, "label"):
                 render_label(pcbnew.BOARD(), label, self.outline)
+
+    def test_legend_that_nobody_would_see_is_rejected(self) -> None:
+        """KiCad reports ink across an edge, but not ink with no board under it."""
+        import pcbnew
+
+        from pcb.harness.base.pcbnew.render.silkscreen import render_label, render_line
+
+        outline = BoardOutline(40, 40, (Cutout(Point(-10, 0), 14, 10, 1.5),))
+        for name, center in (("opening", Point(-10, 0)), ("outside", Point(0, 21))):
+            with self.subTest(name), self.assertRaisesRegex(ValueError, "on the board"):
+                render_label(pcbnew.BOARD(), Label("LOST", center), outline)
+        for name, start, end in (
+            ("across the opening", Point(-19, 0), Point(0, 0)),
+            ("over the edge", Point(15, 0), Point(25, 0)),
+        ):
+            with self.subTest(name), self.assertRaisesRegex(ValueError, "on the board"):
+                render_line(pcbnew.BOARD(), Line(start, end), outline)
 
     def test_line_is_drawn_on_its_side_and_needs_length(self) -> None:
         import pcbnew

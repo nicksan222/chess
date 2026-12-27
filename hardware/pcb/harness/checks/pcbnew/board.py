@@ -13,7 +13,7 @@ from typing import cast
 
 import pcbnew
 
-from pcb.harness import BoardComponent, BoardRegistry, Circuit, Net
+from pcb.harness import BoardComponent, BoardOutline, BoardRegistry, Circuit, Net
 from pcb.harness.base.connections import NetConnection
 from pcb.harness.base.geometry import Side
 from pcb.harness.base.pcbnew.copper_limits import CopperLimits
@@ -250,6 +250,21 @@ def _check_land_limits(circuit: Circuit[Net], board: pcbnew.BOARD) -> None:
                 )
 
 
+def _check_references_on_board(board: pcbnew.BOARD, outline: BoardOutline) -> None:
+    """Reject a printed reference with no board under it, which KiCad accepts."""
+    printed = {silkscreen for *_, silkscreen in _FACES.values()}
+    for footprint in board.GetFootprints():
+        text = footprint.Reference()
+        if (
+            text.IsVisible()
+            and text.GetLayer() in printed
+            and outline.copper_margin(drawing_point(text.GetPosition(), outline)) <= 0
+        ):
+            raise ValueError(
+                f"{footprint.GetReference()}: reference text must lie on the board"
+            )
+
+
 def _check_references(board: pcbnew.BOARD) -> None:
     """Reject a printed reference that crosses the mask opening of any pad.
 
@@ -334,4 +349,6 @@ def validate_board(circuit: BoardRegistry, board: pcbnew.BOARD) -> None:
         _check_component(component, native)
     if routed:
         _check_land_limits(routed, board)
+        if routed.outline is not None:
+            _check_references_on_board(board, routed.outline)
     _check_references(board)
