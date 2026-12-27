@@ -113,6 +113,25 @@ mod tests {
     }
 
     #[test]
+    fn readings_on_both_sides_of_a_failure_do_not_add_up() {
+        let mut expanders = Expanders::new();
+        let mut scanner = Scanner::new(TUNING);
+        settle(&mut scanner, &mut expanders);
+
+        expanders.place(Square::D3);
+        assert_eq!(scanner.scan(&mut expanders), []);
+        // The D1–C4 expander.
+        expanders.absent[4] = true;
+        assert_eq!(scanner.scan(&mut expanders), []);
+        expanders.absent[4] = false;
+        assert_eq!(scanner.scan(&mut expanders), []);
+        assert_eq!(
+            scanner.scan(&mut expanders),
+            [PieceEvent::Placed(Square::D3)]
+        );
+    }
+
+    #[test]
     fn a_failed_bank_is_reconciled_with_what_changed_while_it_was_unknown() {
         let mut expanders = Expanders::new();
         expanders.place(Square::H5);
