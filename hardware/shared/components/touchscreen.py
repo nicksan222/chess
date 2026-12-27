@@ -19,7 +19,7 @@ TOUCHSCREEN = part(
     "display module",
     "Waveshare",
     "29318",
-    (92.45, 61.01, 13.1),
+    (92.45, 61.01, 10.55),
     "https://www.waveshare.com/3.5inch-capacitive-touch-lcd.htm",
     sourcing=Sourcing(
         date(2026, 12, 24),

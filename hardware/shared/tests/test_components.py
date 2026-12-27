@@ -267,6 +267,18 @@ class ComponentsTest(unittest.TestCase):
             (320, 480),
         )
 
+    def test_the_screen_module_is_as_large_as_its_boxes(self) -> None:
+        """Waveshare's STEP file: 92.45 x 61.01 x 10.55 mm over the glass and connectors."""
+        glass = touchscreen.TOUCHSCREEN_GLASS
+        back = max(box.z_mm[1] for box in touchscreen.TOUCHSCREEN_REAR_PARTS)
+        self.assertEqual(TOUCHSCREEN.body_mm, (92.45, 61.01, 10.55))
+        for size, (low, high) in zip(
+            TOUCHSCREEN.require_body_mm(),
+            (glass.x_mm, glass.y_mm, (glass.z_mm[0], back)),
+            strict=True,
+        ):
+            self.assertAlmostEqual(size, high - low)
+
     def test_empty_identity_fields_are_refused(self) -> None:
         with self.assertRaisesRegex(ValueError, "mpn must not be empty"):
             ComponentSpec("X", "test", "pkg", "maker", "", sourcing=_SOURCING)
