@@ -1,9 +1,18 @@
 """The files JLCPCB assembles from: which parts, and where each one goes.
 
-Its pages name the columns and say that rotation counts counterclockwise in degrees. They
-do not say from which side an underside part is seen. The tools its users rely on (KiKit,
-Fabrication Toolkit) give the angle as seen from above the component, so this file does
-too, and `assembly.md` asks for a look at the maker's preview before an order.
+JLCPCB places its own drawing of a part, not ours. In `positions.csv`:
+
+- Mid X and Mid Y say where the origin of that drawing goes: the middle of its pads, for
+  every product of this board. They count from the origin of the Gerber files, and X is
+  not mirrored for an underside part.
+- Rotation turns the drawing counterclockwise as seen from above the component, so an
+  underside part is seen from below the board. ``LibraryTurn`` holds how far each drawing
+  is turned against our land pattern.
+
+JLCPCB's page "Pick & Place File for PCB Assembly" names the columns and the direction, but
+not the side from which an underside part is seen. The rule here is that of the Fabrication
+Toolkit, which JLCPCB's KiCad guide recommends, and of KiKit and KiBot. Because no maker's
+page confirms it, `assembly.md` asks for a look at the placement preview before an order.
 """
 
 import csv
@@ -19,9 +28,11 @@ from ...circuit import Circuit
 from ...component import BoardComponent
 from ...geometry import Side
 from ...net import Net
+from ..land_pattern import LandPattern
 from ..outline import BoardOutline
 from ..pad import PadKind
-from .bom import bought_parts, lcsc_code, shopping_list
+from ..point import Point
+from .bom import bought_parts, lcsc_code, lcsc_source, shopping_list
 
 BOM_COLUMNS = (
     "Comment",
@@ -49,15 +60,23 @@ _GUIDE = """\
 # Assembly files
 
 - `assembly-bom.csv`: the parts on the board, one row per product with its LCSC code.
-- `positions.csv`: where each part goes, for both sides. Millimetres from the origin of
-  the Gerber files. Rotation counts counterclockwise as seen from above the component, so
-  an underside part is read from below.
+- `positions.csv`: where each part goes, for both sides, as JLCPCB counts it. Mid X and
+  Mid Y are the middle of the pads, in millimetres from the origin of the Gerber files.
+  Rotation counts counterclockwise as seen from above the component, so an underside part
+  is read from below. It starts from JLCPCB's own drawing of the part, so it can differ
+  from the angle in KiCad by quarter turns.
 - `shopping-list.md`: everything that is not soldered to the board.
 
-JLCPCB does not document from which side it reads the rotation of an underside part, and
-the zero position of a part in its library can differ from the maker's drawing. Before an
-order, look at every part with a pin 1 or a polarity in the maker's placement preview, on
-both sides, and compare it with the marks on the silkscreen.
+## Look at the placement preview before an order
+
+Look at both sides. Every part must lie on its pads, with pin 1 at the printed dot and the
+plus leg at the printed plus sign. Compare the marks and not only the pads: many chips,
+LEDs, diodes and capacitors still fit their pads after half a turn.
+
+- All parts of one kind lie turned: JLCPCB has changed its drawing. Read it again, correct
+  `library_turn` in the part's file in `hardware/shared/components/`, and generate again.
+- All underside parts lie turned or mirrored: JLCPCB reads them from another side than
+  expected. It does not document the side; the file follows the tools its users rely on.
 """
 
 
@@ -95,22 +114,40 @@ def _native_rows(path: Path) -> dict[str, dict[str, str]]:
 def _placement_row(
     part: BoardComponent[StrEnum], native: Mapping[str, str], outline: BoardOutline
 ) -> tuple[object, ...]:
+    """Check KiCad's row against the board, then say the same in JLCPCB's terms."""
     x_mm, y_mm = float(native["PosX"]), float(native["PosY"])
     underside = native["Side"] == Side.BOTTOM
     # KiCad turns a flipped footprint by 180 degrees and then counts from above the board.
     angle = float(native["Rot"])
     rotation = 180 - angle if underside else angle
     _require_declared(part, native["Side"], (x_mm, y_mm, rotation), outline)
+    to_middle = _origin_to_middle(part)
     product = part.definition.product
     return (
         part.reference,
-        f"{x_mm:.4f}",
-        f"{y_mm:.4f}",
+        f"{x_mm + to_middle.x_mm:.4f}",
+        f"{y_mm + to_middle.y_mm:.4f}",
         "Bottom" if underside else "Top",
-        f"{rotation % 360:.2f}",
+        f"{(rotation + _library_turn(part)) % 360:.2f}",
         product.package,
         product.part_number,
     )
+
+
+def _origin_to_middle(part: BoardComponent[StrEnum]) -> Point:
+    """The way from the origin of the land pattern to the middle of its pads, on the board."""
+    middle = part.drawing_point(_land_pattern(part).middle)
+    return Point(middle.x_mm - part.placement.x_mm, middle.y_mm - part.placement.y_mm)
+
+
+def _library_turn(part: BoardComponent[StrEnum]) -> int:
+    source = lcsc_source(COMPONENTS[part.definition.product.key])
+    if source.library_turn is None:
+        raise ValueError(
+            f"{part.reference}: JLCPCB's drawing of {source.order_code} was never "
+            "compared with the land pattern"
+        )
+    return source.library_turn.degrees
 
 
 def _require_declared(
@@ -121,9 +158,8 @@ def _require_declared(
 ) -> None:
     """Compare the export with the declaration, which knows nothing of KiCad's flip."""
     placement = part.placement
-    pattern = part.definition.land_pattern
     seen_from_board = (
-        pattern is not None and pattern.board_top_view and placement.side is Side.BOTTOM
+        _land_pattern(part).board_top_view and placement.side is Side.BOTTOM
     )
     x_mm, y_mm, rotation = exported
     turned = rotation - placement.rotation_degrees * (-1 if seen_from_board else 1)
@@ -166,12 +202,17 @@ def _reading_order(reference: str) -> tuple[str, int]:
 
 
 def _mounting(part: BoardComponent[StrEnum]) -> str:
+    solder_kinds = _land_pattern(part).solder_kinds
+    if len(solder_kinds) > 1:
+        return "Hybrid"
+    return "SMD" if PadKind.SURFACE in solder_kinds else "Through-hole"
+
+
+def _land_pattern(part: BoardComponent[StrEnum]) -> LandPattern[StrEnum]:
     pattern = part.definition.land_pattern
     if pattern is None:
         raise ValueError(f"{part.reference}: missing land pattern")
-    if len(pattern.solder_kinds) > 1:
-        return "Hybrid"
-    return "SMD" if PadKind.SURFACE in pattern.solder_kinds else "Through-hole"
+    return pattern
 
 
 def _write(

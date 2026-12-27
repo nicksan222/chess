@@ -17,7 +17,7 @@ from shared.components import (
     ComponentSpec,
 )
 from shared.kit import ALTERNATIVES, OFF_BOARD_QUANTITIES
-from shared.sourcing import Distributor
+from shared.sourcing import Distributor, Source
 
 from ...circuit import Circuit
 from ...component import BoardComponent
@@ -66,12 +66,17 @@ def _is_bare_copper(part: BoardComponent[StrEnum]) -> bool:
     return pattern is not None and not any(pad.paste for pad in pattern.pads)
 
 
-def lcsc_code(spec: ComponentSpec) -> str:
-    """The code JLCPCB takes the part by, because it assembles from LCSC's shelves."""
+def lcsc_source(spec: ComponentSpec) -> Source:
+    """Where JLCPCB takes the part from, because it assembles from LCSC's shelves."""
     for source in spec.sourcing.sources:
         if source.distributor is Distributor.LCSC:
-            return source.order_code
+            return source
     raise ValueError(f"{spec.key}: a part on the board needs an LCSC code")
+
+
+def lcsc_code(spec: ComponentSpec) -> str:
+    """The code that names the part in both files for the assembler."""
+    return lcsc_source(spec).order_code
 
 
 def write_bom[BoardNet: Net](circuit: Circuit[BoardNet], path: Path) -> None:

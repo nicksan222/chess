@@ -5,8 +5,8 @@ or, where the tables say so, on 2026-12-27. Read it again on the day of an order
 
 **Coordinates** are board millimetres: origin at the centre of the playing area,
 X right, Y up, Z up from the outside of the case floor, all seen from above.
-White sits at −X, Black at +X, the strip is at −Y. `positions.csv` uses
-PosX = x + 160 and PosY = y − 160.
+White sits at −X, Black at +X, the strip is at −Y. `positions.csv` gives the middle of
+each part's pads as Mid X = x + 160 and Mid Y = y − 160.
 
 **Evidence labels**: *read* = taken from a datasheet, drawing or shop page;
 *calculated* = arithmetic, or a model of the routed copper; *bench* = still to be
