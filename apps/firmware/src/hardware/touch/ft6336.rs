@@ -361,6 +361,23 @@ mod tests {
     }
 
     #[test]
+    fn a_data_line_stuck_low_fails_the_check() {
+        let chip = Chip::new();
+        let mut driver = chip.driver();
+        driver.restart().unwrap();
+        // Zero is also the interrupt mode the controller should be in.
+        chip.set(CHIP, &[0x00]);
+        assert_eq!(
+            driver.check(),
+            Err(TouchError::Register {
+                register: 0xA3,
+                expected: 0x64,
+                found: 0x00
+            })
+        );
+    }
+
+    #[test]
     fn a_controller_that_reset_itself_fails_its_check() {
         let chip = Chip::new();
         let mut driver = chip.driver();

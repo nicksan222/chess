@@ -131,6 +131,7 @@ mod tests {
         silently_reset: bool,
         touch: Option<Touch>,
         restarts: usize,
+        checks: usize,
     }
 
     #[derive(Clone, Default)]
@@ -161,6 +162,7 @@ mod tests {
         }
 
         fn check(&mut self) -> Result<(), TouchError> {
+            self.0.borrow_mut().checks += 1;
             if self.0.borrow().silently_reset {
                 return Err(TouchError::Register {
                     register: 0xA4,
@@ -255,6 +257,16 @@ mod tests {
             drop(script);
             assert_eq!(bench.poll_at(1040), Some(HardwareEvent::Touch(held)));
         }
+    }
+
+    #[tokio::test]
+    async fn a_working_controller_is_checked_once_in_each_interval() {
+        let mut bench = Bench::new();
+        for millis in (0..=8000).step_by(20) {
+            bench.poll_at(millis);
+        }
+        assert_eq!(bench.reader.0.borrow().checks, 4);
+        assert_eq!(bench.restarts(), 1);
     }
 
     #[tokio::test]
