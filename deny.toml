@@ -14,7 +14,9 @@ all-features = true
 # and a reason.
 unmaintained = "workspace"
 yanked = "deny"
-ignore = []
+ignore = [
+    { id = "RUSTSEC-2026-0724", reason = "nmrs, the Wi-Fi library, needs zbus 5 and the fix is in 6.9. A program on the board could cut the firmware off from D-Bus, and so from Wi-Fi control, until it restarts. The image has no login and runs only its own services. Remove when nmrs accepts zbus 6.9" },
+]
 
 [licenses]
 # Every licence permits redistribution in an MIT-licensed project and image.
