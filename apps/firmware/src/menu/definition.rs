@@ -6,44 +6,9 @@
 
 use ::menu::{Menu, MenuItem};
 
-use crate::modules::{Request, connection, firmware, pairing, play};
+use crate::modules::{Request, connection, device, firmware, pairing, play};
 
-/// A user-visible screen controlled by the device coordinator.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum Screen {
-    /// Startup presentation before the coordinator declares the UI ready.
-    Splash,
-    /// Root list of user-selectable destinations.
-    MainMenu,
-    /// Network and internet connection information.
-    ConnectionStatus,
-    /// Local or online game configuration.
-    GameSetup,
-    /// Pairing progress and session confirmation.
-    Pairing,
-    /// Active-game status and controls.
-    InGameHud,
-    /// Software update status and controls.
-    Update,
-    /// User-adjustable device preferences.
-    Settings,
-    /// Completed-game result.
-    Result,
-    /// Recoverable error and retry controls.
-    ErrorRecovery,
-}
-
-impl Screen {
-    /// Returns whether the global status bar is visible on this screen.
-    pub const fn shows_status_bar(self) -> bool {
-        !matches!(self, Self::Splash)
-    }
-}
-
-/// Settings placeholder; preference definitions will be supplied later.
-pub static SETTINGS_MENU: Menu<'static, Request> = Menu::new("Settings", &[]);
-
-/// Root menu presented after the splash screen.
+/// Root menu.
 pub static MAIN_MENU: Menu<'static, Request> = Menu::new(
     "Main Menu",
     &[
@@ -51,7 +16,7 @@ pub static MAIN_MENU: Menu<'static, Request> = Menu::new(
         MenuItem::submenu("Connection", &connection::MENU),
         MenuItem::submenu("Pairing", &pairing::MENU),
         MenuItem::submenu("Update", &firmware::MENU),
-        MenuItem::submenu("Settings", &SETTINGS_MENU),
+        MenuItem::submenu("Settings", &device::MENU),
     ],
 );
 
@@ -67,7 +32,7 @@ mod tests {
             ("Connection", &connection::MENU),
             ("Pairing", &pairing::MENU),
             ("Update", &firmware::MENU),
-            ("Settings", &SETTINGS_MENU),
+            ("Settings", &device::MENU),
         ];
 
         assert_eq!(MAIN_MENU.title(), "Main Menu");
@@ -135,7 +100,6 @@ mod tests {
             Some(&Request::Updates(firmware::Request::Install))
         );
         assert!(!install.is_blocking());
-        assert!(SETTINGS_MENU.is_empty());
     }
 
     #[test]
@@ -145,7 +109,7 @@ mod tests {
             &connection::MENU,
             &pairing::MENU,
             &firmware::MENU,
-            &SETTINGS_MENU,
+            &device::MENU,
         ];
 
         for (index, submenu) in submenus.into_iter().enumerate() {
@@ -177,20 +141,24 @@ mod tests {
     }
 
     #[test]
-    fn status_bar_policy_covers_every_screen() {
-        let visible = [
-            Screen::MainMenu,
-            Screen::ConnectionStatus,
-            Screen::GameSetup,
-            Screen::Pairing,
-            Screen::InGameHud,
-            Screen::Update,
-            Screen::Settings,
-            Screen::Result,
-            Screen::ErrorRecovery,
-        ];
-        assert!(!Screen::Splash.shows_status_bar());
-        assert!(visible.into_iter().all(Screen::shows_status_bar));
+    fn settings_hold_what_the_hardware_needs() {
+        let [brightness, turn, shut_down] = device::MENU.items() else {
+            panic!("the settings menu has three items");
+        };
+        assert_eq!(device::MENU.title(), "Settings");
+        assert_eq!(brightness.label(), "Brightness");
+        assert_eq!(turn.label(), "Turn Screen");
+        assert_eq!(shut_down.label(), "Shut Down");
+    }
+
+    #[test]
+    fn shutting_down_takes_a_second_tap_on_another_screen() {
+        const SHUT_DOWN: Request = Request::Device(device::Request::ShutDown);
+        let mut state = MenuState::new(&MAIN_MENU);
+        assert_eq!(state.activate_index(4), Event::Opened { depth: 1 });
+        assert_eq!(state.activate_index(2), Event::Opened { depth: 2 });
+        assert_eq!(state.current_menu().title(), "Shut Down?");
+        assert_eq!(state.activate_index(0), Event::Activated(&SHUT_DOWN));
     }
 
     fn assert_menu(menu: &Menu<'static, Request>, title: &str, expected: &[(&str, Request)]) {

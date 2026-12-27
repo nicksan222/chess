@@ -63,6 +63,16 @@ impl<'a> Reference<'a> {
         }
     }
 
+    /// `MenuState::activate_index`.
+    pub(crate) fn tap(&mut self, index: usize) -> Event<'a, Act> {
+        if self.blocking.is_some() || index >= self.menu().items().len() {
+            return Event::Ignored;
+        }
+
+        let _ = self.select(index);
+        self.navigate(&Command::Activate)
+    }
+
     /// `MenuState::unblock`.
     pub(crate) fn unblock(&mut self) -> Option<&'a Act> {
         self.blocking.take().map(|(action, _)| action)

@@ -1,8 +1,8 @@
 //! Product menu composition; the modules own the requests behind it.
 
 mod definition;
-mod input;
+mod view;
 
-pub use definition::{MAIN_MENU, SETTINGS_MENU, Screen};
+pub use definition::MAIN_MENU;
 
-pub(crate) use input::input;
+pub(crate) use view::view;

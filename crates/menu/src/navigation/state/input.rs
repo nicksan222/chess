@@ -12,6 +12,21 @@ impl<'a, A> MenuState<'a, A> {
         self.resolve_input(input, |_| None)
     }
 
+    /// Selects and activates the entry at `index` in one step, for devices on
+    /// which the user points at an entry instead of moving a cursor to it.
+    ///
+    /// Produces [`Event::Ignored`] and changes nothing when the current menu
+    /// has no such entry or a blocking operation is active. Only escape, through
+    /// [`Self::handle`], ends a blocking operation.
+    pub fn activate_index(&mut self, index: usize) -> Event<'a, A> {
+        if self.is_blocked() || index >= self.current.items().len() {
+            return Event::Ignored;
+        }
+
+        self.selected = index;
+        self.activate()
+    }
+
     /// Applies input and dispatches every action-bearing event.
     ///
     /// This is the preferred application entry point because the callback type

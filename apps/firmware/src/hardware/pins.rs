@@ -1,14 +1,15 @@
-//! Board wiring, GPIO identities, and capability-checked pin access.
+//! The Pi header: which BCM line each net uses and in which direction.
 //!
-//! These descriptors contain no Linux device handles; the OS adapter lives in
-//! `hardware::linux_gpio` and button polling lives in `hardware::buttons`.
+//! Hand-maintained mirror of the header map in `hardware/shared`. Every field is
+//! written as a `Net` line followed by `name: Pin<BCM, Capability>`, so a test
+//! there can compare this file with the board.
+//!
+//! These descriptors hold no Linux handles. `hardware::linux_gpio` opens the
+//! lines this process drives itself; kernel drivers own the rest.
 
 use core::marker::PhantomData;
 
-pub use super::buttons::{
-    Button, ButtonAction, ButtonEvent, ButtonPin, ButtonSubscription, StartSubscriptionError,
-};
-
+/// A BCM-numbered line of the Pi's header.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[allow(
     clippy::upper_case_acronyms,
@@ -17,25 +18,18 @@ pub use super::buttons::{
 pub struct GPIO(u8);
 
 impl GPIO {
-    pub(super) const fn new(bcm_number: u8) -> Self {
-        Self(bcm_number)
-    }
-
     pub const fn bcm_number(self) -> u8 {
         self.0
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum Level {
-    Low,
-    High,
-}
-
+/// The Pi reads this line.
 #[derive(Clone, Copy, Debug)]
 pub struct Input;
+/// The Pi drives this line.
 #[derive(Clone, Copy, Debug)]
 pub struct Output;
+/// Both ends drive this line, as on an I2C bus.
 #[derive(Clone, Copy, Debug)]
 pub struct InputOutput;
 
@@ -47,289 +41,217 @@ impl Readable for InputOutput {}
 impl Writable for Output {}
 impl Writable for InputOutput {}
 
-/// Reads electrical levels from GPIOs.
-pub trait ReadLevel {
-    /// Debug-printable, so a failure can be logged with its cause.
-    type Error: core::fmt::Debug;
-
-    /// # Errors
-    ///
-    /// Returns the adapter's error when the line cannot be read.
-    fn read_level(&mut self, gpio: GPIO) -> Result<Level, Self::Error>;
-}
-
-/// Writes electrical levels to GPIOs.
-pub trait WriteLevel {
-    /// Debug-printable, so a failure can be logged with its cause.
-    type Error: core::fmt::Debug;
-
-    /// # Errors
-    ///
-    /// Returns the adapter's error when the line cannot be written.
-    fn write_level(&mut self, gpio: GPIO, level: Level) -> Result<(), Self::Error>;
-}
-
+/// One header line. The capability decides at compile time whether an adapter
+/// may read or drive it.
 #[derive(Debug)]
 pub struct Pin<const BCM: u8, Capability> {
-    gpio: GPIO,
     capability: PhantomData<Capability>,
 }
 
 impl<const BCM: u8, Capability> Pin<BCM, Capability> {
-    pub(super) const fn new() -> Self {
+    const fn new() -> Self {
         Self {
-            gpio: GPIO::new(BCM),
             capability: PhantomData,
         }
     }
 
     pub const fn gpio(&self) -> GPIO {
-        self.gpio
-    }
-
-    pub const fn bcm_number(&self) -> u8 {
-        BCM
+        GPIO(BCM)
     }
 }
 
-impl<const BCM: u8, Capability: Readable> Pin<BCM, Capability> {
-    /// Reads this pin's level through `reader`.
-    ///
-    /// # Errors
-    ///
-    /// Returns the reader's error when the line cannot be read.
-    pub fn read_level<R: ReadLevel>(&self, reader: &mut R) -> Result<Level, R::Error> {
-        reader.read_level(self.gpio)
-    }
-}
-
-impl<const BCM: u8, Capability: Writable> Pin<BCM, Capability> {
-    /// Drives this pin to `level` through `writer`.
-    ///
-    /// # Errors
-    ///
-    /// Returns the writer's error when the line cannot be written.
-    pub fn set_level<W: WriteLevel>(&self, writer: &mut W, level: Level) -> Result<(), W::Error> {
-        writer.write_level(self.gpio, level)
-    }
-}
-
-/// Declares [`GPIOPins`] from one `field: BCM => Button` row per button, so
-/// each field's BCM number and panel label are written exactly once.
-macro_rules! button_pins {
-    ($($field:ident: $bcm:literal => $button:ident),+ $(,)?) => {
-        /// Direct high/low GPIO pins used by the control-panel buttons.
-        #[derive(Debug)]
-        pub struct GPIOPins {
-            $(pub $field: ButtonPin<$bcm>,)+
-        }
-
-        impl GPIOPins {
-            /// Number of control-panel buttons wired to GPIOs.
-            pub const COUNT: usize = [$($bcm),+].len();
-
-            const fn get() -> Self {
-                Self {
-                    $($field: ButtonPin::new(Button::$button),)+
-                }
-            }
-
-            /// Each button's BCM number and panel label, in declaration order.
-            #[cfg(test)]
-            fn wiring(&self) -> [(u8, Button); Self::COUNT] {
-                [$((self.$field.bcm_number(), self.$field.button())),+]
-            }
-        }
-    };
-}
-
-button_pins! {
-    up_button: 5 => Up,
-    down_button: 6 => Down,
-    left_button: 12 => Left,
-    right_button: 13 => Right,
-    ok_button: 16 => Ok,
-    reset_button: 17 => Reset,
-    pass_button: 19 => Pass,
-    function_one_button: 20 => F1,
-    function_two_button: 21 => F2,
-    function_three_button: 22 => F3,
-    function_four_button: 23 => F4,
-    function_five_button: 24 => F5,
-}
-
-/// Pins for the board's shared I2C bus.
+/// The Hall expanders' own I2C bus.
 #[derive(Debug)]
-pub struct I2CPins {
+pub struct SensorBusPins {
+    /// Net `I2C_SDA`.
     pub data: Pin<2, InputOutput>,
+    /// Net `I2C_SCL`.
     pub clock: Pin<3, InputOutput>,
 }
 
-impl I2CPins {
-    const fn get() -> Self {
-        Self {
-            data: Pin::new(),
-            clock: Pin::new(),
-        }
-    }
+/// The touch controller. It has a bus of its own, so a stuck controller cannot
+/// block the Hall expanders.
+#[derive(Debug)]
+pub struct TouchPins {
+    /// Net `TOUCH_SDA`.
+    pub data: Pin<23, InputOutput>,
+    /// Net `TOUCH_SCL`.
+    pub clock: Pin<24, InputOutput>,
+    /// Net `TOUCH_INT_N`. Low while touched; relies on the Pi's pull-up.
+    pub interrupt: Pin<4, Input>,
+    /// Net `TOUCH_RST_N`. Active low; the module pulls it up.
+    pub reset: Pin<17, Output>,
 }
 
-/// Pins for the SPI LED chain.
+/// The screen on SPI0.
 #[derive(Debug)]
-pub struct SPIPins {
-    pub data: Pin<10, Output>,
+pub struct DisplayPins {
+    /// Net `LCD_MOSI`.
+    pub data_out: Pin<10, Output>,
+    /// Net `LCD_MISO`.
+    pub data_in: Pin<9, Input>,
+    /// Net `LCD_SCLK`.
     pub clock: Pin<11, Output>,
+    /// Net `LCD_CS_N`.
+    pub select: Pin<8, Output>,
+    /// Net `LCD_DC`. Low for a command byte, high for its parameters and pixels.
+    pub data_command: Pin<25, Output>,
+    /// Net `LCD_RST_N`. Active low; the module pulls it up.
+    pub reset: Pin<27, Output>,
+    /// Net `LCD_BL_PWM`. The board pulls it down, so the backlight starts dark.
+    pub backlight: Pin<13, Output>,
 }
 
-impl SPIPins {
-    const fn get() -> Self {
-        Self {
-            data: Pin::new(),
-            clock: Pin::new(),
-        }
-    }
-}
-
-/// Pins for the LED power rail.
-///
-/// `enable` is net `LED_EN` (header pin 37), active high. The board holds it
-/// low with a 100 kΩ pull-down and the `SoC` resets it to pull-low, so the LED
-/// rail is off while the Pi boots, resets, or after this process exits; the
-/// kernel releases the line then, so safety never depends on firmware driving
-/// it low.
-///
-/// Enable sequence (the SK9822 chain only latches a blank frame while powered;
-/// `LED_ENABLE_BLANKING_S` in the shared SK9822 contract is 10 ms):
-/// 1. Boot with `enable` at `LED_ENABLE_BOOT_LEVEL` (low): rail and buffer off.
-/// 2. Set `enable` high, then stream blank frames for at least 10 ms; only
-///    then send normal frames. The board holds the buffer outputs Hi-Z until
-///    `LED_5V` is up (2-3 ms after `enable`), so frames may start right away.
-/// 3. To disable: stream a blank frame first, then set `enable` low; the board
-///    drops the buffer outputs at once.
-///
-/// The future LED driver must request GPIO26 as an output with initial value
-/// Inactive/low (gpiocdev `as_output(Value::Inactive)`); a request that
-/// defaults high would glitch the LED rail on.
+/// The LED chain on SPI1 and its power switch.
 #[derive(Debug)]
-pub struct LEDPins {
+pub struct LedPins {
+    /// Net `LED_DATA`.
+    pub data: Pin<20, Output>,
+    /// Net `LED_CLK`.
+    pub clock: Pin<21, Output>,
+    /// Net `LED_EN`. Active high; the board pulls it down, so the LEDs have no
+    /// power until firmware asks for it.
     pub enable: Pin<26, Output>,
+    /// Net `LED_FAULT_N`. Low while the power switch limits or shuts down.
+    pub fault: Pin<16, Input>,
 }
 
-/// Level of `LEDPins::enable` at boot and whenever the LED rail must be off.
-pub const LED_ENABLE_BOOT_LEVEL: Level = Level::Low;
-
-impl LEDPins {
-    const fn get() -> Self {
-        Self { enable: Pin::new() }
-    }
+/// The serial console on its three test pads.
+#[derive(Debug)]
+pub struct ConsolePins {
+    /// Net `UART_TX`.
+    pub transmit: Pin<14, Output>,
+    /// Net `UART_RX`.
+    pub receive: Pin<15, Input>,
 }
 
-/// The host interfaces connected by the board hardware.
+/// Every header line the board connects, by role.
 #[derive(Debug)]
 pub struct BoardPins {
-    pub gpio: GPIOPins,
-    pub i2c: I2CPins,
-    pub spi: SPIPins,
-    pub led: LEDPins,
+    pub sensors: SensorBusPins,
+    pub touch: TouchPins,
+    pub display: DisplayPins,
+    pub leds: LedPins,
+    pub console: ConsolePins,
 }
 
 impl BoardPins {
     pub const fn get() -> Self {
         Self {
-            gpio: GPIOPins::get(),
-            i2c: I2CPins::get(),
-            spi: SPIPins::get(),
-            led: LEDPins::get(),
+            sensors: SensorBusPins {
+                data: Pin::new(),
+                clock: Pin::new(),
+            },
+            touch: TouchPins {
+                data: Pin::new(),
+                clock: Pin::new(),
+                interrupt: Pin::new(),
+                reset: Pin::new(),
+            },
+            display: DisplayPins {
+                data_out: Pin::new(),
+                data_in: Pin::new(),
+                clock: Pin::new(),
+                select: Pin::new(),
+                data_command: Pin::new(),
+                reset: Pin::new(),
+                backlight: Pin::new(),
+            },
+            leds: LedPins {
+                data: Pin::new(),
+                clock: Pin::new(),
+                enable: Pin::new(),
+                fault: Pin::new(),
+            },
+            console: ConsolePins {
+                transmit: Pin::new(),
+                receive: Pin::new(),
+            },
         }
     }
 }
 
 #[cfg(test)]
 mod tests {
+    use std::collections::HashSet;
+
     use super::*;
 
-    struct Lines {
-        level: Level,
-    }
-
-    impl ReadLevel for Lines {
-        type Error = ();
-
-        fn read_level(&mut self, _: GPIO) -> Result<Level, Self::Error> {
-            Ok(self.level)
-        }
-    }
-
-    impl WriteLevel for Lines {
-        type Error = ();
-
-        /// # Errors
-        ///
-        /// Returns the adapter's error when the line cannot be written.
-        fn write_level(&mut self, _: GPIO, level: Level) -> Result<(), Self::Error> {
-            self.level = level;
-            Ok(())
-        }
+    fn wiring(pins: &BoardPins) -> [(&'static str, u8); 19] {
+        [
+            ("I2C_SDA", pins.sensors.data.gpio()),
+            ("I2C_SCL", pins.sensors.clock.gpio()),
+            ("TOUCH_SDA", pins.touch.data.gpio()),
+            ("TOUCH_SCL", pins.touch.clock.gpio()),
+            ("TOUCH_INT_N", pins.touch.interrupt.gpio()),
+            ("TOUCH_RST_N", pins.touch.reset.gpio()),
+            ("LCD_MOSI", pins.display.data_out.gpio()),
+            ("LCD_MISO", pins.display.data_in.gpio()),
+            ("LCD_SCLK", pins.display.clock.gpio()),
+            ("LCD_CS_N", pins.display.select.gpio()),
+            ("LCD_DC", pins.display.data_command.gpio()),
+            ("LCD_RST_N", pins.display.reset.gpio()),
+            ("LCD_BL_PWM", pins.display.backlight.gpio()),
+            ("LED_DATA", pins.leds.data.gpio()),
+            ("LED_CLK", pins.leds.clock.gpio()),
+            ("LED_EN", pins.leds.enable.gpio()),
+            ("LED_FAULT_N", pins.leds.fault.gpio()),
+            ("UART_TX", pins.console.transmit.gpio()),
+            ("UART_RX", pins.console.receive.gpio()),
+        ]
+        .map(|(net, gpio)| (net, gpio.bcm_number()))
     }
 
     #[test]
-    fn board_interfaces_use_the_hardware_bcm_numbers() {
-        let pins = BoardPins::get();
+    fn every_net_uses_its_line_of_the_final_header_map() {
         assert_eq!(
-            [pins.i2c.data.bcm_number(), pins.i2c.clock.bcm_number()],
-            [2, 3]
-        );
-        assert_eq!(
-            [pins.spi.data.bcm_number(), pins.spi.clock.bcm_number()],
-            [10, 11]
-        );
-        assert_eq!(pins.led.enable.bcm_number(), 26);
-        assert_eq!(LED_ENABLE_BOOT_LEVEL, Level::Low);
-        assert_eq!(
-            pins.gpio.wiring(),
+            wiring(&BoardPins::get()),
             [
-                (5, Button::Up),
-                (6, Button::Down),
-                (12, Button::Left),
-                (13, Button::Right),
-                (16, Button::Ok),
-                (17, Button::Reset),
-                (19, Button::Pass),
-                (20, Button::F1),
-                (21, Button::F2),
-                (22, Button::F3),
-                (23, Button::F4),
-                (24, Button::F5),
+                ("I2C_SDA", 2),
+                ("I2C_SCL", 3),
+                ("TOUCH_SDA", 23),
+                ("TOUCH_SCL", 24),
+                ("TOUCH_INT_N", 4),
+                ("TOUCH_RST_N", 17),
+                ("LCD_MOSI", 10),
+                ("LCD_MISO", 9),
+                ("LCD_SCLK", 11),
+                ("LCD_CS_N", 8),
+                ("LCD_DC", 25),
+                ("LCD_RST_N", 27),
+                ("LCD_BL_PWM", 13),
+                ("LED_DATA", 20),
+                ("LED_CLK", 21),
+                ("LED_EN", 26),
+                ("LED_FAULT_N", 16),
+                ("UART_TX", 14),
+                ("UART_RX", 15),
             ]
         );
+    }
+
+    #[test]
+    fn no_line_is_shared_or_one_the_board_must_leave_alone() {
+        let used: HashSet<u8> = wiring(&BoardPins::get()).map(|(_, bcm)| bcm).into();
+        assert_eq!(used.len(), 19, "every net has a line of its own");
+        // GPIO0 and GPIO1 are never connected; SPI1 takes GPIO18 and GPIO19.
+        for reserved in [0, 1, 18, 19] {
+            assert!(!used.contains(&reserved), "GPIO{reserved}");
+        }
     }
 
     #[test]
     fn capabilities_are_enforced_by_pin_types() {
         fn read<const BCM: u8, C: Readable>(_: &Pin<BCM, C>) {}
         fn write<const BCM: u8, C: Writable>(_: &Pin<BCM, C>) {}
-        fn button(_: &ButtonPin<5>) {}
-        fn i2c(_: &Pin<2, InputOutput>) {}
-        fn spi(_: &Pin<10, Output>) {}
-        fn led(_: &Pin<26, Output>) {}
 
         let pins = BoardPins::get();
-        read(&pins.i2c.data);
-        write(&pins.spi.data);
-        write(&pins.i2c.data);
-        button(&pins.gpio.up_button);
-        i2c(&pins.i2c.data);
-        spi(&pins.spi.data);
-        write(&pins.led.enable);
-        led(&pins.led.enable);
-    }
-
-    #[test]
-    fn pins_read_and_write_levels() {
-        let pins = BoardPins::get();
-        let mut lines = Lines { level: Level::Low };
-        assert_eq!(pins.gpio.up_button.read_level(&mut lines), Ok(Level::Low));
-        pins.spi.data.set_level(&mut lines, Level::High).unwrap();
-        assert_eq!(lines.level, Level::High);
+        read(&pins.sensors.data);
+        write(&pins.sensors.data);
+        read(&pins.touch.interrupt);
+        write(&pins.touch.reset);
+        write(&pins.display.data_command);
+        read(&pins.leds.fault);
+        write(&pins.leds.enable);
     }
 }

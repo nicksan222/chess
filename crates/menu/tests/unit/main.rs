@@ -3,6 +3,7 @@
 #[path = "../common/mod.rs"]
 mod common;
 
+mod activate;
 mod blocking;
 mod controls;
 mod cursor;

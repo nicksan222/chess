@@ -2,10 +2,13 @@
 
 use std::{io, time::Duration};
 
+use embedded_graphics::geometry::Point;
+
 use crate::{
-    hardware::HardwareEvent,
+    hardware::{HardwareEvent, touch::Touch},
     modules::{Config, Facade, ModuleEvent},
     runtime::{Firmware, Snapshot},
+    system::Supervisor,
 };
 
 /// An isolated real firmware instance, with hardware replaced by event injection.
@@ -32,7 +35,7 @@ impl FirmwareHarness {
     /// Fails without an active async runtime or when module startup fails.
     pub fn with_config(config: &Config) -> io::Result<Self> {
         Ok(Self {
-            firmware: Firmware::start_with(config)?,
+            firmware: Firmware::start(config, Supervisor::default())?,
         })
     }
 
@@ -70,6 +73,18 @@ impl FirmwareHarness {
                     format!("firmware did not process {event:?}"),
                 )
             })?
+    }
+
+    /// Puts a finger on the glass at `point`, lifts it again, and returns the
+    /// state after that.
+    ///
+    /// # Errors
+    ///
+    /// Fails like [`Self::trigger`].
+    pub async fn tap(&mut self, point: Point) -> io::Result<Snapshot> {
+        self.trigger(HardwareEvent::Touch(Some(Touch::Finger(point))))
+            .await?;
+        self.trigger(HardwareEvent::Touch(None)).await
     }
 
     /// Injects a module report, as background work would send it, and waits

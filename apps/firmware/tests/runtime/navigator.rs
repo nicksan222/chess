@@ -1,20 +1,32 @@
-//! Drives the production menu by intent: tests name a `Request`, and the button
-//! presses that reach it are derived from the product menu definition.
+//! Drives the production menu by intent: tests name a `Request`, and the taps
+//! that reach it are derived from the product menu definition.
 
+use embedded_graphics::geometry::Point;
 use firmware::{
-    hardware::pins::{Button, ButtonEvent},
-    harness::FirmwareHarness,
-    menu::MAIN_MENU,
-    modules::Request,
-    runtime::Snapshot,
+    hardware::orientation::Orientation, harness::FirmwareHarness, menu::MAIN_MENU,
+    modules::Request, runtime::Snapshot,
 };
 use menu::{Menu, MenuItem};
 
-const MAX_PRESSES: usize = 16;
+// Points are where the player sees them, so they stay the same when the screen
+// is turned.
+
+/// The middle of the back area.
+pub(crate) const BACK: Point = Point::new(36, 36);
+/// The middle of the row that cancels a blocking operation.
+pub(crate) const CANCEL: Point = row(5);
+
+/// More levels than the menu has.
+const MOST_LEVELS: usize = 8;
+
+/// The middle of the row with this index: rows are 64 pixels high, 68 apart, and
+/// the first one starts at 76.
+pub(crate) const fn row(index: u8) -> Point {
+    Point::new(160, 108 + 68 * index as i32)
+}
 
 pub(crate) struct Navigator {
     pub firmware: FirmwareHarness,
-    snapshot: Snapshot,
 }
 
 impl Navigator {
@@ -23,52 +35,38 @@ impl Navigator {
     }
 
     pub(crate) fn new(firmware: FirmwareHarness) -> Self {
-        let snapshot = firmware.snapshot();
-        Self { firmware, snapshot }
+        Self { firmware }
     }
 
-    /// Returns to the main menu, then selects and activates `request`.
+    /// Taps what the player sees at `point`.
+    pub(crate) async fn tap(&mut self, point: Point) -> Snapshot {
+        let on_the_glass = match self.firmware.snapshot().presentation().orientation {
+            Orientation::FacingWhite => point,
+            Orientation::FacingBlack => Point::new(319, 479) - point,
+        };
+        self.firmware.tap(on_the_glass).await.unwrap()
+    }
+
+    /// Returns to the main menu, then activates `request`.
     pub(crate) async fn open(&mut self, request: Request) -> Snapshot {
         let path = path_to(&MAIN_MENU, request)
             .unwrap_or_else(|| panic!("{request:?} is not reachable from the main menu"));
-        // Every loop is bounded so a stuck menu fails the test instead of hanging it.
-        for _ in 0..MAX_PRESSES {
-            if self.snapshot.menu_depth == 0 {
+        // Bounded, so a stuck menu fails the test instead of hanging it.
+        for _ in 0..MOST_LEVELS {
+            if self.title() == MAIN_MENU.title() {
                 break;
             }
-            self.press(Button::Left).await;
+            self.tap(BACK).await;
         }
-        assert_eq!(
-            self.snapshot.menu_depth, 0,
-            "Left did not return to the main menu"
-        );
+        assert_eq!(self.title(), MAIN_MENU.title(), "back did not lead home");
         for index in path {
-            for _ in 0..MAX_PRESSES {
-                if self.snapshot.selected_index == index {
-                    break;
-                }
-                let towards = if self.snapshot.selected_index < index {
-                    Button::Down
-                } else {
-                    Button::Up
-                };
-                self.press(towards).await;
-            }
-            assert_eq!(
-                self.snapshot.selected_index, index,
-                "could not select menu item {index} for {request:?}"
-            );
-            self.press(Button::Ok).await; // Opens a submenu or activates a leaf.
+            self.tap(row(u8::try_from(index).unwrap())).await;
         }
-        self.snapshot.clone()
+        self.firmware.snapshot()
     }
 
-    async fn press(&mut self, button: Button) {
-        self.snapshot = self
-            .firmware
-            .trigger(ButtonEvent::Pressed(button))
-            .await
-            .unwrap();
+    pub(crate) fn title(&self) -> &'static str {
+        self.firmware.snapshot().view.title
     }
 }
 

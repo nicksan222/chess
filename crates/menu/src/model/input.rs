@@ -1,15 +1,15 @@
 /// A semantic input understood by the menu state.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Input {
-    /// Up button.
+    /// Move toward the first entry.
     Up,
-    /// Down button.
+    /// Move toward the last entry.
     Down,
-    /// Left button.
+    /// Move left.
     Left,
-    /// Right button.
+    /// Move right.
     Right,
-    /// OK button.
+    /// Confirm the selected entry.
     Ok,
     /// Cancel the current operation or return to the parent menu.
     Escape,

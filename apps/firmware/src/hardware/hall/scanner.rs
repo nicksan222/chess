@@ -82,8 +82,8 @@ mod tests {
         assert_eq!(
             scanner.scan(&mut expanders),
             [
-                PieceEvent::Placed(Square::A1),
-                PieceEvent::Placed(Square::H8)
+                PieceEvent::Placed(Square::H8),
+                PieceEvent::Placed(Square::A1)
             ]
         );
         assert_eq!(scanner.scan(&mut expanders), []);
@@ -113,27 +113,46 @@ mod tests {
     }
 
     #[test]
-    fn a_failed_bank_is_reconciled_with_what_changed_while_it_was_unknown() {
+    fn readings_on_both_sides_of_a_failure_do_not_add_up() {
         let mut expanders = Expanders::new();
-        expanders.place(Square::E1);
-        expanders.place(Square::G1);
         let mut scanner = Scanner::new(TUNING);
         settle(&mut scanner, &mut expanders);
 
-        // The E1–H2 expander drops off the bus; failure is not emptiness.
+        expanders.place(Square::D3);
+        assert_eq!(scanner.scan(&mut expanders), []);
+        // The D1–C4 expander.
+        expanders.absent[4] = true;
+        assert_eq!(scanner.scan(&mut expanders), []);
+        expanders.absent[4] = false;
+        assert_eq!(scanner.scan(&mut expanders), []);
+        assert_eq!(
+            scanner.scan(&mut expanders),
+            [PieceEvent::Placed(Square::D3)]
+        );
+    }
+
+    #[test]
+    fn a_failed_bank_is_reconciled_with_what_changed_while_it_was_unknown() {
+        let mut expanders = Expanders::new();
+        expanders.place(Square::H5);
+        expanders.place(Square::H7);
+        let mut scanner = Scanner::new(TUNING);
+        settle(&mut scanner, &mut expanders);
+
+        // The H5–G8 expander drops off the bus; failure is not emptiness.
         expanders.absent[1] = true;
         assert_eq!(settle(&mut scanner, &mut expanders), []);
 
-        // Meanwhile G1 left and F1 arrived; E1 never moved, so it is not
+        // Meanwhile H7 left and H6 arrived; H5 never moved, so it is not
         // reported again.
-        expanders.remove(Square::G1);
-        expanders.place(Square::F1);
+        expanders.remove(Square::H7);
+        expanders.place(Square::H6);
         expanders.absent[1] = false;
         assert_eq!(
             settle(&mut scanner, &mut expanders),
             [
-                PieceEvent::Placed(Square::F1),
-                PieceEvent::Removed(Square::G1)
+                PieceEvent::Placed(Square::H6),
+                PieceEvent::Removed(Square::H7)
             ]
         );
     }
