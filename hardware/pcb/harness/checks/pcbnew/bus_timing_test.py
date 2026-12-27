@@ -68,6 +68,25 @@ class BusTimingTest(unittest.TestCase):
             with self.subTest(permittivity=permittivity):
                 self.assertAlmostEqual(actual / expected, 1, delta=0.01)
 
+    def test_a_track_between_planes_agrees_with_the_exact_solution(self) -> None:
+        """Cohn: C / permittivity = 4 K(k) / K(k'), where k = tanh(pi w / 2 b).
+
+        1 / K is the arithmetic-geometric mean of 1 and the other modulus, times 2 / pi.
+        """
+        from .bus_timing import Dielectric, inner_track_pf_per_mm
+
+        def mean(first: float, second: float) -> float:
+            while first - second > 1e-12:
+                first, second = (first + second) / 2, math.sqrt(first * second)
+            return first
+
+        for ratio in (0.05, 0.1, 0.2, 0.35, 1, 2):
+            angle = math.pi * ratio / 2
+            squares = 4 * mean(1, math.tanh(angle)) / mean(1, 1 / math.cosh(angle))
+            actual = inner_track_pf_per_mm(ratio, Dielectric(0.5, 1))
+            with self.subTest(ratio=ratio):
+                self.assertAlmostEqual(actual / (8.854e-3 * squares), 1, delta=0.015)
+
     def test_a_narrow_track_joins_the_wide_formula(self) -> None:
         """Both branches of each formula meet where one hands over to the other."""
         from .bus_timing import Dielectric, inner_track_pf_per_mm, outer_track_pf_per_mm

@@ -58,8 +58,7 @@ def inner_track_pf_per_mm(width_mm: float, dielectric: Dielectric) -> float:
     ratio = width_mm / spacing
     if ratio < 0.35:
         ratio -= (0.35 - ratio) ** 2
-    shape = 4 * (max(ratio, 0) + 0.441)
-    return dielectric.epsilon_r * _VACUUM_PF_PER_MM * shape
+    return dielectric.epsilon_r * _VACUUM_PF_PER_MM * 4 * (ratio + 0.441)
 
 
 def rise_time_ns(
