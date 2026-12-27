@@ -39,16 +39,16 @@ there.
 ## Coordinates
 
 Everything is in millimetres. The origin is the middle of the playing area, at the underside of
-the case floor.
+the case floor. Seen from above, with the strip at the front:
 
 | Axis | Points to |
 |---|---|
-| X | The right of the player at the front |
-| Y | The rear, away from that player |
+| X | The right, from White to Black |
+| Y | The rear, away from the strip |
 | Z | Up |
 
-The case reaches further to the front than to the rear, because the strip with the screen, the
-power switch and the Pi lies in front of the squares.
+**Nobody sits at the front.** The strip with the screen, the power switch and the Pi lies there,
+so the case reaches further to the front than to the rear.
 
 ## What lies above what
 
@@ -76,7 +76,7 @@ The glass of the screen lies 0.1 mm below the top of the plate.
   need.
 - **USB-C:** an opening in the front wall, wide enough for the body of the plug.
 - **Air:** slots in the floor under the Pi and in the front wall. There is no fan.
-- **Feet:** fourteen rubber feet, also under the squares and beside the screen, where people press.
+- **Feet:** fourteen rubber feet, also under the squares and the screen, where people press.
 
 ### Memory card hatch
 
@@ -134,7 +134,7 @@ The repository has no model of a piece. Try one piece before you make 32.
 **An overlap is always an error**, unless two parts belong into each other, such as a plug and its
 socket. Those pairs are listed.
 
-A few sizes come from no drawing. They are listed with their reason in
+A few sizes still need a real part. They are listed with their reason in
 [`unverified.py`](../hardware/shared/dimensions/unverified.py). `just pcb-release proven` stays
 open until each is measured.
 
