@@ -1,15 +1,20 @@
 """Tests beside the component base classes and automatic registration."""
 
 import unittest
+from contextlib import nullcontext
+from dataclasses import replace
 from enum import StrEnum
 from typing import cast
 
+from pcb.harness.base.circuit import Circuit
 from pcb.harness.base.component import BoardComponent, ComponentDefinition
 from pcb.harness.base.connections import NetConnection, NoConnect, PinConnection
 from pcb.harness.base.geometry import Courtyard, Placement
 from pcb.harness.base.net import Net
 from pcb.harness.base.pcbnew.land_pattern import LandPattern
-from pcb.harness.base.pcbnew.pad import Pad
+from pcb.harness.base.pcbnew.markings import PackageMarkings
+from pcb.harness.base.pcbnew.outline import BoardOutline
+from pcb.harness.base.pcbnew.pad import Pad, PadKind, PadShape
 from pcb.harness.base.pcbnew.point import Point
 from pcb.harness.base.product import Product
 from pcb.harness.base.registry import BoardRegistry
@@ -131,6 +136,31 @@ class ComponentTest(unittest.TestCase):
                 definition().product, Pin, Courtyard(3, 2), land_pattern=pattern
             )
 
+    def test_pin_lies_at_its_contact_and_not_at_the_peg_beside_it(self) -> None:
+        """A peg names the pin it holds in place, and may come first by number."""
+        contact = Pad(Pin.VCC, Point(1, 0), 0.5, 0.5, number="SH1")
+        peg = Pad(
+            Pin.VCC,
+            Point(-1, 0),
+            0.4,
+            0.4,
+            PadKind.THROUGH_HOLE,
+            PadShape.CIRCLE,
+            0.4,
+            "PEG1",
+            plated=False,
+        )
+        other = Pad(Pin.OUT, Point(0, 0.5), 0.5, 0.5)
+        component = BoardComponent(
+            BoardRegistry(),
+            "J1",
+            replace(definition(), land_pattern=LandPattern(Pin, (peg, contact, other))),
+            Placement(10, 0),
+            "socket",
+            {Pin.VCC: NetConnection(Nets.POWER), Pin.OUT: NoConnect("unused")},
+        )
+        self.assertEqual(component.pin_position(Pin.VCC), Point(11, 0))
+
     def test_product_body_must_fit_inside_its_courtyard(self) -> None:
         """A small clearance cannot hide a body that crosses the board edge."""
         with self.assertRaisesRegex(ValueError, "body.*courtyard"):
@@ -138,6 +168,53 @@ class ComponentTest(unittest.TestCase):
                 Product("LARGE", "Maker", "L-1", "SMD", (20, 20, 1), "sheet"),
                 Pin,
                 Courtyard(2, 2),
+            )
+
+    def test_edge_overhang_must_be_a_real_distance(self) -> None:
+        self.assertEqual(definition().edge_overhang_mm, 0)
+        for overhang in (-0.1, float("nan"), float("inf")):
+            with (
+                self.subTest(overhang=overhang),
+                self.assertRaisesRegex(ValueError, "overhang"),
+            ):
+                replace(definition(), edge_overhang_mm=overhang)
+
+    def test_only_a_declared_overhang_may_pass_the_board_edge(self) -> None:
+        """Registration refuses a part 0.3 mm over the edge unless it says so."""
+        connector = replace(definition(), edge_overhang_mm=0.3)
+        pins = {
+            Pin.VCC: NetConnection(Nets.POWER),
+            Pin.OUT: NetConnection(Nets.SIGNAL),
+        }
+        for part, x_mm, message in (
+            (definition(), 8.8, "exceeds"),
+            (connector, 8.9, "exceeds"),
+            (connector, 8.8, ""),
+        ):
+            circuit = Circuit(Nets, outline=BoardOutline(20, 10))
+            with (
+                self.subTest(x=x_mm, overhang=part.edge_overhang_mm),
+                self.assertRaisesRegex(ValueError, message)
+                if message
+                else nullcontext(),
+            ):
+                circuit.place(
+                    BoardComponent, "J1", part, Placement(x_mm, 0), "edge", pins
+                )
+
+    def test_mark_over_a_land_of_its_own_package_is_rejected(self) -> None:
+        pattern = LandPattern(
+            Pin,
+            (
+                Pad(Pin.VCC, Point(-1, 0), 0.5, 0.5),
+                Pad(Pin.OUT, Point(1, 0), 0.5, 0.5),
+            ),
+        )
+        with self.assertRaisesRegex(ValueError, "pin 1 mark lies on pad 1"):
+            replace(
+                definition(),
+                land_pattern=pattern,
+                markings=PackageMarkings(pin_one=Point(-1.2, 0)),
             )
 
     def test_non_pattern_value_is_rejected_cleanly(self) -> None:

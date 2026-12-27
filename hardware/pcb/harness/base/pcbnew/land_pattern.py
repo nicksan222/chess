@@ -61,7 +61,7 @@ class LandPattern[Pin: StrEnum]:
             pad.kind is not PadKind.THROUGH_HOLE for pad in self.pads
         ):
             raise ValueError("board-top drawing requires through-hole pads")
-        missing = set(self.pin_type) - {pad.pin for pad in self.pads}
+        missing = set(self.pin_type) - {pad.pin for pad in self.contacts}
         if missing:
             raise ValueError(
                 f"land pattern missing pads for {sorted(map(str, missing))}"
@@ -69,3 +69,13 @@ class LandPattern[Pin: StrEnum]:
         numbers = [pad.physical_number for pad in self.pads]
         if len(set(numbers)) != len(numbers):
             raise ValueError("land pattern physical pad numbers must be unique")
+
+    @property
+    def contacts(self) -> tuple[Pad[Pin], ...]:
+        """The pads that carry a net: every one except the bare holes for pegs."""
+        return tuple(pad for pad in self.pads if pad.plated)
+
+    @property
+    def solder_kinds(self) -> set[PadKind]:
+        """How the part is soldered, which decides the assembly process."""
+        return {pad.kind for pad in self.contacts}

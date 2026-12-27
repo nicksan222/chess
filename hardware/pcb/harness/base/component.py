@@ -21,12 +21,14 @@ from .model import MatedZone, Model3D
 from .net import Net
 from .pcbnew.escape import PackageRouting
 from .pcbnew.land_pattern import LandPattern
+from .pcbnew.markings import PackageMarkings
 from .pcbnew.point import Point
 from .product import Product
 from .spice.measurement import SpiceRequirement
 from .spice.model import SpiceModel
 
 if TYPE_CHECKING:
+    from .pcbnew.outline import BoardOutline
     from .registry import BoardRegistry
 
 
@@ -44,6 +46,9 @@ class ComponentDefinition[Pin: StrEnum]:
     the package drawing. No field contains a native footprint or raw SPICE
     program. ``model_3d`` optionally supplies package-local geometry for KiCad;
     otherwise the STEP adapter uses the product’s declared body envelope.
+    ``edge_overhang_mm`` is how far the courtyard may reach past the board edge,
+    for a connector that a plug enters from outside. ``markings`` places the
+    silkscreen marks an assembler needs.
     """
 
     product: Product
@@ -55,6 +60,8 @@ class ComponentDefinition[Pin: StrEnum]:
     model_3d: Model3D | None = None
     panel_passage: str | None = None
     mated_zones: tuple[MatedZone, ...] = ()
+    edge_overhang_mm: float = 0.0
+    markings: PackageMarkings = field(default_factory=PackageMarkings)
 
     def __post_init__(self) -> None:
         """Reject empty pinouts and simulation terminals from another kind."""
@@ -105,6 +112,10 @@ class ComponentDefinition[Pin: StrEnum]:
             for point in pad.polygon
         ):
             raise ValueError("custom pad copper must fit inside the courtyard")
+        if not math.isfinite(self.edge_overhang_mm) or self.edge_overhang_mm < 0:
+            raise ValueError("edge overhang must be finite and nonnegative")
+        if self.land_pattern is not None:
+            self.markings.require_clear_of(self.land_pattern.pads)
 
 
 @dataclass(frozen=True, slots=True)
@@ -180,6 +191,30 @@ class BoardComponent[Pin: StrEnum]:
             placement.y_mm + x_mm * sine + y_mm * cosine,
         )
 
+    def drawing_point(self, point: Point) -> Point:
+        """Where a point of the package drawing lies on the board, seen from above.
+
+        A mating header fixes its holes in the board-top view, so its drawing is
+        not mirrored when the body is mounted underneath.
+        """
+        pattern = self.definition.land_pattern
+        placement = self.placement
+        if (
+            pattern is None
+            or not pattern.board_top_view
+            or placement.side is not Side.BOTTOM
+        ):
+            return self.local_point(point.x_mm, point.y_mm)
+        angle = math.radians(placement.rotation_degrees)
+        return Point(
+            placement.x_mm
+            + point.x_mm * math.cos(angle)
+            - point.y_mm * math.sin(angle),
+            placement.y_mm
+            + point.x_mm * math.sin(angle)
+            + point.y_mm * math.cos(angle),
+        )
+
     def pin_position(self, pin: Pin) -> Point:
         """Position of a logical pin's primary physical pad in board coordinates."""
         self.endpoint(pin)
@@ -187,21 +222,16 @@ class BoardComponent[Pin: StrEnum]:
         if pattern is None:
             raise ValueError("pin position requires a land pattern")
         pads = sorted(
-            (pad for pad in pattern.pads if pad.pin == pin),
+            (pad for pad in pattern.contacts if pad.pin == pin),
             key=lambda pad: (pad.physical_number != str(pin), pad.physical_number),
         )
-        point = pads[0].center
-        if pattern.board_top_view and self.placement.side is Side.BOTTOM:
-            angle = math.radians(self.placement.rotation_degrees)
-            return Point(
-                self.placement.x_mm
-                + point.x_mm * math.cos(angle)
-                - point.y_mm * math.sin(angle),
-                self.placement.y_mm
-                + point.x_mm * math.sin(angle)
-                + point.y_mm * math.cos(angle),
-            )
-        return self.local_point(point.x_mm, point.y_mm)
+        return self.drawing_point(pads[0].center)
+
+    def fits(self, outline: BoardOutline) -> bool:
+        """Whether the board carries the whole part, less its declared overhang."""
+        return outline.contains(
+            self.placement, self.definition.courtyard, self.definition.edge_overhang_mm
+        )
 
     def port(self, name: str) -> Point:
         """A package-defined routing junction transformed with its placement."""

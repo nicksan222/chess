@@ -18,32 +18,13 @@ from ...circuit import Circuit
 from ...component import BoardComponent
 from ...connections import NetConnection
 from ...net import Net
-from ..outline import BoardOutline
+from ..copper_limits import check_copper_limits
 from .footprint import render_footprint
 from .identity import normalize_board_uuids
 from .layout import configure_board, render_layout
 from .outline import render_outline
 from .route import render_trace, render_via
-
-
-def _check_copper_inside_outline[BoardNet: Net](
-    circuit: Circuit[BoardNet], outline: BoardOutline
-) -> None:
-    for route in circuit.traces():
-        radius = route.width_mm / 2
-        if any(
-            abs(point.x_mm) + radius > outline.width_mm / 2
-            or abs(point.y_mm) + radius > outline.height_mm / 2
-            for point in (route.start, route.end)
-        ):
-            raise ValueError("trace copper exceeds board edge")
-    for route in circuit.vias():
-        radius = route.diameter_mm / 2
-        if (
-            abs(route.center.x_mm) + radius > outline.width_mm / 2
-            or abs(route.center.y_mm) + radius > outline.height_mm / 2
-        ):
-            raise ValueError("via copper exceeds board edge")
+from .stackup import write_stackup
 
 
 def _check_enabled_layers[BoardNet: Net](circuit: Circuit[BoardNet]) -> None:
@@ -67,6 +48,10 @@ def _check_enabled_layers[BoardNet: Net](circuit: Circuit[BoardNet]) -> None:
         for plane in circuit.layout.planes
     ):
         raise ValueError("copper must use the board's enabled layers and typed nets")
+    for keepout in circuit.layout.keepouts:
+        for layer in keepout.layers:
+            if layer not in available:
+                raise ValueError(f"{keepout.name}: the board has no {layer} layer")
 
 
 def render_board[BoardNet: Net](circuit: Circuit[BoardNet]) -> pcbnew.BOARD:
@@ -79,7 +64,8 @@ def render_board[BoardNet: Net](circuit: Circuit[BoardNet]) -> pcbnew.BOARD:
     It then creates the board edge, maps typed design nets to KiCad nets,
     creates footprints, and adds only the traces and vias explicitly declared
     by the circuit. It does not autoroute or run KiCad's design-rule checks.
-    Trace width and via diameter must fit within the rectangular board edge.
+    Trace width and via diameter must keep the declared distance to the board
+    edge and its openings, and stay out of every area declared free of copper.
     This check does not prove that copper meets a pad, joins the intended net,
     clears other copper, or obeys all manufacturing constraints; KiCad DRC
     must inspect the saved board for those properties.
@@ -96,7 +82,7 @@ def render_board[BoardNet: Net](circuit: Circuit[BoardNet]) -> pcbnew.BOARD:
         part = cast(BoardComponent[StrEnum], component)
         if part.definition.land_pattern is None:
             raise ValueError(f"{part.reference}: no PCB land pattern")
-        if not outline.contains(part.placement, part.definition.courtyard):
+        if not part.fits(outline):
             raise ValueError(f"{part.reference}: courtyard exceeds board outline")
     declared = {
         connection.net
@@ -106,8 +92,8 @@ def render_board[BoardNet: Net](circuit: Circuit[BoardNet]) -> pcbnew.BOARD:
     }
     if any(route.net not in declared for route in (*circuit.traces(), *circuit.vias())):
         raise ValueError("route net must appear on a component pin")
-    _check_copper_inside_outline(circuit, outline)
     _check_enabled_layers(circuit)
+    check_copper_limits(circuit, outline)
     board = pcbnew.BOARD()
     configure_board(board, circuit.layout)
     render_outline(board, outline)
@@ -136,8 +122,16 @@ def write_board[BoardNet: Net](circuit: Circuit[BoardNet], path: Path) -> Path:
     opening the file in the KiCad editor, running DRC/ERC, or proving that a
     board can be manufactured. The parent directory must already exist.
     """
-    board = render_board(circuit)
+    save_board(circuit, render_board(circuit), path)
+    return path
+
+
+def save_board[BoardNet: Net](
+    circuit: Circuit[BoardNet], board: pcbnew.BOARD, path: Path
+) -> None:
+    """Save a rendered board with its layer stack and stable item identities."""
     if not pcbnew.SaveBoard(str(path), board):
         raise OSError(f"could not write KiCad board: {path}")
+    if circuit.layout.stackup is not None:
+        write_stackup(path, circuit.layout.stackup)
     normalize_board_uuids(board, path)
-    return path

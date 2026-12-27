@@ -238,8 +238,11 @@ def board_snapshot(path: Path) -> BoardSnapshot:
         )
 
     # Zones are summarised by net, layers and bounding box (not their fill polygons).
+    # A rule area is stored as a zone too, but it holds no copper.
     zones: set[CopperZone] = set()
     for zone in board.Zones():
+        if zone.GetIsRuleArea():
+            continue
         bounds = zone.GetBoundingBox()
         layers = tuple(
             board.GetLayerName(layer) for layer in zone.GetLayerSet().CuStack()

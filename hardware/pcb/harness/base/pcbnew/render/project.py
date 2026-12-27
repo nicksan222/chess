@@ -15,8 +15,7 @@ import pcbnew
 
 from ...circuit import Circuit
 from ...net import Net
-from .board import render_board
-from .identity import normalize_board_uuids
+from .board import render_board, save_board
 
 
 def write_project[BoardNet: Net](
@@ -37,9 +36,7 @@ def write_project[BoardNet: Net](
     board_path = directory / f"{name}.kicad_pcb"
     local_state_path = directory / f"{name}.kicad_prl"
     try:
-        if not pcbnew.SaveBoard(str(board_path), board):
-            raise OSError(f"could not write KiCad board: {board_path}")
-        normalize_board_uuids(board, board_path)
+        save_board(circuit, board, board_path)
         if not project_path.is_file():
             raise OSError(f"KiCad did not write project settings: {project_path}")
     except Exception:
@@ -87,9 +84,7 @@ def write_schematic_project[BoardNet: Net](
         footprint.SetPath(pcbnew.KIID_PATH(schematics.symbol_paths[reference]))
     board_path = directory / f"{name}.kicad_pcb"
     project_path = directory / f"{name}.kicad_pro"
-    if not pcbnew.SaveBoard(str(board_path), board):
-        raise OSError(f"could not write KiCad board: {board_path}")
-    normalize_board_uuids(board, board_path)
+    save_board(circuit, board, board_path)
     if not project_path.is_file():
         raise OSError(f"KiCad did not write project settings: {project_path}")
     (directory / f"{name}.kicad_prl").unlink(missing_ok=True)

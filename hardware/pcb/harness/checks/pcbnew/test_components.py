@@ -19,6 +19,7 @@ from pcb.harness import (
 )
 from pcb.harness.base.geometry import Side
 from pcb.harness.base.pcbnew.render.board import render_board
+from pcb.harness.base.pcbnew.render.feature_board_test import CONNECTOR
 
 from .board import validate_board
 
@@ -28,9 +29,28 @@ class Nets(Net):
     SECOND = "SECOND"
 
 
+def pad_facts(footprint: pcbnew.FOOTPRINT) -> list[tuple[object, ...]]:
+    """Every pad and hole in a stable order; bare holes share an empty number."""
+    return sorted(
+        (
+            pad.GetNumber(),
+            pad.GetPosition().x,
+            pad.GetPosition().y,
+            pad.GetShape(),
+            pad.GetSize().x,
+            pad.GetSize().y,
+            pad.GetDrillSize().x,
+            pad.GetDrillSize().y,
+            pad.GetAttribute(),
+        )
+        for pad in footprint.Pads()
+    )
+
+
 class NativeComponentsTest(unittest.TestCase):
     def test_every_component_has_connected_pads_inside_closed_courtyards(self) -> None:
-        for entry in PCB_DEFINITIONS:
+        # The fixture adds slots and bare peg holes, whether or not a part uses them.
+        for entry in (*PCB_DEFINITIONS, CONNECTOR):
             definition = cast(ComponentDefinition[StrEnum], entry)
             for side in Side:
                 for rotation in (0, 90, 180, 270):
@@ -58,16 +78,4 @@ class NativeComponentsTest(unittest.TestCase):
                             validate_board(circuit, reopened)
                             original = next(iter(native.GetFootprints()))
                             restored = next(iter(reopened.GetFootprints()))
-                            original_pads = {
-                                pad.GetNumber(): pad for pad in original.Pads()
-                            }
-                            for pad in restored.Pads():
-                                expected = original_pads[pad.GetNumber()]
-                                self.assertEqual(pad.GetShape(), expected.GetShape())
-                                self.assertEqual(pad.GetSize(), expected.GetSize())
-                                self.assertEqual(
-                                    pad.GetPosition(), expected.GetPosition()
-                                )
-                                self.assertEqual(
-                                    pad.GetDrillSize(), expected.GetDrillSize()
-                                )
+                            self.assertEqual(pad_facts(restored), pad_facts(original))

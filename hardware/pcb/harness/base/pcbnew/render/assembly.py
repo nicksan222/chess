@@ -41,7 +41,7 @@ def write_assembly[BoardNet: Net](circuit: Circuit[BoardNet], directory: Path) -
         pattern = part.definition.land_pattern
         if pattern is None:
             raise ValueError(f"{part.reference}: missing land pattern")
-        kinds = {pad.kind for pad in pattern.pads}
+        kinds = pattern.solder_kinds
         mount = (
             "SMD"
             if kinds == {PadKind.SURFACE}

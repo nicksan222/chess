@@ -70,3 +70,72 @@ class PadTest(unittest.TestCase):
         """An invalid dynamic width produces a domain error, not TypeError."""
         with self.assertRaisesRegex(ValueError, "dimensions"):
             Pad(Pin.A, Point(0, 0), "wide", 1)  # type: ignore[arg-type]
+
+    def test_slot_replaces_the_round_drill(self) -> None:
+        """Connector shells have flat legs, which need an oblong plated hole."""
+        pad = Pad(
+            Pin.A,
+            Point(0, 0),
+            1.0,
+            2.1,
+            PadKind.THROUGH_HOLE,
+            PadShape.OVAL,
+            slot_mm=(0.6, 1.7),
+        )
+        self.assertEqual(pad.hole_mm, (0.6, 1.7))
+        self.assertEqual(Pad(Pin.A, Point(0, 0), 1, 1).hole_mm, (0, 0))
+
+    def test_slot_must_leave_copper_on_every_side(self) -> None:
+        for slot in ((1.0, 1.7), (0.6, 2.2), (0, 1.7), (float("nan"), 1.7)):
+            with self.subTest(slot=slot), self.assertRaisesRegex(ValueError, "drill"):
+                Pad(
+                    Pin.A,
+                    Point(0, 0),
+                    1.0,
+                    2.1,
+                    PadKind.THROUGH_HOLE,
+                    PadShape.OVAL,
+                    slot_mm=slot,
+                )
+
+    def test_hole_cannot_be_both_round_and_oblong(self) -> None:
+        with self.assertRaisesRegex(ValueError, "either"):
+            Pad(
+                Pin.A,
+                Point(0, 0),
+                1,
+                2,
+                PadKind.THROUGH_HOLE,
+                drill_mm=0.5,
+                slot_mm=(0.5, 1),
+            )
+
+    def test_surface_pad_has_neither_slot_nor_bare_hole(self) -> None:
+        with self.assertRaisesRegex(ValueError, "surface pad"):
+            Pad(Pin.A, Point(0, 0), 1, 2, slot_mm=(0.5, 1))
+        with self.assertRaisesRegex(ValueError, "unplated"):
+            Pad(Pin.A, Point(0, 0), 1, 1, plated=False)
+
+    def test_unplated_hole_carries_no_copper(self) -> None:
+        """Any size beyond the hole, or a square shape, would leave copper behind."""
+
+        def peg(width_mm: float, shape: PadShape) -> Pad[Pin]:
+            return Pad(
+                Pin.A,
+                Point(0, 0),
+                width_mm,
+                width_mm,
+                PadKind.THROUGH_HOLE,
+                shape,
+                0.65,
+                "PEG",
+                plated=False,
+            )
+
+        self.assertFalse(peg(0.65, PadShape.CIRCLE).plated)
+        for width, shape in ((0.9, PadShape.CIRCLE), (0.65, PadShape.RECTANGLE)):
+            with (
+                self.subTest(width=width, shape=shape),
+                self.assertRaisesRegex(ValueError, "sized as its hole"),
+            ):
+                peg(width, shape)

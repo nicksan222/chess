@@ -3,14 +3,44 @@
 import csv
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
 
 from pcb.board.board import Board
+from pcb.harness import BoardComponent, Circuit, Placement
+from pcb.harness.base.pcbnew.pad import PadKind
+from pcb.harness.base.pcbnew.render.feature_board_test import CONNECTOR, Nets, Pin
 
 from .assembly import write_assembly
 
 
 class AssemblyTest(unittest.TestCase):
+    def test_pegs_do_not_make_a_surface_part_a_manual_one(self) -> None:
+        """A bare hole is not soldered, so the machine can place the part."""
+        pattern = CONNECTOR.land_pattern
+        assert pattern is not None
+        lands = tuple(
+            pad for pad in pattern.pads if pad.kind is PadKind.SURFACE or not pad.plated
+        )
+        circuit = Circuit(Nets)
+        circuit.place(
+            BoardComponent,
+            reference="J1",
+            definition=replace(CONNECTOR, land_pattern=replace(pattern, pads=lands)),
+            placement=Placement(0, 0),
+            purpose="surface part with pegs",
+            pins={Pin.A: Nets.POWER, Pin.B: Nets.GROUND},
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "positions.csv").write_text(
+                "Ref,Val,Package,PosX,PosY,Rot,Side\nJ1,native,,0,0,0,top\n"
+            )
+            write_assembly(circuit, root)
+            with (root / "assembly-smd.csv").open() as file:
+                placed = [row["Designator"] for row in csv.DictReader(file)]
+        self.assertEqual(placed, ["J1"])
+
     def test_smd_and_manual_lists_partition_the_board_and_bom_totals_match(
         self,
     ) -> None:

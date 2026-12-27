@@ -95,7 +95,7 @@ class BoardRegistry:
         if not isinstance(component, BoardComponent):
             raise ValueError("physical registry needs BoardComponent instances")
         part = cast(BoardComponent[StrEnum], component)
-        if not outline.contains(part.placement, part.definition.courtyard):
+        if not part.fits(outline):
             raise ValueError(f"{part.reference}: courtyard exceeds board outline")
         for other in previous:
             if not isinstance(other, BoardComponent):
