@@ -1,4 +1,4 @@
-"""Generate the chess board project and review outputs from its new circuit.
+"""Generate the KiCad project of the board and its review files from the circuit.
 
 Run: PYTHONPATH=hardware python3 -m pcb.board.generate.
 The harness owns conversion and checks; this file states their execution order.
