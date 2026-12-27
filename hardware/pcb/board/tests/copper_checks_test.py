@@ -2,6 +2,9 @@
 
 The board is routed and filled once for all tests (`conftest.py`). Each limit is then shown to
 fail: on the same board with a tighter limit, or on a copy with some copper missing.
+
+The tests look at the supplies in coarser cells than the generation, which judges the same
+limits on the same board. This finds up to a tenth less drop in a quarter of the time.
 """
 
 from collections.abc import Callable, Iterable
@@ -34,12 +37,17 @@ from pcb.board.wiring.stitching import CLOCK_GROUND_VIAS, FIVE_VOLT_VIAS
 from shared.dimensions import PCB_SIZE_MM
 from shared.electronics.base import ComponentReference as Ref
 
+TEST_CELL_MM = 1.0
+
 type Edit = Callable[[pcbnew.BOARD], Iterable[pcbnew.BOARD_ITEM]]
 
 
 @pytest.fixture(scope="module")
 def limits(routed_board: Board) -> tuple[CopperLimit, ...]:
-    return copper_limits(routed_board)
+    return tuple(
+        replace(limit, cell_mm=TEST_CELL_MM) if isinstance(limit, DropLimit) else limit
+        for limit in copper_limits(routed_board)
+    )
 
 
 def drop_limit(limits: tuple[CopperLimit, ...], name: str) -> DropLimit:
@@ -127,13 +135,13 @@ def test_every_link_of_the_led_clock_is_checked() -> None:
     assert len(clock_nets()) == 2 + 4 + 63
 
 
-@pytest.mark.parametrize("place", CLOCK_GROUND_VIAS)
-def test_every_ground_via_of_a_clock_is_needed(
-    routed_file: Path, place: tuple[float, float]
-) -> None:
-    board = without(routed_file, lambda board: vias_at(board, (place,)))
-    with pytest.raises(ValueError, match="changes layer at .* no GND via"):
+def test_every_ground_via_of_a_clock_is_needed(routed_file: Path) -> None:
+    board = without(routed_file, lambda board: vias_at(board, CLOCK_GROUND_VIAS))
+    with pytest.raises(ValueError, match="clock return is broken") as failure:
         ClockGround(clock_nets()).check(board)
+    problems = str(failure.value).split("; ")
+    assert len(problems) == len(CLOCK_GROUND_VIAS)
+    assert all("no GND via within 2.0 mm" in problem for problem in problems)
 
 
 def _cut_through_ground(board: pcbnew.BOARD) -> None:

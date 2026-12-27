@@ -166,7 +166,9 @@ Measure a real supply first.
 - Six layers, JLC06161H-7628, 1 oz outside, 0.5 oz inside: F.Cu signals; In1 GND; In2 power;
   In3 3V3; In4 GND; B.Cu signals.
 - In2 is split at y = −145 with a 0.5 mm gap: `+5V` below, `LED_5V` above. The LED switch
-  reaches `LED_5V` through a top pour at x −109..−98, with vias above y −144.
+  reaches `LED_5V` through a top pour at x −109..−96.6, with vias above y −144.2. A second top
+  pour carries `+5V` behind the openings and beside the Pi: x −94..138, y −162..−146, and
+  x 107..138 down to y −202.
 - Strip rules: 0.20 mm track and gap, 0.6/0.3 mm via. At the display connector 0.15 mm
   track and gap, 0.5 mm via. The current rules elsewhere stay, except at the eight TSSOP-16
   expanders. Their pads are 0.20 mm apart, so they need a local rule like the eFuse's (0.16 mm
@@ -181,6 +183,7 @@ Measure a real supply first.
 - The board goes to eight layers if, after one placement revision, any of these fails in KiCad:
   0 rule errors and 0 unrouted; `+5V` drop from eFuse to Pi at most 50 mV at 2.82 A; I²C rise
   time at most 500 ns; no ground gap under the display or LED clock.
+- **Decision: six layers.** None of the four fails, see "Routed board" below.
 
 **Holes**
 
@@ -223,9 +226,27 @@ Measure a real supply first.
 
 **Tracks.** The [track plan](2026-12-24-final-hardware-strip-tracks.csv) has 105 tracks and
 44 vias for the strip signals, with the display connector's pin 1 at y −204.25. The reversed
-pin order passes the same check with only the last leg of each display track moved. Still to be
-drawn: the last links to the LED switch, LED buffer and touch, backlight and pull resistors, the
-sensor bus above y −160, ground vias, power copper and plane gaps.
+pin order passes the same check with only the last leg of each display track moved.
+
+**Routed board** (calculated from the routed KiCad board; nothing here was measured)
+
+| What | Result | Limit |
+|---|---|---|
+| KiCad rule check, whole board | 0 errors, 0 open connections | 0, 0 |
+| `+5V`, eFuse to Pi pins 2 and 4, 2.82 A | 39.9 mV | 50 mV |
+| Ground, Pi to USB-C socket, 2.82 A | 11.9 mV | 12.4 mV, used in section 3 |
+| VBUS, USB-C socket to eFuse, 2.82 A | 9.7 mV | 10.2 mV, used in section 3 |
+| `LED_5V` to the farthest LED and back, 0.398 A | 3.1 mV | 3.6 mV, used in section 3 |
+| 3V3, Pi pin 1 to the farthest part, 0.15 A | 1.6 mV | 10 mV |
+| I²C rise time, SDA / SCL, 1.8 k + 5 % | 285 / 287 ns | 500 ns |
+| Touch bus rise time, SDA / SCL, 10 k | 469 / 465 ns | 1000 ns at 100 kHz |
+| Ground beside the display and LED clocks, 69 nets | no gap | 2 mm |
+| Ground via beside each of their layer changes | at every one | within 2 mm |
+
+Copper at 60 °C, 1 oz outside and 0.5 oz inside, in cells of 0.5 mm. Cells of 0.25 mm change the
+`+5V` result by less than 1 % and that of ground by 2 %, without another verdict. Rise times count
+9.5 pF for each pad (TCA9554 maximum) and leave out the touch module and its cable. The 5 %
+tolerance of the Pi's pull-ups is assumed.
 
 ## 5. Case
 

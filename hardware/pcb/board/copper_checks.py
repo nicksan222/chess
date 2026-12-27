@@ -93,9 +93,10 @@ class DropLimit:
     name: str
     legs: tuple[Leg, ...]
     most_mv: float
+    cell_mm: float = CELL_MM
 
     def check(self, board: pcbnew.BOARD) -> str:
-        model = RailModel(COPPER_MM, TEMPERATURE_C, CELL_MM)
+        model = RailModel(COPPER_MM, TEMPERATURE_C, self.cell_mm)
         drop_mv = sum(
             model.drop_mv(board, leg.net, leg.source, dict(leg.loads))
             for leg in self.legs

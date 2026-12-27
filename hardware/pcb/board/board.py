@@ -53,7 +53,6 @@ class Board(Circuit[BoardNet]):
     """The composed board: real component instances and their one pin map."""
 
     fabrication_pending = (
-        "Reassess manufacturing constraints and stackup for physical release.",
         "Review the engineering assumptions in docs/pcb-assumptions.md.",
     )
 

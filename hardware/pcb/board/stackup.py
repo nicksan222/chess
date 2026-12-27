@@ -2,13 +2,23 @@
 
     F.Cu   signals, power pours of the control strip
     In1    ground
-    In2    +5V under the strip, LED_5V under the squares
+    In2    +5V in the strip, LED_5V under the squares
     In3    +3V3
     In4    ground
     B.Cu   signals
 
 Both signal layers have ground right beside them, so the return current of a fast line
 always finds its way next to the line.
+
+Six layers are enough. Eight would be needed if one of these failed (data sheet, section
+4); the values are calculated from the routed KiCad board, not measured on a real one:
+
+    KiCad's rule check     0 errors, 0 open connections
+    +5V, eFuse to Pi       39.9 mV of 50 mV at 2.82 A and 60 C
+    I2C rise time          287 ns of 500 ns
+    ground at both clocks  no gap, a ground via beside every layer change
+
+KiCad judges the first in every generation, and `copper_checks.py` the others.
 """
 
 from pcb.board.nets import BoardNet
