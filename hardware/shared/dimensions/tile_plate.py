@@ -27,8 +27,6 @@ TILE_PLATE_SIZE_MM = (
     TILE_PLATE_THICKNESS_MM,
 )
 TILE_PLATE_CENTER_Y_MM = TILE_PLATE_OUTLINE_MM.centre_mm[1]
-# The rebate is as deep as the plate is thick, so the plate sits flush with the rim.
-TILE_PLATE_REBATE_DEPTH_MM = TILE_PLATE_THICKNESS_MM
 
 # --- Control strip ----------------------------------------------------------
 TILE_PLATE_SCREEN_OPENING_MM = Rect.centred(SCREEN_CENTER_MM, (93.64, 62.20))

@@ -129,7 +129,6 @@ PI_MODELS = (PI_3B, PI_3B_PLUS, PI_4B, PI_3A_PLUS, PI_ZERO_2W)
 # The model in the kit and in the renders.
 PI_REFERENCE_MODEL = PI_3B
 
-PI_BOARD_SIZE_MM = (*PI_REFERENCE_MODEL.board_mm, PI_BOARD_THICKNESS_MM)
 PI_HEADER_ON_PI_MM = PI_REFERENCE_MODEL.header_on_pi_mm
 PI_HEADER_PITCH_MM = 2.54
 PI_HEADER_PIN_COUNT = 40
@@ -195,8 +194,6 @@ def pi_spacer_positions(model: PiModel) -> tuple[Point, ...]:
     return tuple(pi_on_board_xy(hole, model) for hole in model.mounting_holes_mm)
 
 
-# Centre of the reference model in board coordinates, derived from the header anchor.
-PI_CENTER_MM = pi_on_board_xy((PI_BOARD_SIZE_MM[0] / 2.0, PI_BOARD_SIZE_MM[1] / 2.0))
 # Six holes serve all models: the front pair is shared, the rear pair depends on depth.
 PI_SPACER_POSITIONS_MM = tuple(
     sorted({point for model in PI_MODELS for point in pi_spacer_positions(model)})

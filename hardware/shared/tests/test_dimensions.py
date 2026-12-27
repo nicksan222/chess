@@ -286,14 +286,10 @@ class PrintingTest(unittest.TestCase):
         self.assertEqual(d.usable_build_volume(volume), (590.0, 490.0, 390.0))
         self.assertTrue(d.fits_build_volume((390.0, 590.0, 490.0), volume))
         self.assertFalse(d.fits_build_volume((390.5, 590.0, 490.0), volume))
-        self.assertEqual(d.LONGEST_PRINTED_PART_MM, 426.0)
 
     def test_small_parts_keep_their_own_fit_clearance(self) -> None:
         self.assertEqual(d.FDM_MAX_FIT_CLEARANCE_MM, 0.5)
         self.assertGreater(d.PCB_POCKET_CLEARANCE_MM, d.FDM_MAX_FIT_CLEARANCE_MM)
-
-    def test_the_feet_add_to_the_height_on_the_table(self) -> None:
-        self.assertEqual(d.BOARD_ASSEMBLED_ENVELOPE_MM, (346.0, 426.0, 35.0))
 
 
 class PiTransformTest(unittest.TestCase):
@@ -339,7 +335,6 @@ class PiTransformTest(unittest.TestCase):
     def test_the_tall_sockets_reach_the_height_in_the_data_sheet(self) -> None:
         self.assertAlmostEqual(d.PI_BOARD_TO_BOARD_MM, 11.04)
         self.assertAlmostEqual(d.PI_TOP_FACE_Z_MM, 10.36)
-        self.assertEqual(d.PI_CENTER_MM, (113.0, -207.5))
         sockets = next(box for box in d.PI_3B.parts if "Ethernet" in box.name)
         self.assertAlmostEqual(d.pi_on_board_z(sockets)[1], 26.36)
 

@@ -3,7 +3,7 @@
 import unittest
 
 from shared import dimensions, wiring
-from shared.electronics import RaspberryPiHeaderComponent, RaspberryPiHeaderPin
+from shared.electronics import RaspberryPiHeaderPin
 from shared.hall_banks import FILES, SquarePosition
 from shared.wiring import HostSignal
 
@@ -70,9 +70,10 @@ class HeaderTest(unittest.TestCase):
                 self.assertEqual(nets.count(signal.value), 1)
 
     def test_assigned_gpio_are_unique_and_leave_the_reserved_ones_alone(self) -> None:
-        self.assertEqual(len(set(wiring.ASSIGNED_GPIO)), len(wiring.ASSIGNED_GPIO))
+        assigned = set(wiring.HOST_GPIO.values())
+        self.assertEqual(len(assigned), len(wiring.HOST_GPIO))
         reserved = {*wiring.SPI1_CLAIMED_GPIO, *wiring.ID_EEPROM_GPIO}
-        self.assertFalse(reserved & set(wiring.ASSIGNED_GPIO))
+        self.assertFalse(reserved & assigned)
 
     def test_touch_has_a_bus_of_its_own(self) -> None:
         self.assertEqual((wiring.SENSOR_BUS, wiring.TOUCH_BUS), (1, 7))
@@ -89,17 +90,6 @@ class HeaderTest(unittest.TestCase):
         )
         with self.assertRaisesRegex(ValueError, "LCD_DC has no series resistor"):
             wiring.behind_series_resistor(HostSignal.LCD_DC)
-
-    def test_legend_names_every_connected_pin_once(self) -> None:
-        self.assertEqual(
-            RaspberryPiHeaderComponent.silkscreen_pinout_lines(),
-            (
-                "J1 PI: 3 SDA  5 SCL  7 T-INT  8 TX  10 RX  11 T-RST",
-                "13 LCD-RST  16 T-SDA  18 T-SCL  19 MOSI  21 MISO  22 DC  23 SCLK  24 CS",
-                "33 BL  36 LED-FLT  37 LED-EN  38 LED-DATA  40 LED-CLK",
-                "1/17 3V3 | 2/4 5V | 6/9/14/20/25/30/34/39 GND",
-            ),
-        )
 
 
 class WiringTest(unittest.TestCase):

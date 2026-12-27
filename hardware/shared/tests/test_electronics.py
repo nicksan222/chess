@@ -1,78 +1,23 @@
-"""Tests for shared electronic pin models, references and connection values."""
+"""Tests for the shared pin tables, references and LED figures."""
 
-import json
 import unittest
-from typing import cast
 
-from shared.components import BOARD_COMPONENTS, LED_CURRENT_SWITCH, RES_1K
 from shared.electronics import (
     RETIRED_REFERENCES,
-    Ahct125Component,
     Ahct125Pin,
-    CapacitorComponent,
     ComponentReference,
-    DisplayConnectorComponent,
     DisplayConnectorPin,
-    EfuseComponent,
     EfusePin,
-    ElectronicComponent,
-    Endpoint,
-    HallSensorComponent,
     HallSensorPin,
-    LedCurrentSwitchComponent,
     LedCurrentSwitchPin,
-    RaspberryPiHeaderComponent,
     RaspberryPiHeaderPin,
-    ResistorComponent,
-    ResistorPin,
-    RockerHeaderComponent,
-    Sk9822Component,
     Sk9822Pin,
-    Tca9554Component,
     Tca9554Pin,
-    TouchEsdArrayComponent,
     TouchEsdArrayPin,
-    TvsDiodeComponent,
     TvsDiodePin,
-    UsbCReceptacleComponent,
     UsbCReceptaclePin,
     sk9822,
 )
-
-_MODEL_CLAIMS = (
-    Ahct125Component.supports_part_key,
-    CapacitorComponent.supports_part_key,
-    DisplayConnectorComponent.supports_part_key,
-    EfuseComponent.supports_part_key,
-    HallSensorComponent.supports_part_key,
-    LedCurrentSwitchComponent.supports_part_key,
-    RaspberryPiHeaderComponent.supports_part_key,
-    ResistorComponent.supports_part_key,
-    RockerHeaderComponent.supports_part_key,
-    Sk9822Component.supports_part_key,
-    Tca9554Component.supports_part_key,
-    TouchEsdArrayComponent.supports_part_key,
-    TvsDiodeComponent.supports_part_key,
-    UsbCReceptacleComponent.supports_part_key,
-)
-
-
-class EndpointTest(unittest.TestCase):
-    def test_endpoint_preserves_sorted_serialized_connection_shape(self) -> None:
-        endpoints = [Endpoint("U2", "1"), Endpoint("U1", "2")]
-
-        self.assertEqual(
-            [endpoint.reference for endpoint in sorted(endpoints)], ["U1", "U2"]
-        )
-        self.assertEqual(json.loads(json.dumps(endpoints)), [["U2", "1"], ["U1", "2"]])
-
-    def test_enum_pin_finds_the_serialized_string_endpoint(self) -> None:
-        serialized = Endpoint("U1", "1")
-        typed = Endpoint("U1", Sk9822Pin.DATA_IN)
-
-        self.assertEqual(typed, serialized)
-        self.assertEqual(hash(typed), hash(serialized))
-        self.assertEqual({serialized: "data in"}[typed], "data in")
 
 
 class ComponentReferenceTest(unittest.TestCase):
@@ -87,36 +32,6 @@ class ComponentReferenceTest(unittest.TestCase):
         for reference in ("J2", "SW1", "SW13", "TP7", "F1"):
             with self.subTest(reference=reference):
                 self.assertIn(reference, RETIRED_REFERENCES)
-
-
-class ComponentModelTest(unittest.TestCase):
-    def test_every_board_part_has_one_pin_model(self) -> None:
-        for part in BOARD_COMPONENTS:
-            with self.subTest(part=part.key):
-                self.assertEqual(sum(claims(part.key) for claims in _MODEL_CLAIMS), 1)
-
-    def test_a_component_needs_a_reference_and_an_approved_part(self) -> None:
-        with self.assertRaisesRegex(ValueError, "reference must not be empty"):
-            ResistorComponent("")
-
-        class NoPart(ElectronicComponent[ResistorPin]):
-            pin_type = ResistorPin
-            specs = ()
-
-        with self.assertRaisesRegex(TypeError, "must own an approved component"):
-            NoPart("R1")
-
-    def test_a_model_refuses_parts_pins_and_names_it_does_not_own(self) -> None:
-        self.assertFalse(ResistorComponent.supports_part_key(LED_CURRENT_SWITCH.key))
-        self.assertTrue(ResistorComponent.supports_part_key(RES_1K.key))
-        switch = LedCurrentSwitchComponent(ComponentReference.LED_SWITCH)
-        with self.assertRaisesRegex(TypeError, "expects LedCurrentSwitchPin"):
-            # The type checker refuses this too; netlists arrive as plain strings.
-            switch.get_pin(
-                cast(LedCurrentSwitchPin, cast(object, ResistorPin.TERMINAL_A))
-            )
-        with self.assertRaisesRegex(KeyError, "no logical pin"):
-            switch.get_pin_by_number("7")
 
 
 class LedChainTest(unittest.TestCase):
@@ -206,10 +121,6 @@ class PinTableTest(unittest.TestCase):
                 "SUPPLY": "16",
             },
         )
-        self.assertEqual(
-            [pin.value for pin in Tca9554Component.input_pins()],
-            ["4", "5", "6", "7", "9", "10", "11", "12"],
-        )
 
     def test_buffer_pins_match_the_ahct125_table(self) -> None:
         self.assertEqual(
@@ -243,12 +154,6 @@ class PinTableTest(unittest.TestCase):
                 "CLOCK_OUT": "5",
                 "DATA_OUT": "6",
             },
-        )
-        self.assertEqual(
-            {pin.value for pin in Sk9822Component.input_pins()}, {"1", "2"}
-        )
-        self.assertEqual(
-            {pin.value for pin in Sk9822Component.output_pins()}, {"5", "6"}
         )
 
     def test_small_parts_match_their_datasheets(self) -> None:
@@ -289,21 +194,24 @@ class PinTableTest(unittest.TestCase):
             ],
         )
         self.assertEqual(
-            [pin.value for pin in DisplayConnectorComponent("J5").get_pins()],
+            [pin.value for pin in DisplayConnectorPin],
             [str(number) for number in range(1, 19)],
         )
 
-    def test_usb_socket_groups_supply_and_ground_contacts(self) -> None:
+    def test_usb_socket_names_supply_and_ground_contacts(self) -> None:
+        contacts = {
+            role: {pin.value for pin in UsbCReceptaclePin if pin.name.startswith(role)}
+            for role in ("VBUS", "GROUND")
+        }
+        self.assertEqual(contacts["VBUS"], {"A4", "A9", "B4", "B9"})
+        self.assertEqual(contacts["GROUND"], {"A1", "A12", "B1", "B12"})
         self.assertEqual(
-            {pin.value for pin in UsbCReceptacleComponent.supply_pins()},
-            {"A4", "A9", "B4", "B9"},
-        )
-        self.assertEqual(
-            {pin.value for pin in UsbCReceptacleComponent.ground_pins()},
-            {"A1", "A12", "B1", "B12", "SH"},
-        )
-        self.assertEqual(
-            (UsbCReceptaclePin.CC1.value, UsbCReceptaclePin.CC2.value), ("A5", "B5")
+            (
+                UsbCReceptaclePin.CC1.value,
+                UsbCReceptaclePin.CC2.value,
+                UsbCReceptaclePin.SHELL.value,
+            ),
+            ("A5", "B5", "SH"),
         )
 
     def test_header_enum_has_forty_consecutive_pins_and_reads_their_gpio(self) -> None:

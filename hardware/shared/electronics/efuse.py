@@ -9,9 +9,6 @@ on the same board.
 
 from enum import StrEnum
 
-from shared.components import EFUSE
-from shared.electronics.base import ElectronicComponent
-
 
 class EfusePin(StrEnum):
     """TPS259470 (RPW, 10 pins) by function."""
@@ -26,10 +23,3 @@ class EfusePin(StrEnum):
     GROUND = "8"
     CURRENT_LIMIT = "9"
     OVERCURRENT_TIMER = "10"
-
-
-class EfuseComponent(ElectronicComponent[EfusePin]):
-    """Typed model of the input eFuse."""
-
-    pin_type = EfusePin
-    specs = (EFUSE,)

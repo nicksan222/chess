@@ -50,8 +50,8 @@ class PadShape(StrEnum):
 class Pad[Pin: StrEnum]:
     """Describe one solderable copper land in package-local coordinates.
 
-    ``pin`` identifies the logical electrical contact; a four-leg button can
-    have two physical pads connected to the same contact. ``number`` is the
+    ``pin`` identifies the logical electrical contact; the shell of a USB-C
+    socket is one contact with four legs and a pad for each. ``number`` is the
     KiCad pad identity used to distinguish those pieces of copper; it is not a
     silkscreen label. ``center`` is measured from the component centre, and
     width, height and drill are in millimetres. Through-hole drill size must

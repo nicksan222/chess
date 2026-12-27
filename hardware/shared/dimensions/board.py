@@ -18,14 +18,12 @@ from .shapes import Rect
 # Project form factor. This is a compact electronic board, not a FIDE-sized board.
 # These limits are guard rails for `validate()`, not manufacturing data: changing the
 # format means reviewing every size derived below.
-BOARD_FORMAT = "compact electronic"
 COMPACT_SQUARE_MIN_MM = 35.0
 COMPACT_SQUARE_MAX_MM = 45.0
 COMPACT_BOARD_MIN_SPAN_MM = 300.0
 COMPACT_BOARD_MAX_SPAN_MM = 400.0
 COMPACT_BOARD_MAX_HEIGHT_MM = 35.0
 FIDE_REFERENCE_SQUARE_MIN_MM = 50.0
-FIDE_REFERENCE_SQUARE_MAX_MM = 60.0
 
 # Board grid. 40 mm squares suit a chess set with a king base of 32 mm or less, which
 # covers most ordinary club sets.
@@ -35,7 +33,6 @@ PLAYING_SPAN_MM = SQUARE_SIZE_MM * GRID_COUNT
 
 # Opsco SK9822-A 5050 addressable RGB LED (SPC/SK9822-A Rev 01): body
 # 5.4 x 5.0 x 1.6 mm, "tolerance is ±0.1 mm unless otherwise noted" (p3).
-LED_PACKAGE_REFERENCE = SK9822.description
 LED_PACKAGE_NOMINAL_SIZE_MM = SK9822.require_body_mm()
 LED_PACKAGE_TOLERANCE_MM = 0.1
 LED_PACKAGE_MAX_SIZE_MM = tuple(

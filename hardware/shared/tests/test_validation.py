@@ -24,11 +24,6 @@ _BOARD_FORMAT: tuple[Fault, ...] = (
     ),
     (
         validation.validate_board_format,
-        {"BOARD_FORMAT": "tournament"},
-        "scale guardrails",
-    ),
-    (
-        validation.validate_board_format,
         {"SQUARE_SIZE_MM": 60.0, "PLAYING_SPAN_MM": 480.0},
         "Square size",
     ),

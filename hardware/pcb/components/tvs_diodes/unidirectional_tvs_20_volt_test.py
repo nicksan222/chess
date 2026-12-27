@@ -11,7 +11,7 @@ from pcb.components.tvs_diodes.unidirectional_tvs_20_volt import (
     UnidirectionalTvs20Volt,
 )
 from pcb.harness import BoardOutline, Circuit, Net, PadShape, PinRole, Placement
-from shared.electronics.passives import TvsDiodePin
+from shared.electronics.tvs_diode import TvsDiodePin
 
 # Littelfuse SMBJ sheet JC.07/04/25 v4, p5, "Solder Pads": K at most 2.74, J and L at
 # least 2.16, I at least 2.26. The board's MDD sheet has the same case, but no land.
