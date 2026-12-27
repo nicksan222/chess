@@ -144,7 +144,11 @@ class CircuitCheck[BoardNet: Net]:
         if any(state.reference == component.reference for state in self._states):
             raise ValueError("duplicate component state stimulus")
         model = component.simulation_model()
-        if model is None or model.key not in {"open_drain_sensor", "button_contact"}:
+        if model is None or model.key not in {
+            "open_drain_sensor",
+            "push_pull_sensor",
+            "button_contact",
+        }:
             raise ValueError("component model does not support on/off stimuli")
         self._states.append(ComponentState(component.reference, initial, changes))
 

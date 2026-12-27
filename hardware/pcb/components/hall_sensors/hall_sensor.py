@@ -1,9 +1,12 @@
-"""20 Hz omnipolar active-low Hall-effect sensor (DRV5032FCDBZR).
+"""TI DRV5032FADBZR: tells whether a piece stands on its square.
 
-Package geometry follows the reviewed production definition for HALL_SENSOR.
-The declared model is an ideal occupancy-controlled open-drain output.
+Either pole of the magnet under a piece pulls the output low; without one the output
+drives high. Because it always drives, the expander pin that reads it must stay an
+input: a second driver on the same net would work against it.
 """
 
+from pcb.components.approved_product import approved_product
+from pcb.components.chip_land import SOLDER_MASK_MARGIN_MM
 from pcb.harness import (
     BoardComponent,
     BoardRegistry,
@@ -12,74 +15,65 @@ from pcb.harness import (
     LandPattern,
     ModelParameter,
     Net,
-    NoConnect,
+    PackageMarkings,
     PackageRouting,
     Pad,
-    PadShape,
+    PinRole,
     Placement,
     Point,
-    Product,
     SpiceModel,
 )
 from shared.components import HALL_SENSOR
 from shared.electronics.hall_sensor import HallSensorPin
 
+# TI SLVSDC7H p31, "Example board layout" DBZ0003A, 4214838/F.
+_PAD_LENGTH_MM, _PAD_WIDTH_MM = 1.3, 0.6
+_COLUMN_X_MM, _ROW_Y_MM = 1.05, 0.95
+
 HALL_SENSOR_DEFINITION = ComponentDefinition(
-    product=Product(
-        key=HALL_SENSOR.key,
-        manufacturer=HALL_SENSOR.manufacturer,
-        part_number=HALL_SENSOR.mpn,
-        package=HALL_SENSOR.package,
-        body_mm=HALL_SENSOR.require_body_mm(),
-        datasheet=HALL_SENSOR.datasheet,
-    ),
+    product=approved_product(HALL_SENSOR, length_along_y=True),
     pin_type=HallSensorPin,
     courtyard=Courtyard(3.9, 3.3),
     routing=PackageRouting(signal_mm=3.0),
-    # DRV5032 SLVSDC7H §6.5: VOL <= 0.3 V at 1 mA, IOZ <= 100 nA.
-    # Occupancy is an ideal physical stimulus; this does not model magnet margin.
+    # TI SLVSDC7H section 6.5: at 1 mA the output is at most 0.3 V above ground or
+    # 0.35 V below the supply. The piece is an ideal on/off stimulus: whether its magnet
+    # is strong enough is not modelled here.
     spice_model=SpiceModel(
-        "open_drain_sensor",
+        "push_pull_sensor",
         (HallSensorPin.ACTIVE_LOW_OUTPUT, HallSensorPin.SUPPLY, HallSensorPin.GROUND),
         (
-            ModelParameter("on_resistance", 300, "ohm"),
-            ModelParameter("off_leakage", 100e-9, "ampere"),
+            ModelParameter("low_side_resistance", 300, "ohm"),
+            ModelParameter("high_side_resistance", 350, "ohm"),
         ),
     ),
     land_pattern=LandPattern(
         HallSensorPin,
-        (
+        tuple(
             Pad(
-                HallSensorPin.GROUND,
-                Point(1.05, -0.0),
-                1.3,
-                0.6,
-                shape=PadShape.OVAL,
-                solder_mask_margin_mm=0.05,
-            ),
-            Pad(
-                HallSensorPin.ACTIVE_LOW_OUTPUT,
-                Point(-1.05, -0.95),
-                1.3,
-                0.6,
-                shape=PadShape.OVAL,
-                solder_mask_margin_mm=0.05,
-            ),
-            Pad(
-                HallSensorPin.SUPPLY,
-                Point(-1.05, 0.95),
-                1.3,
-                0.6,
-                shape=PadShape.RECTANGLE,
-                solder_mask_margin_mm=0.05,
-            ),
+                pin,
+                Point(x_mm, y_mm),
+                _PAD_LENGTH_MM,
+                _PAD_WIDTH_MM,
+                solder_mask_margin_mm=SOLDER_MASK_MARGIN_MM,
+            )
+            for pin, x_mm, y_mm in (
+                (HallSensorPin.SUPPLY, -_COLUMN_X_MM, _ROW_Y_MM),
+                (HallSensorPin.ACTIVE_LOW_OUTPUT, -_COLUMN_X_MM, -_ROW_Y_MM),
+                (HallSensorPin.GROUND, _COLUMN_X_MM, 0),
+            )
         ),
     ),
+    markings=PackageMarkings(pin_one=Point(-1.05, 1.8), reference_at=Point(0, 2.75)),
+    pin_roles={
+        HallSensorPin.SUPPLY: PinRole.POWER_INPUT,
+        HallSensorPin.ACTIVE_LOW_OUTPUT: PinRole.OUTPUT,
+        HallSensorPin.GROUND: PinRole.POWER_INPUT,
+    },
 )
 
 
 class HallSensor(BoardComponent[HallSensorPin]):
-    """Place the approved DRV5032FCDBZR with explicitly named terminals."""
+    """Place one sensor; its output is low while a piece stands on the square."""
 
     def __init__(
         self,
@@ -88,9 +82,9 @@ class HallSensor(BoardComponent[HallSensorPin]):
         reference: str,
         placement: Placement,
         purpose: str,
-        supply: Net | NoConnect,
-        active_low_output: Net | NoConnect,
-        ground: Net | NoConnect,
+        supply: Net,
+        active_low_output: Net,
+        ground: Net,
     ) -> None:
         super().__init__(
             registry=registry,
