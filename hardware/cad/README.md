@@ -75,9 +75,17 @@ Python 3.11, so all sources here must parse with it.
 - **Shapes** (`board/tests/blender`): sections through the real meshes, compared with the
   contract. The tests are also shown damaged parts, which they must refuse.
 
-The checks compare numbers and meshes. They do not show that a print fits, that a screwdriver
-reaches a screw, how light spreads, or whether a sensor sees its magnet. Those need a
-calibrated print and a measurement.
+### Known limits
+
+- **The memory card clears the Pi with 0.5 mm to spare.** The check of the clearances holds
+  that value; the side wall leaves no room for more.
+- **Every part is rigid and exact in these checks.** A large print shrinks and bends, and a
+  hand tilts what it holds. The checks see neither.
+- They do not show that a screwdriver reaches a screw, how light spreads, or whether a sensor
+  sees its magnet.
+
+These points need a calibrated print and a measurement. [Bring-up](../../docs/bring-up.md) has
+the steps, and [the case](../../docs/cad.md) explains the design.
 
 ## What is published
 
