@@ -10,9 +10,11 @@ from typing import TYPE_CHECKING, cast
 
 from pcb.board import assembly
 from pcb.board.assembly import PcbSnapshot
-from pcb.harness import MatedZone, Placement, Side
+from pcb.components.connectors.copper_test_pad import CopperTestPad
+from pcb.harness import Circuit, MatedZone, Placement, Side
 from pcb.harness.base.pcbnew.render.bom_test import (
     LEADS,
+    Nets,
     definition,
     order_board,
     place,
@@ -23,8 +25,8 @@ if TYPE_CHECKING:
     from pcb.board.board import Board
 
 
-def _snapshot() -> PcbSnapshot:
-    """The small board of the purchase tests, seen as the board that CAD expects."""
+def _circuit() -> Circuit[Nets]:
+    """The small board of the purchase tests, with a wired header and a test pad."""
     circuit = order_board()
     header = replace(
         definition("HEADER_WITH_LEAD", LEADS),
@@ -34,6 +36,19 @@ def _snapshot() -> PcbSnapshot:
         ),
     )
     place(circuit, "J4", header, Placement(-12, -20, 90, Side.BOTTOM))
+    circuit.place(
+        CopperTestPad,
+        reference="TP2",
+        placement=Placement(15, 0),
+        purpose="Test pad",
+        net=Nets.GROUND,
+    )
+    return circuit
+
+
+def _snapshot() -> PcbSnapshot:
+    """The small board, seen as the board that CAD expects."""
+    circuit = _circuit()
     parts = {part.reference: part for part in circuit.components()}
     board = SimpleNamespace(
         components=circuit.components,
@@ -72,6 +87,10 @@ class PcbSnapshotTest(unittest.TestCase):
         self.assertEqual(self.snapshot.sensors, {"A1": "R1"})
         self.assertEqual(self.snapshot.leds, {"A1": "R2"})
         self.assertEqual(self.snapshot.host_header, "J3")
+
+    def test_bare_copper_has_no_body_to_draw(self) -> None:
+        placed = {part.reference for part in _circuit().components()}
+        self.assertEqual(placed - self.parts.keys(), {"TP2"})
 
     def test_snapshot_survives_the_file_unchanged(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

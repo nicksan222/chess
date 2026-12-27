@@ -100,7 +100,7 @@ def _place_bypass(board: Board, square: BoardSquare) -> Capacitor100Nanofarad:
         Capacitor100Nanofarad,
         reference=f"C{FIRST_LED_BYPASS_NUMBER + square.led_chain_index}",
         placement=board_placement(x, y + up, _rotation_degrees(square)),
-        purpose="Local LED decoupling capacitor",
+        purpose="Supply bypass of an LED",
         terminal_a=BoardNet.LED_5V,
         terminal_b=BoardNet.GROUND,
     )
@@ -118,7 +118,7 @@ def _place_turn_resistor(
         placement=board_placement(
             x - TURN_TERMINATION_OUTWARD_MM, y - TURN_TERMINATION_DOWN_MM
         ),
-        purpose="LED rank-turn data source termination",
+        purpose="Series resistor of the LED data at a turn of the chain",
         terminal_a=data,
         terminal_b=led_link_source(source, receiver),
     )

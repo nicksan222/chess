@@ -1,11 +1,9 @@
-"""Silkscreen: connector notes, square names and the dotted square borders."""
+"""Silkscreen: the board's title, square names and the dotted square borders."""
 
-from pcb.board.controls import button_labels
 from pcb.board.placement import board_point
 from pcb.harness.base.pcbnew.layout import Label, Line
 from shared import dimensions
 
-NOTE_HEIGHT_MM = 0.8
 SQUARE_NAME_OFFSET_MM = 12
 
 DOT_PITCH_MM = 8
@@ -16,31 +14,7 @@ SUPPORT_CLEARANCE_MM = 4
 
 
 def labels() -> tuple[Label, ...]:
-    return (*_board_notes(), *_part_notes(), *_square_names(), *button_labels())
-
-
-def _board_notes() -> tuple[Label, ...]:
-    return (
-        Label("CHESS BOARD", board_point(116, -165), 1.5),
-        Label(
-            "J4: 1 DC-IN 2 GND 3 FUSED 4 RUN", board_point(-105, 125.9), NOTE_HEIGHT_MM
-        ),
-        Label("U5 SPI 3V3 -> LED 5V", board_point(-60, -165), NOTE_HEIGHT_MM),
-        Label("LED DATA + CLK IN", board_point(-127, -118), NOTE_HEIGHT_MM),
-    )
-
-
-def _part_notes() -> tuple[Label, ...]:
-    """Notes that follow their part's position in the shared strip table."""
-    notes: list[Label] = []
-    for reference, text, up in (
-        ("F1", "F1 2A FAST", -3.4),
-        ("D1", "D1 TVS", 2.6),
-        ("J2", "J2 OLED: 1 GND 2 3V3 3 SCL 4 SDA", 4.1),
-    ):
-        x, y = dimensions.PCB_STRIP_PLACEMENTS[reference].centre_mm
-        notes.append(Label(text, board_point(x, y + up), NOTE_HEIGHT_MM))
-    return tuple(notes)
+    return (Label("CHESS BOARD", board_point(116, -165), 1.5), *_square_names())
 
 
 def _square_names() -> tuple[Label, ...]:

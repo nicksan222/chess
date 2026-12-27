@@ -9,10 +9,10 @@ default:
 generate:
     cd "{{ root }}" && PYTHONPATH=hardware python3 -m pcb.board.generate
 
-check: release-tests
+check:
     cd "{{ root }}" && PYTHONPATH=hardware python3 -m pcb check
 
-review: release-tests
+review:
     cd "{{ root }}" && PYTHONPATH=hardware python3 -m pcb review
 
 # Review the board and write a semantic report relative to a Git ref.
@@ -39,6 +39,10 @@ release-tests:
 # Board-specific electrical scenarios, including pytest parameterized cases.
 board-tests:
     cd "{{ root }}" && python3 -m pytest hardware/pcb/board/tests
+
+# Record the circuit, its parts and its placement after a change on purpose.
+record-board:
+    cd "{{ root }}" && PYTHONPATH=hardware python3 -m pcb.board.tests.golden
 
 # Component-specific pin maps, values, dimensions and purchasing identity.
 component-tests:

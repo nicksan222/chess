@@ -30,7 +30,7 @@ BANK_REFERENCES = (
 )
 SENSOR_BYPASS_NUMBER_OFFSET = 71
 
-SENSOR_BYPASS_OFFSET_MM = 2.4
+# From the middle of the expander to its bypass capacitor, beside the supply pin.
 BANK_BYPASS_OFFSET_MM = (3.5, 6.3)
 
 
@@ -57,7 +57,7 @@ def _place_sensor(board: Board, square: BoardSquare) -> HallSensor:
         HallSensor,
         reference=f"HS{square.sensor_number}",
         placement=board_placement(*square.hall_position_mm),
-        purpose="Omnipolar active-low Hall-effect square sensor",
+        purpose="Hall sensor of one square, low while a magnet is near",
         supply=BoardNet.THREE_VOLTS_THREE,
         active_low_output=square_net(square.position),
         ground=BoardNet.GROUND,
@@ -66,11 +66,12 @@ def _place_sensor(board: Board, square: BoardSquare) -> HallSensor:
 
 def _place_sensor_bypass(board: Board, square: BoardSquare) -> Capacitor100Nanofarad:
     x, y = square.hall_position_mm
+    right, up = dimensions.HALL_BYPASS_OFFSET_MM
     return board.place(
         Capacitor100Nanofarad,
         reference=f"C{SENSOR_BYPASS_NUMBER_OFFSET + square.sensor_number}",
-        placement=board_placement(x, y - SENSOR_BYPASS_OFFSET_MM),
-        purpose="Local Hall-sensor decoupling capacitor",
+        placement=board_placement(x + right, y + up),
+        purpose="Supply bypass of a Hall sensor",
         terminal_a=BoardNet.THREE_VOLTS_THREE,
         terminal_b=BoardNet.GROUND,
     )
@@ -85,7 +86,7 @@ def _place_expander(board: Board, bank: HallBank, reference: str) -> GpioExpande
         GpioExpander8Bit,
         reference=reference,
         placement=board_placement(*_expander_position_mm(bank)),
-        purpose="Polled 8-bit I2C GPIO expander",
+        purpose="Reads eight Hall sensors over I2C",
         address_0=straps[0],
         address_1=straps[1],
         address_2=straps[2],
@@ -101,7 +102,7 @@ def _place_expander(board: Board, bank: HallBank, reference: str) -> GpioExpande
         supply=BoardNet.THREE_VOLTS_THREE,
         i2c_clock=BoardNet.I2C_SCL,
         i2c_data=BoardNet.I2C_SDA,
-        interrupt=NoConnect("Hall banks are polled; interrupt is unused"),
+        interrupt=NoConnect("The Pi polls the expanders, so no interrupt is needed"),
     )
 
 
@@ -114,7 +115,7 @@ def _place_bank_bypass(
         Capacitor100Nanofarad,
         reference=reference,
         placement=board_placement(x + right, y + up, 180),
-        purpose="Expander decoupling capacitor",
+        purpose="Supply bypass of an expander",
         terminal_a=BoardNet.THREE_VOLTS_THREE,
         terminal_b=BoardNet.GROUND,
     )

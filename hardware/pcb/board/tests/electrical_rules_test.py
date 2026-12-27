@@ -1,0 +1,47 @@
+"""KiCad's electrical rules find nothing on the board that is not explained.
+
+The rules compare the roles of the pins on each net: two outputs against each other, a
+supply pin without a source, an input that nothing drives. They know no voltages and no
+currents, so a clean report says nothing about either.
+"""
+
+from pathlib import Path
+
+import pytest
+
+from pcb.board.board import Board
+from pcb.board.generate import ERC_ALLOWANCES, NAME, check_electrical_rules
+from pcb.board.nets import BoardNet
+from pcb.board.tests.reading import rewire
+from pcb.harness.base.pcbnew.render.project import write_schematic_project
+from pcb.harness.checks.pcbnew.reports import GENERATED_FOOTPRINTS
+from shared.electronics.hall_sensor import HallSensorPin
+
+
+def judge(board: Board, directory: Path) -> None:
+    write_schematic_project(board, directory, NAME)
+    check_electrical_rules(directory, directory / f"{NAME}.kicad_sch")
+
+
+def test_the_board_has_no_unexplained_finding(tmp_path: Path) -> None:
+    judge(Board(), tmp_path)
+
+
+def test_no_finding_about_a_pin_is_allowed() -> None:
+    # The one allowance concerns KiCad's footprint library, which this board does not use.
+    assert ERC_ALLOWANCES == (GENERATED_FOOTPRINTS,)
+
+
+def test_a_supply_without_a_source_is_found(tmp_path: Path) -> None:
+    board = Board()
+    board.power_flags = (BoardNet.GROUND, BoardNet.THREE_VOLTS_THREE)
+    with pytest.raises(ValueError, match=r"power_pin_not_driven.*U74 Pin 5 \[INPUT"):
+        judge(board, tmp_path)
+
+
+def test_two_sensors_on_one_line_are_found(tmp_path: Path) -> None:
+    board = Board()
+    output = HallSensorPin.ACTIVE_LOW_OUTPUT
+    rewire(board.sensors["A2"], {output: board.sensors["A1"].net(output)})
+    with pytest.raises(ValueError, match="pin_to_pin"):
+        judge(board, tmp_path)

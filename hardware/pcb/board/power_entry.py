@@ -1,226 +1,272 @@
-"""The DC input: connector, fuse, surge clamp, eFuse and the 5 V bulk capacitors."""
+"""The USB-C input: socket, surge clamp, eFuse with its settings, and the rocker.
+
+    socket --+-- clamp, capacitors -- eFuse -- +5V, capacitors
+             |                          |
+             +-- 220 ohm -- rocker -- enable
+
+Data sheet section 3 derives every value; `board/power` calculates with the same parts.
+"""
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from pcb.board.nets import UNUSED, BoardNet
+from pcb.board.nets import BoardNet
 from pcb.board.placement import place_on_strip
-from pcb.components.capacitors.capacitor_1_microfarad import Capacitor1Microfarad
 from pcb.components.capacitors.capacitor_1_nanofarad import Capacitor1Nanofarad
+from pcb.components.capacitors.capacitor_4_7_microfarad import (
+    Capacitor4Point7Microfarad,
+)
 from pcb.components.capacitors.capacitor_10_microfarad import Capacitor10Microfarad
 from pcb.components.capacitors.capacitor_10_nanofarad import Capacitor10Nanofarad
-from pcb.components.capacitors.polarized_capacitor_560_microfarad import (
-    PolarizedCapacitor560Microfarad,
+from pcb.components.capacitors.capacitor_100_nanofarad import Capacitor100Nanofarad
+from pcb.components.capacitors.polarized_capacitor_470_microfarad import (
+    PolarizedCapacitor470Microfarad,
 )
-from pcb.components.connectors.power_connector_4_pin import PowerConnector4Pin
-from pcb.components.connectors.test_point import TestPoint
+from pcb.components.connectors.rocker_header_2_pin import RockerHeader2Pin
+from pcb.components.connectors.usb_c_receptacle_16_pin import UsbCReceptacle16Pin
 from pcb.components.power.electronic_fuse import ElectronicFuse
-from pcb.components.power.fuse_2_ampere import Fuse2Ampere
-from pcb.components.resistors.precision_resistor_169_kilohm import (
-    PrecisionResistor169Kilohm,
+from pcb.components.resistors.precision_resistor_13_kilohm import (
+    PrecisionResistor13Kilohm,
 )
-from pcb.components.resistors.precision_resistor_604_kilohm import (
-    PrecisionResistor604Kilohm,
+from pcb.components.resistors.precision_resistor_47_kilohm import (
+    PrecisionResistor47Kilohm,
 )
-from pcb.components.resistors.resistor_1_65_kilohm import Resistor1Point65Kilohm
-from pcb.components.resistors.resistor_1_kilohm import Resistor1Kilohm
-from pcb.components.resistors.resistor_261_kilohm import Resistor261Kilohm
-from pcb.components.tvs_diodes.bidirectional_tvs_12_volt import BidirectionalTvs12Volt
+from pcb.components.resistors.resistor_1_3_kilohm import Resistor1Point3Kilohm
+from pcb.components.resistors.resistor_1_kilohm_1206 import Resistor1Kilohm1206
+from pcb.components.resistors.resistor_5_1_kilohm import Resistor5Point1Kilohm
+from pcb.components.resistors.resistor_24_kilohm import Resistor24Kilohm
+from pcb.components.resistors.resistor_47_kilohm import Resistor47Kilohm
+from pcb.components.resistors.resistor_100_kilohm import Resistor100Kilohm
+from pcb.components.resistors.resistor_220_ohm import Resistor220Ohm
+from pcb.components.tvs_diodes.unidirectional_tvs_20_volt import (
+    UnidirectionalTvs20Volt,
+)
+from pcb.harness import NoConnect
+from shared.electronics.base import ComponentReference as Ref
 
 if TYPE_CHECKING:
     from pcb.board.board import Board
 
+AUXILIARY_OPEN = NoConnect("Left open, so the substitute eFuse works here as well")
+
 
 def add_power_entry(board: Board) -> None:
-    _add_input(board)
+    _add_socket(board)
+    _add_input_protection(board)
     _add_electronic_fuse(board)
-    _add_enable(board)
-    _add_rail_capacitance(board)
-    _add_test_points(board)
+    _add_overvoltage_divider(board)
+    _add_rocker(board)
+    _add_enable_divider(board)
+    _add_output_capacitors(board)
 
 
-def _add_input(board: Board) -> None:
-    """From the jack harness to the eFuse input, clamped against surges."""
-    board.power_connector = place_on_strip(
+def _add_socket(board: Board) -> None:
+    """Without a pull-down on each contact, a USB-C supply never switches its output on."""
+    place_on_strip(
         board,
-        PowerConnector4Pin,
-        "J4",
-        purpose="Power entry: jack and rocker harness",
-        dc_input=BoardNet.DC_IN,
+        UsbCReceptacle16Pin,
+        Ref.POWER_INPUT,
+        purpose="Power input, 5 V at up to 3 A",
+        vbus=BoardNet.VBUS,
         ground=BoardNet.GROUND,
-        fused_to_switch=BoardNet.DC_FUSED,
-        run=BoardNet.RUN,
+        shell=BoardNet.GROUND,
+        cc1=BoardNet.USB_CC1,
+        cc2=BoardNet.USB_CC2,
     )
-    board.input_fuse = place_on_strip(
+    for reference, contact in (
+        (Ref.CC1_PULL_DOWN, BoardNet.USB_CC1),
+        (Ref.CC2_PULL_DOWN, BoardNet.USB_CC2),
+    ):
+        place_on_strip(
+            board,
+            Resistor5Point1Kilohm,
+            reference,
+            purpose="Tells the supply that a device is connected",
+            terminal_a=contact,
+            terminal_b=BoardNet.GROUND,
+        )
+
+
+def _add_input_protection(board: Board) -> None:
+    """Between the socket and the eFuse, against surges and a ringing cable."""
+    place_on_strip(
         board,
-        Fuse2Ampere,
-        "F1",
-        purpose="Input over-current protection on the jack tip",
-        unfused_input=BoardNet.DC_IN,
-        fused_output=BoardNet.DC_FUSED,
+        UnidirectionalTvs20Volt,
+        Ref.INPUT_TVS,
+        purpose="Surge clamp of the supply input",
+        cathode=BoardNet.VBUS,
+        anode=BoardNet.GROUND,
     )
-    board.input_tvs = place_on_strip(
+    place_on_strip(
         board,
-        BidirectionalTvs12Volt,
-        "D1",
-        purpose="Bidirectional transient suppressor on the eFuse input",
-        protected_input=BoardNet.DC_FUSED,
-        ground=BoardNet.GROUND,
+        Capacitor4Point7Microfarad,
+        Ref.INPUT_CAPACITOR,
+        purpose="Input capacitor of the eFuse",
+        terminal_a=BoardNet.VBUS,
+        terminal_b=BoardNet.GROUND,
     )
-    board.input_bypass = place_on_strip(
+    place_on_strip(
         board,
-        Capacitor1Microfarad,
-        "C141",
-        purpose="eFuse input bypass",
-        terminal_a=BoardNet.DC_FUSED,
+        Capacitor100Nanofarad,
+        Ref.INPUT_BYPASS,
+        purpose="Input bypass of the eFuse",
+        terminal_a=BoardNet.VBUS,
         terminal_b=BoardNet.GROUND,
     )
 
 
 def _add_electronic_fuse(board: Board) -> None:
-    """The eFuse with the parts that set its limit, ramp, timer and voltage window."""
-    board.electronic_fuse = place_on_strip(
+    """The eFuse, and the parts that set its current limit, ramp and timer."""
+    place_on_strip(
         board,
         ElectronicFuse,
-        "U74",
-        purpose="Input eFuse: inrush, OVLO, reverse blocking, circuit breaker",
+        Ref.INPUT_EFUSE,
+        purpose="Stops over-voltage and overload, and limits the start-up current",
         enable_uvlo=BoardNet.EFUSE_EN,
         overvoltage_lockout=BoardNet.EFUSE_OVLO,
-        power_good=UNUSED,
-        power_good_threshold=BoardNet.EFUSE_OVLO,
-        input=BoardNet.DC_FUSED,
+        auxiliary_off=AUXILIARY_OPEN,
+        fault_n=BoardNet.EFUSE_FAULT_N,
+        input=BoardNet.VBUS,
         output=BoardNet.FIVE_VOLTS,
         slew_rate=BoardNet.EFUSE_DVDT,
         ground=BoardNet.GROUND,
         current_limit=BoardNet.EFUSE_ILM,
         overcurrent_timer=BoardNet.EFUSE_ITIMER,
     )
-    board.current_limit_resistor = place_on_strip(
+    place_on_strip(
         board,
-        Resistor1Point65Kilohm,
-        "R3",
-        purpose="eFuse current limit (ILM)",
+        Resistor1Point3Kilohm,
+        Ref.EFUSE_CURRENT_LIMIT,
+        purpose="Sets the current limit of the eFuse",
         terminal_a=BoardNet.EFUSE_ILM,
         terminal_b=BoardNet.GROUND,
     )
-    board.slew_capacitor = place_on_strip(
+    place_on_strip(
         board,
         Capacitor10Nanofarad,
-        "C142",
-        purpose="eFuse dVdt",
+        Ref.EFUSE_SLEW_RATE,
+        purpose="Sets how slowly +5V rises",
         terminal_a=BoardNet.EFUSE_DVDT,
         terminal_b=BoardNet.GROUND,
     )
-    board.timer_capacitor = place_on_strip(
+    place_on_strip(
         board,
         Capacitor1Nanofarad,
-        "C143",
-        purpose="eFuse ITIMER",
+        Ref.EFUSE_OVERLOAD_TIMER,
+        purpose="Sets how long an overload may last",
         terminal_a=BoardNet.EFUSE_ITIMER,
         terminal_b=BoardNet.GROUND,
     )
-    board.overvoltage_top = place_on_strip(
+    place_on_strip(
         board,
-        PrecisionResistor604Kilohm,
-        "R4",
-        purpose="OVLO divider, top",
-        terminal_a=BoardNet.EFUSE_OVLO,
-        terminal_b=BoardNet.DC_FUSED,
+        Resistor100Kilohm,
+        Ref.EFUSE_FAULT_PULL_UP,
+        purpose="Pull-up of the eFuse's fault output",
+        terminal_a=BoardNet.THREE_VOLTS_THREE,
+        terminal_b=BoardNet.EFUSE_FAULT_N,
     )
-    board.overvoltage_bottom = place_on_strip(
+
+
+def _add_overvoltage_divider(board: Board) -> None:
+    """Nothing else may join this node: its leakage would move the threshold."""
+    place_on_strip(
         board,
-        PrecisionResistor169Kilohm,
-        "R5",
-        purpose="OVLO divider, bottom",
+        PrecisionResistor47Kilohm,
+        Ref.EFUSE_OVERVOLTAGE_TOP,
+        purpose="Over-voltage divider, upper resistor",
+        terminal_a=BoardNet.VBUS,
+        terminal_b=BoardNet.EFUSE_OVLO,
+    )
+    place_on_strip(
+        board,
+        PrecisionResistor13Kilohm,
+        Ref.EFUSE_OVERVOLTAGE_BOTTOM,
+        purpose="Over-voltage divider, lower resistor",
         terminal_a=BoardNet.EFUSE_OVLO,
         terminal_b=BoardNet.GROUND,
     )
-    board.overvoltage_filter = place_on_strip(
+    place_on_strip(
         board,
         Capacitor10Nanofarad,
-        "C144",
-        purpose="OVLO spike filter",
+        Ref.EFUSE_OVERVOLTAGE_FILTER,
+        purpose="Keeps short spikes from tripping the eFuse",
         terminal_a=BoardNet.EFUSE_OVLO,
         terminal_b=BoardNet.GROUND,
     )
 
 
-def _add_enable(board: Board) -> None:
-    """Hold the eFuse off until the rocker connects RUN."""
-    board.enable_top = place_on_strip(
+def _add_rocker(board: Board) -> None:
+    """The power switch carries a small current only; its load keeps the contact clean."""
+    place_on_strip(
         board,
-        PrecisionResistor604Kilohm,
-        "R6",
-        purpose="EN divider from RUN, top",
-        terminal_a=BoardNet.RUN,
+        Resistor220Ohm,
+        Ref.ROCKER_SERIES,
+        purpose="Limits the current if the rocker lead is shorted",
+        terminal_a=BoardNet.VBUS,
+        terminal_b=BoardNet.ROCKER_SUPPLY,
+    )
+    place_on_strip(
+        board,
+        RockerHeader2Pin,
+        Ref.ROCKER_HEADER,
+        purpose="Lead of the power switch",
+        supply=BoardNet.ROCKER_SUPPLY,
+        enable=BoardNet.ROCKER_ON,
+    )
+    place_on_strip(
+        board,
+        Resistor1Kilohm1206,
+        Ref.ROCKER_LOAD,
+        purpose="Contact load, and pull-down while the rocker is open",
+        terminal_a=BoardNet.ROCKER_ON,
+        terminal_b=BoardNet.GROUND,
+    )
+
+
+def _add_enable_divider(board: Board) -> None:
+    """Switch the eFuse on only with enough supply behind a closed rocker."""
+    place_on_strip(
+        board,
+        Resistor47Kilohm,
+        Ref.EFUSE_ENABLE_TOP,
+        purpose="Enable divider, upper resistor",
+        terminal_a=BoardNet.ROCKER_ON,
         terminal_b=BoardNet.EFUSE_EN,
     )
-    board.enable_bottom = place_on_strip(
+    place_on_strip(
         board,
-        Resistor261Kilohm,
-        "R7",
-        purpose="EN divider, bottom",
+        Resistor24Kilohm,
+        Ref.EFUSE_ENABLE_BOTTOM,
+        purpose="Enable divider, lower resistor",
         terminal_a=BoardNet.EFUSE_EN,
         terminal_b=BoardNet.GROUND,
     )
-    board.switch_wetting_load = place_on_strip(
+    place_on_strip(
         board,
-        Resistor1Kilohm,
-        "R8",
-        purpose="Rocker contact wetting load",
-        terminal_a=BoardNet.RUN,
+        Capacitor100Nanofarad,
+        Ref.EFUSE_ENABLE_FILTER,
+        purpose="Rides through a bouncing rocker",
+        terminal_a=BoardNet.EFUSE_EN,
         terminal_b=BoardNet.GROUND,
     )
 
 
-def _add_rail_capacitance(board: Board) -> None:
-    """Bulk and decoupling capacitance behind the eFuse."""
-    board.input_bulk_capacitor = place_on_strip(
+def _add_output_capacitors(board: Board) -> None:
+    for reference in (Ref.EFUSE_OUTPUT_1, Ref.EFUSE_OUTPUT_2, Ref.EFUSE_OUTPUT_3):
+        place_on_strip(
+            board,
+            Capacitor10Microfarad,
+            reference,
+            purpose="Output capacitor of the eFuse",
+            terminal_a=BoardNet.FIVE_VOLTS,
+            terminal_b=BoardNet.GROUND,
+        )
+    place_on_strip(
         board,
-        PolarizedCapacitor560Microfarad,
-        "C1",
-        purpose="LED rail bulk capacitor",
+        PolarizedCapacitor470Microfarad,
+        Ref.FIVE_VOLT_BULK,
+        purpose="Bulk capacitor of +5V",
         positive=BoardNet.FIVE_VOLTS,
         negative=BoardNet.GROUND,
-    )
-    board.host_bulk_capacitor = place_on_strip(
-        board,
-        PolarizedCapacitor560Microfarad,
-        "C140",
-        purpose="LED rail bulk capacitor",
-        positive=BoardNet.FIVE_VOLTS,
-        negative=BoardNet.GROUND,
-    )
-    place_on_strip(
-        board,
-        Capacitor10Microfarad,
-        "C2",
-        purpose="Rail decoupling capacitor",
-        terminal_a=BoardNet.FIVE_VOLTS,
-        terminal_b=BoardNet.GROUND,
-    )
-
-
-def _add_test_points(board: Board) -> None:
-    place_on_strip(
-        board,
-        TestPoint,
-        "TP1",
-        purpose="5 V test point",
-        probe=BoardNet.FIVE_VOLTS,
-    )
-    place_on_strip(
-        board,
-        TestPoint,
-        "TP2",
-        purpose="Ground test point",
-        probe=BoardNet.GROUND,
-    )
-    place_on_strip(
-        board,
-        TestPoint,
-        "TP5",
-        purpose="3.3 V test point",
-        probe=BoardNet.THREE_VOLTS_THREE,
     )
