@@ -13,6 +13,7 @@ const IMAGE: &str = "yocto/meta-firmware/recipes-core/images/firmware-image.bb";
 const KERNEL: &str = "yocto/meta-firmware/recipes-kernel/linux/linux-raspberrypi_%.bbappend";
 const PARTITIONS: &str = "yocto/meta-firmware/files/wic/firmware.wks";
 const SERVICE: &str = "yocto/meta-firmware/recipes-firmware/firmware/files/firmware.service";
+const SYSTEM_RECIPE: &str = "yocto/meta-firmware/recipes-core/firmware-system/firmware-system.bb";
 const SYSTEM_SETTINGS: &str = "yocto/meta-firmware/recipes-core/firmware-system/files";
 
 /// Modules behind the devices the firmware opens: installed, and loaded at boot.
@@ -251,6 +252,7 @@ fn the_firmware_is_always_restarted() {
         "[Service]",
         &["Type=notify", "WatchdogSec=15", "Restart=always"],
     );
+    assert_settings(SERVICE, "[Install]", &["WantedBy=multi-user.target"]);
     let watchdog = format!("{SYSTEM_SETTINGS}/watchdog.conf");
     assert_settings(&watchdog, "[Manager]", &["RuntimeWatchdogSec=15"]);
 }
@@ -273,12 +275,14 @@ fn a_power_cut_finds_only_the_data_partition_open() {
         [""; 0]
     );
     assert_eq!(missing(&["--fstype=ext4"], partition("/")), [""; 0]);
-    let data = [
+    for option in [
         "--fstype=ext4",
-        "\"noatime,nodev,noexec,nosuid,nofail\"",
-        "--fspassno",
-    ];
-    assert_eq!(missing(&data, partition("/var/lib")), [""; 0]);
+        "--fixed-size 256",
+        "--fsoptions \"noatime,nodev,noexec,nosuid,nofail\"",
+        "--fspassno 2",
+    ] {
+        assert!(partition("/var/lib").contains(option), "{option}");
+    }
     let kernel = read("yocto/meta-firmware/recipes-bsp/bootfiles/rpi-cmdline.bbappend");
     assert_eq!(assigned(&kernel, "CMDLINE:append"), " fsck.repair=yes");
 }
@@ -311,6 +315,27 @@ fn an_unusable_data_partition_does_not_stop_other_services() {
         "[Service]",
         &["ExecStartPost=systemctl --no-block start default.target"],
     );
+}
+
+/// A settings file in any other folder is ignored without a message.
+#[test]
+fn every_system_setting_is_installed_where_it_is_read() {
+    let recipe = read(SYSTEM_RECIPE);
+    for (file, folder) in [
+        (
+            "data-partition.conf",
+            "${systemd_system_unitdir}/var-volatile-lib.service.d",
+        ),
+        ("journald.conf", "${systemd_unitdir}/journald.conf.d"),
+        (
+            "networkmanager.conf",
+            "${nonarch_libdir}/NetworkManager/conf.d",
+        ),
+        ("watchdog.conf", "${systemd_unitdir}/system.conf.d"),
+    ] {
+        let installed = format!("install -D -m 0644 \"${{S}}/{file}\" \"${{D}}{folder}/");
+        assert!(recipe.contains(&installed), "{file} in {folder}");
+    }
 }
 
 #[test]
