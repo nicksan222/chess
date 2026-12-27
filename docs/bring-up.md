@@ -15,8 +15,8 @@ the supply works.
 
 ## Rules
 
-1. **Supply off before you plug anything in or out.** That includes the Pi, the screen and the
-   power switch.
+1. **Supply off, and TP10 at 0 V, before you plug anything in or out.** That includes the Pi, the
+   screen and the power switch. Without a load the large capacitor keeps `+5V` up for minutes.
 2. **Never power the Pi through its own USB port while it is on the board.** That current goes
    past the board's protection.
 3. **Never let a probe touch two pads.** 5 V on the 3.3 V pad destroys the Pi. A ground pad lies
@@ -31,15 +31,16 @@ the supply works.
 | Multimeter | Every step |
 | Bench supply, 0 to 6 V, 3 A, with a current limit | First power |
 | USB-C plug with open wires for 5 V and ground | From the bench supply into the board |
+| Resistor 1 kΩ | Empties the `+5V` capacitor |
 | Resistor 2.7 Ω, 25 W, on something that may get hot | A load of 1.9 A |
-| Resistor 1 kΩ | Empties the `+5V` capacitor, so that you see it switch off |
+| Pin strip of 2 x 5 pins, 2.54 mm, with wires on pins 2, 4, 6 and 9 | Connects the resistors to J1 |
 | Raspberry Pi with a second memory card, the [bench card](#the-bench-card) | Sensors and LEDs |
 | Serial adapter for **3.3 V** | Messages of the Pi |
 | One magnet of the approved type | Sensors |
 | Oscilloscope, if you have one | Short events. The steps work without it |
 
 Put the board on blocks at least 25 mm high, so that nothing under it touches the bench. The
-marked side with the square names is up. The front edge has the USB-C socket.
+side with the square names is up. The front edge has the USB-C socket.
 
 ## Test pads
 
@@ -62,8 +63,9 @@ All pads are bare copper on the top side. Their order and nets are in
 
 The console holes `GND`, `TX` and `RX` (J8) are next to TP19. TX is what the Pi sends.
 
-Other nets are read at the pins of the Pi socket J1. Pin 1 has the square pad. The list of all
-pins is in section 2 of the [data sheet](superpowers/specs/2026-12-24-final-hardware-data.md).
+Other nets are read at the Pi socket J1. It opens to the underside, and its solder joints are on
+top. Pin 1 has the square pad. The pins are listed in [host](host.md#header-pins). **Pin 1 (3.3 V)
+and pin 2 (5 V) are neighbours. Never join them.**
 
 ## Step 1: look
 
@@ -103,15 +105,17 @@ is on, and above 50 kΩ when it is off. Leave it off.
 
 ## Step 3: first power, without Pi and screen
 
-1. Put the 1 kΩ resistor between pin 4 (5 V) and pin 6 (ground) of J1. Without it the large
-   capacitor keeps `+5V` up for minutes after switching off.
-2. Set the bench supply to **5.10 V with a current limit of 0.3 A**. Connect it through the USB-C
-   plug.
+1. Push the pin strip into pins 1 to 10 of J1, from below. Connect the 1 kΩ resistor between the
+   wires of pin 4 (5 V) and pin 6 (ground). Check that the strip sits right: TP10 to TP9 reads
+   between 0.5 and 1 kΩ, and TP8 to TP10 the same as in step 2.
+2. Set the bench supply to **5.10 V with a current limit of 0.3 A**. Switch its output on and
+   measure at the USB-C plug **before you plug it in**: 5 V on the right contacts, plus and minus
+   not swapped. Switch the output off and plug in.
 3. Work through this table:
 
 | Do | TP13 `VBUS` | TP12 | TP11 | TP10 `+5V` | Current |
 |---|---|---|---|---|---|
-| Supply on, switch off | 5.10 V | 5.10 V | 0 V | 0 V | Below 1 mA |
+| Supply on, power switch off | 5.10 V | 5.10 V | 0 V | 0 V | Below 1 mA |
 | Switch on | 5.10 V | 4.2 V | 4.2 V | 5.10 V | About 10 mA |
 | Switch off again | 5.10 V | 5.10 V | 0 V | Falls to 0 V within some seconds | Below 1 mA |
 
@@ -133,17 +137,20 @@ watch TP10.
 | Further up, **never above 5.7 V** | Off, by the over-voltage trip | 5.445 to 5.660 V |
 | Down again | On | 4.952 to 5.166 V |
 
+After a trip the eFuse skips its slow start. The bench supply may reach its limit for a moment
+when `+5V` comes back.
+
 Write the last value down. It decides how your board behaves after an over-voltage, see
 [below](#the-board-does-not-start-after-an-over-voltage).
 
 If it does not trip by 5.7 V, stop. The divider R4 and R5 is wrong, and a bad charger would reach
-the Pi.
+the Pi. Set 5.10 V again before you go on.
 
 ### With a load of 1.9 A
 
-Switch off. Replace the 1 kΩ resistor by the one of 2.7 Ω: one end to pins 2 and 4 of J1, the
-other to pins 6 and 9. Set the limit to 2.5 A and the voltage to 5.10 V at TP13. The resistor gets
-hot: switch on only while you read.
+Switch off. Replace the 1 kΩ resistor by the one of 2.7 Ω: one end to the wires of pins 2 and 4,
+the other to those of pins 6 and 9. Set the limit to 2.5 A and the voltage to 5.10 V at TP13. The
+resistor gets hot: switch on only while you read.
 
 | Between | At most | What it shows |
 |---|---|---|
@@ -154,8 +161,8 @@ More loss than that eats the reserve that the LEDs need, see [narrow places](#na
 
 ## Step 4: the real supply
 
-Take the load off. Plug in the approved Raspberry Pi supply and switch on. TP13 and TP10 read the
-same, between 4.85 and 5.30 V.
+Put the 1 kΩ resistor back in place of the load. Plug in the approved Raspberry Pi supply and
+switch on. TP13 and TP10 read the same, between 4.85 and 5.30 V.
 
 - **Above 5.30 V:** do not switch the LEDs on with this supply. Their recommended maximum is
   5.3 V.
@@ -166,10 +173,12 @@ With an oscilloscope on TP13, plug the cable in with the power switch on. The vo
 moment. The simulation says that the peak stays below the rating of the eFuse, but it had to guess
 the cable. Keep the picture.
 
+Switch off, wait until TP10 is at 0 V, unplug, and take the pin strip out.
+
 ## Step 5: the Pi
 
 1. Prepare the [bench card](#the-bench-card).
-2. Supply off. Fit the Pi with its four spacers, as in
+2. Supply off, TP10 at 0 V. Fit the Pi with its four spacers, as in
    [assembly](assembly.md#step-2-circuit-board-and-pi). On the bench the card may be in.
 3. Bench supply at 5.10 V, limit 3 A. Switch on.
 
@@ -314,17 +323,19 @@ devices.
 
 1. Write Raspberry Pi OS Lite (64-bit) to the card with Raspberry Pi Imager. Set a user, Wi-Fi and
    SSH there.
-2. Add the project's boot settings to the end of `config.txt` on the card. This prints them:
+2. Add the project's boot settings to the end of `config.txt` on the card. This prints them, when
+   you run it in this repository:
 
    ```sh
    sed -n 's/^ *RPI_EXTRA_CONFIG.*= "\(.*\)\\n"$/\1/p' apps/firmware/yocto/kas/firmware.yml | sed 's/\\n/\n/g'
    ```
 
-   Add two more lines: `dtparam=i2c_arm=on` and `enable_uart=1`. Remove the line
-   `dtparam=audio=on`.
-3. Start the Pi and install the tools:
+   Add the line `enable_uart=1` after them. Remove the line `dtparam=audio=on`.
+3. Start the Pi, switch on its I²C bus, install the tools, and restart it:
 
    ```sh
+   sudo raspi-config nonint do_i2c 0
+   sudo apt update
    sudo apt install iw i2c-tools python3-smbus2 python3-spidev python3-gpiozero stress-ng iperf3
    ```
 
@@ -559,7 +570,6 @@ lists them as a reminder.
 - **You need:** the approved supply, a USB-C socket on a small board with 5.1 kΩ from each CC
   contact to ground, a multimeter, calipers, the 2.7 Ω resistor.
 
-
 1. Plug the supply in. Without the CC resistors it gives nothing.
 2. Read the voltage at the socket without a load.
 3. Connect the resistor and read again at the socket, not at the resistor. Be quick, it gets hot.
@@ -589,19 +599,20 @@ lists them as a reminder.
 ### sensor-magnet
 
 - **Question:** One sensor with a real magnet and the steel screw beside it.
-- **Why:** the sensing distance is calculated. The nearest screw is 24 mm from a sensor, and its
-  steel may bend the field.
-- **You need:** a loose DRV5032FA on an adapter, a 100 nF capacitor, a magnet, one screw with its
-  washer of the approved kind, 3.3 V, a multimeter, spacers that are not magnetic.
+- **Why:** the sensing distance is calculated. A plate screw stands 24 mm from the nearest sensor,
+  a board screw with its washer 28 mm. Their steel may bend the field.
+- **You need:** a loose DRV5032FA on an adapter, a 100 nF capacitor, a magnet, one plate screw and
+  one board screw with its washer, 3.3 V, a multimeter, spacers that are not magnetic.
 
 1. Connect supply, ground and the capacitor. The output needs no resistor. Read it with the meter.
 2. Bring the magnet closer from above, flat side down. Note the height above the adapter board at
    which the output goes low.
 3. Turn the magnet over and repeat.
-4. Put the screw with its washer 24 mm beside the sensor and repeat both.
+4. Put the plate screw 24 mm beside the sensor and repeat both. Then the same with the board screw
+   and its washer at 28 mm.
 5. Move the magnet 40 mm to the side, at the height of a piece. This is the next square.
 
-- **Limits:** low at 10 mm or higher, for both poles, with and without the screw. In the finished
+- **Limits:** low at 10 mm or higher, for both poles, with and without the screws. In the finished
   board the top of the plate is 7 mm above the circuit board, so 3 mm are left for the foot of the
   piece and the tolerances (proposed). High when the magnet is 40 mm to the side.
 - **If it fails:** take a stronger magnet of the same size first. A thinner plate or another
@@ -616,7 +627,8 @@ lists them as a reminder.
   "readings": [
     {"quantity": "Height at which it switches, north down", "value": "18 mm", "limit": "at least 10 mm"},
     {"quantity": "Height at which it switches, south down", "value": "18 mm", "limit": "at least 10 mm"},
-    {"quantity": "The same with the screw 24 mm beside it", "value": "17 mm", "limit": "at least 10 mm"},
+    {"quantity": "Lowest of the two with the plate screw 24 mm beside it", "value": "17 mm", "limit": "at least 10 mm"},
+    {"quantity": "Lowest of the two with the board screw 28 mm beside it", "value": "17 mm", "limit": "at least 10 mm"},
     {"quantity": "Output with the magnet 40 mm to the side", "value": "high", "limit": "high"}
   ],
   "passed": false
@@ -886,7 +898,7 @@ game.
   "specimen": "EXAMPLE: order number of the printed set",
   "board_revision": "A",
   "readings": [
-    {"quantity": "Length of the case", "value": "425.6 mm", "limit": "425.1 to 426.9 mm"},
+    {"quantity": "Length of the case", "value": "425.6 mm", "limit": "425.2 to 426.8 mm"},
     {"quantity": "Length of the plate", "value": "419.3 mm", "limit": "418.8 to 420.4 mm"},
     {"quantity": "Largest gap under the case", "value": "0.6 mm", "limit": "at most 1 mm"},
     {"quantity": "Glass below the plate", "value": "0.1 mm", "limit": "0.0 to 0.2 mm"},
