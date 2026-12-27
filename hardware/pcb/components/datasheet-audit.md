@@ -65,14 +65,20 @@ touchscreen link to product pages, not to data sheets.
 |---|---|---|
 | USB_C_RECEPTACLE | Korean Hroparts TYPE-C-31-M-12, revision A, sheet 1 | GCT USB4105, revision B, sheet 1: every number within 0.05 mm |
 | DISPLAY_CONNECTOR | HCTL HC-FPC-05-09-NRLTAG, revision A, sheet 1 | Hirose FH34 catalogue, pages 8 and 9: the same lands |
-| ROCKER_HEADER | JST XH catalogue, pages 1 and 3 | none looked at |
-| PI_SOCKET | ZHOURI 2.54-2*N, revision A/1, sheet 1 | Megastar ZX-PM2.54-2-20PY: the same holes |
+| ROCKER_HEADER | JST XH catalogue, pages 1 and 3 | JST S2B-XH-A, same pages: fits the holes, which are at its upper limit, but has another body (see below) |
+| PI_SOCKET | ZHOURI 2.54-2*N, revision A/1, sheet 1 | Megastar ZX-PM2.54-2-20PY, revision A, and Sullins PPPC202LFBN-RC, catalogue pages 114 and 115: the same holes and height |
 
 The component files explain where a land differs from its drawing. These points need a
 look before a substitute is fitted or an order is placed:
 
 - The closed lever of the Hirose connector reaches about 0.3 mm further back than that of
-  the HCTL one. It stays inside the footprint's courtyard.
+  the HCTL one. It ends at the edge of the footprint's courtyard, about 0.25 mm behind the
+  shared envelope, so no part may stand directly behind it.
+- JST S2B-XH-A lies on its side: 11.5 mm deep, with its mouth 9.2 mm from the posts. It
+  reaches far past the courtyard of the upright header, so the place, the plug and the
+  case need their own check before it is fitted.
+- The Megastar socket is 51.3 +-0.3 mm long. The longest one passes the courtyard of the
+  Pi socket by 0.05 mm at each end.
 - HCTL and Hirose ask for solder paste openings of 0.25 x 0.65 mm under the contacts and a
   stencil of 0.1 mm. The generated paste layer opens the whole land, so the assembler has
   to reduce it.
