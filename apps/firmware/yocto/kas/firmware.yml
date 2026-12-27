@@ -63,6 +63,12 @@ local_conf_header:
     SSTATE_DIR = "${TOPDIR}/../sstate-cache"
     INHERIT += "rm_work"
 
+    # Take source archives from the Yocto Project mirror before their own sites.
+    # The recipe checksum still decides. BitBake's own fallback order does not
+    # survive a site that answers with an error page: it resumes the mirror
+    # download on top of that page and reports a changed checksum.
+    PREMIRRORS:prepend = "https?://.*/.* https://downloads.yoctoproject.org/mirror/sources/ "
+
     # Buses used by the board's peripherals.
     ENABLE_I2C = "1"
     ENABLE_SPI_BUS = "1"

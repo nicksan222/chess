@@ -4,8 +4,13 @@ root := justfile_directory() + "/../.."
 
 # vtk 9.3.1 (PYSEC-2025-224..226) is pinned exactly by cadquery-ocp 7.8, which
 # cadquery 2.6 requires; the fix needs cadquery 2.8 and a verified `just cad`.
+#
+# pillow 13.0.0 (CVE-2026-137940) has no fixed release. It arrives through
+# cadquery-ocp, vtk and matplotlib. The crash needs ImageMath to divide pixels
+# of a crafted image by -1; no code here calls ImageMath. Remove the entry once
+# a fixed pillow is on PyPI.
 
-pip_audit_ignored := "--ignore-vuln PYSEC-2025-224 --ignore-vuln PYSEC-2025-225 --ignore-vuln PYSEC-2025-226"
+pip_audit_ignored := "--ignore-vuln PYSEC-2025-224 --ignore-vuln PYSEC-2025-225 --ignore-vuln PYSEC-2025-226 --ignore-vuln CVE-2026-137940"
 
 default:
     @just --list
@@ -28,10 +33,11 @@ shell:
             if [[ -f "$path" ]]; then printf '%s\0' "$path"; fi
         done | xargs -0 --no-run-if-empty shellcheck
 
-# GitHub Actions workflows, including their `run:` scripts through ShellCheck (actionlint).
+# GitHub Actions workflows, including their `run:` scripts through ShellCheck (actionlint), and the tests of the scripts they call.
 workflows:
     cd "{{ root }}" && actionlint
     cd "{{ root }}" && bash .github/scripts/changed-scopes-test.sh
+    cd "{{ root }}" && bash apps/firmware/yocto/cache-test.sh
 
 # Spelling in code, comments and docs (typos.toml).
 spelling:
