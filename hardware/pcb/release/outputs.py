@@ -88,7 +88,7 @@ def board_check_findings(generated: Path, tests: Path) -> Iterator[str]:
             yield f"{name}: {case['status']}"
     # A case is named after its module, with the test's own parameters in brackets.
     ran = {part for name in cases for part in name.partition("[")[0].split(".")}
-    for path in sorted(tests.rglob("*_test.py")):
+    for path in sorted((*tests.rglob("*_test.py"), *tests.rglob("test_*.py"))):
         if path.stem not in ran:
             yield f"{path.name}: no recorded result"
 

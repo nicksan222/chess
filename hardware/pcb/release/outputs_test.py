@@ -146,8 +146,16 @@ class BoardCheckTest(SmallExportCase):
 
     def test_test_added_after_the_run_is_named(self) -> None:
         """Tests are not part of the source digest, so freshness would miss it."""
-        (self.case.tests / "eeprom_test.py").touch()
-        self.assertEqual(self._findings(), ("eeprom_test.py: no recorded result",))
+        for name in ("eeprom_test.py", "test_fuse.py"):
+            path = self.case.tests / name
+            path.touch()
+            with self.subTest(name):
+                self.assertEqual(self._findings(), (f"{name}: no recorded result",))
+            path.unlink()
+
+    def test_support_module_of_the_tests_needs_no_result(self) -> None:
+        (self.case.tests / "support.py").touch()
+        self.assertEqual(self._findings(), ())
 
 
 class DeclaredWorkTest(SmallExportCase):
