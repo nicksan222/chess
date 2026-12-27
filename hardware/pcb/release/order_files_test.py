@@ -1,6 +1,7 @@
 """The order files are compared with each other, and each disagreement is found."""
 
 import unittest
+from warnings import catch_warnings
 from zipfile import ZipFile
 
 from pcb.harness.base.pcbnew.render.fabrication import ORDER_NOTE
@@ -36,6 +37,41 @@ class OrderFilesTest(SmallExportCase):
             "assembly-bom.csv: TP1 is not a bought part of the board", findings
         )
 
+    def test_letter_case_must_agree_with_the_board(self) -> None:
+        """JLCPCB finds a part by its exact name in both files, so r1 is not R1."""
+        for file, old, new in (
+            ("positions.csv", "R1,10.0000", "r1,10.0000"),
+            ("assembly-bom.csv", '"R1, R2, R3"', '"r1, R2, R3"'),
+        ):
+            self.edit(file, old, new)
+            with self.subTest(file):
+                self.assertEqual(
+                    self._findings(),
+                    (
+                        f"{file}: R1 is missing",
+                        f"{file}: r1 is not a bought part of the board",
+                    ),
+                )
+            self.edit(file, new, old)
+
+    def test_part_number_or_maker_of_another_product_is_rejected(self) -> None:
+        """The assembler would see two answers to which part goes on the board."""
+        for file, old, new in (
+            ("assembly-bom.csv", "0603WAF1001T5E", "0603WAF1002T5E"),
+            ("assembly-bom.csv", "UNI-ROYAL", "Yageo"),
+            ("positions.csv", "0603WAF1001T5E", "0603WAF1002T5E"),
+        ):
+            self.edit(file, old, new)
+            with self.subTest(file=file, wrong=new):
+                self.assertEqual(
+                    self._findings(),
+                    tuple(
+                        f"{file}: {name} is a RES_1K, not {new}"
+                        for name in ("R1", "R2", "R3")
+                    ),
+                )
+            self.edit(file, new, old)
+
     def test_wrong_lcsc_code_is_rejected(self) -> None:
         self.edit("assembly-bom.csv", "C21190", "C25804")
         self.assertIn("assembly-bom.csv: R1 is a RES_1K, not C25804", self._findings())
@@ -47,12 +83,12 @@ class OrderFilesTest(SmallExportCase):
         )
 
     def test_line_that_jlcpcb_would_cut_is_rejected(self) -> None:
-        many = ", ".join(f"R{number}" for number in range(1, 202))
-        self.edit("assembly-bom.csv", "R1, R2, R3", many)
-        self.assertIn(
-            "assembly-bom.csv: C21190 lists more than 200 parts on one line",
-            self._findings(),
-        )
+        problem = "assembly-bom.csv: C21190 lists more than 200 parts on one line"
+        names = [f"R{number}" for number in range(1, 202)]
+        self.edit("assembly-bom.csv", "R1, R2, R3", ", ".join(names[:200]))
+        self.assertNotIn(problem, self._findings())
+        self.edit("assembly-bom.csv", ", R200", ", R200, R201")
+        self.assertIn(problem, self._findings())
 
     def test_impossible_positions_are_rejected(self) -> None:
         row = "R1,10.0000,-10.0000,Top,90.00"
@@ -85,6 +121,25 @@ class OrderFilesTest(SmallExportCase):
             with self.subTest(name):
                 (finding,) = self._findings()
                 self.assertIn(problem, finding)
+
+    def test_archive_with_two_files_of_one_name_is_rejected(self) -> None:
+        """A program may unpack either of them, and only one was reviewed."""
+        archive = self.generated / f"{NAME}-fabrication.zip"
+        copper = f"{NAME}-F_Cu.gbr"
+        with ZipFile(archive) as content:
+            files = [(name, content.read(name)) for name in content.namelist()]
+        with ZipFile(archive, "w") as output, catch_warnings(action="ignore"):
+            for member, data in ((copper, b"M02*"), *files):
+                output.writestr(member, data)
+        self.assertEqual(
+            self._findings(), (f"{archive.name}: {copper} is in it twice",)
+        )
+
+    def test_note_that_still_forbids_the_order_is_rejected(self) -> None:
+        note = self.generated / "fabrication" / ORDER_NOTE
+        note.write_text(note.read_text() + "\nDo not order yet:\n- Fit the TVS.\n")
+        pack(self.generated)
+        self.assertEqual(self._findings(), (f"{ORDER_NOTE}: says 'Do not order yet:'",))
 
     def test_order_note_must_fit_the_files(self) -> None:
         note = f"fabrication/{ORDER_NOTE}"

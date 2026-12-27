@@ -5,6 +5,7 @@ wrong when these disagree, so every fact that two of them carry is compared.
 """
 
 import re
+from collections import Counter
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
@@ -13,6 +14,7 @@ from zipfile import ZipFile
 
 from pcb.harness.base.pcbnew.render.bom import lcsc_code, shopping_list
 from pcb.harness.base.pcbnew.render.fabrication import (
+    DO_NOT_ORDER,
     NOT_DECLARED,
     ORDER_NOTE,
     fabrication_files,
@@ -72,14 +74,18 @@ def order_file_findings(generated: Path, name: str) -> Iterator[str]:
 def _coverage_findings(
     file: str, designators: Iterable[str], products: dict[str, str]
 ) -> Iterator[str]:
-    """Each part exactly once. JLCPCB turns all designators into capitals first."""
-    listed = [designator.upper() for designator in designators]
-    expected = {reference.upper() for reference in products}
-    for designator in sorted({name for name in listed if listed.count(name) > 1}):
-        yield f"{file}: {designator} is listed twice"
-    for designator in sorted(expected - set(listed)):
+    """Each part exactly once, spelled as on the board.
+
+    JLCPCB matches its two files by the exact name and later turns every name into
+    capitals, so names must agree letter by letter and differ in more than their case.
+    """
+    listed = tuple(designators)
+    for designator, count in sorted(Counter(map(str.upper, listed)).items()):
+        if count > 1:
+            yield f"{file}: {designator} is listed twice"
+    for designator in sorted(products.keys() - set(listed)):
         yield f"{file}: {designator} is missing"
-    for designator in sorted(set(listed) - expected):
+    for designator in sorted(set(listed) - products.keys()):
         yield f"{file}: {designator} is not a bought part of the board"
 
 
@@ -98,9 +104,15 @@ def _bom_findings(
         if len(designators) > MAX_DESIGNATORS:
             yield f"{file}: {code} lists more than {MAX_DESIGNATORS} parts on one line"
         for designator in designators:
-            product = products.get(designator)
-            if product and lcsc_code(COMPONENTS[product]) != code:
-                yield f"{file}: {designator} is a {product}, not {code}"
+            if product := products.get(designator):
+                spec = COMPONENTS[product]
+                for stated, approved in (
+                    (code, lcsc_code(spec)),
+                    (row["Manufacturer"], spec.manufacturer),
+                    (row["Manufacturer Part Number"], spec.mpn),
+                ):
+                    if stated != approved:
+                        yield f"{file}: {designator} is a {product}, not {stated}"
 
 
 def _position_findings(
@@ -109,6 +121,10 @@ def _position_findings(
     file = "positions.csv"
     yield from _coverage_findings(file, (row["Designator"] for row in rows), products)
     for row in rows:
+        product = products.get(row["Designator"])
+        stated = row["Manufacturer Part Number"]
+        if product and COMPONENTS[product].mpn != stated:
+            yield f"{file}: {row['Designator']} is a {product}, not {stated}"
         x_mm, y_mm, rotation = (
             float(row[column]) for column in ("Mid X", "Mid Y", "Rotation")
         )
@@ -135,6 +151,9 @@ def _archive_findings(
 ) -> Iterator[str]:
     with ZipFile(archive) as content:
         names = content.namelist()
+        for name, count in sorted(Counter(names).items()):
+            if count > 1:
+                yield f"{archive.name}: {name} is in it twice"
         for name in sorted(set(expected) - set(names)):
             yield f"{archive.name}: {name} is missing"
         for name in sorted(set(names) - set(expected)):
@@ -149,6 +168,8 @@ def _note_findings(note: str, extent: _Extent, layers: int) -> Iterator[str]:
     for line in lines:
         if NOT_DECLARED in line:
             yield f"{ORDER_NOTE}: {line}"
+        if line == DO_NOT_ORDER:
+            yield f"{ORDER_NOTE}: says '{line}'"
     size = f"{extent.right - extent.left:g} x {extent.upper - extent.lower:g}"
     if not any(line.startswith(f"Size: {size} x ") for line in lines):
         yield f"{ORDER_NOTE}: the size is not the outline's {size} mm"

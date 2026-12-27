@@ -24,6 +24,7 @@ from .bom import bought_parts
 
 ORDER_NOTE = "order-note.txt"
 NOT_DECLARED = "not declared"
+DO_NOT_ORDER = "Do not order yet:"  # Heads the open work, if there is any.
 _OUNCE_MM = 0.035
 _COPPER_WEIGHTS_OZ = (0.5, 1.0, 2.0)
 # JLCPCB's names start with the layer count and the thickness: JLC 06 16 1H-7628.
@@ -181,7 +182,7 @@ def order_note[BoardNet: Net](
             "Gerber files are RS-274X, drill files Excellon with separate plated and",
             "unplated holes. All use millimetres and one origin.",
         ),
-        ("Do not order yet:", *(f"- {item}" for item in package.pending))
+        (DO_NOT_ORDER, *(f"- {item}" for item in package.pending))
         if package.pending
         else (),
     )
