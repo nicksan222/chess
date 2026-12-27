@@ -38,6 +38,18 @@ def net_tracks(board: pcbnew.BOARD, net: str) -> Iterator[pcbnew.PCB_TRACK]:
     return (track for track in board.GetTracks() if track.GetNetname() == net)
 
 
+def plated_holes(
+    board: pcbnew.BOARD, net: str
+) -> Iterator[pcbnew.PAD | pcbnew.PCB_VIA]:
+    """Everything that carries a net from one face of the board to the other."""
+    for pad in net_pads(board, net):
+        if pad.GetAttribute() == pcbnew.PAD_ATTRIB_PTH:
+            yield pad
+    for track in net_tracks(board, net):
+        if isinstance(track, pcbnew.PCB_VIA):
+            yield track
+
+
 def layer_copper(board: pcbnew.BOARD, net: str, layer: int) -> pcbnew.SHAPE_POLY_SET:
     """All copper of a net on one layer, merged into separate pieces.
 

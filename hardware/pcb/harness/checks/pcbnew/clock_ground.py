@@ -19,9 +19,9 @@ from .net_copper import (
     ARC_ERROR_NM,
     copper_stack,
     layer_copper,
-    net_pads,
     net_tracks,
     place,
+    plated_holes,
 )
 
 
@@ -40,7 +40,7 @@ def check_clock_return(
         raise ValueError("clock return needs a positive reach")
     stack = copper_stack(board)
     planes = {layer: layer_copper(board, ground.label, layer) for layer in stack}
-    ground_holes = tuple(_plated_holes(board, ground.label))
+    ground_holes = tuple(plated_holes(board, ground.label))
     problems: list[str] = []
     for clock in clocks:
         tracks = _straight_tracks(board, clock.label)
@@ -145,22 +145,10 @@ def _straight_tracks(board: pcbnew.BOARD, net: str) -> list[pcbnew.PCB_TRACK]:
     ]
 
 
-def _plated_holes(
-    board: pcbnew.BOARD, net: str
-) -> Iterator[pcbnew.PAD | pcbnew.PCB_VIA]:
-    """Everything that carries a net from one face of the board to the other."""
-    for pad in net_pads(board, net):
-        if pad.GetAttribute() == pcbnew.PAD_ATTRIB_PTH:
-            yield pad
-    for track in net_tracks(board, net):
-        if isinstance(track, pcbnew.PCB_VIA):
-            yield track
-
-
 def _layer_changes(board: pcbnew.BOARD, net: str) -> Iterator[pcbnew.VECTOR2I]:
     """The holes at which tracks of more than one layer meet."""
     tracks = _straight_tracks(board, net)
-    for hole in _plated_holes(board, net):
+    for hole in plated_holes(board, net):
         layers = {
             track.GetLayer()
             for track in tracks
