@@ -1,9 +1,12 @@
-"""Everything that takes up space in the assembled board, as flat shapes with heights.
+"""What takes up space in the assembled board, as flat shapes with heights.
 
 Role: the input of `layout_model.py`. `Layout` gathers the contract values that can make
 two parts collide, so a test can change one of them; `fixed_bodies` and `pi_bodies` turn
 them into rectangles and circles with a height range. Bought parts use the largest size
 their maker allows.
+
+The bypass capacitors of the LEDs and expanders and the resistors in the LED chain are
+missing: `hardware/pcb` decides their places, so this model cannot judge them.
 """
 
 from __future__ import annotations

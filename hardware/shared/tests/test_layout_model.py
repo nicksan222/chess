@@ -149,7 +149,7 @@ class ContractLayoutTest(unittest.TestCase):
                 self.assertAlmostEqual(check.distance_mm, float(distance), places=3)
                 self.assertAlmostEqual(check.required_mm, float(required))
 
-    def test_the_model_holds_every_part(self) -> None:
+    def test_the_model_holds_every_part_that_the_contract_places(self) -> None:
         """A part that is missing here could never be reported."""
         names = [body.name for body in fixed_bodies(CONTRACT)]
         for reference, placement in CONTRACT.placements.items():
@@ -204,7 +204,8 @@ class ContractLayoutTest(unittest.TestCase):
             self.assertGreaterEqual(along_x, 1.0, f"{a.name} and {b.name}")
 
     def test_the_worst_fault_comes_first(self) -> None:
-        found = violations(PI_3B, _screw_moved((110.0, -170.0), (144.0, -200.0)))
+        # The board is measured after the bodies, but its opening is the worst place.
+        found = violations(PI_3B, _screw_moved((110.0, -170.0), (0.0, -200.0)))
         missing = [
             float(line.split(", needs ")[1].split()[0])
             - float(line.rsplit(": ", 1)[1].split()[0])
