@@ -45,7 +45,8 @@ fn main() -> io::Result<()> {
 }
 
 /// Runs until systemd stops the firmware or its event loop fails. Either way the
-/// screen and the LEDs end dark.
+/// screen and the LEDs end dark. A worker that panics does not come back here: it
+/// ends the released firmware on the spot (`panic` in `yocto/Cargo.toml`).
 async fn run(tuning: &Tuning) -> io::Result<()> {
     let supervisor = Supervisor::from_env()?;
     let mut firmware = Firmware::start(&Config::device(), supervisor.clone())?;

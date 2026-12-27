@@ -101,7 +101,7 @@ impl Leds {
     ///
     /// # Errors
     ///
-    /// Fails when the worker had stopped with a panic.
+    /// Fails when the runtime cancels the worker before the LEDs are off.
     pub async fn shutdown(self) -> io::Result<()> {
         drop(self.scene);
         self.worker.await.map_err(io::Error::other)

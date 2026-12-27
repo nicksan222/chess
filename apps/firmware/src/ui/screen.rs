@@ -93,7 +93,7 @@ impl Screen {
     ///
     /// # Errors
     ///
-    /// Fails when the worker had stopped with a panic.
+    /// Fails when the runtime cancels the worker before the screen is dark.
     pub async fn shutdown(self) -> io::Result<()> {
         drop(self.wanted);
         self.worker.await.map_err(io::Error::other)

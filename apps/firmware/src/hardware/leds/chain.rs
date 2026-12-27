@@ -86,7 +86,9 @@ pub trait Chain {
 }
 
 /// The chain has power only while it shows something. Dropping this switches it
-/// off, so the LEDs are dark however the firmware ends.
+/// off. A firmware that crashes or is killed drops nothing: the kernel then
+/// releases the enable line (`strict_gpiod` in the image), and the board pulls it
+/// low.
 pub struct LedChain<SPI, EN, FAULT, DELAY>
 where
     SPI: SpiDevice,

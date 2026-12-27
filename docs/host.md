@@ -207,7 +207,7 @@ adapter can destroy the Pi. Do not connect the supply wire of the adapter.
 | Screen, touch or LEDs | Sets the device up again after growing waits. The rest keeps running |
 | Low voltage | Lowers the LED limit and shows "Weak supply" |
 | Settings cannot be stored | Keeps them in memory |
-| The firmware ends or hangs | systemd starts it again |
+| The firmware hangs, or any part of it crashes | It ends, and systemd starts it again. With its end the LEDs go off, while the screen keeps its last picture |
 | Linux itself hangs | The Pi's hardware watchdog resets the Pi |
 
 ## Wi-Fi
