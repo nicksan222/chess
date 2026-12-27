@@ -1,11 +1,13 @@
 //! The settings menu, the weak-supply warning and shutting down.
 
+use std::{fs, path::PathBuf, time::Duration};
+
 use embedded_graphics::geometry::Point;
 use firmware::{
     hardware::{orientation::Orientation, supply::Supply},
     harness::FirmwareHarness,
     modules::{
-        Request,
+        Config, Request,
         device::{self, Brightness, Power},
     },
     runtime::Snapshot,
@@ -69,6 +71,32 @@ async fn a_turned_screen_is_touched_the_way_it_is_read() {
     let play = panel.firmware.tap(Point::new(159, 371)).await.unwrap();
     assert_eq!(play.view.title, "Play");
     panel.firmware.shutdown().await.unwrap();
+}
+
+#[tokio::test]
+async fn the_first_picture_after_a_restart_faces_the_same_player() {
+    let database = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("turned.sqlite3");
+    let _ = fs::remove_file(&database);
+    let config = Config {
+        device: device::Settings {
+            storage: Some(database),
+            ..device::Settings::default()
+        },
+        ..Config::offline()
+    };
+    let mut panel = Navigator::new(FirmwareHarness::with_config(&config).unwrap());
+    panel.open(TURN_SCREEN).await;
+
+    // The save runs in the background, so give it time to land.
+    for _ in 0..500 {
+        tokio::time::sleep(Duration::from_millis(10)).await;
+        let restarted = FirmwareHarness::with_config(&config).unwrap();
+        let first = restarted.snapshot().presentation();
+        if first.orientation == Orientation::FacingBlack {
+            return;
+        }
+    }
+    panic!("the restarted firmware starts with the screen turned back");
 }
 
 #[tokio::test]
