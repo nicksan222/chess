@@ -31,6 +31,28 @@ class WriteStackupTest(unittest.TestCase):
                 pcbnew.SaveBoard(str(path), pcbnew.LoadBoard(str(path)))
                 self.assertIn(stackup_block(stack), path.read_text())
 
+    def test_kicad_would_choose_the_same_loss_tangents(self) -> None:
+        """The value is not declared, so it must be the one KiCad assumes."""
+        import pcbnew
+
+        from pcb.harness.base.pcbnew.render.stackup import stackup_block
+
+        plain = six_layers()
+        mask = replace(plain.layers[0], material="LPI", epsilon_r=3.8)
+        block = stackup_block(replace(plain, layers=(mask, *plain.layers[1:-1], mask)))
+        board = pcbnew.BOARD()
+        board.SetCopperLayerCount(6)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "board.kicad_pcb"
+            pcbnew.SaveBoard(str(path), board)
+            silent = re.sub(r"\s*\(loss_tangent [^)]*\)", "", block)
+            self.assertNotEqual(silent, block)
+            path.write_text(
+                path.read_text().replace("\t(setup\n", "\t(setup\n" + silent, 1)
+            )
+            pcbnew.SaveBoard(str(path), pcbnew.LoadBoard(str(path)))
+            self.assertIn(block, path.read_text())
+
     def test_layers_are_named_from_top_to_bottom(self) -> None:
         from pcb.harness.base.pcbnew.render.stackup import stackup_block
 
