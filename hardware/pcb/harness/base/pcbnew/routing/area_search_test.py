@@ -33,12 +33,8 @@ from .settings import RoutingSettings
 SLIT = RuleArea("Slit", (-3, -2, 3, 2), 0.2, 0.2, 0.6, 0.3)
 
 
-def walled(*heights: float) -> tuple[Circuit[Nets], RoutingPlan]:
-    """Two power pads on either side of a ground wall with a 0.66 mm slit.
-
-    A 0.2 mm track with 0.2 mm gaps fits through; the board's 0.31 mm track with
-    0.3 mm gaps does not. ``heights`` cut each half of the wall into pieces.
-    """
+def facing_pads(*obstacles: CopperPath) -> tuple[Circuit[Nets], RoutingPlan]:
+    """Two power pads 18 mm apart on y = 0, with ground copper in between."""
     circuit = Circuit(Nets, outline=BoardOutline(40, 20))
     part = cast(BoardComponent[Pin], sample_board().components()[0])
     for reference, placement in (
@@ -53,31 +49,41 @@ def walled(*heights: float) -> tuple[Circuit[Nets], RoutingPlan]:
             purpose="one end of the signal",
             pins={Pin.A: Nets.POWER, Pin.B: Nets.GROUND},
         )
-    wall = tuple(
+    signal = NetRoute(
+        Nets.POWER, (CopperLayer.TOP,), allow_vias=False, prune_unused_vias=True
+    )
+    stage = RouteStage(paths=obstacles, nets=(signal,))
+    return circuit, RoutingPlan("U1", (), (), (stage,))
+
+
+def wall(*heights: float) -> tuple[CopperPath, ...]:
+    """A ground wall across the way with a 0.66 mm slit.
+
+    A 0.2 mm track with 0.2 mm gaps fits through; the board's 0.31 mm track with
+    0.3 mm gaps does not. ``heights`` cut each half of the wall into pieces.
+    """
+    return tuple(
         CopperPath(
             Nets.GROUND, tuple(Point(0, side * y) for y in (9.3, *heights, 0.485))
         )
         for side in (-1, 1)
     )
-    signal = NetRoute(
-        Nets.POWER, (CopperLayer.TOP,), allow_vias=False, prune_unused_vias=True
-    )
-    stage = RouteStage(paths=wall, nets=(signal,))
-    return circuit, RoutingPlan("U1", (), (), (stage,))
 
 
 @unittest.skipUnless(importlib.util.find_spec("pcbnew"), "KiCad Python module required")
 class AreaSearchTest(unittest.TestCase):
-    def routed(self, *heights: float, areas: tuple[RuleArea, ...]) -> Circuit[Nets]:
+    def routed(
+        self, *obstacles: CopperPath, areas: tuple[RuleArea, ...]
+    ) -> Circuit[Nets]:
         from .run import route
 
-        circuit, plan = walled(*heights)
+        circuit, plan = facing_pads(*obstacles)
         route(circuit, plan, RoutingSettings(), areas)
         return circuit
 
     @unittest.skipUnless(shutil.which("kicad-cli"), "KiCad CLI required")
     def test_fine_copper_starts_and_ends_with_the_area(self) -> None:
-        circuit = self.routed(1, areas=(SLIT,))
+        circuit = self.routed(*wall(1), areas=(SLIT,))
         signal = [trace for trace in circuit.traces() if trace.net is Nets.POWER]
         for trace in signal:
             inside = all(
@@ -99,12 +105,32 @@ class AreaSearchTest(unittest.TestCase):
                 self.subTest(areas=areas),
                 self.assertRaisesRegex(RuntimeError, r"no route for \+3V3"),
             ):
-                self.routed(1, areas=areas)
+                self.routed(*wall(1), areas=areas)
 
     def test_a_wall_that_leaves_the_area_keeps_the_boards_gap(self) -> None:
         """KiCad gives the small gap only if both items lie wholly inside."""
         with self.assertRaisesRegex(RuntimeError, "no route"):
-            self.routed(areas=(SLIT,))
+            self.routed(*wall(), areas=(SLIT,))
+
+    @unittest.skipUnless(shutil.which("kicad-cli"), "KiCad CLI required")
+    def test_a_track_leaves_the_area_where_the_boards_gap_is_free(self) -> None:
+        """The first wide piece starts inside, so it must clear the copper there.
+
+        A lane leads from the slit towards the border. Where it ends 0.45 mm before
+        the border, only a narrow track fits between its ends and the border.
+        """
+
+        def lane(end: float) -> tuple[CopperPath, ...]:
+            return tuple(
+                CopperPath(Nets.GROUND, (Point(0, y), Point(end, y)))
+                for y in (-0.485, 0.485)
+            )
+
+        circuit = self.routed(*wall(1), *lane(2.3), areas=(SLIT,))
+        rules = DesignRules(RoutingSettings(), areas=(SLIT,))
+        self.assertEqual(copper_findings(circuit, rules), {})
+        with self.assertRaisesRegex(RuntimeError, "no route"):
+            self.routed(*wall(1), *lane(2.55), areas=(SLIT,))
 
     @staticmethod
     def change_layer(areas: tuple[RuleArea, ...]) -> list[tuple[float, float]]:

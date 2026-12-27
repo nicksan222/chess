@@ -533,6 +533,9 @@ def _move_allowed(
     nx, ny, nl = target
     if grid.areas:
         grid = grid.under(node, GridNode(nx, ny, nl))
+        # The step may be the first under these rules, so its start must obey them too.
+        if node.cell in grid.blocked[grid.layers[node.layer_index]]:
+            return False
     layers, blocked, via_forbidden = grid.layers, grid.blocked, grid.via_forbidden
     bounds, via_bounds = grid.bounds, grid.via_bounds
     if not (bounds[0] <= nx <= bounds[2] and bounds[1] <= ny <= bounds[3]):
