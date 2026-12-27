@@ -18,6 +18,9 @@ from .region import Region
 
 # A part placed exactly at the limit must not fail on a binary fraction.
 _ROUNDING_MM = 1e-9
+# Openings closer than this leave nothing between them that could be made, and
+# KiCad would join their edges into a loop that does not close.
+_TOUCHING_MM = 0.001
 
 
 @dataclass(frozen=True, slots=True)
@@ -67,8 +70,8 @@ class BoardOutline:
         for index, cutout in enumerate(self.cutouts):
             if any(self.edge_margin(corner) <= 0 for corner in cutout.corners()):
                 raise ValueError("board opening must leave material to the board edge")
-            if any(cutout.overlaps(other.corners()) for other in self.cutouts[:index]):
-                raise ValueError("board openings must not overlap")
+            if any(not _are_apart(cutout, other) for other in self.cutouts[:index]):
+                raise ValueError("board openings must not overlap or touch")
 
     def contains(
         self, placement: Placement, courtyard: Courtyard, overhang_mm: float = 0.0
@@ -118,6 +121,16 @@ class BoardOutline:
         return min(
             self.width_mm / 2 - abs(point.x_mm), self.height_mm / 2 - abs(point.y_mm)
         )
+
+
+def _are_apart(opening: Cutout, other: Cutout) -> bool:
+    """Whether two openings leave board between their enclosing rectangles."""
+    across = abs(opening.center.x_mm - other.center.x_mm)
+    along = abs(opening.center.y_mm - other.center.y_mm)
+    return (
+        across - (opening.width_mm + other.width_mm) / 2 > _TOUCHING_MM
+        or along - (opening.height_mm + other.height_mm) / 2 > _TOUCHING_MM
+    )
 
 
 def _courtyard_corners(placement: Placement, courtyard: Courtyard) -> tuple[Point, ...]:

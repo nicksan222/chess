@@ -110,7 +110,13 @@ class CutoutTest(unittest.TestCase):
             ):
                 BoardOutline(20, 10, (Cutout(Point(x, 0), 10, 5, 1),))
 
-    def test_openings_must_not_overlap(self) -> None:
+    def test_openings_must_not_overlap_or_touch(self) -> None:
+        """KiCad cannot tell which side of a shared edge is board."""
         first = Cutout(Point(-3, 0), 5, 5, 1)
-        with self.assertRaisesRegex(ValueError, "must not overlap"):
-            BoardOutline(20, 10, (first, Cutout(Point(1, 0), 5, 5, 1)))
+        for x in (1, 2, 2 + 1e-7):
+            with (
+                self.subTest(x=x),
+                self.assertRaisesRegex(ValueError, "must not overlap or touch"),
+            ):
+                BoardOutline(20, 10, (first, Cutout(Point(x, 0), 5, 5, 1)))
+        BoardOutline(20, 10, (first, Cutout(Point(2.5, 0), 5, 5, 1)))
