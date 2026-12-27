@@ -22,9 +22,11 @@ ROCKER_HEADER = part(
     envelope_mm=(7.4, 5.75, 9.8),
     sourcing=Sourcing(
         date(2026, 12, 24),
-        Lifecycle.NOT_STATED,
-        (Source(Distributor.LCSC, "C158012", 240_644),),
-        ("JST S2B-XH-A, side entry (C157931)",),
+        Lifecycle.ACTIVE,
+        (
+            Source(Distributor.LCSC, "C158012", 240_644),
+            Source(Distributor.DIGIKEY, "455-B2B-XH-A-ND", 149_127),
+        ),
     ),
 )
 

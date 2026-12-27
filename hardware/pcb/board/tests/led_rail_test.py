@@ -118,16 +118,9 @@ def stays_off(pin: PiPin, pull_down_ohms: float) -> bool:
 
 @EVERY_PI
 def test_the_leds_stay_off_until_the_pi_drives_the_line(pin: PiPin) -> None:
-    # GPIO 26 starts with the Pi's own pull-down on (BCM2835 peripherals, table 6-31).
-    # Assumed: the 4B does the same.
-    board = resistance(Ref.LED_ENABLE_PULL_DOWN).maximum
-    together = 1 / (1 / board + 1 / pin.pull_down_ohms_max)
-    assert stays_off(pin, together)
+    # The board's own resistor is enough: no setting inside the Pi has to help.
+    assert stays_off(pin, resistance(Ref.LED_ENABLE_PULL_DOWN).maximum)
 
 
-def test_only_the_4b_relies_on_its_own_pull_down() -> None:
-    # An open risk: if the firmware image turns it off, a hot 4B may switch the LEDs on.
-    board = resistance(Ref.LED_ENABLE_PULL_DOWN).maximum
-    assert stays_off(BCM2837, board)
-    assert not stays_off(BCM2711, board)
-    assert stays_off(BCM2711, 1.01 * 47e3)
+def test_a_hot_4b_needs_the_smaller_pull_down() -> None:
+    assert not stays_off(BCM2711, 1.01 * 100e3)

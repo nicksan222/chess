@@ -90,20 +90,8 @@ def test_a_larger_resistor_lowers_the_current_limit() -> None:
     assert larger.typical < chosen.typical
 
 
-# 470 uF at +20 % and 60 uF of ceramics. The data sheet uses it for both of its figures.
-DATA_SHEET_LOAD = Spread.exactly(470e-6 * 1.2 + 60e-6)
-
-
 def test_the_startup_current_is_that_of_the_data_sheet() -> None:
-    slew = output_slew(Spread.exactly(10e-9))
-    assert round(slew.typical, 6) == 200
-    current = startup_amps(slew, DATA_SHEET_LOAD)
-    assert (round(current.typical, 2), round(current.maximum, 2)) == (0.12, 0.22)
-
-
-def test_the_startup_current_with_the_tolerances_of_the_placed_parts() -> None:
-    # The data sheet leaves out the tolerance of the 10 nF, and counts 20 uF more
-    # ceramics than the board places on +5V. The two nearly cancel at the maximum.
+    assert round(output_slew(Spread.exactly(10e-9)).typical, 6) == 200
     load = total(
         capacitance(Ref.FIVE_VOLT_BULK),
         capacitance(Ref.EFUSE_OUTPUT_1),

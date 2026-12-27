@@ -30,8 +30,16 @@ LED_SETUP_SECONDS = 10e-9
 # difference between two gates only holds for edges of the same direction.
 BUFFER_SKEW_SECONDS = 7.5e-9
 
-# The other approved resistor of nearly the same value.
-FIFTY_SIX_OHMS = Spread.within(56, 0.01)
+
+EVERY_LINK = pytest.mark.parametrize(
+    ("link", "hertz"),
+    [
+        (DISPLAY_LINK, DISPLAY_CLOCK_HZ),
+        (LED_BUFFER_LINK, CLOCK_HZ_MAX),
+        (FIRST_LED_LINK, CLOCK_HZ_MAX),
+    ],
+    ids=["screen", "LED buffer", "first LED"],
+)
 
 
 def run_all(link: ClockLink, hertz: float) -> list[dict[str, float]]:
@@ -43,15 +51,7 @@ def without_rating(link: ClockLink) -> ClockLink:
     return replace(link, receiver=replace(link.receiver, rating_volts=(-10.0, 10.0)))
 
 
-@pytest.mark.parametrize(
-    ("link", "hertz"),
-    [
-        (DISPLAY_LINK, DISPLAY_CLOCK_HZ),
-        (LED_BUFFER_LINK, CLOCK_HZ_MAX),
-        (FIRST_LED_LINK, CLOCK_HZ_MAX),
-    ],
-    ids=["screen", "LED buffer", "first LED"],
-)
+@EVERY_LINK
 def test_every_edge_is_seen_once_in_every_corner(link: ClockLink, hertz: float) -> None:
     assert len(run_all(without_rating(link), hertz)) == 8
 
@@ -67,25 +67,24 @@ def test_a_clock_that_is_too_fast_is_noticed() -> None:
         run_all(without_rating(DISPLAY_LINK), 2 * DISPLAY_CLOCK_HZ)
 
 
+@EVERY_LINK
+def test_every_line_stays_within_the_rating_of_its_input(
+    link: ClockLink, hertz: float
+) -> None:
+    run_all(link, hertz)
+
+
 @pytest.mark.parametrize(
-    "link", [LED_BUFFER_LINK, FIRST_LED_LINK], ids=["LED buffer", "first LED"]
+    ("link", "hertz"),
+    [(DISPLAY_LINK, DISPLAY_CLOCK_HZ), (FIRST_LED_LINK, CLOCK_HZ_MAX)],
+    ids=["screen", "first LED"],
 )
-def test_the_led_lines_stay_within_the_rating_of_their_inputs(link: ClockLink) -> None:
-    run_all(link, CLOCK_HZ_MAX)
-
-
-def test_the_first_led_needs_the_larger_resistor() -> None:
-    link = replace(FIRST_LED_LINK, series_ohms=Spread.within(33, 0.01))
-    with pytest.raises(ValueError, match="result_highest above"):
-        run_all(link, CLOCK_HZ_MAX)
-
-
-def test_a_strong_pi_output_may_overdrive_the_screen() -> None:
-    # An open risk: with 33 ohm and the assumed strongest output, the peaks pass the
-    # rating of the screen. 56 ohm would hold them. Turn this test round with the part.
+def test_the_screen_and_the_first_led_need_the_larger_resistor(
+    link: ClockLink, hertz: float
+) -> None:
+    smaller = replace(link, series_ohms=Spread.within(33, 0.01))
     with pytest.raises(ValueError, match="result_(highest above|lowest below)"):
-        run_all(DISPLAY_LINK, DISPLAY_CLOCK_HZ)
-    run_all(replace(DISPLAY_LINK, series_ohms=FIFTY_SIX_OHMS), DISPLAY_CLOCK_HZ)
+        run_all(smaller, hertz)
 
 
 def setup_seconds(results: list[dict[str, float]], hertz: float) -> float:
@@ -95,10 +94,8 @@ def setup_seconds(results: list[dict[str, float]], hertz: float) -> float:
     return 0.5 / hertz + earliest_clock - latest_data
 
 
-@pytest.mark.parametrize("ohms", [DISPLAY_LINK.series_ohms, FIFTY_SIX_OHMS])
-def test_display_data_arrives_before_its_clock(ohms: Spread) -> None:
-    link = without_rating(replace(DISPLAY_LINK, series_ohms=ohms))
-    arrivals = run_all(link, DISPLAY_CLOCK_HZ)
+def test_display_data_arrives_before_its_clock() -> None:
+    arrivals = run_all(DISPLAY_LINK, DISPLAY_CLOCK_HZ)
     assert setup_seconds(arrivals, DISPLAY_CLOCK_HZ) > DISPLAY_SETUP_SECONDS
     assert setup_seconds(arrivals, 2 * DISPLAY_CLOCK_HZ) < DISPLAY_SETUP_SECONDS
 
