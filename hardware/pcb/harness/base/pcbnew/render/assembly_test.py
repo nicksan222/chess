@@ -179,9 +179,11 @@ class AssemblyTest(unittest.TestCase):
         note = (self.root / "assembly.md").read_text()
         for name in ("assembly-bom.csv", "positions.csv", "shopping-list.md"):
             self.assertIn(f"`{name}`", note)
-        # What to look at before an order, and which value to correct.
+        # What to look at before an order, and what to do about a part that lies wrong.
         self.assertIn("placement preview", note)
+        self.assertIn("`docs/fabrication.md`", note)
         self.assertIn("`library_turn`", note)
+        self.assertIn("ask JLCPCB", note)
 
     def test_missing_unknown_and_repeated_parts_are_rejected(self) -> None:
         for name, native in (

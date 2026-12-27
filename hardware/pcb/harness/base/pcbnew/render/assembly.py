@@ -71,12 +71,15 @@ _GUIDE = """\
 
 Look at both sides. Every part must lie on its pads, with pin 1 at the printed dot and the
 plus leg at the printed plus sign. Compare the marks and not only the pads: many chips,
-LEDs, diodes and capacitors still fit their pads after half a turn.
+LEDs, diodes and capacitors still fit their pads after half a turn. `docs/fabrication.md`
+says how each underside part must lie.
 
-- All parts of one kind lie turned: JLCPCB has changed its drawing. Read it again, correct
-  `library_turn` in the part's file in `hardware/shared/components/`, and generate again.
+- All parts of one kind lie turned: JLCPCB has changed its drawing, or the order names a
+  substitute with another one. Read the drawing, correct `library_turn` in the part's file
+  in `hardware/shared/components/`, and generate again.
 - All underside parts lie turned or mirrored: JLCPCB reads them from another side than
-  expected. It does not document the side; the file follows the tools its users rely on.
+  `positions.csv` assumes. It does not document the side, so ask JLCPCB before you change
+  anything.
 """
 
 

@@ -144,8 +144,8 @@ should lie turned or beside its pads. Look at both sides before you pay, and com
 `board-top.png` and `board-bottom.png`. Two things can still go wrong:
 
 - **All parts of one kind lie turned**, for example the 64 Hall sensors. JLCPCB has changed its
-  drawing since it was compared. Read it again as [above](#the-shop-pages), correct the part's
-  file and generate again.
+  drawing since it was compared, or you chose a substitute on the form that is drawn another
+  way. Read the drawing as [above](#the-shop-pages), correct the part's file and generate again.
 - **All underside parts lie turned or mirrored.** JLCPCB does not document from which side it
   reads their rotation. The file follows the tool that its KiCad guide recommends. Ask JLCPCB
   before you change anything.
