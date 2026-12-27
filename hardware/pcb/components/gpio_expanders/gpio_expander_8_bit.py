@@ -1,210 +1,124 @@
-"""8-bit I2C GPIO expander with input pull-ups (TCA9554DWR).
+"""TI TCA9554PWR: eight inputs with pull-ups, read over I2C.
 
-Package geometry follows the reviewed production definition for TCA9554.
-The declared model covers the eight pulled-up sensing inputs.
+Its pins stand so close together that a board needs finer copper around it. The gap and
+the stubs belong to the package and are declared here. The vias do not: a board that
+places this part must add the rule area that ``escape_area`` returns.
 """
 
+from pcb.components.approved_product import approved_product
+from pcb.components.dual_row_land import DualRowLand
 from pcb.harness import (
     BoardComponent,
     BoardRegistry,
     ComponentDefinition,
-    Courtyard,
     EscapeAxis,
-    LandPattern,
     ModelParameter,
     Net,
     NoConnect,
+    PackageClearance,
+    PackageMarkings,
     PackageRouting,
-    Pad,
-    PadShape,
+    PinRole,
     Placement,
     Point,
-    Product,
     SpiceModel,
 )
+from pcb.harness.base.pcbnew.design_rules import RuleArea
 from shared.components import TCA9554
 from shared.electronics.tca9554 import Tca9554Pin
 
-TCA9554_DEFINITION = ComponentDefinition(
-    product=Product(
-        key=TCA9554.key,
-        manufacturer=TCA9554.manufacturer,
-        part_number=TCA9554.mpn,
-        package=TCA9554.package,
-        body_mm=TCA9554.require_body_mm(),
-        datasheet=TCA9554.datasheet,
-    ),
-    pin_type=Tca9554Pin,
-    courtyard=Courtyard(11.8, 11.0),
-    routing=PackageRouting(
-        signal_axis=EscapeAxis.HORIZONTAL,
-        signal_by_pin=tuple((str(pin), 2.0 + (int(pin) - 1) % 4) for pin in Tca9554Pin),
-        power_axis=EscapeAxis.HORIZONTAL,
-        power_by_pin=tuple(
-            (str(pin), 0.0 if str(pin) in ("8", "16") else 2.0 + (int(pin) - 1) % 4)
-            for pin in Tca9554Pin
+# TI SCPS233E p43, "Example board layout" PW0016A, 4220204/B. Only 0.20 mm lie between
+# two pads, so the mask opens exactly over the copper; the drawing allows 0.05 more.
+_LAND = DualRowLand(
+    pad_length_mm=1.5,
+    pad_width_mm=0.45,
+    row_distance_mm=5.8,
+    pin_pitch_mm=0.65,
+    mask_margin_mm=0.0,
+)
+
+_CHANNELS = (
+    Tca9554Pin.P0,
+    Tca9554Pin.P1,
+    Tca9554Pin.P2,
+    Tca9554Pin.P3,
+    Tca9554Pin.P4,
+    Tca9554Pin.P5,
+    Tca9554Pin.P6,
+    Tca9554Pin.P7,
+)
+
+# --- Fan-out ---------------------------------------------------------------
+_TRACK_MM, _GAP_MM = 0.2, 0.16
+# Two vias side by side would touch, so every second pin gets a longer stub that passes
+# between the vias of its neighbours.
+_STUBS_MM = tuple((str(pin), 2.4 if int(pin) % 2 else 1.3) for pin in Tca9554Pin)
+_AREA_VIA_MM, _AREA_DRILL_MM, _AREA_GAP_MM = 0.6, 0.3, 0.2
+_AREA_HALF_WIDTH_MM, _AREA_HALF_HEIGHT_MM = 8.0, 4.0
+
+
+def escape_area(name: str, placement: Placement) -> RuleArea:
+    """The place around one expander in which its smaller vias and gaps are allowed.
+
+    The board's ordinary vias are too large to stand beside the neighbouring stubs.
+    """
+    if placement.rotation_degrees:
+        raise ValueError("the escape area fits an unturned expander only")
+    return RuleArea(
+        name,
+        (
+            placement.x_mm - _AREA_HALF_WIDTH_MM,
+            placement.y_mm - _AREA_HALF_HEIGHT_MM,
+            placement.x_mm + _AREA_HALF_WIDTH_MM,
+            placement.y_mm + _AREA_HALF_HEIGHT_MM,
         ),
+        track_width_mm=_TRACK_MM,
+        clearance_mm=_AREA_GAP_MM,
+        via_diameter_mm=_AREA_VIA_MM,
+        via_drill_mm=_AREA_DRILL_MM,
+    )
+
+
+TCA9554_DEFINITION = ComponentDefinition(
+    product=approved_product(TCA9554, length_along_y=True),
+    pin_type=Tca9554Pin,
+    courtyard=_LAND.courtyard(TCA9554.require_envelope_mm(), pins=16),
+    routing=PackageRouting(
+        clearance=PackageClearance(_GAP_MM, _TRACK_MM, escape_margin_mm=0.6),
+        signal_axis=EscapeAxis.HORIZONTAL,
+        signal_by_pin=_STUBS_MM,
+        power_axis=EscapeAxis.HORIZONTAL,
+        power_by_pin=_STUBS_MM,
+        power_width_mm=_TRACK_MM,
     ),
-    # TCA9554 SCPS233E §8.3: typical input pull-up 100 kOhm;
-    # §6.5: high input leakage <= 1 uA. This is the input sensing model,
-    # not an I2C protocol or output-driver model.
+    # The sensing inputs only, not the I2C protocol or the output drivers. TI SCPS233E:
+    # pull-up of 100 kohm (section 8.3), at most 1 uA into a high input (section 6.5).
     spice_model=SpiceModel(
         "input_pullup_bank",
-        (
-            Tca9554Pin.SUPPLY,
-            Tca9554Pin.GROUND,
-            Tca9554Pin.P0,
-            Tca9554Pin.P1,
-            Tca9554Pin.P2,
-            Tca9554Pin.P3,
-            Tca9554Pin.P4,
-            Tca9554Pin.P5,
-            Tca9554Pin.P6,
-            Tca9554Pin.P7,
-        ),
+        (Tca9554Pin.SUPPLY, Tca9554Pin.GROUND, *_CHANNELS),
         (
             ModelParameter("pullup_resistance", 100e3, "ohm"),
             ModelParameter("input_leakage", 1e-6, "ampere"),
         ),
     ),
-    land_pattern=LandPattern(
-        Tca9554Pin,
-        (
-            Pad(
-                Tca9554Pin.P4,
-                Point(4.65, -4.445),
-                2.0,
-                0.6,
-                shape=PadShape.OVAL,
-                solder_mask_margin_mm=0.05,
-            ),
-            Pad(
-                Tca9554Pin.P5,
-                Point(4.65, -3.175),
-                2.0,
-                0.6,
-                shape=PadShape.OVAL,
-                solder_mask_margin_mm=0.05,
-            ),
-            Pad(
-                Tca9554Pin.P6,
-                Point(4.65, -1.904999),
-                2.0,
-                0.6,
-                shape=PadShape.OVAL,
-                solder_mask_margin_mm=0.05,
-            ),
-            Pad(
-                Tca9554Pin.P7,
-                Point(4.65, -0.634999),
-                2.0,
-                0.6,
-                shape=PadShape.OVAL,
-                solder_mask_margin_mm=0.05,
-            ),
-            Pad(
-                Tca9554Pin.INTERRUPT,
-                Point(4.65, 0.635),
-                2.0,
-                0.6,
-                shape=PadShape.OVAL,
-                solder_mask_margin_mm=0.05,
-            ),
-            Pad(
-                Tca9554Pin.I2C_CLOCK,
-                Point(4.65, 1.905),
-                2.0,
-                0.6,
-                shape=PadShape.OVAL,
-                solder_mask_margin_mm=0.05,
-            ),
-            Pad(
-                Tca9554Pin.I2C_DATA,
-                Point(4.65, 3.175),
-                2.0,
-                0.6,
-                shape=PadShape.OVAL,
-                solder_mask_margin_mm=0.05,
-            ),
-            Pad(
-                Tca9554Pin.SUPPLY,
-                Point(4.65, 4.445),
-                2.0,
-                0.6,
-                shape=PadShape.OVAL,
-                solder_mask_margin_mm=0.05,
-            ),
-            Pad(
-                Tca9554Pin.GROUND,
-                Point(-4.65, -4.445),
-                2.0,
-                0.6,
-                shape=PadShape.OVAL,
-                solder_mask_margin_mm=0.05,
-            ),
-            Pad(
-                Tca9554Pin.P3,
-                Point(-4.65, -3.175),
-                2.0,
-                0.6,
-                shape=PadShape.OVAL,
-                solder_mask_margin_mm=0.05,
-            ),
-            Pad(
-                Tca9554Pin.P2,
-                Point(-4.65, -1.904999),
-                2.0,
-                0.6,
-                shape=PadShape.OVAL,
-                solder_mask_margin_mm=0.05,
-            ),
-            Pad(
-                Tca9554Pin.P1,
-                Point(-4.65, -0.634999),
-                2.0,
-                0.6,
-                shape=PadShape.OVAL,
-                solder_mask_margin_mm=0.05,
-            ),
-            Pad(
-                Tca9554Pin.P0,
-                Point(-4.65, 0.635),
-                2.0,
-                0.6,
-                shape=PadShape.OVAL,
-                solder_mask_margin_mm=0.05,
-            ),
-            Pad(
-                Tca9554Pin.ADDRESS_2,
-                Point(-4.65, 1.905),
-                2.0,
-                0.6,
-                shape=PadShape.OVAL,
-                solder_mask_margin_mm=0.05,
-            ),
-            Pad(
-                Tca9554Pin.ADDRESS_1,
-                Point(-4.65, 3.175),
-                2.0,
-                0.6,
-                shape=PadShape.OVAL,
-                solder_mask_margin_mm=0.05,
-            ),
-            Pad(
-                Tca9554Pin.ADDRESS_0,
-                Point(-4.65, 4.445),
-                2.0,
-                0.6,
-                shape=PadShape.RECTANGLE,
-                solder_mask_margin_mm=0.05,
-            ),
-        ),
-    ),
+    land_pattern=_LAND.pattern(Tca9554Pin),
+    markings=PackageMarkings(pin_one=Point(-2.9, 3.0), reference_at=Point(0, 3.3)),
+    pin_roles={
+        **dict.fromkeys(_CHANNELS, PinRole.BIDIRECTIONAL),
+        Tca9554Pin.ADDRESS_0: PinRole.INPUT,
+        Tca9554Pin.ADDRESS_1: PinRole.INPUT,
+        Tca9554Pin.ADDRESS_2: PinRole.INPUT,
+        Tca9554Pin.INTERRUPT: PinRole.OPEN_DRAIN,
+        Tca9554Pin.I2C_CLOCK: PinRole.INPUT,
+        Tca9554Pin.I2C_DATA: PinRole.BIDIRECTIONAL,
+        Tca9554Pin.SUPPLY: PinRole.POWER_INPUT,
+        Tca9554Pin.GROUND: PinRole.POWER_INPUT,
+    },
 )
 
 
 class GpioExpander8Bit(BoardComponent[Tca9554Pin]):
-    """Place the approved TCA9554DWR with explicitly named terminals."""
+    """Place one expander; the three address pins choose where it answers."""
 
     def __init__(
         self,
@@ -213,22 +127,22 @@ class GpioExpander8Bit(BoardComponent[Tca9554Pin]):
         reference: str,
         placement: Placement,
         purpose: str,
-        address_0: Net | NoConnect,
-        address_1: Net | NoConnect,
-        address_2: Net | NoConnect,
+        address_0: Net,
+        address_1: Net,
+        address_2: Net,
         p0: Net | NoConnect,
         p1: Net | NoConnect,
         p2: Net | NoConnect,
         p3: Net | NoConnect,
-        ground: Net | NoConnect,
+        ground: Net,
         p4: Net | NoConnect,
         p5: Net | NoConnect,
         p6: Net | NoConnect,
         p7: Net | NoConnect,
         interrupt: Net | NoConnect,
-        i2c_clock: Net | NoConnect,
-        i2c_data: Net | NoConnect,
-        supply: Net | NoConnect,
+        i2c_clock: Net,
+        i2c_data: Net,
+        supply: Net,
     ) -> None:
         super().__init__(
             registry=registry,
