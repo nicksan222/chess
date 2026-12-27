@@ -15,8 +15,9 @@ if TYPE_CHECKING:
     import bpy
 
 
-# KiCad draws the board without its copper and solder mask, and round parts as polygons.
-_DRAWING_TOLERANCE_MM = 0.05
+# KiCad draws round parts as polygons, and stands every part on copper and solder mask:
+# 0.03 mm inside the contract's top face and 0.085 mm outside its underside.
+_TOLERANCES_MM = (0.05, 0.05, 0.1)
 
 
 @unittest.skipUnless("bpy" in sys.modules, "Executed by the Blender generation worker")
@@ -67,7 +68,7 @@ class ElectronicsTest(unittest.TestCase):
                         (high, max(bounds[axis][1] for bounds in imported)),
                     ):
                         self.assertAlmostEqual(
-                            found, edge + above, delta=_DRAWING_TOLERANCE_MM
+                            found, edge + above, delta=_TOLERANCES_MM[axis]
                         )
 
     def test_substrate_has_the_exported_outline_and_mounting_holes(self) -> None:
