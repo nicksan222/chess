@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <export version="E">
   <design>
-    <source>/home/user/chess/hardware/pcb/.hardware-build-cuck4cud/generated/chess-board.kicad_sch</source>
-    <date>2026-12-27T21:58:48+0000</date>
+    <source>/home/user/chess/hardware/pcb/.hardware-build-z15fdclz/generated/chess-board.kicad_sch</source>
+    <date>2026-12-27T23:12:31+0000</date>
     <tool>Eeschema 9.0.9-9.0.9~ubuntu24.04.1</tool>
     <sheet number="1" name="/" tstamps="/">
       <title_block>
@@ -6409,7 +6409,7 @@
   </libparts>
   <libraries>
     <library logical="Board">
-      <uri>/home/user/chess/hardware/pcb/.hardware-build-cuck4cud/generated/board.kicad_sym</uri>
+      <uri>/home/user/chess/hardware/pcb/.hardware-build-z15fdclz/generated/board.kicad_sym</uri>
     </library>
   </libraries>
   <nets>

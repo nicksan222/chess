@@ -2,8 +2,8 @@
   "revision": "A",
   "electrical_checks": {
     "status": "passed",
-    "planned": 450,
-    "passed": 450,
+    "planned": 453,
+    "passed": 453,
     "blocked": 0,
     "failed": 0,
     "complete": true,
@@ -236,7 +236,13 @@
       "hardware.pcb.board.tests.copper_checks_test.test_every_supply_beyond_its_limit_is_reported": {
         "status": "passed"
       },
+      "hardware.pcb.board.tests.copper_checks_test.test_no_supply_loses_much_less_than_the_voltages_count_with": {
+        "status": "passed"
+      },
       "hardware.pcb.board.tests.copper_checks_test.test_five_volts_needs_its_pour": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.copper_checks_test.test_the_pi_lowers_the_leds_through_the_copper_they_share": {
         "status": "passed"
       },
       "hardware.pcb.board.tests.copper_checks_test.test_the_assumed_plane_keeps_the_limit_of_the_data_sheet": {
@@ -890,7 +896,7 @@
       "hardware.pcb.board.tests.playing_area_copper_test.test_copper_that_touches_is_found[_on_one_side]": {
         "status": "passed"
       },
-      "hardware.pcb.board.tests.playing_area_copper_test.test_copper_that_touches_is_found[_on_one_net]": {
+      "hardware.pcb.board.tests.playing_area_copper_test.test_copper_that_touches_is_found[with_a_via_on_another_net]": {
         "status": "passed"
       },
       "hardware.pcb.board.tests.playing_area_copper_test.test_the_led_links_bend_round_the_screws": {
@@ -957,6 +963,9 @@
         "status": "passed"
       },
       "hardware.pcb.board.tests.power_corners_test.test_the_limited_pi_and_the_leds_work_at_the_lowest_supply": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.power_corners_test.test_the_pi_and_the_leds_lower_each_other": {
         "status": "passed"
       },
       "hardware.pcb.board.tests.power_corners_test.test_an_unlimited_pi_takes_the_leds_below_their_minimum": {
@@ -1298,7 +1307,7 @@
       "hardware.pcb.board.tests.strip_wiring_test.test_changed_copper_no_longer_matches_the_plan[_wider_track]": {
         "status": "passed"
       },
-      "hardware.pcb.board.tests.strip_wiring_test.test_changed_copper_no_longer_matches_the_plan[_via_on_another_net]": {
+      "hardware.pcb.board.tests.strip_wiring_test.test_changed_copper_no_longer_matches_the_plan[with_a_via_on_another_net]": {
         "status": "passed"
       },
       "hardware.pcb.board.tests.strip_wiring_test.test_changed_copper_no_longer_matches_the_plan[_missing_via]": {
@@ -1365,7 +1374,7 @@
       "assembly_test.py": "dbe35cd8497a914dbb8b0e8e6be7b369c3548de4183753e36671f426e103ad42",
       "clock_edges_test.py": "6c82c4b67021d9d1142c6cedd025860972d48c1a1acbdf68e60f582bd6e8cbb1",
       "conftest.py": "da0bc08391aeba359db373d1dc50b28523a24600ff12c8c5b1f7afefcffc90d8",
-      "copper_checks_test.py": "9c7fb18fe179637570027fff4bb58c5c41ebcdd32eb23bbbc78da8049c02ae82",
+      "copper_checks_test.py": "90860a0e127e51cdc3bfe18d96e60b88dd86a8174d7c0530ed62bb384df03477",
       "design_rules_test.py": "113c95f56ae838f26d2a4c60934a18c3fe89579ada7f8c408a1b0e8478a3d4a4",
       "display_test.py": "73c376a97f66321e3de49a9f0b6abd215332e2c7a44eb19bdcbea3cff0644402",
       "efuse_window_test.py": "ba3afae42e3d178a63c48daee92088069a98a8c6ad43a23d5d7ab02f62349511",
@@ -1380,7 +1389,7 @@
       "host_test.py": "f0ec46169fead31b50f99a57dcc6ed1e9cf4b5c09f3bf447f278bcdead2dffba",
       "layout_test.py": "762cf221e29c52653012c71a92043f6fc75b9066c7158f12501a5d0d7283e19f",
       "led_chain_test.py": "0444730845aaa102228ee98ad723cd17b6702876bbb29347b24c07a396de9330",
-      "led_rail_test.py": "cacd515bc4b4e750d265052dccb565f33aab03139cc84164b7da87ac2a2288a6",
+      "led_rail_test.py": "9f1c7ed412255125c739875a114e3c64e2cb203e87fe54059fc265fa14b2340d",
       "led_startup_test.py": "f279252a2551b88497bbac7147d117aa8b30aca718cefa28f9d02e6b74d771d8",
       "led_supply_test.py": "c1b8a0b53dc4f502afda68333f2c80fb278d341e3c983bafbbf30f72e5dea415",
       "markings_test.py": "c98eedb5acf7ea33a445446a5337714ff397801899f1794bfe320f232dcadb0a",
@@ -1389,9 +1398,9 @@
       "part_counts_test.py": "3999f516ee7bcc2d906cebb956308a21aa3237476694237accd1f10d7b8d814e",
       "piece_detection_test.py": "8b8240c5c869e5851aca8523580f227a426b1e0caa52847ca1de445b1b08f6a4",
       "planes_test.py": "0dbe01cfe0a4092f8aedb0da5c20bd7be461cf534a13bd9a924839b3b5713f77",
-      "planned_copper.py": "12e0f9a3e50ea9fb876ed91239570a9f35ebce53d6a372ee5a3021bbb6cc882f",
-      "playing_area_copper_test.py": "69436b955125566492091cec5b231395112086d4d097b91717688800f193fceb",
-      "power_corners_test.py": "eff79bafa36dc991c2f8e48a06f81265844a1cd50ae0cf64973e6b1ca0114d39",
+      "planned_copper.py": "d55f54fd50530f33e52011f9a838916ea259190b3e0b8d3aa469ca3e7f71b7b9",
+      "playing_area_copper_test.py": "04883ee22c47d81d38f9c1a2678d499e5b0f47eccc36c2cd6b8438523f1fb5c0",
+      "power_corners_test.py": "ac0c63ff3bc8ef8754ad53131bf40a9bd4495dede81926211eff30ec6a5dbe9c",
       "power_entry_test.py": "032c647553db5fa1803388339b84d0d0ae5fed44f120274113262c3f840db8a3",
       "power_spread_test.py": "8b2eb3b8926f58e9a4c916ff894f11a9d9c53708c05551ddb9c6e995a5b521b2",
       "probe_pads_test.py": "d9404c8c72d3740c139bb7a3e8ec8604771527e89bf8fc7edf6de3578501b9af",
@@ -1403,7 +1412,7 @@
       "shop_limits_test.py": "0a710a1735815d425d45cd16755b342aca8f8abb8d4172b5114477457691ee6a",
       "stackup_test.py": "7a67858c059f6a3b09a45a2fea50a918b86b9c5d48edf148dfa8e4e471aae274",
       "strip_copper_test.py": "784cfce2d003088c88755849e150a58d134e63f8f58332a8318ce5345a0f1c3d",
-      "strip_wiring_test.py": "9d632651375c3b994b3da92a84d4612a3e5b4f65fc0d736937b600aeb3a0c1b2",
+      "strip_wiring_test.py": "426869d8598cfa243e4252ebe2151e09fc7cc325c7d823a0821c92039f518d4d",
       "underside_test.py": "3da80fafab2adb18127fc0a4f4f7f57d6d20dac9f9653afee8cad47c7f0767ac",
       "usb_inrush_test.py": "e829736066bcca9108f93f5613e4b476e5c10637dac07fc48a41382b6ef082a2"
     }

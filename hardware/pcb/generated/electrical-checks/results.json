@@ -1,6 +1,6 @@
 {
-  "planned": 450,
-  "passed": 450,
+  "planned": 453,
+  "passed": 453,
   "blocked": 0,
   "failed": 0,
   "complete": true,
@@ -233,7 +233,13 @@
     "hardware.pcb.board.tests.copper_checks_test.test_every_supply_beyond_its_limit_is_reported": {
       "status": "passed"
     },
+    "hardware.pcb.board.tests.copper_checks_test.test_no_supply_loses_much_less_than_the_voltages_count_with": {
+      "status": "passed"
+    },
     "hardware.pcb.board.tests.copper_checks_test.test_five_volts_needs_its_pour": {
+      "status": "passed"
+    },
+    "hardware.pcb.board.tests.copper_checks_test.test_the_pi_lowers_the_leds_through_the_copper_they_share": {
       "status": "passed"
     },
     "hardware.pcb.board.tests.copper_checks_test.test_the_assumed_plane_keeps_the_limit_of_the_data_sheet": {
@@ -887,7 +893,7 @@
     "hardware.pcb.board.tests.playing_area_copper_test.test_copper_that_touches_is_found[_on_one_side]": {
       "status": "passed"
     },
-    "hardware.pcb.board.tests.playing_area_copper_test.test_copper_that_touches_is_found[_on_one_net]": {
+    "hardware.pcb.board.tests.playing_area_copper_test.test_copper_that_touches_is_found[with_a_via_on_another_net]": {
       "status": "passed"
     },
     "hardware.pcb.board.tests.playing_area_copper_test.test_the_led_links_bend_round_the_screws": {
@@ -954,6 +960,9 @@
       "status": "passed"
     },
     "hardware.pcb.board.tests.power_corners_test.test_the_limited_pi_and_the_leds_work_at_the_lowest_supply": {
+      "status": "passed"
+    },
+    "hardware.pcb.board.tests.power_corners_test.test_the_pi_and_the_leds_lower_each_other": {
       "status": "passed"
     },
     "hardware.pcb.board.tests.power_corners_test.test_an_unlimited_pi_takes_the_leds_below_their_minimum": {
@@ -1295,7 +1304,7 @@
     "hardware.pcb.board.tests.strip_wiring_test.test_changed_copper_no_longer_matches_the_plan[_wider_track]": {
       "status": "passed"
     },
-    "hardware.pcb.board.tests.strip_wiring_test.test_changed_copper_no_longer_matches_the_plan[_via_on_another_net]": {
+    "hardware.pcb.board.tests.strip_wiring_test.test_changed_copper_no_longer_matches_the_plan[with_a_via_on_another_net]": {
       "status": "passed"
     },
     "hardware.pcb.board.tests.strip_wiring_test.test_changed_copper_no_longer_matches_the_plan[_missing_via]": {

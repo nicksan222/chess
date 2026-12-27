@@ -4,7 +4,7 @@ cachedir: .pytest_cache
 rootdir: /home/user/chess
 configfile: pyproject.toml
 plugins: platformdirs-4.16.0
-collecting ... collected 450 items
+collecting ... collected 453 items
 
 hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[J1] PASSED [  0%]
 hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[J5] PASSED [  0%]
@@ -14,7 +14,7 @@ hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_a
 hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[D1] PASSED [  1%]
 hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[U74] PASSED [  1%]
 hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[C141] PASSED [  1%]
-hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[C153] PASSED [  2%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[C153] PASSED [  1%]
 hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R20] PASSED [  2%]
 hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R21] PASSED [  2%]
 hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R3] PASSED [  2%]
@@ -23,7 +23,7 @@ hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_a
 hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[C144] PASSED [  3%]
 hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R4] PASSED [  3%]
 hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R5] PASSED [  3%]
-hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R6] PASSED [  4%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R6] PASSED [  3%]
 hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R7] PASSED [  4%]
 hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[C154] PASSED [  4%]
 hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R24] PASSED [  4%]
@@ -32,7 +32,7 @@ hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_a
 hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[C148] PASSED [  5%]
 hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[C1] PASSED [  5%]
 hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R19] PASSED [  5%]
-hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R8] PASSED [  6%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R8] PASSED [  5%]
 hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[U76] PASSED [  6%]
 hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[C149] PASSED [  6%]
 hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[C150] PASSED [  6%]
@@ -41,7 +41,7 @@ hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_a
 hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R14] PASSED [  7%]
 hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R23] PASSED [  7%]
 hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[C140] PASSED [  7%]
-hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[U5] PASSED [  8%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[U5] PASSED [  7%]
 hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[C7] PASSED [  8%]
 hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R29] PASSED [  8%]
 hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R28] PASSED [  8%]
@@ -50,7 +50,7 @@ hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_a
 hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R9] PASSED [  9%]
 hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R25] PASSED [  9%]
 hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R26] PASSED [  9%]
-hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R27] PASSED [ 10%]
+hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R27] PASSED [  9%]
 hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[C151] PASSED [ 10%]
 hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[C152] PASSED [ 10%]
 hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[R30] PASSED [ 10%]
@@ -59,7 +59,7 @@ hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_a
 hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[U77] PASSED [ 11%]
 hardware/pcb/board/tests/approved_parts_test.py::test_every_value_is_the_one_that_the_electrical_tests_use PASSED [ 11%]
 hardware/pcb/board/tests/approved_parts_test.py::test_a_resistor_of_another_value_is_noticed PASSED [ 11%]
-hardware/pcb/board/tests/assembly_test.py::PcbSnapshotTest::test_a_solid_beside_the_middle_is_mirrored_underneath PASSED [ 12%]
+hardware/pcb/board/tests/assembly_test.py::PcbSnapshotTest::test_a_solid_beside_the_middle_is_mirrored_underneath PASSED [ 11%]
 hardware/pcb/board/tests/assembly_test.py::PcbSnapshotTest::test_every_part_of_the_model_is_listed PASSED [ 12%]
 hardware/pcb/board/tests/assembly_test.py::PcbSnapshotTest::test_group_with_an_unknown_part_is_rejected PASSED [ 12%]
 hardware/pcb/board/tests/assembly_test.py::PcbSnapshotTest::test_module_parses_in_blenders_python PASSED [ 12%]
@@ -69,7 +69,7 @@ hardware/pcb/board/tests/assembly_test.py::PcbSnapshotTest::test_snapshot_surviv
 hardware/pcb/board/tests/assembly_test.py::PcbSnapshotTest::test_the_drawn_space_follows_the_side_and_the_rotation 
 hardware/pcb/board/tests/assembly_test.py::PcbSnapshotTest::test_the_drawn_space_follows_the_side_and_the_rotation PASSED [ 13%]
 hardware/pcb/board/tests/clock_edges_test.py::test_every_edge_is_seen_once_in_every_corner[screen] PASSED [ 13%]
-hardware/pcb/board/tests/clock_edges_test.py::test_every_edge_is_seen_once_in_every_corner[LED buffer] PASSED [ 14%]
+hardware/pcb/board/tests/clock_edges_test.py::test_every_edge_is_seen_once_in_every_corner[LED buffer] PASSED [ 13%]
 hardware/pcb/board/tests/clock_edges_test.py::test_every_edge_is_seen_once_in_every_corner[first LED] PASSED [ 14%]
 hardware/pcb/board/tests/clock_edges_test.py::test_an_edge_that_rings_back_is_noticed PASSED [ 14%]
 hardware/pcb/board/tests/clock_edges_test.py::test_a_clock_that_is_too_fast_is_noticed PASSED [ 14%]
@@ -78,83 +78,85 @@ hardware/pcb/board/tests/clock_edges_test.py::test_every_line_stays_within_the_r
 hardware/pcb/board/tests/clock_edges_test.py::test_every_line_stays_within_the_rating_of_its_input[first LED] PASSED [ 15%]
 hardware/pcb/board/tests/clock_edges_test.py::test_the_screen_and_the_first_led_need_the_larger_resistor[screen] PASSED [ 15%]
 hardware/pcb/board/tests/clock_edges_test.py::test_the_screen_and_the_first_led_need_the_larger_resistor[first LED] PASSED [ 15%]
-hardware/pcb/board/tests/clock_edges_test.py::test_display_data_arrives_before_its_clock PASSED [ 16%]
+hardware/pcb/board/tests/clock_edges_test.py::test_display_data_arrives_before_its_clock PASSED [ 15%]
 hardware/pcb/board/tests/clock_edges_test.py::test_led_data_arrives_before_its_clock PASSED [ 16%]
 hardware/pcb/board/tests/clock_edges_test.py::test_the_track_impedance_is_that_of_the_usual_estimate PASSED [ 16%]
 hardware/pcb/board/tests/copper_checks_test.py::test_the_routed_board_holds_every_limit PASSED [ 16%]
 hardware/pcb/board/tests/copper_checks_test.py::test_every_supply_beyond_its_limit_is_reported PASSED [ 16%]
+hardware/pcb/board/tests/copper_checks_test.py::test_no_supply_loses_much_less_than_the_voltages_count_with PASSED [ 16%]
 hardware/pcb/board/tests/copper_checks_test.py::test_five_volts_needs_its_pour PASSED [ 17%]
+hardware/pcb/board/tests/copper_checks_test.py::test_the_pi_lowers_the_leds_through_the_copper_they_share PASSED [ 17%]
 hardware/pcb/board/tests/copper_checks_test.py::test_the_assumed_plane_keeps_the_limit_of_the_data_sheet PASSED [ 17%]
 hardware/pcb/board/tests/copper_checks_test.py::test_a_weak_pull_up_makes_the_sensor_bus_too_slow PASSED [ 17%]
-hardware/pcb/board/tests/copper_checks_test.py::test_every_link_of_the_led_clock_is_checked PASSED [ 17%]
+hardware/pcb/board/tests/copper_checks_test.py::test_every_link_of_the_led_clock_is_checked PASSED [ 18%]
 hardware/pcb/board/tests/copper_checks_test.py::test_every_ground_via_of_a_clock_is_needed PASSED [ 18%]
 hardware/pcb/board/tests/copper_checks_test.py::test_a_cut_ground_plane_is_found PASSED [ 18%]
 hardware/pcb/board/tests/copper_checks_test.py::test_a_slot_under_slow_signals_is_found PASSED [ 18%]
 hardware/pcb/board/tests/copper_checks_test.py::test_every_net_is_a_supply_a_clock_or_another_signal PASSED [ 18%]
-hardware/pcb/board/tests/copper_checks_test.py::test_planes_that_leave_out_the_webs_of_the_header_are_found PASSED [ 18%]
+hardware/pcb/board/tests/copper_checks_test.py::test_planes_that_leave_out_the_webs_of_the_header_are_found PASSED [ 19%]
 hardware/pcb/board/tests/design_rules_test.py::test_the_strip_has_the_rules_of_the_data_sheet PASSED [ 19%]
 hardware/pcb/board/tests/design_rules_test.py::test_all_planned_copper_of_the_strip_lies_in_its_area PASSED [ 19%]
 hardware/pcb/board/tests/design_rules_test.py::test_no_square_has_the_rules_of_the_strip PASSED [ 19%]
-hardware/pcb/board/tests/design_rules_test.py::test_every_expander_stands_in_an_area_of_its_own[H1-G4] PASSED [ 19%]
+hardware/pcb/board/tests/design_rules_test.py::test_every_expander_stands_in_an_area_of_its_own[H1-G4] PASSED [ 20%]
 hardware/pcb/board/tests/design_rules_test.py::test_every_expander_stands_in_an_area_of_its_own[H5-G8] PASSED [ 20%]
 hardware/pcb/board/tests/design_rules_test.py::test_every_expander_stands_in_an_area_of_its_own[F1-E4] PASSED [ 20%]
 hardware/pcb/board/tests/design_rules_test.py::test_every_expander_stands_in_an_area_of_its_own[F5-E8] PASSED [ 20%]
 hardware/pcb/board/tests/design_rules_test.py::test_every_expander_stands_in_an_area_of_its_own[D1-C4] PASSED [ 20%]
-hardware/pcb/board/tests/design_rules_test.py::test_every_expander_stands_in_an_area_of_its_own[D5-C8] PASSED [ 20%]
+hardware/pcb/board/tests/design_rules_test.py::test_every_expander_stands_in_an_area_of_its_own[D5-C8] PASSED [ 21%]
 hardware/pcb/board/tests/design_rules_test.py::test_every_expander_stands_in_an_area_of_its_own[B1-A4] PASSED [ 21%]
 hardware/pcb/board/tests/design_rules_test.py::test_every_expander_stands_in_an_area_of_its_own[B5-A8] PASSED [ 21%]
 hardware/pcb/board/tests/design_rules_test.py::test_the_area_of_an_expander_follows_its_place PASSED [ 21%]
-hardware/pcb/board/tests/design_rules_test.py::test_the_finest_area_comes_last_so_that_it_holds PASSED [ 21%]
+hardware/pcb/board/tests/design_rules_test.py::test_the_finest_area_comes_last_so_that_it_holds PASSED [ 22%]
 hardware/pcb/board/tests/design_rules_test.py::test_an_area_cannot_ask_for_more_than_the_factory_can_make PASSED [ 22%]
 hardware/pcb/board/tests/design_rules_test.py::test_no_part_of_the_strip_stands_outside_its_rules PASSED [ 22%]
 hardware/pcb/board/tests/display_test.py::test_every_cable_contact_has_its_net PASSED [ 22%]
 hardware/pcb/board/tests/display_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LCD_SCLK] PASSED [ 22%]
-hardware/pcb/board/tests/display_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LCD_SCLK_R] PASSED [ 22%]
+hardware/pcb/board/tests/display_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LCD_SCLK_R] PASSED [ 23%]
 hardware/pcb/board/tests/display_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LCD_MOSI] PASSED [ 23%]
 hardware/pcb/board/tests/display_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LCD_MOSI_R] PASSED [ 23%]
 hardware/pcb/board/tests/display_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LCD_MISO] PASSED [ 23%]
-hardware/pcb/board/tests/display_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LCD_DC] PASSED [ 23%]
+hardware/pcb/board/tests/display_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LCD_DC] PASSED [ 24%]
 hardware/pcb/board/tests/display_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LCD_CS_N] PASSED [ 24%]
 hardware/pcb/board/tests/display_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LCD_RST_N] PASSED [ 24%]
 hardware/pcb/board/tests/display_test.py::test_each_node_joins_exactly_these_pins[BoardNet.TOUCH_RST_N] PASSED [ 24%]
 hardware/pcb/board/tests/display_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LCD_BL_PWM] PASSED [ 24%]
-hardware/pcb/board/tests/display_test.py::test_each_node_joins_exactly_these_pins[BoardNet.TOUCH_SDA] PASSED [ 24%]
+hardware/pcb/board/tests/display_test.py::test_each_node_joins_exactly_these_pins[BoardNet.TOUCH_SDA] PASSED [ 25%]
 hardware/pcb/board/tests/display_test.py::test_each_node_joins_exactly_these_pins[BoardNet.TOUCH_SCL] PASSED [ 25%]
 hardware/pcb/board/tests/display_test.py::test_each_node_joins_exactly_these_pins[BoardNet.TOUCH_INT_N] PASSED [ 25%]
 hardware/pcb/board/tests/display_test.py::test_supply_capacitors_and_pull_resistors[C151-nets0] PASSED [ 25%]
-hardware/pcb/board/tests/display_test.py::test_supply_capacitors_and_pull_resistors[C152-nets1] PASSED [ 25%]
+hardware/pcb/board/tests/display_test.py::test_supply_capacitors_and_pull_resistors[C152-nets1] PASSED [ 26%]
 hardware/pcb/board/tests/display_test.py::test_supply_capacitors_and_pull_resistors[R30-nets2] PASSED [ 26%]
 hardware/pcb/board/tests/display_test.py::test_supply_capacitors_and_pull_resistors[R31-nets3] PASSED [ 26%]
 hardware/pcb/board/tests/display_test.py::test_supply_capacitors_and_pull_resistors[R32-nets4] PASSED [ 26%]
 hardware/pcb/board/tests/display_test.py::test_the_touch_lines_are_clamped_between_ground_and_their_supply PASSED [ 26%]
-hardware/pcb/board/tests/efuse_window_test.py::test_the_overvoltage_window_is_that_of_the_data_sheet PASSED [ 26%]
+hardware/pcb/board/tests/efuse_window_test.py::test_the_overvoltage_window_is_that_of_the_data_sheet PASSED [ 27%]
 hardware/pcb/board/tests/efuse_window_test.py::test_a_supply_at_its_upper_limit_passes PASSED [ 27%]
 hardware/pcb/board/tests/efuse_window_test.py::test_a_supply_with_its_line_tolerance_on_top_may_trip PASSED [ 27%]
 hardware/pcb/board/tests/efuse_window_test.py::test_the_window_does_not_protect_the_leds_from_a_high_supply PASSED [ 27%]
-hardware/pcb/board/tests/efuse_window_test.py::test_a_tripped_board_may_stay_off_until_the_supply_is_unplugged PASSED [ 27%]
+hardware/pcb/board/tests/efuse_window_test.py::test_a_tripped_board_may_stay_off_until_the_supply_is_unplugged PASSED [ 28%]
 hardware/pcb/board/tests/efuse_window_test.py::test_the_current_limit_is_that_of_the_data_sheet PASSED [ 28%]
 hardware/pcb/board/tests/efuse_window_test.py::test_the_makers_equation_gives_nearly_the_same_typical_limit PASSED [ 28%]
 hardware/pcb/board/tests/efuse_window_test.py::test_a_larger_resistor_lowers_the_current_limit PASSED [ 28%]
 hardware/pcb/board/tests/efuse_window_test.py::test_the_startup_current_is_that_of_the_data_sheet PASSED [ 28%]
-hardware/pcb/board/tests/electrical_rules_test.py::test_the_board_has_no_unexplained_finding PASSED [ 28%]
+hardware/pcb/board/tests/electrical_rules_test.py::test_the_board_has_no_unexplained_finding PASSED [ 29%]
 hardware/pcb/board/tests/electrical_rules_test.py::test_no_finding_about_a_pin_is_allowed PASSED [ 29%]
 hardware/pcb/board/tests/electrical_rules_test.py::test_a_supply_without_a_source_is_found PASSED [ 29%]
 hardware/pcb/board/tests/electrical_rules_test.py::test_only_the_rails_that_come_from_outside_have_a_flag PASSED [ 29%]
-hardware/pcb/board/tests/electrical_rules_test.py::test_an_efuse_without_an_output_is_found PASSED [ 29%]
+hardware/pcb/board/tests/electrical_rules_test.py::test_an_efuse_without_an_output_is_found PASSED [ 30%]
 hardware/pcb/board/tests/electrical_rules_test.py::test_two_sensors_on_one_line_are_found PASSED [ 30%]
 hardware/pcb/board/tests/floating_inputs_test.py::test_no_input_of_the_board_floats PASSED [ 30%]
 hardware/pcb/board/tests/floating_inputs_test.py::test_an_open_input_is_found PASSED [ 30%]
 hardware/pcb/board/tests/floating_inputs_test.py::test_an_input_without_its_pull_down_is_found PASSED [ 30%]
-hardware/pcb/board/tests/floating_inputs_test.py::test_a_capacitor_does_not_hold_an_input PASSED [ 30%]
+hardware/pcb/board/tests/floating_inputs_test.py::test_a_capacitor_does_not_hold_an_input PASSED [ 31%]
 hardware/pcb/board/tests/golden_test.py::test_the_board_is_the_recorded_one[netlist.txt] PASSED [ 31%]
 hardware/pcb/board/tests/golden_test.py::test_the_board_is_the_recorded_one[parts.txt] PASSED [ 31%]
 hardware/pcb/board/tests/golden_test.py::test_the_board_is_the_recorded_one[placement.txt] PASSED [ 31%]
-hardware/pcb/board/tests/golden_test.py::test_recording_writes_what_the_comparison_reads PASSED [ 31%]
+hardware/pcb/board/tests/golden_test.py::test_recording_writes_what_the_comparison_reads PASSED [ 32%]
 hardware/pcb/board/tests/golden_test.py::test_the_routed_board_has_the_recorded_holes PASSED [ 32%]
 hardware/pcb/board/tests/golden_test.py::test_another_hole_shows_in_the_drill_record PASSED [ 32%]
 hardware/pcb/board/tests/golden_test.py::test_every_kind_of_change_shows_in_its_file[connection] PASSED [ 32%]
 hardware/pcb/board/tests/golden_test.py::test_every_kind_of_change_shows_in_its_file[value] PASSED [ 32%]
-hardware/pcb/board/tests/golden_test.py::test_every_kind_of_change_shows_in_its_file[place] PASSED [ 32%]
+hardware/pcb/board/tests/golden_test.py::test_every_kind_of_change_shows_in_its_file[place] PASSED [ 33%]
 hardware/pcb/board/tests/golden_test.py::test_every_kind_of_change_shows_in_its_file[rotation] PASSED [ 33%]
 hardware/pcb/board/tests/golden_test.py::test_every_kind_of_change_shows_in_its_file[side] PASSED [ 33%]
 hardware/pcb/board/tests/golden_test.py::test_every_kind_of_change_shows_in_its_file[reference] PASSED [ 33%]
@@ -163,7 +165,7 @@ hardware/pcb/board/tests/golden_test.py::test_boards_do_not_share_parts PASSED [
 hardware/pcb/board/tests/golden_test.py::test_declaring_a_board_needs_no_kicad_and_writes_no_file PASSED [ 34%]
 hardware/pcb/board/tests/host_test.py::test_every_header_pin_has_its_net PASSED [ 34%]
 hardware/pcb/board/tests/host_test.py::test_each_open_pin_says_why[pins0-EEPROM] PASSED [ 34%]
-hardware/pcb/board/tests/host_test.py::test_each_open_pin_says_why[pins1-SPI1] PASSED [ 34%]
+hardware/pcb/board/tests/host_test.py::test_each_open_pin_says_why[pins1-SPI1] PASSED [ 35%]
 hardware/pcb/board/tests/host_test.py::test_each_open_pin_says_why[pins2-Spare] PASSED [ 35%]
 hardware/pcb/board/tests/host_test.py::test_no_open_pin_is_left_without_a_kind PASSED [ 35%]
 hardware/pcb/board/tests/host_test.py::test_the_console_pads_are_ground_transmit_and_receive PASSED [ 35%]
@@ -172,7 +174,7 @@ hardware/pcb/board/tests/layout_test.py::test_size_of_the_board PASSED   [ 36%]
 hardware/pcb/board/tests/layout_test.py::test_openings_for_the_screen_and_the_sockets_of_the_pi PASSED [ 36%]
 hardware/pcb/board/tests/layout_test.py::test_screws_stand_on_the_grid_and_in_the_strip PASSED [ 36%]
 hardware/pcb/board/tests/layout_test.py::test_no_copper_under_a_washer PASSED [ 36%]
-hardware/pcb/board/tests/layout_test.py::test_no_copper_at_a_metal_spacer_of_the_pi PASSED [ 36%]
+hardware/pcb/board/tests/layout_test.py::test_no_copper_at_a_metal_spacer_of_the_pi PASSED [ 37%]
 hardware/pcb/board/tests/layout_test.py::test_no_copper_on_any_layer_beside_an_antenna PASSED [ 37%]
 hardware/pcb/board/tests/layout_test.py::test_both_sides_have_the_same_alignment_marks PASSED [ 37%]
 hardware/pcb/board/tests/led_chain_test.py::test_the_chain_passes_all_squares_in_order[data] PASSED [ 37%]
@@ -181,7 +183,7 @@ hardware/pcb/board/tests/led_chain_test.py::test_a_chain_without_an_end_is_found
 hardware/pcb/board/tests/led_chain_test.py::test_references_count_along_the_chain PASSED [ 38%]
 hardware/pcb/board/tests/led_chain_test.py::test_every_led_is_turned_by_its_row_and_not_by_its_rank PASSED [ 38%]
 hardware/pcb/board/tests/led_chain_test.py::test_outputs_face_the_next_led_in_the_row PASSED [ 38%]
-hardware/pcb/board/tests/led_chain_test.py::test_only_the_turns_at_the_left_edge_have_a_resistor PASSED [ 38%]
+hardware/pcb/board/tests/led_chain_test.py::test_only_the_turns_at_the_left_edge_have_a_resistor PASSED [ 39%]
 hardware/pcb/board/tests/led_chain_test.py::test_turn_resistors_sit_outside_the_leds_that_they_serve PASSED [ 39%]
 hardware/pcb/board/tests/led_chain_test.py::test_every_led_has_its_capacitor_beside_its_supply_pin PASSED [ 39%]
 hardware/pcb/board/tests/led_rail_test.py::test_the_frame_currents_are_those_of_the_data_sheet[0-0.064-3] PASSED [ 39%]
@@ -190,7 +192,7 @@ hardware/pcb/board/tests/led_rail_test.py::test_the_frame_currents_are_those_of_
 hardware/pcb/board/tests/led_rail_test.py::test_the_frame_currents_are_those_of_the_data_sheet[3-0.398-3] PASSED [ 40%]
 hardware/pcb/board/tests/led_rail_test.py::test_the_frame_currents_are_those_of_the_data_sheet[31-3.52-2] PASSED [ 40%]
 hardware/pcb/board/tests/led_rail_test.py::test_a_brightness_that_the_leds_do_not_have_is_rejected[-1] PASSED [ 40%]
-hardware/pcb/board/tests/led_rail_test.py::test_a_brightness_that_the_leds_do_not_have_is_rejected[32] PASSED [ 40%]
+hardware/pcb/board/tests/led_rail_test.py::test_a_brightness_that_the_leds_do_not_have_is_rejected[32] PASSED [ 41%]
 hardware/pcb/board/tests/led_rail_test.py::test_the_switch_limit_is_that_of_the_data_sheet PASSED [ 41%]
 hardware/pcb/board/tests/led_rail_test.py::test_a_resistor_outside_the_equations_is_rejected[14000.0] PASSED [ 41%]
 hardware/pcb/board/tests/led_rail_test.py::test_a_resistor_outside_the_equations_is_rejected[240000.0] PASSED [ 41%]
@@ -199,7 +201,7 @@ hardware/pcb/board/tests/led_rail_test.py::test_shorted_leds_leave_the_pi_runnin
 hardware/pcb/board/tests/led_rail_test.py::test_the_pi_switches_the_leds_on[3B] PASSED [ 42%]
 hardware/pcb/board/tests/led_rail_test.py::test_the_pi_switches_the_leds_on[4B] PASSED [ 42%]
 hardware/pcb/board/tests/led_rail_test.py::test_the_leds_stay_off_until_the_pi_drives_the_line[3B] PASSED [ 42%]
-hardware/pcb/board/tests/led_rail_test.py::test_the_leds_stay_off_until_the_pi_drives_the_line[4B] PASSED [ 42%]
+hardware/pcb/board/tests/led_rail_test.py::test_the_leds_stay_off_until_the_pi_drives_the_line[4B] PASSED [ 43%]
 hardware/pcb/board/tests/led_rail_test.py::test_a_hot_4b_needs_the_smaller_pull_down PASSED [ 43%]
 hardware/pcb/board/tests/led_startup_test.py::test_the_leds_have_their_supply_before_the_first_real_frame[case0] PASSED [ 43%]
 hardware/pcb/board/tests/led_startup_test.py::test_the_leds_have_their_supply_before_the_first_real_frame[case1] PASSED [ 43%]
@@ -208,7 +210,7 @@ hardware/pcb/board/tests/led_startup_test.py::test_a_slower_supply_is_noticed[la
 hardware/pcb/board/tests/led_startup_test.py::test_a_slower_supply_is_noticed[lower limit] PASSED [ 44%]
 hardware/pcb/board/tests/led_startup_test.py::test_switching_the_leds_on_does_not_look_like_a_weak_supply[case0] PASSED [ 44%]
 hardware/pcb/board/tests/led_startup_test.py::test_switching_the_leds_on_does_not_look_like_a_weak_supply[case1] PASSED [ 44%]
-hardware/pcb/board/tests/led_startup_test.py::test_an_unlimited_switch_would_look_like_a_weak_supply PASSED [ 44%]
+hardware/pcb/board/tests/led_startup_test.py::test_an_unlimited_switch_would_look_like_a_weak_supply PASSED [ 45%]
 hardware/pcb/board/tests/led_supply_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LED_EN] PASSED [ 45%]
 hardware/pcb/board/tests/led_supply_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LED_SWITCH_EN] PASSED [ 45%]
 hardware/pcb/board/tests/led_supply_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LED_FAULT_N] PASSED [ 45%]
@@ -217,7 +219,7 @@ hardware/pcb/board/tests/led_supply_test.py::test_each_node_joins_exactly_these_
 hardware/pcb/board/tests/led_supply_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LED_DATA_R] PASSED [ 46%]
 hardware/pcb/board/tests/led_supply_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LED_DATA_BUF] PASSED [ 46%]
 hardware/pcb/board/tests/led_supply_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LED_DATA_5V] PASSED [ 46%]
-hardware/pcb/board/tests/led_supply_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LED_CLK] PASSED [ 46%]
+hardware/pcb/board/tests/led_supply_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LED_CLK] PASSED [ 47%]
 hardware/pcb/board/tests/led_supply_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LED_CLK_R] PASSED [ 47%]
 hardware/pcb/board/tests/led_supply_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LED_CLK_BUF] PASSED [ 47%]
 hardware/pcb/board/tests/led_supply_test.py::test_each_node_joins_exactly_these_pins[BoardNet.LED_CLK_5V] PASSED [ 47%]
@@ -226,7 +228,7 @@ hardware/pcb/board/tests/led_supply_test.py::test_the_buffer_enables_only_its_tw
 hardware/pcb/board/tests/led_supply_test.py::test_every_other_end_goes_to_ground PASSED [ 48%]
 hardware/pcb/board/tests/led_supply_test.py::test_the_fault_line_is_pulled_up_to_the_supply_of_the_pi PASSED [ 48%]
 hardware/pcb/board/tests/markings_test.py::test_no_text_is_covered_or_cut PASSED [ 48%]
-hardware/pcb/board/tests/markings_test.py::test_a_text_in_a_bad_place_is_found[place0-H20] PASSED [ 48%]
+hardware/pcb/board/tests/markings_test.py::test_a_text_in_a_bad_place_is_found[place0-H20] PASSED [ 49%]
 hardware/pcb/board/tests/markings_test.py::test_a_text_in_a_bad_place_is_found[place1-opening] PASSED [ 49%]
 hardware/pcb/board/tests/markings_test.py::test_a_text_in_a_bad_place_is_found[place2-edge] PASSED [ 49%]
 hardware/pcb/board/tests/markings_test.py::test_a_text_in_a_bad_place_is_found[place3-U76] PASSED [ 49%]
@@ -302,7 +304,7 @@ hardware/pcb/board/tests/playing_area_copper_test.py::test_the_led_chain_is_join
 hardware/pcb/board/tests/playing_area_copper_test.py::test_the_led_chain_needs_no_layer_change PASSED [ 64%]
 hardware/pcb/board/tests/playing_area_copper_test.py::test_no_two_nets_of_the_squares_touch PASSED [ 65%]
 hardware/pcb/board/tests/playing_area_copper_test.py::test_copper_that_touches_is_found[_on_one_side] PASSED [ 65%]
-hardware/pcb/board/tests/playing_area_copper_test.py::test_copper_that_touches_is_found[_on_one_net] PASSED [ 65%]
+hardware/pcb/board/tests/playing_area_copper_test.py::test_copper_that_touches_is_found[with_a_via_on_another_net] PASSED [ 65%]
 hardware/pcb/board/tests/playing_area_copper_test.py::test_the_led_links_bend_round_the_screws PASSED [ 65%]
 hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case0-0.75-expected0] PASSED [ 66%]
 hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case1-0.4-expected1] PASSED [ 66%]
@@ -313,7 +315,7 @@ hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_t
 hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case6-1.34-expected6] PASSED [ 67%]
 hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case7-1.25-expected7] PASSED [ 67%]
 hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case8-0.75-expected8] PASSED [ 67%]
-hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case9-0.4-expected9] PASSED [ 68%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case9-0.4-expected9] PASSED [ 67%]
 hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case10-1.34-expected10] PASSED [ 68%]
 hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case11-1.25-expected11] PASSED [ 68%]
 hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case12-0.75-expected12] PASSED [ 68%]
@@ -322,11 +324,12 @@ hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_t
 hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case15-1.25-expected15] PASSED [ 69%]
 hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case16-0.75-expected16] PASSED [ 69%]
 hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case17-0.4-expected17] PASSED [ 69%]
-hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case18-1.34-expected18] PASSED [ 70%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case18-1.34-expected18] PASSED [ 69%]
 hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case19-1.25-expected19] PASSED [ 70%]
 hardware/pcb/board/tests/power_corners_test.py::test_the_limited_pi_and_the_leds_work_at_the_lowest_supply PASSED [ 70%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_pi_and_the_leds_lower_each_other PASSED [ 70%]
 hardware/pcb/board/tests/power_corners_test.py::test_an_unlimited_pi_takes_the_leds_below_their_minimum PASSED [ 70%]
-hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[0.75-case0] PASSED [ 70%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[0.75-case0] PASSED [ 71%]
 hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[0.75-case1] PASSED [ 71%]
 hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[0.75-case2] PASSED [ 71%]
 hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[0.75-case3] PASSED [ 71%]
@@ -335,7 +338,7 @@ hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_led
 hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[0.4-case1] PASSED [ 72%]
 hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[0.4-case2] PASSED [ 72%]
 hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[0.4-case3] PASSED [ 72%]
-hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[0.4-case4] PASSED [ 72%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[0.4-case4] PASSED [ 73%]
 hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[1.34-case0] PASSED [ 73%]
 hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[1.34-case1] PASSED [ 73%]
 hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[1.34-case2] PASSED [ 73%]
@@ -344,7 +347,7 @@ hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_led
 hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[1.25-case0] PASSED [ 74%]
 hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[1.25-case1] PASSED [ 74%]
 hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[1.25-case2] PASSED [ 74%]
-hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[1.25-case3] PASSED [ 74%]
+hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[1.25-case3] PASSED [ 75%]
 hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[1.25-case4] PASSED [ 75%]
 hardware/pcb/board/tests/power_corners_test.py::test_a_detector_at_its_lower_limit_warns_too_late PASSED [ 75%]
 hardware/pcb/board/tests/power_entry_test.py::test_each_node_joins_exactly_these_pins[BoardNet.VBUS] PASSED [ 75%]
@@ -353,7 +356,7 @@ hardware/pcb/board/tests/power_entry_test.py::test_each_node_joins_exactly_these
 hardware/pcb/board/tests/power_entry_test.py::test_each_node_joins_exactly_these_pins[BoardNet.USB_CC2] PASSED [ 76%]
 hardware/pcb/board/tests/power_entry_test.py::test_each_node_joins_exactly_these_pins[BoardNet.ROCKER_SUPPLY] PASSED [ 76%]
 hardware/pcb/board/tests/power_entry_test.py::test_each_node_joins_exactly_these_pins[BoardNet.ROCKER_ON] PASSED [ 76%]
-hardware/pcb/board/tests/power_entry_test.py::test_each_node_joins_exactly_these_pins[BoardNet.EFUSE_EN] PASSED [ 76%]
+hardware/pcb/board/tests/power_entry_test.py::test_each_node_joins_exactly_these_pins[BoardNet.EFUSE_EN] PASSED [ 77%]
 hardware/pcb/board/tests/power_entry_test.py::test_each_node_joins_exactly_these_pins[BoardNet.EFUSE_OVLO] PASSED [ 77%]
 hardware/pcb/board/tests/power_entry_test.py::test_each_node_joins_exactly_these_pins[BoardNet.EFUSE_FAULT_N] PASSED [ 77%]
 hardware/pcb/board/tests/power_entry_test.py::test_each_node_joins_exactly_these_pins[BoardNet.EFUSE_DVDT] PASSED [ 77%]
@@ -362,7 +365,7 @@ hardware/pcb/board/tests/power_entry_test.py::test_each_node_joins_exactly_these
 hardware/pcb/board/tests/power_entry_test.py::test_every_other_end_goes_to_ground PASSED [ 78%]
 hardware/pcb/board/tests/power_entry_test.py::test_the_fault_pin_is_pulled_up_to_the_supply_of_the_pi PASSED [ 78%]
 hardware/pcb/board/tests/power_entry_test.py::test_only_the_auxiliary_pin_of_the_efuse_stays_open PASSED [ 78%]
-hardware/pcb/board/tests/power_spread_test.py::test_a_tolerance_spreads_to_both_sides PASSED [ 78%]
+hardware/pcb/board/tests/power_spread_test.py::test_a_tolerance_spreads_to_both_sides PASSED [ 79%]
 hardware/pcb/board/tests/power_spread_test.py::test_limits_out_of_order_are_rejected[limits0] PASSED [ 79%]
 hardware/pcb/board/tests/power_spread_test.py::test_limits_out_of_order_are_rejected[limits1] PASSED [ 79%]
 hardware/pcb/board/tests/power_spread_test.py::test_limits_out_of_order_are_rejected[limits2] PASSED [ 79%]
@@ -371,7 +374,7 @@ hardware/pcb/board/tests/power_spread_test.py::test_an_impossible_tolerance_is_r
 hardware/pcb/board/tests/power_spread_test.py::test_an_impossible_tolerance_is_rejected[1] PASSED [ 80%]
 hardware/pcb/board/tests/power_spread_test.py::test_the_worst_case_takes_the_opposite_ends_of_a_ratio PASSED [ 80%]
 hardware/pcb/board/tests/power_spread_test.py::test_the_limits_of_a_sum_add_up PASSED [ 80%]
-hardware/pcb/board/tests/power_spread_test.py::test_resistors_follow_the_contract[R3-1300-0.01] PASSED [ 80%]
+hardware/pcb/board/tests/power_spread_test.py::test_resistors_follow_the_contract[R3-1300-0.01] PASSED [ 81%]
 hardware/pcb/board/tests/power_spread_test.py::test_resistors_follow_the_contract[R4-47000-0.00125] PASSED [ 81%]
 hardware/pcb/board/tests/power_spread_test.py::test_resistors_follow_the_contract[R5-13000-0.00125] PASSED [ 81%]
 hardware/pcb/board/tests/power_spread_test.py::test_resistors_follow_the_contract[R19-220-0.01] PASSED [ 81%]
@@ -380,7 +383,7 @@ hardware/pcb/board/tests/power_spread_test.py::test_capacitors_follow_the_contra
 hardware/pcb/board/tests/power_spread_test.py::test_capacitors_follow_the_contract[C141-4.7e-06-0.1] PASSED [ 82%]
 hardware/pcb/board/tests/power_spread_test.py::test_capacitors_follow_the_contract[C140-0.00047-0.2] PASSED [ 82%]
 hardware/pcb/board/tests/power_spread_test.py::test_every_approved_capacitor_has_the_assumed_tolerance_letter PASSED [ 82%]
-hardware/pcb/board/tests/power_spread_test.py::test_a_part_of_another_kind_has_no_such_value PASSED [ 82%]
+hardware/pcb/board/tests/power_spread_test.py::test_a_part_of_another_kind_has_no_such_value PASSED [ 83%]
 hardware/pcb/board/tests/probe_pads_test.py::test_every_pad_lies_where_its_net_is_at_hand PASSED [ 83%]
 hardware/pcb/board/tests/probe_pads_test.py::test_a_slip_of_the_probe_cannot_put_5_volts_on_the_pi PASSED [ 83%]
 hardware/pcb/board/tests/probe_pads_test.py::test_a_harmful_neighbour_is_found PASSED [ 83%]
@@ -438,7 +441,7 @@ hardware/pcb/board/tests/strip_wiring_test.py::test_every_declared_track_and_via
 hardware/pcb/board/tests/strip_wiring_test.py::test_changed_copper_no_longer_matches_the_plan[_moved_track] PASSED [ 95%]
 hardware/pcb/board/tests/strip_wiring_test.py::test_changed_copper_no_longer_matches_the_plan[_track_on_the_other_side] PASSED [ 95%]
 hardware/pcb/board/tests/strip_wiring_test.py::test_changed_copper_no_longer_matches_the_plan[_wider_track] PASSED [ 95%]
-hardware/pcb/board/tests/strip_wiring_test.py::test_changed_copper_no_longer_matches_the_plan[_via_on_another_net] PASSED [ 95%]
+hardware/pcb/board/tests/strip_wiring_test.py::test_changed_copper_no_longer_matches_the_plan[with_a_via_on_another_net] PASSED [ 95%]
 hardware/pcb/board/tests/strip_wiring_test.py::test_changed_copper_no_longer_matches_the_plan[_missing_via] PASSED [ 96%]
 hardware/pcb/board/tests/strip_wiring_test.py::test_copper_without_a_plan_is_found[_moved_track] PASSED [ 96%]
 hardware/pcb/board/tests/strip_wiring_test.py::test_copper_without_a_plan_is_found[_track_twice] PASSED [ 96%]
@@ -476,410 +479,462 @@ hardware/pcb/board/tests/assembly_test.py::PcbSnapshotTest::test_the_drawn_space
 hardware/pcb/board/tests/assembly_test.py::PcbSnapshotTest::test_the_drawn_space_follows_the_side_and_the_rotation SUBPASSED(reference='C1', wanted=(-1, 0)) [ 13%]
 ___________________ test_the_routed_board_holds_every_limit ____________________
 ----------------------------- Captured stderr call -----------------------------
-21:57:13: Debug: Adding duplicate image handler for 'PNG file'
-21:57:13: Debug: Adding duplicate image handler for 'JPEG file'
-21:57:13: Debug: Adding duplicate image handler for 'TIFF file'
-21:57:13: Debug: Adding duplicate image handler for 'GIF file'
-21:57:13: Debug: Adding duplicate image handler for 'PNM file'
-21:57:13: Debug: Adding duplicate image handler for 'PCX file'
-21:57:13: Debug: Adding duplicate image handler for 'IFF file'
-21:57:13: Debug: Adding duplicate image handler for 'Windows icon file'
-21:57:13: Debug: Adding duplicate image handler for 'Windows cursor file'
-21:57:13: Debug: Adding duplicate image handler for 'Windows animated cursor file'
-21:57:13: Debug: Adding duplicate image handler for 'TGA file'
-21:57:13: Debug: Adding duplicate image handler for 'XPM file'
-21:57:13: Debug: Adding duplicate image handler for 'PNG file'
-21:57:13: Debug: Adding duplicate image handler for 'JPEG file'
-21:57:13: Debug: Adding duplicate image handler for 'TIFF file'
-21:57:13: Debug: Adding duplicate image handler for 'GIF file'
-21:57:13: Debug: Adding duplicate image handler for 'PNM file'
-21:57:13: Debug: Adding duplicate image handler for 'PCX file'
-21:57:13: Debug: Adding duplicate image handler for 'IFF file'
-21:57:13: Debug: Adding duplicate image handler for 'Windows icon file'
-21:57:13: Debug: Adding duplicate image handler for 'Windows cursor file'
-21:57:13: Debug: Adding duplicate image handler for 'Windows animated cursor file'
-21:57:13: Debug: Adding duplicate image handler for 'TGA file'
-21:57:13: Debug: Adding duplicate image handler for 'XPM file'
-21:57:14: Debug: Adding duplicate image handler for 'PNG file'
-21:57:14: Debug: Adding duplicate image handler for 'JPEG file'
-21:57:14: Debug: Adding duplicate image handler for 'TIFF file'
-21:57:14: Debug: Adding duplicate image handler for 'GIF file'
-21:57:14: Debug: Adding duplicate image handler for 'PNM file'
-21:57:14: Debug: Adding duplicate image handler for 'PCX file'
-21:57:14: Debug: Adding duplicate image handler for 'IFF file'
-21:57:14: Debug: Adding duplicate image handler for 'Windows icon file'
-21:57:14: Debug: Adding duplicate image handler for 'Windows cursor file'
-21:57:14: Debug: Adding duplicate image handler for 'Windows animated cursor file'
-21:57:14: Debug: Adding duplicate image handler for 'TGA file'
-21:57:14: Debug: Adding duplicate image handler for 'XPM file'
-21:57:15: Debug: Adding duplicate image handler for 'PNG file'
-21:57:15: Debug: Adding duplicate image handler for 'JPEG file'
-21:57:15: Debug: Adding duplicate image handler for 'TIFF file'
-21:57:15: Debug: Adding duplicate image handler for 'GIF file'
-21:57:15: Debug: Adding duplicate image handler for 'PNM file'
-21:57:15: Debug: Adding duplicate image handler for 'PCX file'
-21:57:15: Debug: Adding duplicate image handler for 'IFF file'
-21:57:15: Debug: Adding duplicate image handler for 'Windows icon file'
-21:57:15: Debug: Adding duplicate image handler for 'Windows cursor file'
-21:57:15: Debug: Adding duplicate image handler for 'Windows animated cursor file'
-21:57:15: Debug: Adding duplicate image handler for 'TGA file'
-21:57:15: Debug: Adding duplicate image handler for 'XPM file'
-21:57:16: Debug: Adding duplicate image handler for 'PNG file'
-21:57:16: Debug: Adding duplicate image handler for 'JPEG file'
-21:57:16: Debug: Adding duplicate image handler for 'TIFF file'
-21:57:16: Debug: Adding duplicate image handler for 'GIF file'
-21:57:16: Debug: Adding duplicate image handler for 'PNM file'
-21:57:16: Debug: Adding duplicate image handler for 'PCX file'
-21:57:16: Debug: Adding duplicate image handler for 'IFF file'
-21:57:16: Debug: Adding duplicate image handler for 'Windows icon file'
-21:57:16: Debug: Adding duplicate image handler for 'Windows cursor file'
-21:57:16: Debug: Adding duplicate image handler for 'Windows animated cursor file'
-21:57:16: Debug: Adding duplicate image handler for 'TGA file'
-21:57:16: Debug: Adding duplicate image handler for 'XPM file'
-21:57:16: Debug: Adding duplicate image handler for 'PNG file'
-21:57:16: Debug: Adding duplicate image handler for 'JPEG file'
-21:57:16: Debug: Adding duplicate image handler for 'TIFF file'
-21:57:16: Debug: Adding duplicate image handler for 'GIF file'
-21:57:16: Debug: Adding duplicate image handler for 'PNM file'
-21:57:16: Debug: Adding duplicate image handler for 'PCX file'
-21:57:16: Debug: Adding duplicate image handler for 'IFF file'
-21:57:16: Debug: Adding duplicate image handler for 'Windows icon file'
-21:57:16: Debug: Adding duplicate image handler for 'Windows cursor file'
-21:57:16: Debug: Adding duplicate image handler for 'Windows animated cursor file'
-21:57:16: Debug: Adding duplicate image handler for 'TGA file'
-21:57:16: Debug: Adding duplicate image handler for 'XPM file'
-21:57:18: Debug: Adding duplicate image handler for 'PNG file'
-21:57:18: Debug: Adding duplicate image handler for 'JPEG file'
-21:57:18: Debug: Adding duplicate image handler for 'TIFF file'
-21:57:18: Debug: Adding duplicate image handler for 'GIF file'
-21:57:18: Debug: Adding duplicate image handler for 'PNM file'
-21:57:18: Debug: Adding duplicate image handler for 'PCX file'
-21:57:18: Debug: Adding duplicate image handler for 'IFF file'
-21:57:18: Debug: Adding duplicate image handler for 'Windows icon file'
-21:57:18: Debug: Adding duplicate image handler for 'Windows cursor file'
-21:57:18: Debug: Adding duplicate image handler for 'Windows animated cursor file'
-21:57:18: Debug: Adding duplicate image handler for 'TGA file'
-21:57:18: Debug: Adding duplicate image handler for 'XPM file'
-21:57:19: Debug: Adding duplicate image handler for 'PNG file'
-21:57:19: Debug: Adding duplicate image handler for 'JPEG file'
-21:57:19: Debug: Adding duplicate image handler for 'TIFF file'
-21:57:19: Debug: Adding duplicate image handler for 'GIF file'
-21:57:19: Debug: Adding duplicate image handler for 'PNM file'
-21:57:19: Debug: Adding duplicate image handler for 'PCX file'
-21:57:19: Debug: Adding duplicate image handler for 'IFF file'
-21:57:19: Debug: Adding duplicate image handler for 'Windows icon file'
-21:57:19: Debug: Adding duplicate image handler for 'Windows cursor file'
-21:57:19: Debug: Adding duplicate image handler for 'Windows animated cursor file'
-21:57:19: Debug: Adding duplicate image handler for 'TGA file'
-21:57:19: Debug: Adding duplicate image handler for 'XPM file'
-21:57:19: Debug: Adding duplicate image handler for 'PNG file'
-21:57:19: Debug: Adding duplicate image handler for 'JPEG file'
-21:57:19: Debug: Adding duplicate image handler for 'TIFF file'
-21:57:19: Debug: Adding duplicate image handler for 'GIF file'
-21:57:19: Debug: Adding duplicate image handler for 'PNM file'
-21:57:19: Debug: Adding duplicate image handler for 'PCX file'
-21:57:19: Debug: Adding duplicate image handler for 'IFF file'
-21:57:19: Debug: Adding duplicate image handler for 'Windows icon file'
-21:57:19: Debug: Adding duplicate image handler for 'Windows cursor file'
-21:57:19: Debug: Adding duplicate image handler for 'Windows animated cursor file'
-21:57:19: Debug: Adding duplicate image handler for 'TGA file'
-21:57:19: Debug: Adding duplicate image handler for 'XPM file'
+23:10:42: Debug: Adding duplicate image handler for 'PNG file'
+23:10:42: Debug: Adding duplicate image handler for 'JPEG file'
+23:10:42: Debug: Adding duplicate image handler for 'TIFF file'
+23:10:42: Debug: Adding duplicate image handler for 'GIF file'
+23:10:42: Debug: Adding duplicate image handler for 'PNM file'
+23:10:42: Debug: Adding duplicate image handler for 'PCX file'
+23:10:42: Debug: Adding duplicate image handler for 'IFF file'
+23:10:42: Debug: Adding duplicate image handler for 'Windows icon file'
+23:10:42: Debug: Adding duplicate image handler for 'Windows cursor file'
+23:10:42: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+23:10:42: Debug: Adding duplicate image handler for 'TGA file'
+23:10:42: Debug: Adding duplicate image handler for 'XPM file'
+23:10:42: Debug: Adding duplicate image handler for 'PNG file'
+23:10:42: Debug: Adding duplicate image handler for 'JPEG file'
+23:10:42: Debug: Adding duplicate image handler for 'TIFF file'
+23:10:42: Debug: Adding duplicate image handler for 'GIF file'
+23:10:42: Debug: Adding duplicate image handler for 'PNM file'
+23:10:42: Debug: Adding duplicate image handler for 'PCX file'
+23:10:42: Debug: Adding duplicate image handler for 'IFF file'
+23:10:42: Debug: Adding duplicate image handler for 'Windows icon file'
+23:10:42: Debug: Adding duplicate image handler for 'Windows cursor file'
+23:10:42: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+23:10:42: Debug: Adding duplicate image handler for 'TGA file'
+23:10:42: Debug: Adding duplicate image handler for 'XPM file'
+23:10:46: Debug: Adding duplicate image handler for 'PNG file'
+23:10:46: Debug: Adding duplicate image handler for 'JPEG file'
+23:10:46: Debug: Adding duplicate image handler for 'TIFF file'
+23:10:46: Debug: Adding duplicate image handler for 'GIF file'
+23:10:46: Debug: Adding duplicate image handler for 'PNM file'
+23:10:46: Debug: Adding duplicate image handler for 'PCX file'
+23:10:46: Debug: Adding duplicate image handler for 'IFF file'
+23:10:46: Debug: Adding duplicate image handler for 'Windows icon file'
+23:10:46: Debug: Adding duplicate image handler for 'Windows cursor file'
+23:10:46: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+23:10:46: Debug: Adding duplicate image handler for 'TGA file'
+23:10:46: Debug: Adding duplicate image handler for 'XPM file'
+23:10:46: Debug: Adding duplicate image handler for 'PNG file'
+23:10:46: Debug: Adding duplicate image handler for 'JPEG file'
+23:10:46: Debug: Adding duplicate image handler for 'TIFF file'
+23:10:46: Debug: Adding duplicate image handler for 'GIF file'
+23:10:46: Debug: Adding duplicate image handler for 'PNM file'
+23:10:46: Debug: Adding duplicate image handler for 'PCX file'
+23:10:46: Debug: Adding duplicate image handler for 'IFF file'
+23:10:46: Debug: Adding duplicate image handler for 'Windows icon file'
+23:10:46: Debug: Adding duplicate image handler for 'Windows cursor file'
+23:10:46: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+23:10:46: Debug: Adding duplicate image handler for 'TGA file'
+23:10:46: Debug: Adding duplicate image handler for 'XPM file'
+23:10:47: Debug: Adding duplicate image handler for 'PNG file'
+23:10:47: Debug: Adding duplicate image handler for 'JPEG file'
+23:10:47: Debug: Adding duplicate image handler for 'TIFF file'
+23:10:47: Debug: Adding duplicate image handler for 'GIF file'
+23:10:47: Debug: Adding duplicate image handler for 'PNM file'
+23:10:47: Debug: Adding duplicate image handler for 'PCX file'
+23:10:47: Debug: Adding duplicate image handler for 'IFF file'
+23:10:47: Debug: Adding duplicate image handler for 'Windows icon file'
+23:10:47: Debug: Adding duplicate image handler for 'Windows cursor file'
+23:10:47: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+23:10:47: Debug: Adding duplicate image handler for 'TGA file'
+23:10:47: Debug: Adding duplicate image handler for 'XPM file'
+23:10:47: Debug: Adding duplicate image handler for 'PNG file'
+23:10:47: Debug: Adding duplicate image handler for 'JPEG file'
+23:10:47: Debug: Adding duplicate image handler for 'TIFF file'
+23:10:47: Debug: Adding duplicate image handler for 'GIF file'
+23:10:47: Debug: Adding duplicate image handler for 'PNM file'
+23:10:47: Debug: Adding duplicate image handler for 'PCX file'
+23:10:47: Debug: Adding duplicate image handler for 'IFF file'
+23:10:47: Debug: Adding duplicate image handler for 'Windows icon file'
+23:10:47: Debug: Adding duplicate image handler for 'Windows cursor file'
+23:10:47: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+23:10:47: Debug: Adding duplicate image handler for 'TGA file'
+23:10:47: Debug: Adding duplicate image handler for 'XPM file'
+23:10:48: Debug: Adding duplicate image handler for 'PNG file'
+23:10:48: Debug: Adding duplicate image handler for 'JPEG file'
+23:10:48: Debug: Adding duplicate image handler for 'TIFF file'
+23:10:48: Debug: Adding duplicate image handler for 'GIF file'
+23:10:48: Debug: Adding duplicate image handler for 'PNM file'
+23:10:48: Debug: Adding duplicate image handler for 'PCX file'
+23:10:48: Debug: Adding duplicate image handler for 'IFF file'
+23:10:48: Debug: Adding duplicate image handler for 'Windows icon file'
+23:10:48: Debug: Adding duplicate image handler for 'Windows cursor file'
+23:10:48: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+23:10:48: Debug: Adding duplicate image handler for 'TGA file'
+23:10:48: Debug: Adding duplicate image handler for 'XPM file'
+23:10:48: Debug: Adding duplicate image handler for 'PNG file'
+23:10:48: Debug: Adding duplicate image handler for 'JPEG file'
+23:10:48: Debug: Adding duplicate image handler for 'TIFF file'
+23:10:48: Debug: Adding duplicate image handler for 'GIF file'
+23:10:48: Debug: Adding duplicate image handler for 'PNM file'
+23:10:48: Debug: Adding duplicate image handler for 'PCX file'
+23:10:48: Debug: Adding duplicate image handler for 'IFF file'
+23:10:48: Debug: Adding duplicate image handler for 'Windows icon file'
+23:10:48: Debug: Adding duplicate image handler for 'Windows cursor file'
+23:10:48: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+23:10:48: Debug: Adding duplicate image handler for 'TGA file'
+23:10:48: Debug: Adding duplicate image handler for 'XPM file'
+23:10:48: Debug: Adding duplicate image handler for 'PNG file'
+23:10:48: Debug: Adding duplicate image handler for 'JPEG file'
+23:10:48: Debug: Adding duplicate image handler for 'TIFF file'
+23:10:48: Debug: Adding duplicate image handler for 'GIF file'
+23:10:48: Debug: Adding duplicate image handler for 'PNM file'
+23:10:48: Debug: Adding duplicate image handler for 'PCX file'
+23:10:48: Debug: Adding duplicate image handler for 'IFF file'
+23:10:48: Debug: Adding duplicate image handler for 'Windows icon file'
+23:10:48: Debug: Adding duplicate image handler for 'Windows cursor file'
+23:10:48: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+23:10:48: Debug: Adding duplicate image handler for 'TGA file'
+23:10:48: Debug: Adding duplicate image handler for 'XPM file'
+23:10:49: Debug: Adding duplicate image handler for 'PNG file'
+23:10:49: Debug: Adding duplicate image handler for 'JPEG file'
+23:10:49: Debug: Adding duplicate image handler for 'TIFF file'
+23:10:49: Debug: Adding duplicate image handler for 'GIF file'
+23:10:49: Debug: Adding duplicate image handler for 'PNM file'
+23:10:49: Debug: Adding duplicate image handler for 'PCX file'
+23:10:49: Debug: Adding duplicate image handler for 'IFF file'
+23:10:49: Debug: Adding duplicate image handler for 'Windows icon file'
+23:10:49: Debug: Adding duplicate image handler for 'Windows cursor file'
+23:10:49: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+23:10:49: Debug: Adding duplicate image handler for 'TGA file'
+23:10:49: Debug: Adding duplicate image handler for 'XPM file'
 ________________ test_every_supply_beyond_its_limit_is_reported ________________
 ----------------------------- Captured stderr call -----------------------------
-21:57:24: Debug: Adding duplicate image handler for 'PNG file'
-21:57:24: Debug: Adding duplicate image handler for 'JPEG file'
-21:57:24: Debug: Adding duplicate image handler for 'TIFF file'
-21:57:24: Debug: Adding duplicate image handler for 'GIF file'
-21:57:24: Debug: Adding duplicate image handler for 'PNM file'
-21:57:24: Debug: Adding duplicate image handler for 'PCX file'
-21:57:24: Debug: Adding duplicate image handler for 'IFF file'
-21:57:24: Debug: Adding duplicate image handler for 'Windows icon file'
-21:57:24: Debug: Adding duplicate image handler for 'Windows cursor file'
-21:57:24: Debug: Adding duplicate image handler for 'Windows animated cursor file'
-21:57:24: Debug: Adding duplicate image handler for 'TGA file'
-21:57:24: Debug: Adding duplicate image handler for 'XPM file'
-21:57:25: Debug: Adding duplicate image handler for 'PNG file'
-21:57:25: Debug: Adding duplicate image handler for 'JPEG file'
-21:57:25: Debug: Adding duplicate image handler for 'TIFF file'
-21:57:25: Debug: Adding duplicate image handler for 'GIF file'
-21:57:25: Debug: Adding duplicate image handler for 'PNM file'
-21:57:25: Debug: Adding duplicate image handler for 'PCX file'
-21:57:25: Debug: Adding duplicate image handler for 'IFF file'
-21:57:25: Debug: Adding duplicate image handler for 'Windows icon file'
-21:57:25: Debug: Adding duplicate image handler for 'Windows cursor file'
-21:57:25: Debug: Adding duplicate image handler for 'Windows animated cursor file'
-21:57:25: Debug: Adding duplicate image handler for 'TGA file'
-21:57:25: Debug: Adding duplicate image handler for 'XPM file'
+23:10:53: Debug: Adding duplicate image handler for 'PNG file'
+23:10:53: Debug: Adding duplicate image handler for 'JPEG file'
+23:10:53: Debug: Adding duplicate image handler for 'TIFF file'
+23:10:53: Debug: Adding duplicate image handler for 'GIF file'
+23:10:53: Debug: Adding duplicate image handler for 'PNM file'
+23:10:53: Debug: Adding duplicate image handler for 'PCX file'
+23:10:53: Debug: Adding duplicate image handler for 'IFF file'
+23:10:53: Debug: Adding duplicate image handler for 'Windows icon file'
+23:10:53: Debug: Adding duplicate image handler for 'Windows cursor file'
+23:10:53: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+23:10:53: Debug: Adding duplicate image handler for 'TGA file'
+23:10:53: Debug: Adding duplicate image handler for 'XPM file'
+23:10:54: Debug: Adding duplicate image handler for 'PNG file'
+23:10:54: Debug: Adding duplicate image handler for 'JPEG file'
+23:10:54: Debug: Adding duplicate image handler for 'TIFF file'
+23:10:54: Debug: Adding duplicate image handler for 'GIF file'
+23:10:54: Debug: Adding duplicate image handler for 'PNM file'
+23:10:54: Debug: Adding duplicate image handler for 'PCX file'
+23:10:54: Debug: Adding duplicate image handler for 'IFF file'
+23:10:54: Debug: Adding duplicate image handler for 'Windows icon file'
+23:10:54: Debug: Adding duplicate image handler for 'Windows cursor file'
+23:10:54: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+23:10:54: Debug: Adding duplicate image handler for 'TGA file'
+23:10:54: Debug: Adding duplicate image handler for 'XPM file'
+23:10:57: Debug: Adding duplicate image handler for 'PNG file'
+23:10:57: Debug: Adding duplicate image handler for 'JPEG file'
+23:10:57: Debug: Adding duplicate image handler for 'TIFF file'
+23:10:57: Debug: Adding duplicate image handler for 'GIF file'
+23:10:57: Debug: Adding duplicate image handler for 'PNM file'
+23:10:57: Debug: Adding duplicate image handler for 'PCX file'
+23:10:57: Debug: Adding duplicate image handler for 'IFF file'
+23:10:57: Debug: Adding duplicate image handler for 'Windows icon file'
+23:10:57: Debug: Adding duplicate image handler for 'Windows cursor file'
+23:10:57: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+23:10:57: Debug: Adding duplicate image handler for 'TGA file'
+23:10:57: Debug: Adding duplicate image handler for 'XPM file'
+_________ test_no_supply_loses_much_less_than_the_voltages_count_with __________
+----------------------------- Captured stderr call -----------------------------
+23:11:02: Debug: Adding duplicate image handler for 'PNG file'
+23:11:02: Debug: Adding duplicate image handler for 'JPEG file'
+23:11:02: Debug: Adding duplicate image handler for 'TIFF file'
+23:11:02: Debug: Adding duplicate image handler for 'GIF file'
+23:11:02: Debug: Adding duplicate image handler for 'PNM file'
+23:11:02: Debug: Adding duplicate image handler for 'PCX file'
+23:11:02: Debug: Adding duplicate image handler for 'IFF file'
+23:11:02: Debug: Adding duplicate image handler for 'Windows icon file'
+23:11:02: Debug: Adding duplicate image handler for 'Windows cursor file'
+23:11:02: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+23:11:02: Debug: Adding duplicate image handler for 'TGA file'
+23:11:02: Debug: Adding duplicate image handler for 'XPM file'
 ________________________ test_five_volts_needs_its_pour ________________________
 ----------------------------- Captured stderr call -----------------------------
-21:57:32: Debug: Adding duplicate image handler for 'PNG file'
-21:57:32: Debug: Adding duplicate image handler for 'JPEG file'
-21:57:32: Debug: Adding duplicate image handler for 'TIFF file'
-21:57:32: Debug: Adding duplicate image handler for 'GIF file'
-21:57:32: Debug: Adding duplicate image handler for 'PNM file'
-21:57:32: Debug: Adding duplicate image handler for 'PCX file'
-21:57:32: Debug: Adding duplicate image handler for 'IFF file'
-21:57:32: Debug: Adding duplicate image handler for 'Windows icon file'
-21:57:32: Debug: Adding duplicate image handler for 'Windows cursor file'
-21:57:32: Debug: Adding duplicate image handler for 'Windows animated cursor file'
-21:57:32: Debug: Adding duplicate image handler for 'TGA file'
-21:57:32: Debug: Adding duplicate image handler for 'XPM file'
+23:11:08: Debug: Adding duplicate image handler for 'PNG file'
+23:11:08: Debug: Adding duplicate image handler for 'JPEG file'
+23:11:08: Debug: Adding duplicate image handler for 'TIFF file'
+23:11:08: Debug: Adding duplicate image handler for 'GIF file'
+23:11:08: Debug: Adding duplicate image handler for 'PNM file'
+23:11:08: Debug: Adding duplicate image handler for 'PCX file'
+23:11:08: Debug: Adding duplicate image handler for 'IFF file'
+23:11:08: Debug: Adding duplicate image handler for 'Windows icon file'
+23:11:08: Debug: Adding duplicate image handler for 'Windows cursor file'
+23:11:08: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+23:11:08: Debug: Adding duplicate image handler for 'TGA file'
+23:11:08: Debug: Adding duplicate image handler for 'XPM file'
+__________ test_the_pi_lowers_the_leds_through_the_copper_they_share ___________
+----------------------------- Captured stderr call -----------------------------
+23:11:10: Debug: Adding duplicate image handler for 'PNG file'
+23:11:10: Debug: Adding duplicate image handler for 'JPEG file'
+23:11:10: Debug: Adding duplicate image handler for 'TIFF file'
+23:11:10: Debug: Adding duplicate image handler for 'GIF file'
+23:11:10: Debug: Adding duplicate image handler for 'PNM file'
+23:11:10: Debug: Adding duplicate image handler for 'PCX file'
+23:11:10: Debug: Adding duplicate image handler for 'IFF file'
+23:11:10: Debug: Adding duplicate image handler for 'Windows icon file'
+23:11:10: Debug: Adding duplicate image handler for 'Windows cursor file'
+23:11:10: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+23:11:10: Debug: Adding duplicate image handler for 'TGA file'
+23:11:10: Debug: Adding duplicate image handler for 'XPM file'
 ______________ test_a_weak_pull_up_makes_the_sensor_bus_too_slow _______________
 ----------------------------- Captured stderr call -----------------------------
-21:57:34: Debug: Adding duplicate image handler for 'PNG file'
-21:57:34: Debug: Adding duplicate image handler for 'JPEG file'
-21:57:34: Debug: Adding duplicate image handler for 'TIFF file'
-21:57:34: Debug: Adding duplicate image handler for 'GIF file'
-21:57:34: Debug: Adding duplicate image handler for 'PNM file'
-21:57:34: Debug: Adding duplicate image handler for 'PCX file'
-21:57:34: Debug: Adding duplicate image handler for 'IFF file'
-21:57:34: Debug: Adding duplicate image handler for 'Windows icon file'
-21:57:34: Debug: Adding duplicate image handler for 'Windows cursor file'
-21:57:34: Debug: Adding duplicate image handler for 'Windows animated cursor file'
-21:57:34: Debug: Adding duplicate image handler for 'TGA file'
-21:57:34: Debug: Adding duplicate image handler for 'XPM file'
+23:11:18: Debug: Adding duplicate image handler for 'PNG file'
+23:11:18: Debug: Adding duplicate image handler for 'JPEG file'
+23:11:18: Debug: Adding duplicate image handler for 'TIFF file'
+23:11:18: Debug: Adding duplicate image handler for 'GIF file'
+23:11:18: Debug: Adding duplicate image handler for 'PNM file'
+23:11:18: Debug: Adding duplicate image handler for 'PCX file'
+23:11:18: Debug: Adding duplicate image handler for 'IFF file'
+23:11:18: Debug: Adding duplicate image handler for 'Windows icon file'
+23:11:18: Debug: Adding duplicate image handler for 'Windows cursor file'
+23:11:18: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+23:11:18: Debug: Adding duplicate image handler for 'TGA file'
+23:11:18: Debug: Adding duplicate image handler for 'XPM file'
 __________________ test_every_ground_via_of_a_clock_is_needed __________________
 ----------------------------- Captured stderr call -----------------------------
-21:57:34: Debug: Adding duplicate image handler for 'PNG file'
-21:57:34: Debug: Adding duplicate image handler for 'JPEG file'
-21:57:34: Debug: Adding duplicate image handler for 'TIFF file'
-21:57:34: Debug: Adding duplicate image handler for 'GIF file'
-21:57:34: Debug: Adding duplicate image handler for 'PNM file'
-21:57:34: Debug: Adding duplicate image handler for 'PCX file'
-21:57:34: Debug: Adding duplicate image handler for 'IFF file'
-21:57:34: Debug: Adding duplicate image handler for 'Windows icon file'
-21:57:34: Debug: Adding duplicate image handler for 'Windows cursor file'
-21:57:34: Debug: Adding duplicate image handler for 'Windows animated cursor file'
-21:57:34: Debug: Adding duplicate image handler for 'TGA file'
-21:57:34: Debug: Adding duplicate image handler for 'XPM file'
+23:11:19: Debug: Adding duplicate image handler for 'PNG file'
+23:11:19: Debug: Adding duplicate image handler for 'JPEG file'
+23:11:19: Debug: Adding duplicate image handler for 'TIFF file'
+23:11:19: Debug: Adding duplicate image handler for 'GIF file'
+23:11:19: Debug: Adding duplicate image handler for 'PNM file'
+23:11:19: Debug: Adding duplicate image handler for 'PCX file'
+23:11:19: Debug: Adding duplicate image handler for 'IFF file'
+23:11:19: Debug: Adding duplicate image handler for 'Windows icon file'
+23:11:19: Debug: Adding duplicate image handler for 'Windows cursor file'
+23:11:19: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+23:11:19: Debug: Adding duplicate image handler for 'TGA file'
+23:11:19: Debug: Adding duplicate image handler for 'XPM file'
 _______________________ test_a_cut_ground_plane_is_found _______________________
 ----------------------------- Captured stderr call -----------------------------
-21:57:37: Debug: Adding duplicate image handler for 'PNG file'
-21:57:37: Debug: Adding duplicate image handler for 'JPEG file'
-21:57:37: Debug: Adding duplicate image handler for 'TIFF file'
-21:57:37: Debug: Adding duplicate image handler for 'GIF file'
-21:57:37: Debug: Adding duplicate image handler for 'PNM file'
-21:57:37: Debug: Adding duplicate image handler for 'PCX file'
-21:57:37: Debug: Adding duplicate image handler for 'IFF file'
-21:57:37: Debug: Adding duplicate image handler for 'Windows icon file'
-21:57:37: Debug: Adding duplicate image handler for 'Windows cursor file'
-21:57:37: Debug: Adding duplicate image handler for 'Windows animated cursor file'
-21:57:37: Debug: Adding duplicate image handler for 'TGA file'
-21:57:37: Debug: Adding duplicate image handler for 'XPM file'
+23:11:22: Debug: Adding duplicate image handler for 'PNG file'
+23:11:22: Debug: Adding duplicate image handler for 'JPEG file'
+23:11:22: Debug: Adding duplicate image handler for 'TIFF file'
+23:11:22: Debug: Adding duplicate image handler for 'GIF file'
+23:11:22: Debug: Adding duplicate image handler for 'PNM file'
+23:11:22: Debug: Adding duplicate image handler for 'PCX file'
+23:11:22: Debug: Adding duplicate image handler for 'IFF file'
+23:11:22: Debug: Adding duplicate image handler for 'Windows icon file'
+23:11:22: Debug: Adding duplicate image handler for 'Windows cursor file'
+23:11:22: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+23:11:22: Debug: Adding duplicate image handler for 'TGA file'
+23:11:22: Debug: Adding duplicate image handler for 'XPM file'
 ___________________ test_a_slot_under_slow_signals_is_found ____________________
 ----------------------------- Captured stderr call -----------------------------
-21:57:42: Debug: Adding duplicate image handler for 'PNG file'
-21:57:42: Debug: Adding duplicate image handler for 'JPEG file'
-21:57:42: Debug: Adding duplicate image handler for 'TIFF file'
-21:57:42: Debug: Adding duplicate image handler for 'GIF file'
-21:57:42: Debug: Adding duplicate image handler for 'PNM file'
-21:57:42: Debug: Adding duplicate image handler for 'PCX file'
-21:57:42: Debug: Adding duplicate image handler for 'IFF file'
-21:57:42: Debug: Adding duplicate image handler for 'Windows icon file'
-21:57:42: Debug: Adding duplicate image handler for 'Windows cursor file'
-21:57:42: Debug: Adding duplicate image handler for 'Windows animated cursor file'
-21:57:42: Debug: Adding duplicate image handler for 'TGA file'
-21:57:42: Debug: Adding duplicate image handler for 'XPM file'
+23:11:25: Debug: Adding duplicate image handler for 'PNG file'
+23:11:25: Debug: Adding duplicate image handler for 'JPEG file'
+23:11:25: Debug: Adding duplicate image handler for 'TIFF file'
+23:11:25: Debug: Adding duplicate image handler for 'GIF file'
+23:11:25: Debug: Adding duplicate image handler for 'PNM file'
+23:11:25: Debug: Adding duplicate image handler for 'PCX file'
+23:11:25: Debug: Adding duplicate image handler for 'IFF file'
+23:11:25: Debug: Adding duplicate image handler for 'Windows icon file'
+23:11:25: Debug: Adding duplicate image handler for 'Windows cursor file'
+23:11:25: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+23:11:25: Debug: Adding duplicate image handler for 'TGA file'
+23:11:25: Debug: Adding duplicate image handler for 'XPM file'
 _________ test_planes_that_leave_out_the_webs_of_the_header_are_found __________
 ----------------------------- Captured stderr call -----------------------------
-21:57:44: Debug: Adding duplicate image handler for 'PNG file'
-21:57:44: Debug: Adding duplicate image handler for 'JPEG file'
-21:57:44: Debug: Adding duplicate image handler for 'TIFF file'
-21:57:44: Debug: Adding duplicate image handler for 'GIF file'
-21:57:44: Debug: Adding duplicate image handler for 'PNM file'
-21:57:44: Debug: Adding duplicate image handler for 'PCX file'
-21:57:44: Debug: Adding duplicate image handler for 'IFF file'
-21:57:44: Debug: Adding duplicate image handler for 'Windows icon file'
-21:57:44: Debug: Adding duplicate image handler for 'Windows cursor file'
-21:57:44: Debug: Adding duplicate image handler for 'Windows animated cursor file'
-21:57:44: Debug: Adding duplicate image handler for 'TGA file'
-21:57:44: Debug: Adding duplicate image handler for 'XPM file'
+23:11:27: Debug: Adding duplicate image handler for 'PNG file'
+23:11:27: Debug: Adding duplicate image handler for 'JPEG file'
+23:11:27: Debug: Adding duplicate image handler for 'TIFF file'
+23:11:27: Debug: Adding duplicate image handler for 'GIF file'
+23:11:27: Debug: Adding duplicate image handler for 'PNM file'
+23:11:27: Debug: Adding duplicate image handler for 'PCX file'
+23:11:27: Debug: Adding duplicate image handler for 'IFF file'
+23:11:27: Debug: Adding duplicate image handler for 'Windows icon file'
+23:11:27: Debug: Adding duplicate image handler for 'Windows cursor file'
+23:11:27: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+23:11:27: Debug: Adding duplicate image handler for 'TGA file'
+23:11:27: Debug: Adding duplicate image handler for 'XPM file'
 _________________ test_the_routed_board_has_the_recorded_holes _________________
 ----------------------------- Captured stderr call -----------------------------
-21:58:03: Debug: Adding duplicate image handler for 'PNG file'
-21:58:03: Debug: Adding duplicate image handler for 'JPEG file'
-21:58:03: Debug: Adding duplicate image handler for 'TIFF file'
-21:58:03: Debug: Adding duplicate image handler for 'GIF file'
-21:58:03: Debug: Adding duplicate image handler for 'PNM file'
-21:58:03: Debug: Adding duplicate image handler for 'PCX file'
-21:58:03: Debug: Adding duplicate image handler for 'IFF file'
-21:58:03: Debug: Adding duplicate image handler for 'Windows icon file'
-21:58:03: Debug: Adding duplicate image handler for 'Windows cursor file'
-21:58:03: Debug: Adding duplicate image handler for 'Windows animated cursor file'
-21:58:03: Debug: Adding duplicate image handler for 'TGA file'
-21:58:03: Debug: Adding duplicate image handler for 'XPM file'
+23:11:46: Debug: Adding duplicate image handler for 'PNG file'
+23:11:46: Debug: Adding duplicate image handler for 'JPEG file'
+23:11:46: Debug: Adding duplicate image handler for 'TIFF file'
+23:11:46: Debug: Adding duplicate image handler for 'GIF file'
+23:11:46: Debug: Adding duplicate image handler for 'PNM file'
+23:11:46: Debug: Adding duplicate image handler for 'PCX file'
+23:11:46: Debug: Adding duplicate image handler for 'IFF file'
+23:11:46: Debug: Adding duplicate image handler for 'Windows icon file'
+23:11:46: Debug: Adding duplicate image handler for 'Windows cursor file'
+23:11:46: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+23:11:46: Debug: Adding duplicate image handler for 'TGA file'
+23:11:46: Debug: Adding duplicate image handler for 'XPM file'
 _________________ test_another_hole_shows_in_the_drill_record __________________
 ----------------------------- Captured stderr call -----------------------------
-21:58:03: Debug: Adding duplicate image handler for 'PNG file'
-21:58:03: Debug: Adding duplicate image handler for 'JPEG file'
-21:58:03: Debug: Adding duplicate image handler for 'TIFF file'
-21:58:03: Debug: Adding duplicate image handler for 'GIF file'
-21:58:03: Debug: Adding duplicate image handler for 'PNM file'
-21:58:03: Debug: Adding duplicate image handler for 'PCX file'
-21:58:03: Debug: Adding duplicate image handler for 'IFF file'
-21:58:03: Debug: Adding duplicate image handler for 'Windows icon file'
-21:58:03: Debug: Adding duplicate image handler for 'Windows cursor file'
-21:58:03: Debug: Adding duplicate image handler for 'Windows animated cursor file'
-21:58:03: Debug: Adding duplicate image handler for 'TGA file'
-21:58:03: Debug: Adding duplicate image handler for 'XPM file'
-21:58:03: Debug: Adding duplicate image handler for 'PNG file'
-21:58:03: Debug: Adding duplicate image handler for 'JPEG file'
-21:58:03: Debug: Adding duplicate image handler for 'TIFF file'
-21:58:03: Debug: Adding duplicate image handler for 'GIF file'
-21:58:03: Debug: Adding duplicate image handler for 'PNM file'
-21:58:03: Debug: Adding duplicate image handler for 'PCX file'
-21:58:03: Debug: Adding duplicate image handler for 'IFF file'
-21:58:03: Debug: Adding duplicate image handler for 'Windows icon file'
-21:58:03: Debug: Adding duplicate image handler for 'Windows cursor file'
-21:58:03: Debug: Adding duplicate image handler for 'Windows animated cursor file'
-21:58:03: Debug: Adding duplicate image handler for 'TGA file'
-21:58:03: Debug: Adding duplicate image handler for 'XPM file'
-21:58:03: Debug: Adding duplicate image handler for 'PNG file'
-21:58:03: Debug: Adding duplicate image handler for 'JPEG file'
-21:58:03: Debug: Adding duplicate image handler for 'TIFF file'
-21:58:03: Debug: Adding duplicate image handler for 'GIF file'
-21:58:03: Debug: Adding duplicate image handler for 'PNM file'
-21:58:03: Debug: Adding duplicate image handler for 'PCX file'
-21:58:03: Debug: Adding duplicate image handler for 'IFF file'
-21:58:03: Debug: Adding duplicate image handler for 'Windows icon file'
-21:58:03: Debug: Adding duplicate image handler for 'Windows cursor file'
-21:58:03: Debug: Adding duplicate image handler for 'Windows animated cursor file'
-21:58:03: Debug: Adding duplicate image handler for 'TGA file'
-21:58:03: Debug: Adding duplicate image handler for 'XPM file'
-21:58:03: Debug: Adding duplicate image handler for 'PNG file'
-21:58:03: Debug: Adding duplicate image handler for 'JPEG file'
-21:58:03: Debug: Adding duplicate image handler for 'TIFF file'
-21:58:03: Debug: Adding duplicate image handler for 'GIF file'
-21:58:03: Debug: Adding duplicate image handler for 'PNM file'
-21:58:03: Debug: Adding duplicate image handler for 'PCX file'
-21:58:03: Debug: Adding duplicate image handler for 'IFF file'
-21:58:03: Debug: Adding duplicate image handler for 'Windows icon file'
-21:58:03: Debug: Adding duplicate image handler for 'Windows cursor file'
-21:58:03: Debug: Adding duplicate image handler for 'Windows animated cursor file'
-21:58:03: Debug: Adding duplicate image handler for 'TGA file'
-21:58:03: Debug: Adding duplicate image handler for 'XPM file'
-21:58:03: Debug: Adding duplicate image handler for 'PNG file'
-21:58:03: Debug: Adding duplicate image handler for 'JPEG file'
-21:58:03: Debug: Adding duplicate image handler for 'TIFF file'
-21:58:03: Debug: Adding duplicate image handler for 'GIF file'
-21:58:03: Debug: Adding duplicate image handler for 'PNM file'
-21:58:03: Debug: Adding duplicate image handler for 'PCX file'
-21:58:03: Debug: Adding duplicate image handler for 'IFF file'
-21:58:03: Debug: Adding duplicate image handler for 'Windows icon file'
-21:58:03: Debug: Adding duplicate image handler for 'Windows cursor file'
-21:58:03: Debug: Adding duplicate image handler for 'Windows animated cursor file'
-21:58:03: Debug: Adding duplicate image handler for 'TGA file'
-21:58:03: Debug: Adding duplicate image handler for 'XPM file'
-21:58:03: Debug: Adding duplicate image handler for 'PNG file'
-21:58:03: Debug: Adding duplicate image handler for 'JPEG file'
-21:58:03: Debug: Adding duplicate image handler for 'TIFF file'
-21:58:03: Debug: Adding duplicate image handler for 'GIF file'
-21:58:03: Debug: Adding duplicate image handler for 'PNM file'
-21:58:03: Debug: Adding duplicate image handler for 'PCX file'
-21:58:03: Debug: Adding duplicate image handler for 'IFF file'
-21:58:03: Debug: Adding duplicate image handler for 'Windows icon file'
-21:58:03: Debug: Adding duplicate image handler for 'Windows cursor file'
-21:58:03: Debug: Adding duplicate image handler for 'Windows animated cursor file'
-21:58:03: Debug: Adding duplicate image handler for 'TGA file'
-21:58:03: Debug: Adding duplicate image handler for 'XPM file'
+23:11:47: Debug: Adding duplicate image handler for 'PNG file'
+23:11:47: Debug: Adding duplicate image handler for 'JPEG file'
+23:11:47: Debug: Adding duplicate image handler for 'TIFF file'
+23:11:47: Debug: Adding duplicate image handler for 'GIF file'
+23:11:47: Debug: Adding duplicate image handler for 'PNM file'
+23:11:47: Debug: Adding duplicate image handler for 'PCX file'
+23:11:47: Debug: Adding duplicate image handler for 'IFF file'
+23:11:47: Debug: Adding duplicate image handler for 'Windows icon file'
+23:11:47: Debug: Adding duplicate image handler for 'Windows cursor file'
+23:11:47: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+23:11:47: Debug: Adding duplicate image handler for 'TGA file'
+23:11:47: Debug: Adding duplicate image handler for 'XPM file'
+23:11:47: Debug: Adding duplicate image handler for 'PNG file'
+23:11:47: Debug: Adding duplicate image handler for 'JPEG file'
+23:11:47: Debug: Adding duplicate image handler for 'TIFF file'
+23:11:47: Debug: Adding duplicate image handler for 'GIF file'
+23:11:47: Debug: Adding duplicate image handler for 'PNM file'
+23:11:47: Debug: Adding duplicate image handler for 'PCX file'
+23:11:47: Debug: Adding duplicate image handler for 'IFF file'
+23:11:47: Debug: Adding duplicate image handler for 'Windows icon file'
+23:11:47: Debug: Adding duplicate image handler for 'Windows cursor file'
+23:11:47: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+23:11:47: Debug: Adding duplicate image handler for 'TGA file'
+23:11:47: Debug: Adding duplicate image handler for 'XPM file'
+23:11:47: Debug: Adding duplicate image handler for 'PNG file'
+23:11:47: Debug: Adding duplicate image handler for 'JPEG file'
+23:11:47: Debug: Adding duplicate image handler for 'TIFF file'
+23:11:47: Debug: Adding duplicate image handler for 'GIF file'
+23:11:47: Debug: Adding duplicate image handler for 'PNM file'
+23:11:47: Debug: Adding duplicate image handler for 'PCX file'
+23:11:47: Debug: Adding duplicate image handler for 'IFF file'
+23:11:47: Debug: Adding duplicate image handler for 'Windows icon file'
+23:11:47: Debug: Adding duplicate image handler for 'Windows cursor file'
+23:11:47: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+23:11:47: Debug: Adding duplicate image handler for 'TGA file'
+23:11:47: Debug: Adding duplicate image handler for 'XPM file'
+23:11:47: Debug: Adding duplicate image handler for 'PNG file'
+23:11:47: Debug: Adding duplicate image handler for 'JPEG file'
+23:11:47: Debug: Adding duplicate image handler for 'TIFF file'
+23:11:47: Debug: Adding duplicate image handler for 'GIF file'
+23:11:47: Debug: Adding duplicate image handler for 'PNM file'
+23:11:47: Debug: Adding duplicate image handler for 'PCX file'
+23:11:47: Debug: Adding duplicate image handler for 'IFF file'
+23:11:47: Debug: Adding duplicate image handler for 'Windows icon file'
+23:11:47: Debug: Adding duplicate image handler for 'Windows cursor file'
+23:11:47: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+23:11:47: Debug: Adding duplicate image handler for 'TGA file'
+23:11:47: Debug: Adding duplicate image handler for 'XPM file'
+23:11:47: Debug: Adding duplicate image handler for 'PNG file'
+23:11:47: Debug: Adding duplicate image handler for 'JPEG file'
+23:11:47: Debug: Adding duplicate image handler for 'TIFF file'
+23:11:47: Debug: Adding duplicate image handler for 'GIF file'
+23:11:47: Debug: Adding duplicate image handler for 'PNM file'
+23:11:47: Debug: Adding duplicate image handler for 'PCX file'
+23:11:47: Debug: Adding duplicate image handler for 'IFF file'
+23:11:47: Debug: Adding duplicate image handler for 'Windows icon file'
+23:11:47: Debug: Adding duplicate image handler for 'Windows cursor file'
+23:11:47: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+23:11:47: Debug: Adding duplicate image handler for 'TGA file'
+23:11:47: Debug: Adding duplicate image handler for 'XPM file'
+23:11:47: Debug: Adding duplicate image handler for 'PNG file'
+23:11:47: Debug: Adding duplicate image handler for 'JPEG file'
+23:11:47: Debug: Adding duplicate image handler for 'TIFF file'
+23:11:47: Debug: Adding duplicate image handler for 'GIF file'
+23:11:47: Debug: Adding duplicate image handler for 'PNM file'
+23:11:47: Debug: Adding duplicate image handler for 'PCX file'
+23:11:47: Debug: Adding duplicate image handler for 'IFF file'
+23:11:47: Debug: Adding duplicate image handler for 'Windows icon file'
+23:11:47: Debug: Adding duplicate image handler for 'Windows cursor file'
+23:11:47: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+23:11:47: Debug: Adding duplicate image handler for 'TGA file'
+23:11:47: Debug: Adding duplicate image handler for 'XPM file'
 _________________ test_no_text_or_name_is_printed_over_a_hole __________________
 ----------------------------- Captured stderr call -----------------------------
-21:58:06: Debug: Adding duplicate image handler for 'PNG file'
-21:58:06: Debug: Adding duplicate image handler for 'JPEG file'
-21:58:06: Debug: Adding duplicate image handler for 'TIFF file'
-21:58:06: Debug: Adding duplicate image handler for 'GIF file'
-21:58:06: Debug: Adding duplicate image handler for 'PNM file'
-21:58:06: Debug: Adding duplicate image handler for 'PCX file'
-21:58:06: Debug: Adding duplicate image handler for 'IFF file'
-21:58:06: Debug: Adding duplicate image handler for 'Windows icon file'
-21:58:06: Debug: Adding duplicate image handler for 'Windows cursor file'
-21:58:06: Debug: Adding duplicate image handler for 'Windows animated cursor file'
-21:58:06: Debug: Adding duplicate image handler for 'TGA file'
-21:58:06: Debug: Adding duplicate image handler for 'XPM file'
+23:11:49: Debug: Adding duplicate image handler for 'PNG file'
+23:11:49: Debug: Adding duplicate image handler for 'JPEG file'
+23:11:49: Debug: Adding duplicate image handler for 'TIFF file'
+23:11:49: Debug: Adding duplicate image handler for 'GIF file'
+23:11:49: Debug: Adding duplicate image handler for 'PNM file'
+23:11:49: Debug: Adding duplicate image handler for 'PCX file'
+23:11:49: Debug: Adding duplicate image handler for 'IFF file'
+23:11:49: Debug: Adding duplicate image handler for 'Windows icon file'
+23:11:49: Debug: Adding duplicate image handler for 'Windows cursor file'
+23:11:49: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+23:11:49: Debug: Adding duplicate image handler for 'TGA file'
+23:11:49: Debug: Adding duplicate image handler for 'XPM file'
 _______________________ test_a_name_over_a_via_is_found ________________________
 ----------------------------- Captured stderr call -----------------------------
-21:58:08: Debug: Adding duplicate image handler for 'PNG file'
-21:58:08: Debug: Adding duplicate image handler for 'JPEG file'
-21:58:08: Debug: Adding duplicate image handler for 'TIFF file'
-21:58:08: Debug: Adding duplicate image handler for 'GIF file'
-21:58:08: Debug: Adding duplicate image handler for 'PNM file'
-21:58:08: Debug: Adding duplicate image handler for 'PCX file'
-21:58:08: Debug: Adding duplicate image handler for 'IFF file'
-21:58:08: Debug: Adding duplicate image handler for 'Windows icon file'
-21:58:08: Debug: Adding duplicate image handler for 'Windows cursor file'
-21:58:08: Debug: Adding duplicate image handler for 'Windows animated cursor file'
-21:58:08: Debug: Adding duplicate image handler for 'TGA file'
-21:58:08: Debug: Adding duplicate image handler for 'XPM file'
+23:11:51: Debug: Adding duplicate image handler for 'PNG file'
+23:11:51: Debug: Adding duplicate image handler for 'JPEG file'
+23:11:51: Debug: Adding duplicate image handler for 'TIFF file'
+23:11:51: Debug: Adding duplicate image handler for 'GIF file'
+23:11:51: Debug: Adding duplicate image handler for 'PNM file'
+23:11:51: Debug: Adding duplicate image handler for 'PCX file'
+23:11:51: Debug: Adding duplicate image handler for 'IFF file'
+23:11:51: Debug: Adding duplicate image handler for 'Windows icon file'
+23:11:51: Debug: Adding duplicate image handler for 'Windows cursor file'
+23:11:51: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+23:11:51: Debug: Adding duplicate image handler for 'TGA file'
+23:11:51: Debug: Adding duplicate image handler for 'XPM file'
 _______________ test_every_text_and_name_is_the_right_way_round ________________
 ----------------------------- Captured stderr call -----------------------------
-21:58:09: Debug: Adding duplicate image handler for 'PNG file'
-21:58:09: Debug: Adding duplicate image handler for 'JPEG file'
-21:58:09: Debug: Adding duplicate image handler for 'TIFF file'
-21:58:09: Debug: Adding duplicate image handler for 'GIF file'
-21:58:09: Debug: Adding duplicate image handler for 'PNM file'
-21:58:09: Debug: Adding duplicate image handler for 'PCX file'
-21:58:09: Debug: Adding duplicate image handler for 'IFF file'
-21:58:09: Debug: Adding duplicate image handler for 'Windows icon file'
-21:58:09: Debug: Adding duplicate image handler for 'Windows cursor file'
-21:58:09: Debug: Adding duplicate image handler for 'Windows animated cursor file'
-21:58:09: Debug: Adding duplicate image handler for 'TGA file'
-21:58:09: Debug: Adding duplicate image handler for 'XPM file'
+23:11:53: Debug: Adding duplicate image handler for 'PNG file'
+23:11:53: Debug: Adding duplicate image handler for 'JPEG file'
+23:11:53: Debug: Adding duplicate image handler for 'TIFF file'
+23:11:53: Debug: Adding duplicate image handler for 'GIF file'
+23:11:53: Debug: Adding duplicate image handler for 'PNM file'
+23:11:53: Debug: Adding duplicate image handler for 'PCX file'
+23:11:53: Debug: Adding duplicate image handler for 'IFF file'
+23:11:53: Debug: Adding duplicate image handler for 'Windows icon file'
+23:11:53: Debug: Adding duplicate image handler for 'Windows cursor file'
+23:11:53: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+23:11:53: Debug: Adding duplicate image handler for 'TGA file'
+23:11:53: Debug: Adding duplicate image handler for 'XPM file'
 ___________________ test_a_turned_or_mirrored_text_is_found ____________________
 ----------------------------- Captured stderr call -----------------------------
-21:58:10: Debug: Adding duplicate image handler for 'PNG file'
-21:58:10: Debug: Adding duplicate image handler for 'JPEG file'
-21:58:10: Debug: Adding duplicate image handler for 'TIFF file'
-21:58:10: Debug: Adding duplicate image handler for 'GIF file'
-21:58:10: Debug: Adding duplicate image handler for 'PNM file'
-21:58:10: Debug: Adding duplicate image handler for 'PCX file'
-21:58:10: Debug: Adding duplicate image handler for 'IFF file'
-21:58:10: Debug: Adding duplicate image handler for 'Windows icon file'
-21:58:10: Debug: Adding duplicate image handler for 'Windows cursor file'
-21:58:10: Debug: Adding duplicate image handler for 'Windows animated cursor file'
-21:58:10: Debug: Adding duplicate image handler for 'TGA file'
-21:58:10: Debug: Adding duplicate image handler for 'XPM file'
+23:11:53: Debug: Adding duplicate image handler for 'PNG file'
+23:11:53: Debug: Adding duplicate image handler for 'JPEG file'
+23:11:53: Debug: Adding duplicate image handler for 'TIFF file'
+23:11:53: Debug: Adding duplicate image handler for 'GIF file'
+23:11:53: Debug: Adding duplicate image handler for 'PNM file'
+23:11:53: Debug: Adding duplicate image handler for 'PCX file'
+23:11:53: Debug: Adding duplicate image handler for 'IFF file'
+23:11:53: Debug: Adding duplicate image handler for 'Windows icon file'
+23:11:53: Debug: Adding duplicate image handler for 'Windows cursor file'
+23:11:53: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+23:11:53: Debug: Adding duplicate image handler for 'TGA file'
+23:11:53: Debug: Adding duplicate image handler for 'XPM file'
 ____________________ test_solder_mask_and_print_can_be_made ____________________
 ----------------------------- Captured stderr call -----------------------------
-21:58:10: Debug: Adding duplicate image handler for 'PNG file'
-21:58:10: Debug: Adding duplicate image handler for 'JPEG file'
-21:58:10: Debug: Adding duplicate image handler for 'TIFF file'
-21:58:10: Debug: Adding duplicate image handler for 'GIF file'
-21:58:10: Debug: Adding duplicate image handler for 'PNM file'
-21:58:10: Debug: Adding duplicate image handler for 'PCX file'
-21:58:10: Debug: Adding duplicate image handler for 'IFF file'
-21:58:10: Debug: Adding duplicate image handler for 'Windows icon file'
-21:58:10: Debug: Adding duplicate image handler for 'Windows cursor file'
-21:58:10: Debug: Adding duplicate image handler for 'Windows animated cursor file'
-21:58:10: Debug: Adding duplicate image handler for 'TGA file'
-21:58:10: Debug: Adding duplicate image handler for 'XPM file'
+23:11:53: Debug: Adding duplicate image handler for 'PNG file'
+23:11:53: Debug: Adding duplicate image handler for 'JPEG file'
+23:11:53: Debug: Adding duplicate image handler for 'TIFF file'
+23:11:53: Debug: Adding duplicate image handler for 'GIF file'
+23:11:53: Debug: Adding duplicate image handler for 'PNM file'
+23:11:53: Debug: Adding duplicate image handler for 'PCX file'
+23:11:53: Debug: Adding duplicate image handler for 'IFF file'
+23:11:53: Debug: Adding duplicate image handler for 'Windows icon file'
+23:11:53: Debug: Adding duplicate image handler for 'Windows cursor file'
+23:11:53: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+23:11:53: Debug: Adding duplicate image handler for 'TGA file'
+23:11:53: Debug: Adding duplicate image handler for 'XPM file'
 ___________________________ test_a_thin_web_is_found ___________________________
 ----------------------------- Captured stderr call -----------------------------
-21:58:11: Debug: Adding duplicate image handler for 'PNG file'
-21:58:11: Debug: Adding duplicate image handler for 'JPEG file'
-21:58:11: Debug: Adding duplicate image handler for 'TIFF file'
-21:58:11: Debug: Adding duplicate image handler for 'GIF file'
-21:58:11: Debug: Adding duplicate image handler for 'PNM file'
-21:58:11: Debug: Adding duplicate image handler for 'PCX file'
-21:58:11: Debug: Adding duplicate image handler for 'IFF file'
-21:58:11: Debug: Adding duplicate image handler for 'Windows icon file'
-21:58:11: Debug: Adding duplicate image handler for 'Windows cursor file'
-21:58:11: Debug: Adding duplicate image handler for 'Windows animated cursor file'
-21:58:11: Debug: Adding duplicate image handler for 'TGA file'
-21:58:11: Debug: Adding duplicate image handler for 'XPM file'
+23:11:54: Debug: Adding duplicate image handler for 'PNG file'
+23:11:54: Debug: Adding duplicate image handler for 'JPEG file'
+23:11:54: Debug: Adding duplicate image handler for 'TIFF file'
+23:11:54: Debug: Adding duplicate image handler for 'GIF file'
+23:11:54: Debug: Adding duplicate image handler for 'PNM file'
+23:11:54: Debug: Adding duplicate image handler for 'PCX file'
+23:11:54: Debug: Adding duplicate image handler for 'IFF file'
+23:11:54: Debug: Adding duplicate image handler for 'Windows icon file'
+23:11:54: Debug: Adding duplicate image handler for 'Windows cursor file'
+23:11:54: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+23:11:54: Debug: Adding duplicate image handler for 'TGA file'
+23:11:54: Debug: Adding duplicate image handler for 'XPM file'
 _______________________ test_print_beside_a_pad_is_found _______________________
 ----------------------------- Captured stderr call -----------------------------
-21:58:12: Debug: Adding duplicate image handler for 'PNG file'
-21:58:12: Debug: Adding duplicate image handler for 'JPEG file'
-21:58:12: Debug: Adding duplicate image handler for 'TIFF file'
-21:58:12: Debug: Adding duplicate image handler for 'GIF file'
-21:58:12: Debug: Adding duplicate image handler for 'PNM file'
-21:58:12: Debug: Adding duplicate image handler for 'PCX file'
-21:58:12: Debug: Adding duplicate image handler for 'IFF file'
-21:58:12: Debug: Adding duplicate image handler for 'Windows icon file'
-21:58:12: Debug: Adding duplicate image handler for 'Windows cursor file'
-21:58:12: Debug: Adding duplicate image handler for 'Windows animated cursor file'
-21:58:12: Debug: Adding duplicate image handler for 'TGA file'
-21:58:12: Debug: Adding duplicate image handler for 'XPM file'
+23:11:55: Debug: Adding duplicate image handler for 'PNG file'
+23:11:55: Debug: Adding duplicate image handler for 'JPEG file'
+23:11:55: Debug: Adding duplicate image handler for 'TIFF file'
+23:11:55: Debug: Adding duplicate image handler for 'GIF file'
+23:11:55: Debug: Adding duplicate image handler for 'PNM file'
+23:11:55: Debug: Adding duplicate image handler for 'PCX file'
+23:11:55: Debug: Adding duplicate image handler for 'IFF file'
+23:11:55: Debug: Adding duplicate image handler for 'Windows icon file'
+23:11:55: Debug: Adding duplicate image handler for 'Windows cursor file'
+23:11:55: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+23:11:55: Debug: Adding duplicate image handler for 'TGA file'
+23:11:55: Debug: Adding duplicate image handler for 'XPM file'
 ____ PieceDetectionTest.test_each_square_pulls_only_its_own_bank_input_low _____
 ----------------------------- Captured stdout call -----------------------------
 SUBPASSED(piece_on='H1') [ 62%]
@@ -948,47 +1003,47 @@ hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_
 hardware/pcb/board/tests/piece_detection_test.py::PieceDetectionTest::test_each_square_pulls_only_its_own_bank_input_low SUBPASSED(piece_on='A1') [ 62%]
 ____________________ test_the_holes_of_all_parts_have_room _____________________
 ----------------------------- Captured stderr call -----------------------------
-21:58:38: Debug: Adding duplicate image handler for 'PNG file'
-21:58:38: Debug: Adding duplicate image handler for 'JPEG file'
-21:58:38: Debug: Adding duplicate image handler for 'TIFF file'
-21:58:38: Debug: Adding duplicate image handler for 'GIF file'
-21:58:38: Debug: Adding duplicate image handler for 'PNM file'
-21:58:38: Debug: Adding duplicate image handler for 'PCX file'
-21:58:38: Debug: Adding duplicate image handler for 'IFF file'
-21:58:38: Debug: Adding duplicate image handler for 'Windows icon file'
-21:58:38: Debug: Adding duplicate image handler for 'Windows cursor file'
-21:58:38: Debug: Adding duplicate image handler for 'Windows animated cursor file'
-21:58:38: Debug: Adding duplicate image handler for 'TGA file'
-21:58:38: Debug: Adding duplicate image handler for 'XPM file'
+23:12:21: Debug: Adding duplicate image handler for 'PNG file'
+23:12:21: Debug: Adding duplicate image handler for 'JPEG file'
+23:12:21: Debug: Adding duplicate image handler for 'TIFF file'
+23:12:21: Debug: Adding duplicate image handler for 'GIF file'
+23:12:21: Debug: Adding duplicate image handler for 'PNM file'
+23:12:21: Debug: Adding duplicate image handler for 'PCX file'
+23:12:21: Debug: Adding duplicate image handler for 'IFF file'
+23:12:21: Debug: Adding duplicate image handler for 'Windows icon file'
+23:12:21: Debug: Adding duplicate image handler for 'Windows cursor file'
+23:12:21: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+23:12:21: Debug: Adding duplicate image handler for 'TGA file'
+23:12:21: Debug: Adding duplicate image handler for 'XPM file'
 __________________________ test_a_thin_ring_is_found ___________________________
 ----------------------------- Captured stderr call -----------------------------
-21:58:39: Debug: Adding duplicate image handler for 'PNG file'
-21:58:39: Debug: Adding duplicate image handler for 'JPEG file'
-21:58:39: Debug: Adding duplicate image handler for 'TIFF file'
-21:58:39: Debug: Adding duplicate image handler for 'GIF file'
-21:58:39: Debug: Adding duplicate image handler for 'PNM file'
-21:58:39: Debug: Adding duplicate image handler for 'PCX file'
-21:58:39: Debug: Adding duplicate image handler for 'IFF file'
-21:58:39: Debug: Adding duplicate image handler for 'Windows icon file'
-21:58:39: Debug: Adding duplicate image handler for 'Windows cursor file'
-21:58:39: Debug: Adding duplicate image handler for 'Windows animated cursor file'
-21:58:39: Debug: Adding duplicate image handler for 'TGA file'
-21:58:39: Debug: Adding duplicate image handler for 'XPM file'
+23:12:21: Debug: Adding duplicate image handler for 'PNG file'
+23:12:21: Debug: Adding duplicate image handler for 'JPEG file'
+23:12:21: Debug: Adding duplicate image handler for 'TIFF file'
+23:12:21: Debug: Adding duplicate image handler for 'GIF file'
+23:12:21: Debug: Adding duplicate image handler for 'PNM file'
+23:12:21: Debug: Adding duplicate image handler for 'PCX file'
+23:12:21: Debug: Adding duplicate image handler for 'IFF file'
+23:12:21: Debug: Adding duplicate image handler for 'Windows icon file'
+23:12:21: Debug: Adding duplicate image handler for 'Windows cursor file'
+23:12:21: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+23:12:21: Debug: Adding duplicate image handler for 'TGA file'
+23:12:21: Debug: Adding duplicate image handler for 'XPM file'
 _________________________ test_crowded_holes_are_found _________________________
 ----------------------------- Captured stderr call -----------------------------
-21:58:39: Debug: Adding duplicate image handler for 'PNG file'
-21:58:39: Debug: Adding duplicate image handler for 'JPEG file'
-21:58:39: Debug: Adding duplicate image handler for 'TIFF file'
-21:58:39: Debug: Adding duplicate image handler for 'GIF file'
-21:58:39: Debug: Adding duplicate image handler for 'PNM file'
-21:58:39: Debug: Adding duplicate image handler for 'PCX file'
-21:58:39: Debug: Adding duplicate image handler for 'IFF file'
-21:58:39: Debug: Adding duplicate image handler for 'Windows icon file'
-21:58:39: Debug: Adding duplicate image handler for 'Windows cursor file'
-21:58:39: Debug: Adding duplicate image handler for 'Windows animated cursor file'
-21:58:39: Debug: Adding duplicate image handler for 'TGA file'
-21:58:39: Debug: Adding duplicate image handler for 'XPM file'
-- generated xml file: /home/user/chess/hardware/pcb/.hardware-build-cuck4cud/generated/electrical-checks/junit.xml -
+23:12:22: Debug: Adding duplicate image handler for 'PNG file'
+23:12:22: Debug: Adding duplicate image handler for 'JPEG file'
+23:12:22: Debug: Adding duplicate image handler for 'TIFF file'
+23:12:22: Debug: Adding duplicate image handler for 'GIF file'
+23:12:22: Debug: Adding duplicate image handler for 'PNM file'
+23:12:22: Debug: Adding duplicate image handler for 'PCX file'
+23:12:22: Debug: Adding duplicate image handler for 'IFF file'
+23:12:22: Debug: Adding duplicate image handler for 'Windows icon file'
+23:12:22: Debug: Adding duplicate image handler for 'Windows cursor file'
+23:12:22: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+23:12:22: Debug: Adding duplicate image handler for 'TGA file'
+23:12:22: Debug: Adding duplicate image handler for 'XPM file'
+- generated xml file: /home/user/chess/hardware/pcb/.hardware-build-z15fdclz/generated/electrical-checks/junit.xml -
 =========================== short test summary info ============================
 PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[J1]
 PASSED hardware/pcb/board/tests/approved_parts_test.py::test_the_approved_part_stands_at_its_place[J5]
@@ -1066,7 +1121,9 @@ PASSED hardware/pcb/board/tests/clock_edges_test.py::test_led_data_arrives_befor
 PASSED hardware/pcb/board/tests/clock_edges_test.py::test_the_track_impedance_is_that_of_the_usual_estimate
 PASSED hardware/pcb/board/tests/copper_checks_test.py::test_the_routed_board_holds_every_limit
 PASSED hardware/pcb/board/tests/copper_checks_test.py::test_every_supply_beyond_its_limit_is_reported
+PASSED hardware/pcb/board/tests/copper_checks_test.py::test_no_supply_loses_much_less_than_the_voltages_count_with
 PASSED hardware/pcb/board/tests/copper_checks_test.py::test_five_volts_needs_its_pour
+PASSED hardware/pcb/board/tests/copper_checks_test.py::test_the_pi_lowers_the_leds_through_the_copper_they_share
 PASSED hardware/pcb/board/tests/copper_checks_test.py::test_the_assumed_plane_keeps_the_limit_of_the_data_sheet
 PASSED hardware/pcb/board/tests/copper_checks_test.py::test_a_weak_pull_up_makes_the_sensor_bus_too_slow
 PASSED hardware/pcb/board/tests/copper_checks_test.py::test_every_link_of_the_led_clock_is_checked
@@ -1284,7 +1341,7 @@ PASSED hardware/pcb/board/tests/playing_area_copper_test.py::test_the_led_chain_
 PASSED hardware/pcb/board/tests/playing_area_copper_test.py::test_the_led_chain_needs_no_layer_change
 PASSED hardware/pcb/board/tests/playing_area_copper_test.py::test_no_two_nets_of_the_squares_touch
 PASSED hardware/pcb/board/tests/playing_area_copper_test.py::test_copper_that_touches_is_found[_on_one_side]
-PASSED hardware/pcb/board/tests/playing_area_copper_test.py::test_copper_that_touches_is_found[_on_one_net]
+PASSED hardware/pcb/board/tests/playing_area_copper_test.py::test_copper_that_touches_is_found[with_a_via_on_another_net]
 PASSED hardware/pcb/board/tests/playing_area_copper_test.py::test_the_led_links_bend_round_the_screws
 PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case0-0.75-expected0]
 PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case1-0.4-expected1]
@@ -1307,6 +1364,7 @@ PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_tho
 PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case18-1.34-expected18]
 PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_voltages_are_those_of_the_data_sheet[case19-1.25-expected19]
 PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_limited_pi_and_the_leds_work_at_the_lowest_supply
+PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_pi_and_the_leds_lower_each_other
 PASSED hardware/pcb/board/tests/power_corners_test.py::test_an_unlimited_pi_takes_the_leds_below_their_minimum
 PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[0.75-case0]
 PASSED hardware/pcb/board/tests/power_corners_test.py::test_the_pi_warns_before_the_leds_fail[0.75-case1]
@@ -1420,7 +1478,7 @@ PASSED hardware/pcb/board/tests/strip_wiring_test.py::test_every_declared_track_
 PASSED hardware/pcb/board/tests/strip_wiring_test.py::test_changed_copper_no_longer_matches_the_plan[_moved_track]
 PASSED hardware/pcb/board/tests/strip_wiring_test.py::test_changed_copper_no_longer_matches_the_plan[_track_on_the_other_side]
 PASSED hardware/pcb/board/tests/strip_wiring_test.py::test_changed_copper_no_longer_matches_the_plan[_wider_track]
-PASSED hardware/pcb/board/tests/strip_wiring_test.py::test_changed_copper_no_longer_matches_the_plan[_via_on_another_net]
+PASSED hardware/pcb/board/tests/strip_wiring_test.py::test_changed_copper_no_longer_matches_the_plan[with_a_via_on_another_net]
 PASSED hardware/pcb/board/tests/strip_wiring_test.py::test_changed_copper_no_longer_matches_the_plan[_missing_via]
 PASSED hardware/pcb/board/tests/strip_wiring_test.py::test_copper_without_a_plan_is_found[_moved_track]
 PASSED hardware/pcb/board/tests/strip_wiring_test.py::test_copper_without_a_plan_is_found[_track_twice]
@@ -1440,4 +1498,4 @@ PASSED hardware/pcb/board/tests/usb_inrush_test.py::test_without_its_filter_the_
 PASSED hardware/pcb/board/tests/usb_inrush_test.py::test_the_board_starts_within_the_default_usb_current
 PASSED hardware/pcb/board/tests/usb_inrush_test.py::test_without_its_slew_capacitor_the_start_would_overload_the_supply
 PASSED hardware/pcb/board/tests/usb_inrush_test.py::test_the_restart_after_an_overvoltage_stays_within_the_supply_rating
-======== 450 passed, 1 warning, 70 subtests passed in 116.95s (0:01:56) ========
+======== 453 passed, 1 warning, 70 subtests passed in 128.52s (0:02:08) ========
