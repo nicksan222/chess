@@ -8,6 +8,7 @@ from typing import cast
 
 from pcb.harness.checks.pcbnew.reports import ErcAllowance
 
+from .accepted_parts import Acceptance, acceptance_findings, acceptance_notes
 from .bench import (
     BEFORE_ORDER,
     ON_PROTOTYPE,
@@ -42,6 +43,7 @@ class ReleaseCase:
     source_digest: str
     uncommitted: tuple[str, ...]
     erc_allowances: tuple[ErcAllowance, ...] | None  # None: nobody judged the report.
+    accepted_parts: Mapping[str, Acceptance]
     assumptions: Mapping[str, str]
 
 
@@ -95,7 +97,10 @@ def _prototype_gates(case: ReleaseCase) -> tuple[Gate, ...]:
             "hardware were not looked up",
             remedy="read the shop's page again and update the part's file in "
             "hardware/shared/components, or choose another part; then run `just pcb` "
-            "again, because the lists are made from these files",
+            "again, because the lists are made from these files. Only the owner may "
+            "accept a part that no page calls active: in "
+            "hardware/pcb/release/accepted_parts.py, with their reason and the date",
+            notes=acceptance_notes(case.accepted_parts),
         ),
         judge(
             "Order files",
@@ -114,9 +119,11 @@ def _output_findings(case: ReleaseCase) -> Iterator[str]:
 
 def _part_findings(case: ReleaseCase) -> Iterator[str]:
     """The loose parts first: their list needs no export that can be read."""
-    yield from sourcing_findings(kit_demands(), case.today)
-    products = placed_products(case.generated).values()
-    yield from sourcing_findings(board_demands(products), case.today)
+    loose = kit_demands()
+    yield from sourcing_findings(loose, case.today, case.accepted_parts)
+    soldered = board_demands(placed_products(case.generated).values())
+    yield from sourcing_findings(soldered, case.today, case.accepted_parts)
+    yield from acceptance_findings(case.accepted_parts, loose + soldered)
 
 
 def _bench_gates(case: ReleaseCase) -> tuple[Gate, ...]:

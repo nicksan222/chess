@@ -9,6 +9,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from pcb.__main__ import main
+from pcb.release.accepted_parts import ACCEPTED_PARTS
 from pcb.release.command import Verdict
 from pcb.release.gate import Stage
 from pcb.release.gates import ReleaseCase
@@ -107,6 +108,7 @@ class ReleaseTest(CommandLineTest):
         self.assertEqual(case.generated.parts[-2:], ("pcb", "generated"))
         self.assertEqual(case.evidence, case.generated.parent / "board/evidence")
         self.assertTrue(any(case.tests.glob("*_test.py")))
+        self.assertIs(case.accepted_parts, ACCEPTED_PARTS)
 
     def test_stage_must_be_named(self) -> None:
         """A bare `release` must not be read as either answer."""

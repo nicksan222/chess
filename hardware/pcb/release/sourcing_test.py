@@ -32,10 +32,11 @@ def _findings(
     today: date = READ_ON,
     assembled: bool = True,
     spec: ComponentSpec = HALL_SENSOR,
+    accepted: tuple[str, ...] = (),
 ) -> tuple[str, ...]:
     """Judge a part of which one board takes 64."""
     demand = Demand(replace(spec, sourcing=sourcing), 64, assembled)
-    return tuple(sourcing_findings((demand,), today))
+    return tuple(sourcing_findings((demand,), today, accepted))
 
 
 class SourcingRuleTest(unittest.TestCase):
@@ -47,6 +48,20 @@ class SourcingRuleTest(unittest.TestCase):
         self.assertEqual(
             _findings(unknown), ("HALL_SENSOR: no page says that the part is active",)
         )
+        self.assertEqual(_findings(unknown, accepted=("HALL_SENSOR",)), ())
+
+    def test_acceptance_answers_no_other_question(self) -> None:
+        empty = replace(LCSC, stock=0)
+        findings = _findings(
+            Sourcing(READ_ON, Lifecycle.NOT_STATED, (empty,)),
+            today=READ_ON + timedelta(days=31),
+            accepted=("HALL_SENSOR",),
+        )
+        for finding, problem in zip(
+            findings, ("no substitute", "does not show", "31 days ago"), strict=True
+        ):
+            with self.subTest(problem):
+                self.assertIn(problem, finding)
 
     def test_single_shop_without_a_substitute_is_rejected(self) -> None:
         alone = replace(GOOD, sources=(LCSC,))

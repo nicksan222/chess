@@ -8,6 +8,7 @@ from pcb.board.board import Board
 from pcb.board.generate import ERC_ALLOWANCES, GENERATED, NAME, generate
 from pcb.harness.base.pcbnew.model_export import source_digest
 from pcb.harness.checks.run import check, quality
+from pcb.release.accepted_parts import ACCEPTED_PARTS
 from pcb.release.bench import EVIDENCE
 from pcb.release.command import release
 from pcb.release.gate import Stage
@@ -60,6 +61,7 @@ def _release_case() -> ReleaseCase:
         source_digest=source_digest(),
         uncommitted=uncommitted_files(PCB.parents[1], RELEASED),
         erc_allowances=ERC_ALLOWANCES,
+        accepted_parts=ACCEPTED_PARTS,
         assumptions=UNVERIFIED_DIMENSIONS,
     )
 

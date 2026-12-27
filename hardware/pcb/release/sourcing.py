@@ -2,12 +2,13 @@
 
 The rule of the design: every part is active or standard hardware, has two shops or a
 named substitute, was in stock for ten boards, and its pages were read within 30 days. A
-part that one shop sells is therefore accepted once a substitute is named.
+part that one shop sells is therefore accepted once a substitute is named. A part that no
+page calls active waits until the owner accepts it in `accepted_parts.py`.
 """
 
 import re
 from collections import Counter
-from collections.abc import Iterable, Iterator
+from collections.abc import Container, Iterable, Iterator
 from dataclasses import dataclass
 from datetime import date, timedelta
 
@@ -52,14 +53,20 @@ def kit_demands() -> tuple[Demand, ...]:
     )
 
 
-def sourcing_findings(demands: Iterable[Demand], today: date) -> Iterator[str]:
-    """Name every part that breaks the rule on the given day."""
+def sourcing_findings(
+    demands: Iterable[Demand], today: date, accepted: Container[str] = ()
+) -> Iterator[str]:
+    """Name every part that breaks the rule on the given day.
+
+    ``accepted`` holds the keys of the parts that need no page to call them active.
+    """
     for demand in demands:
-        for finding in _part_findings(demand, today):
-            yield f"{demand.spec.key}: {finding}"
+        key = demand.spec.key
+        for finding in _part_findings(demand, today, accepted=key in accepted):
+            yield f"{key}: {finding}"
 
 
-def _part_findings(demand: Demand, today: date) -> Iterator[str]:
+def _part_findings(demand: Demand, today: date, *, accepted: bool) -> Iterator[str]:
     sourcing = demand.spec.sourcing
     if demand.assembled:
         shops = tuple(
@@ -74,7 +81,7 @@ def _part_findings(demand: Demand, today: date) -> Iterator[str]:
         shops = sourcing.sources
     if not shops:
         return  # The contract allows this for standard hardware only.
-    if sourcing.lifecycle is Lifecycle.NOT_STATED:
+    if sourcing.lifecycle is Lifecycle.NOT_STATED and not accepted:
         yield "no page says that the part is active"
     yield from _supply_findings(sourcing)
     yield from _stock_findings(demand, shops)

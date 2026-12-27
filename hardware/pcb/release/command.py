@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .bench import BEFORE_ORDER
-from .gate import Gate, Stage
+from .gate import Stage
 from .gates import ReleaseCase, gates
 from .record import MEANING, write_record
 
@@ -28,9 +28,12 @@ def release(stage: Stage, case: ReleaseCase, records: Path) -> Verdict:
     answers = gates(stage, case)
     unmet = tuple(gate for gate in answers if not gate.met)
     lines = [f"Release check, {stage} stage, {case.today}", ""]
-    lines += [f"met   {gate.name}: {gate.detail}" for gate in answers if gate.met]
+    for gate in answers:
+        if gate.met:
+            lines += [f"met   {gate.name}: {gate.detail}", *_indented(gate.notes)]
     for gate in unmet:
-        lines += ["", *_open_gate(gate)]
+        details = (*gate.notes, *gate.detail.splitlines())
+        lines += ["", f"OPEN  {gate.name}", *_indented(details)]
     lines.append("")
     if unmet:
         lines.append(f"{len(unmet)} of {len(answers)} gates are open. {_NOTHING_SENT}")
@@ -42,11 +45,8 @@ def release(stage: Stage, case: ReleaseCase, records: Path) -> Verdict:
     return Verdict(not unmet, "\n".join(lines))
 
 
-def _open_gate(gate: Gate) -> tuple[str, ...]:
-    return (
-        f"OPEN  {gate.name}",
-        *(f"      {line}" for line in gate.detail.splitlines()),
-    )
+def _indented(lines: tuple[str, ...]) -> tuple[str, ...]:
+    return tuple(f"      {line}" for line in lines)
 
 
 def _limits(stage: Stage) -> tuple[str, ...]:

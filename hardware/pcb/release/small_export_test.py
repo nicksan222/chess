@@ -31,7 +31,11 @@ from pcb.harness.base.pcbnew.render.report import (
 )
 from pcb.harness.base.pcbnew.stackup import BoardIdentity
 from pcb.harness.base.pcbnew.stackup_test import six_layers
+from pcb.release.accepted_parts import Acceptance
 from pcb.release.gates import ReleaseCase
+from pcb.release.order_files import placed_products
+from pcb.release.sourcing import board_demands, kit_demands
+from shared.sourcing import Lifecycle
 
 NAME = "sample"
 DIGEST = "0123456789abcdef"
@@ -126,6 +130,16 @@ def pack(generated: Path) -> None:
     )
 
 
+def _accept_parts(generated: Path) -> dict[str, Acceptance]:
+    """Say yes to every part that no page calls active, as an owner could."""
+    soldered = board_demands(placed_products(generated).values())
+    return {
+        demand.spec.key: Acceptance("Enough spares are bought.", TODAY)
+        for demand in (*kit_demands(), *soldered)
+        if demand.spec.sourcing.lifecycle is Lifecycle.NOT_STATED
+    }
+
+
 class SmallExportCase(unittest.TestCase):
     """Give each test its own copy of the export and a case that describes it."""
 
@@ -148,6 +162,7 @@ class SmallExportCase(unittest.TestCase):
             source_digest=DIGEST,
             uncommitted=(),
             erc_allowances=(),
+            accepted_parts=_accept_parts(self.generated),
             assumptions={},
         )
 

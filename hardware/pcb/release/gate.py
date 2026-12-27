@@ -20,11 +20,15 @@ class Stage(StrEnum):
 
 @dataclass(frozen=True)
 class Gate:
-    """The answer to one question. ``detail`` holds the reason, or what is missing."""
+    """The answer to one question. ``detail`` holds the reason, or what is missing.
+
+    ``notes`` are decisions of a person that the answer rests on.
+    """
 
     name: str
     met: bool
     detail: str
+    notes: tuple[str, ...] = ()
 
 
 # What a missing, foreign or damaged file raises while it is read.
@@ -32,13 +36,18 @@ _UNREADABLE = (OSError, ValueError, KeyError, TypeError, BadZipFile)
 
 
 def judge(
-    name: str, findings: Callable[[], Iterable[str]], *, met: str, remedy: str
+    name: str,
+    findings: Callable[[], Iterable[str]],
+    *,
+    met: str,
+    remedy: str,
+    notes: tuple[str, ...] = (),
 ) -> Gate:
     """Answer one question from its findings; without findings the gate is met."""
     missing = tuple(_answered(findings))
     if missing:
-        return Gate(name, False, "\n".join((*missing, f"To meet it: {remedy}")))
-    return Gate(name, True, met)
+        return Gate(name, False, "\n".join((*missing, f"To meet it: {remedy}")), notes)
+    return Gate(name, True, met, notes)
 
 
 def _answered(findings: Callable[[], Iterable[str]]) -> Iterator[str]:
