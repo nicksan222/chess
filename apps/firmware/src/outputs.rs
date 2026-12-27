@@ -87,6 +87,87 @@ impl Outputs {
 
 fn present(snapshot: &Snapshot, screen: &Screen, leds: &Leds) {
     screen.show(snapshot.presentation());
+    limit(snapshot, leds);
+}
+
+/// Tells the LEDs how bright they may be and how much current the supply spares.
+fn limit(snapshot: &Snapshot, leds: &Leds) {
     leds.set_brightness(snapshot.modules.device.preferences.brightness.leds());
     leds.set_supply(snapshot.supply);
+}
+
+#[cfg(test)]
+mod tests {
+    use std::{
+        sync::{Arc, Mutex},
+        time::Duration,
+    };
+
+    use embedded_graphics::pixelcolor::{Rgb888, RgbColor};
+    use tokio::time::Instant;
+
+    use super::*;
+    use crate::{
+        hardware::{
+            leds::{
+                ColourOrder, LedFrame, MAX_FRAME_CURRENT_MA, WEAK_SUPPLY_FRAME_CURRENT_MA,
+                encode_within,
+            },
+            supply::Supply,
+        },
+        modules::{Config, device::Brightness},
+        system::Supervisor,
+    };
+
+    const WHITE: LedFrame = LedFrame::filled(Rgb888::WHITE);
+
+    /// Keeps the bytes it was sent last.
+    #[derive(Clone, Default)]
+    struct FakeChain(Arc<Mutex<Vec<u8>>>);
+
+    impl Chain for FakeChain {
+        fn show(&mut self, encoded: &[u8], _: Instant) -> Result<(), LedError> {
+            *self.0.lock().unwrap() = encoded.to_vec();
+            Ok(())
+        }
+
+        fn check(&mut self, _: Instant) -> Result<bool, LedError> {
+            Ok(true)
+        }
+
+        fn switch_off(&mut self) -> Result<(), LedError> {
+            Ok(())
+        }
+    }
+
+    #[tokio::test]
+    async fn the_brightness_and_a_weak_supply_reach_lit_leds() {
+        let firmware = Firmware::start(&Config::offline(), Supervisor::default()).unwrap();
+        let mut snapshot = firmware.snapshot();
+        let chain = FakeChain::default();
+        let opened = chain.clone();
+        let tuning = Tuning::DEFAULT;
+        let leds = Leds::start(move || Ok(opened.clone()), tuning.leds, tuning.recovery).unwrap();
+        leds.show(WHITE);
+        for (brightness, supply, limit_ma) in [
+            (Brightness::High, Supply::Good, MAX_FRAME_CURRENT_MA),
+            (Brightness::Low, Supply::Good, MAX_FRAME_CURRENT_MA),
+            (Brightness::High, Supply::Weak, WEAK_SUPPLY_FRAME_CURRENT_MA),
+        ] {
+            snapshot.modules.device.preferences.brightness = brightness;
+            snapshot.supply = supply;
+            limit(&snapshot, &leds);
+
+            let order = ColourOrder::default();
+            let wanted = encode_within(&WHITE, brightness.leds(), order, limit_ma);
+            let sent = async {
+                while *chain.0.lock().unwrap() != wanted {
+                    tokio::time::sleep(Duration::from_millis(1)).await;
+                }
+            };
+            tokio::time::timeout(Duration::from_secs(5), sent)
+                .await
+                .unwrap_or_else(|_| panic!("{brightness:?} and {supply:?} never arrived"));
+        }
+    }
 }
