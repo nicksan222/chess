@@ -46,8 +46,6 @@ class RubberFeet(Fasteners):
 class LedDiffusers(Component):
     """White film on the roof of every LED pocket in the plate."""
 
-    fit_check = True
-
     def __init__(self) -> None:
         super().__init__(references.LED_DIFFUSERS)
 

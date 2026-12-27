@@ -13,8 +13,6 @@ if TYPE_CHECKING:
 
 
 class PcbAssembly(Component):
-    fit_check = True
-
     def __init__(self, source: Path, snapshot: PcbSnapshot) -> None:
         super().__init__("PCB_Assembly")
         self.source = source

@@ -14,8 +14,6 @@ if TYPE_CHECKING:
 class Component:
     """One named physical instance; its concrete class builds its own geometry."""
 
-    fit_check = False
-
     def __init__(self, reference: str) -> None:
         if not reference.strip():
             raise ValueError("component needs a reference")

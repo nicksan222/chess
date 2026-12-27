@@ -25,8 +25,6 @@ _CABLE_STUB_MM = 30.0
 class PowerPlug(Component):
     """Drawn in the place that the collision model keeps for the plug."""
 
-    fit_check = True
-
     def __init__(self) -> None:
         super().__init__(references.POWER_PLUG)
 

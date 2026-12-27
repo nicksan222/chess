@@ -22,8 +22,6 @@ _THICKNESS_MM = 0.3
 
 
 class DisplayCable(Component):
-    fit_check = True
-
     def __init__(self) -> None:
         super().__init__(references.DISPLAY_CABLE)
 

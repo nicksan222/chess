@@ -1,8 +1,8 @@
 """Reusable Blender mesh, collection, boolean, and library helpers.
 
 Role: the typed wrapper around Blender's operator API that every generator uses to
-build parts: boxes and cylinders defined by their physical extents, batched boolean
-cuts/unions, collections, and loading objects from another generated .blend. Several
+build parts: boxes and prisms defined by their physical extents, batched
+booleans, collections, and loading objects from another generated .blend. Several
 helpers exist to guard silent Blender failure modes (see `rounded_box` and
 `cut_batch`); the project README describes the two boolean traps.
 """
@@ -16,7 +16,6 @@ from pathlib import Path
 from typing import Protocol, TypeVar, cast
 
 import bpy
-from mathutils import Vector
 
 from shared.dimensions import Rect, Shape
 from shared.dimensions.shapes import Point, Span, gap
@@ -56,14 +55,6 @@ def active_object(operation: str) -> bpy.types.Object:
     obj = bpy.context.object
     if obj is None:
         raise RuntimeError(f"Blender did not create an object during {operation}")
-    return obj
-
-
-def require_object(name: str) -> bpy.types.Object:
-    """Look up a named object with a useful error instead of an untyped failure."""
-    obj = bpy.data.objects.get(name)
-    if obj is None:
-        raise RuntimeError(f"Scene is missing required object: {name}")
     return obj
 
 
@@ -304,16 +295,6 @@ def cut_batch(
     _boolean_batch(body, cutters, name, "DIFFERENCE", solver=solver)
 
 
-def union_batch(
-    body: bpy.types.Object, additions: list[bpy.types.Object], name: str
-) -> None:
-    """Join additions into one operand and union them in a single pass.
-
-    The same disjointness rule as `cut_batch` applies.
-    """
-    _boolean_batch(body, additions, name, "UNION")
-
-
 def _boolean_batch(
     body: bpy.types.Object,
     operands: list[bpy.types.Object],
@@ -403,15 +384,6 @@ def boolean_apply(
     body.select_set(True)
     bpy.ops.object.modifier_apply(modifier=modifier.name)
     body.select_set(False)
-
-
-def point_at(obj: bpy.types.Object, target: Vector) -> None:
-    """Rotate a camera or light so its local -Z points at `target`, local Y as up."""
-    obj.rotation_euler = (
-        (target - obj.location)
-        .to_track_quat("-Z", "Y")
-        .to_euler("XYZ", obj.rotation_euler)
-    )
 
 
 def load_objects(

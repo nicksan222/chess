@@ -33,8 +33,6 @@ _PADDLE_INSET_MM = 2.5
 
 
 class PanelPowerSwitch(Component):
-    fit_check = True
-
     def __init__(self) -> None:
         super().__init__(references.POWER_SWITCH)
 

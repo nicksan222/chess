@@ -1,10 +1,10 @@
 """Blender-side validation for generated prototype FDM parts.
 
-Role: the mesh checks `project.save_printable` runs before a part is saved, plus the
-overlap measurement `board-assembly` uses to prove parts do not collide. These catch
-problems a render hides: an invalid or open mesh, a zero-volume result from a failed
-boolean, a loose piece, a part too large for its reference build volume. They check
-geometry only, not whether a print service can actually make the part.
+Role: the mesh checks that `assembly.save_printed_part` runs before a part is saved, and
+the overlap measurement behind the fit check of the assembly. These catch problems a
+render hides: an invalid or open mesh, a zero-volume result from a failed boolean, a
+loose piece, a part too large for its reference build volume. They check geometry only,
+not whether a print service can actually make the part.
 """
 
 from collections.abc import Iterable

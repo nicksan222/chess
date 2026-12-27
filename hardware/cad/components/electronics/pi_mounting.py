@@ -34,8 +34,6 @@ _SCREW = button_head(
 class PiMounting(Component):
     """Stands on the mounting holes of the fitted Pi."""
 
-    fit_check = True
-
     def __init__(self, model: d.PiModel = d.PI_REFERENCE_MODEL) -> None:
         super().__init__(references.PI_MOUNTING)
         self.places = d.pi_spacer_positions(model)

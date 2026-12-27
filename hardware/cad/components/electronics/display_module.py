@@ -29,8 +29,6 @@ if TYPE_CHECKING:
 
 
 class DisplayModule(Component):
-    fit_check = True
-
     def __init__(self) -> None:
         super().__init__(references.DISPLAY_MODULE)
 

@@ -37,8 +37,6 @@ _JOINED_WITH = (references.PI_MOUNTING, ComponentReference.HOST_GPIO_HEADER.valu
 class HostBoard(Component):
     """Any supported Pi; the one in the kit unless another is asked for."""
 
-    fit_check = True
-
     def __init__(self, model: d.PiModel = d.PI_REFERENCE_MODEL) -> None:
         super().__init__(references.HOST_BOARD)
         self.model = model

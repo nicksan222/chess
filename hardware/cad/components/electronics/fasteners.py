@@ -54,7 +54,6 @@ class Turned:
 class Fasteners(Component):
     """The same stack of round parts at several places."""
 
-    fit_check = True
     stack: tuple[Turned, ...] = ()
     places: tuple[Point, ...] = ()
 
