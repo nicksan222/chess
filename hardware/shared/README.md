@@ -27,8 +27,8 @@ X runs right, Y up and Z up from the outside of the case floor. The control stri
 - `wiring.py` owns net names, the Raspberry Pi header, the square-to-sensor mapping and
   the LED chain order.
 
-The firmware keeps its own pin declarations and Hall-bank table. `tests/` reads both files
-and fails when either side moves alone.
+The firmware keeps its own pin declarations, bus numbers, Hall-bank table and LED limits.
+`tests/test_firmware_*.py` read them and fail when either side moves alone.
 
 Shared code uses the Python standard library only, because Blender's and KiCad's own
 Python import it. It must never import Blender, Schemdraw, Gerbonara, or KiCad. Domain

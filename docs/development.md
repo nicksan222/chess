@@ -35,8 +35,8 @@ Change the source, then generate. Never edit a file under `generated/`.
 | The circuit or its copper | `hardware/pcb/board`, `hardware/pcb/components` | `just pcb` |
 | A printed part | `hardware/cad/components` | `just --justfile hardware/cad/justfile test-native`, then `just cad` |
 
-- The Pi's pins also stand in `apps/firmware/src/hardware/pins.rs`, written by hand. Change
-  both sides. A shared test compares them.
+- The Pi's pins and the LED limits also stand in `apps/firmware/src/hardware`, written by
+  hand in `pins.rs` and `leds/`. Change both sides. Shared tests compare them.
 - After a change of the circuit on purpose, run
   `just --justfile hardware/pcb/justfile record-board`. It records the circuit, its parts
   and its placement, so that a change by accident fails a test.
