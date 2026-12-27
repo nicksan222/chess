@@ -10,6 +10,7 @@ import argparse
 import subprocess
 from pathlib import Path
 
+import pcbnew
 from build_support import staged_output
 
 from pcb.board.assembly import PcbSnapshot
@@ -25,12 +26,18 @@ from pcb.harness.base.pcbnew.render.fabrication import (
 )
 from pcb.harness.base.pcbnew.render.fill import fill_planes
 from pcb.harness.base.pcbnew.render.models import attach_models, record_export
-from pcb.harness.base.pcbnew.render.preview import prepare_svg
+from pcb.harness.base.pcbnew.render.preview import (
+    prepare_svg,
+    routing_picture_layers,
+)
 from pcb.harness.base.pcbnew.render.project import write_schematic_project
 from pcb.harness.base.pcbnew.render.report import write_report
 from pcb.harness.base.spice.render.suite import run_suite
 from pcb.harness.checks.pcbnew.netlist import apply_netlist
+from pcb.harness.checks.pcbnew.planes import check_planes
 from pcb.harness.checks.pcbnew.reports import (
+    ErcAllowance,
+    check_erc,
     check_routed_copper,
     check_schematic_parity,
 )
@@ -38,6 +45,9 @@ from shared import dimensions
 
 GENERATED = Path(__file__).resolve().parents[1] / "generated"
 NAME = "chess-board"
+# The electrical-rule report is judged as soon as this lists the explained
+# findings, if only as an empty tuple. That needs pin roles on every placed part.
+ERC_ALLOWANCES: tuple[ErcAllowance, ...] | None = None
 
 
 def run(directory: Path, *arguments: str) -> None:
@@ -49,6 +59,11 @@ def run(directory: Path, *arguments: str) -> None:
         log.write(" ".join(arguments) + "\n" + result.stdout + result.stderr)
     if result.returncode:
         raise RuntimeError(f"{arguments[0]} failed: {result.stdout}{result.stderr}")
+
+
+def check_copper(board_path: Path) -> None:
+    """Judge what KiCad's own rules do not: the copper that routing left behind."""
+    check_planes(pcbnew.LoadBoard(str(board_path)))
 
 
 def generate(destination: Path = GENERATED) -> Path:
@@ -96,6 +111,8 @@ def generate(destination: Path = GENERATED) -> Path:
             str(stage / "erc.json"),
             str(schematic_path),
         )
+        if ERC_ALLOWANCES is not None:
+            check_erc(stage / "erc.json", ERC_ALLOWANCES)
         run(
             stage,
             "kicad-cli",
@@ -111,6 +128,7 @@ def generate(destination: Path = GENERATED) -> Path:
         )
         check_schematic_parity(stage / "drc.json")
         check_routed_copper(stage / "drc.json")
+        check_copper(board_path)
         run(
             stage,
             "kicad-cli",
@@ -178,7 +196,7 @@ def generate(destination: Path = GENERATED) -> Path:
             "--fit-page-to-board",
             "--exclude-drawing-sheet",
             "--layers",
-            "F.Cu,B.Cu,In4.Cu,In5.Cu,F.SilkS,Edge.Cuts",
+            routing_picture_layers(declaration.layout),
             "-o",
             str(stage / "board-routing.svg"),
             str(board_path),

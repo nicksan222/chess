@@ -68,6 +68,20 @@ Some sources are manufacturer-authored PDFs hosted by distributors because
 the manufacturer's site blocks automated access. Availability does not verify
 part identity or document revision; those still require engineering review.
 
+## Measurements on the routed board
+
+These read the copper of the finished board file, after routing and filling. They
+are calculations and geometry checks, not bench measurements. The board declaration
+calls them with its own nets, limits and reasons.
+
+| Check | What it does | Model and limits |
+|---|---|---|
+| `pcbnew.reports.check_erc` | Fails on every KiCad ERC finding without an `ErcAllowance` that names all of its pins, and on an allowance that matches nothing | Needs `pin_roles` on the parts and `power_flags` on the circuit; without roles KiCad sees unspecified pins and reports every joint between them |
+| `pcbnew.planes.check_planes` | Requires each plane to be filled in one piece per drawn shape, or in the number a `SplitPlane` declares with a reason | Pieces that meet only through another layer count as split |
+| `pcbnew.clock_ground.check_clock_return` | Requires ground beside a clock track, whole within reach, and a ground via at each layer change | Geometry only; no emissions or impedance |
+| `pcbnew.bus_timing.rise_time_ns` | Estimates the 30 % to 70 % rise time of an open-drain bus from routed length, vias and pins | Microstrip and stripline formulas for thin copper; nothing plugged into the board is included |
+| `pcbnew.ampacity.rail_drop_mv` | Solves the voltage in fills, tracks, pads and hole walls of a rail under its loads | Resistive sheet of square cells, one temperature, evenly spaced layers; no contacts, solder, fuses or switches |
+
 ## Commands
 
 Run from the repository root in the development container:

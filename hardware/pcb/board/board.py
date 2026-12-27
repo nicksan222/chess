@@ -131,7 +131,12 @@ class Board(Circuit[BoardNet]):
         # The router needs KiCad, which a declared board does not.
         from pcb.harness.base.pcbnew.routing.run import route
 
-        route(self, routing_plan(self), self.design_rules.routing)
+        route(
+            self,
+            routing_plan(self),
+            self.design_rules.routing,
+            self.design_rules.areas,
+        )
 
     def sensor(self, square: str) -> HallSensor:
         """Return the individual Hall sensor placed on this square."""

@@ -25,7 +25,9 @@ class Circuit[BoardNet: Net](BoardRegistry):
     checking remains active while callers never pass a registry themselves.
     ``check`` groups one simulation scenario's stimuli and expectations in a
     readable block. An outline, land patterns on placed parts, traces and vias
-    provide the physical facts needed by ``write_board``.
+    provide the physical facts needed by ``write_board``. ``power_flags`` names
+    the rails that enter through a connector or a passive part, so the electrical
+    rule check knows they are driven although no regulator output says so.
     """
 
     def __init__(
@@ -45,6 +47,7 @@ class Circuit[BoardNet: Net](BoardRegistry):
         super().__init__(outline=outline)
         self.net_type = net_type
         self.layout: BoardLayout[BoardNet] = BoardLayout()
+        self.power_flags: tuple[BoardNet, ...] = ()
         self._traces: list[Trace[BoardNet]] = []
         self._vias: list[Via[BoardNet]] = []
 

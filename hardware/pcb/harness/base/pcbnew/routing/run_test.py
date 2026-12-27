@@ -8,6 +8,7 @@ from typing import cast
 from pcb.harness import (
     BoardComponent,
     Circuit,
+    CopperLayer,
     CopperPath,
     Endpoint,
     PackagePath,
@@ -18,6 +19,7 @@ from pcb.harness import (
     RoutingPlan,
     Side,
 )
+from pcb.harness.base.pcbnew.design_rules import RuleArea
 from pcb.harness.base.pcbnew.render.board_test import Nets, Pin, sample_board
 
 
@@ -70,6 +72,32 @@ class RoutingPlanTest(unittest.TestCase):
         }
         self.assertEqual(endpoints, {(-7, 0), (4, -3)})
         self.assertTrue(all(trace.net is Nets.POWER for trace in circuit.traces()))
+
+    def test_package_copper_runs_on_the_face_of_its_part(self) -> None:
+        from .run import route
+        from .settings import RoutingSettings
+
+        circuit = self.fixture(Side.BOTTOM)
+        route(circuit, RoutingPlan("First", (), (), ()), RoutingSettings())
+        self.assertEqual(
+            {(trace.start.x_mm > 0, trace.layer) for trace in circuit.traces()},
+            {(False, CopperLayer.TOP), (True, CopperLayer.BOTTOM)},
+        )
+
+    def test_a_package_via_takes_the_sizes_of_its_area(self) -> None:
+        from .run import route
+        from .settings import RoutingSettings
+
+        circuit = self.fixture()
+        area = RuleArea("Around", (1, -5, 7, 5), 0.2, 0.2, 0.6, 0.3)
+        route(circuit, RoutingPlan("First", (), (), ()), RoutingSettings(), (area,))
+        self.assertEqual(
+            {
+                via.center.x_mm > 0: (via.diameter_mm, via.drill_mm)
+                for via in circuit.vias()
+            },
+            {False: (0.9, 0.4), True: (0.6, 0.3)},
+        )
 
     def test_invalid_wiring_leaves_circuit_copper_untouched(self) -> None:
         from .run import route

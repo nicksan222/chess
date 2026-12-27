@@ -17,7 +17,9 @@ if TYPE_CHECKING:
 
 @unittest.skipUnless(importlib.util.find_spec("pcbnew"), "KiCad Python module required")
 class EngineTest(unittest.TestCase):
-    def fixture(self, *, duplicate_receiver_pad: bool = False) -> RoutingContext:
+    def fixture(
+        self, *, duplicate_receiver_pad: bool = False, receiver_x: float = 5
+    ) -> RoutingContext:
         from pcb.harness.base.pcbnew.render.board import render_board
 
         from .engine import RoutingScope, context
@@ -47,7 +49,7 @@ class EngineTest(unittest.TestCase):
             BoardComponent,
             reference="U2",
             definition=definition,
-            placement=Placement(5, 0),
+            placement=Placement(receiver_x, 0),
             purpose="second receiver",
             pins={Pin.A: Nets.POWER, Pin.B: Nets.GROUND},
         )
@@ -64,7 +66,8 @@ class EngineTest(unittest.TestCase):
         from .definition import NetRoute
         from .engine import route_plan
 
-        ctx = self.fixture()
+        # Far enough apart for the escape via between the two parts.
+        ctx = self.fixture(receiver_x=7)
         route_plan(ctx, (NetRoute(Nets.POWER, width_mm=0.4, area=(-9, -4, 9, 4)),))
         traces = [
             trace
@@ -170,7 +173,7 @@ class EngineTest(unittest.TestCase):
 
         from .engine import route_plan
 
-        ctx = self.fixture()
+        ctx = self.fixture(receiver_x=7)
         with (
             patch(f"{__package__}.launch.route_launched_nets") as connector,
             patch(f"{__package__}.engine.route_nets"),

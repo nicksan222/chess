@@ -40,6 +40,7 @@ from .base.pcbnew.routing.definition import (
     RouteStage,
     RoutingPlan,
 )
+from .base.pin_role import PinRole
 from .base.product import Product
 from .base.registry import BoardRegistry
 from .base.spice import (
@@ -101,6 +102,7 @@ __all__ = (
     "PadKind",
     "PadShape",
     "PinLaunch",
+    "PinRole",
     "Placement",
     "Point",
     "Product",

@@ -23,6 +23,7 @@ from .pcbnew.escape import PackageRouting
 from .pcbnew.land_pattern import LandPattern
 from .pcbnew.markings import PackageMarkings
 from .pcbnew.point import Point
+from .pin_role import PinRole
 from .product import Product
 from .spice.measurement import SpiceRequirement
 from .spice.model import SpiceModel
@@ -49,6 +50,8 @@ class ComponentDefinition[Pin: StrEnum]:
     ``edge_overhang_mm`` is how far the courtyard may reach past the board edge,
     for a connector that a plug enters from outside. ``markings`` places the
     silkscreen marks an assembler needs.
+    ``pin_roles`` states what every terminal does electrically; a part without
+    roles is drawn with unspecified pins, which KiCad's rule check cannot judge.
     """
 
     product: Product
@@ -62,6 +65,9 @@ class ComponentDefinition[Pin: StrEnum]:
     mated_zones: tuple[MatedZone, ...] = ()
     edge_overhang_mm: float = 0.0
     markings: PackageMarkings = field(default_factory=PackageMarkings)
+    pin_roles: Mapping[Pin, PinRole] = field(
+        default_factory=dict[Pin, PinRole], hash=False
+    )
 
     def __post_init__(self) -> None:
         """Reject empty pinouts and simulation terminals from another kind."""
@@ -81,6 +87,7 @@ class ComponentDefinition[Pin: StrEnum]:
             for path in (*self.routing.paths, *self.routing.vias)
         ):
             raise ValueError("package paths must use component pins")
+        self._validate_pin_roles()
         if self.panel_passage is not None and (
             self.model_3d is None
             or self.panel_passage not in {solid.name for solid in self.model_3d.solids}
@@ -116,6 +123,14 @@ class ComponentDefinition[Pin: StrEnum]:
             raise ValueError("edge overhang must be finite and nonnegative")
         if self.land_pattern is not None:
             self.markings.require_clear_of(self.land_pattern.pads)
+
+    def _validate_pin_roles(self) -> None:
+        """Accept roles for every pin or for none, so no pin is silently unjudged."""
+        if any(not isinstance(pin, self.pin_type) for pin in self.pin_roles):
+            raise ValueError("pin roles must use this component's pins")
+        missing = set(self.pin_type) - set(self.pin_roles)
+        if self.pin_roles and missing:
+            raise ValueError(f"pin roles missing for {sorted(map(str, missing))}")
 
 
 @dataclass(frozen=True, slots=True)
