@@ -161,6 +161,13 @@ class TrackFaultTest(unittest.TestCase):
             with self.subTest(start=start):
                 self.assert_caught(_track(start, end), "to the board edge")
 
+    def test_the_worst_fault_comes_first(self) -> None:
+        close = _track((-159.6, 0.0), (-159.6, 10.0))
+        closer = _track((-159.8, 20.0), (-159.8, 30.0))
+        found = track_violations(close + closer)
+        self.assertEqual(len(found), 2)
+        self.assertIn("(-159.8, 20)", found[0])
+
     def test_a_track_under_the_antenna(self) -> None:
         self.assert_caught(
             _track((142.0, -220.0), (150.0, -220.0)), "to the antenna area"

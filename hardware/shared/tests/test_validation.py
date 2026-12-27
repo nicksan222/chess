@@ -19,6 +19,11 @@ _BOARD_FORMAT: tuple[Fault, ...] = (
     (validation.validate_board_format, {"GRID_COUNT": 7}, "eight squares by eight"),
     (
         validation.validate_board_format,
+        {"PLAYING_SPAN_MM": 319.0},
+        "eight squares by eight",
+    ),
+    (
+        validation.validate_board_format,
         {"BOARD_FORMAT": "tournament"},
         "scale guardrails",
     ),
@@ -58,6 +63,11 @@ _PLAYING_AREA: tuple[Fault, ...] = (
     (
         validation.validate_playing_area,
         {"EXPANDER_BODY_MM": (4.4, 5.0, 4.5)},
+        "foul a component",
+    ),
+    (
+        validation.validate_playing_area,
+        {"HALL_SENSOR_STANDOFF_MM": 3.0},
         "foul a component",
     ),
     (
@@ -142,6 +152,11 @@ _PLATE: tuple[Fault, ...] = (
         {"TILE_PLATE_GROOVE_DEPTH_MM": 1.6},
         "too thin under a dark square or a groove",
     ),
+    (
+        validation.validate_plate,
+        {"TILE_PLATE_DIFFUSER_SKIN_MM": 1.9},
+        "too thin under a dark square or a groove",
+    ),
 )
 _PIECE_SEATS: tuple[Fault, ...] = (
     (
@@ -161,6 +176,11 @@ _PIECE_SEATS: tuple[Fault, ...] = (
     ),
     (
         validation.validate_piece_seats,
+        {"TILE_PLATE_PIECE_SEAT_INNER_SIDE_MM": 16.5},
+        "printable widths",
+    ),
+    (
+        validation.validate_piece_seats,
         {"PIECE_LOCATING_FOOT_INNER_SIDE_MM": 13.5},
         "clear its center island",
     ),
@@ -172,6 +192,11 @@ _PIECE_SEATS: tuple[Fault, ...] = (
     (
         validation.validate_piece_seats,
         {"TILE_PLATE_PIECE_SEAT_DEPTH_MM": 2.0},
+        "solid floor above the sensor",
+    ),
+    (
+        validation.validate_piece_seats,
+        {"TILE_PLATE_DARK_SQUARE_DEPTH_MM": 0.5},
         "solid floor above the sensor",
     ),
     (
@@ -312,6 +337,11 @@ _ROCKER: tuple[Fault, ...] = (
     ),
     (
         validation.validate_rocker,
+        {"CASE_ROCKER_POCKET_Z_MM": (3.0, 18.8)},
+        "snap-in latches",
+    ),
+    (
+        validation.validate_rocker,
         {"CASE_ROCKER_POCKET_Z_MM": (2.5, 18.9)},
         "snap-in latches",
     ),
@@ -357,8 +387,8 @@ _LIMITS: tuple[tuple[Callable[[], None], str, object, object], ...] = (
     (
         validation.validate_piece_seats,
         "LED_POSITION_MM",
-        (12.91, 12.91),
-        (12.89, 12.89),
+        (12.91, 0.0),
+        (12.89, 0.0),
     ),
     (validation.validate_large_part_gaps, "PCB_POCKET_CLEARANCE_MM", 0.502, 0.501),
     (validation.validate_large_part_gaps, "TILE_PLATE_GAP_PER_SIDE_MM", 0.84, 0.83),
