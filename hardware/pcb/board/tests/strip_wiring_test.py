@@ -8,12 +8,19 @@ from collections import Counter
 from collections.abc import Callable
 from dataclasses import replace
 from itertools import pairwise
+from math import dist
 from pathlib import Path
 
 import pytest
 
-from pcb.board.wiring.strip import strip_copper
-from pcb.harness import CopperLayer, Point, RouteStage
+from pcb.board.clock_edges import (
+    DISPLAY_TRACK_MM,
+    LED_BUFFER_TRACK_MM,
+    TRACK_WIDTH_MM,
+)
+from pcb.board.nets import BoardNet
+from pcb.board.wiring.strip import STRIP_COPPER, strip_copper
+from pcb.harness import CopperLayer, CopperPath, Point, RouteStage
 from shared import dimensions
 from shared.dimensions.track_plan import read_track_plan
 
@@ -53,12 +60,16 @@ def planned() -> Counter[Copper]:
     )
 
 
+def _waypoints(path: CopperPath) -> list[Point]:
+    waypoints = [point for point in path.points if isinstance(point, Point)]
+    assert len(waypoints) == len(path.points), "the plan knows no pins"
+    return waypoints
+
+
 def declared(stage: RouteStage) -> Counter[Copper]:
     copper = Counter[Copper]()
     for path in stage.paths:
-        waypoints = [point for point in path.points if isinstance(point, Point)]
-        assert len(waypoints) == len(path.points), "the plan knows no pins"
-        for ends in pairwise(map(_on_playing_area, waypoints)):
+        for ends in pairwise(map(_on_playing_area, _waypoints(path))):
             copper[
                 path.net.label, path.layer.value, frozenset(ends), path.width_mm
             ] += 1
@@ -141,3 +152,36 @@ def test_copper_without_a_plan_is_found(
     change: Callable[[RouteStage], RouteStage],
 ) -> None:
     assert declared(change(strip_copper())) - planned()
+
+
+# The longest tracks for which `clock_edges_test` has shown clean edges.
+CLOCK_TRACKS_MM = {
+    BoardNet.LCD_SCLK_R: DISPLAY_TRACK_MM,
+    BoardNet.LCD_MOSI_R: DISPLAY_TRACK_MM,
+    BoardNet.LED_CLK_R: LED_BUFFER_TRACK_MM - 20.0,
+    BoardNet.LED_DATA_R: LED_BUFFER_TRACK_MM - 20.0,
+}
+
+
+def too_long(stage: RouteStage) -> set[BoardNet]:
+    lengths = {
+        net: sum(
+            dist((start.x_mm, start.y_mm), (end.x_mm, end.y_mm))
+            for path in stage.paths
+            if path.net is net
+            for start, end in pairwise(_waypoints(path))
+        )
+        for net in CLOCK_TRACKS_MM
+    }
+    assert all(lengths.values()), "a fast line has no copper"
+    return {net for net, length in lengths.items() if length > CLOCK_TRACKS_MM[net]}
+
+
+def test_the_fast_lines_are_no_longer_than_simulated() -> None:
+    copper = strip_copper()
+    assert not too_long(copper)
+    assert STRIP_COPPER.track_mm == TRACK_WIDTH_MM
+    detour = next(path for path in copper.paths if path.net is BoardNet.LCD_SCLK_R)
+    assert too_long(replace(copper, paths=(*copper.paths, *[detour] * 9))) == {
+        BoardNet.LCD_SCLK_R
+    }
