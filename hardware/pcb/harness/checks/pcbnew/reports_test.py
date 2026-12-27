@@ -5,6 +5,7 @@ import tempfile
 import unittest
 from collections.abc import Generator
 from contextlib import contextmanager
+from dataclasses import replace
 from pathlib import Path
 
 from pcb.harness.base.connections import Endpoint
@@ -67,7 +68,9 @@ def erc_report(*violations: tuple[str, tuple[str, ...]]) -> Generator[Path]:
 class ElectricalReportTest(unittest.TestCase):
     CONFLICT = ("pin_to_pin", (pin("U1", "5"), pin("U2", "6")))
     EXPLAINED = ErcAllowance(
-        "pin_to_pin", "both drivers are never enabled together", (Endpoint("U1", "5"),)
+        "pin_to_pin",
+        "both drivers are never enabled together",
+        (Endpoint("U1", "5"), Endpoint("U2", "6")),
     )
 
     def test_a_clean_report_passes(self) -> None:
@@ -100,6 +103,15 @@ class ElectricalReportTest(unittest.TestCase):
             ):
                 check_erc(report, (self.EXPLAINED,))
 
+    def test_an_allowance_names_every_pin_of_its_finding(self) -> None:
+        """Naming one pin would also excuse whatever else is joined to it later."""
+        half = replace(self.EXPLAINED, pins=(Endpoint("U1", "5"),))
+        with (
+            erc_report(self.CONFLICT) as report,
+            self.assertRaisesRegex(ValueError, "1 electrical-rule findings"),
+        ):
+            check_erc(report, (half,))
+
     def test_a_rule_wide_allowance_cannot_hide_a_pin_fault(self) -> None:
         wide = ErcAllowance("pin_to_pin", "too broad to be true")
         with (
@@ -115,6 +127,16 @@ class ElectricalReportTest(unittest.TestCase):
         )
         explained = ErcAllowance("footprint_link_issues", "footprints are generated")
         with erc_report(*links) as report:
+            check_erc(report, (explained,))
+
+    def test_a_net_that_goes_nowhere_cannot_be_explained(self) -> None:
+        """Its one pin should be a no-connect; KiCad names only the net's label."""
+        dangling = ("global_label_dangling", ("Global Label 'SPARE'",))
+        explained = ErcAllowance("global_label_dangling", "nothing to join yet")
+        with (
+            erc_report(dangling) as report,
+            self.assertRaisesRegex(ValueError, "global_label_dangling.*SPARE"),
+        ):
             check_erc(report, (explained,))
 
     def test_an_allowance_for_a_vanished_finding_is_an_error(self) -> None:

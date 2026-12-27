@@ -49,6 +49,7 @@ class _ErcReport(TypedDict):
 
 
 _PIN = re.compile(r"^Symbol (\S+) Pin (\S+) \[")
+_NET_LABEL = "Global Label "
 
 
 @dataclass(frozen=True)
@@ -56,8 +57,9 @@ class ErcAllowance:
     """One electrical-rule finding that is accepted, and why.
 
     ``rule`` is KiCad's own name for the check, such as ``pin_to_pin``. A finding
-    about pins is only accepted by an allowance that names one or more of them,
-    so an allowance can never wave through a whole class of wiring faults.
+    about pins is accepted only by an allowance that names exactly those pins, and
+    one about a net without pins is never accepted. So an allowance cannot wave
+    through a whole class of wiring faults, or a new fault on a pin it names.
     """
 
     rule: str
@@ -71,8 +73,8 @@ class ErcAllowance:
     def accepts(self, finding: "ErcFinding") -> bool:
         return (
             finding.rule == self.rule
-            and bool(finding.pins) == bool(self.pins)
-            and set(self.pins) <= finding.pins
+            and finding.pins == frozenset(self.pins)
+            and (bool(self.pins) or not finding.on_net)
         )
 
 
@@ -84,6 +86,7 @@ class ErcFinding:
     sheet: str
     text: str
     pins: frozenset[Endpoint]
+    on_net: bool
 
     def __str__(self) -> str:
         return f"{self.sheet} {self.rule}: {self.text}"
@@ -111,6 +114,7 @@ def erc_findings(report: Path) -> Iterator[ErcFinding]:
                     for match in map(_PIN.match, items)
                     if match is not None
                 ),
+                any(item.startswith(_NET_LABEL) for item in items),
             )
 
 

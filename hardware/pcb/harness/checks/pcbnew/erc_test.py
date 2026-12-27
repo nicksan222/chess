@@ -18,6 +18,7 @@ from pcb.harness import (
     Courtyard,
     LandPattern,
     Net,
+    NoConnect,
     Pad,
     PinRole,
     Placement,
@@ -25,7 +26,7 @@ from pcb.harness import (
     Product,
 )
 
-from .reports import GENERATED_FOOTPRINTS, check_erc
+from .reports import GENERATED_FOOTPRINTS, ErcAllowance, check_erc
 
 
 class Rail(Net):
@@ -115,11 +116,11 @@ class ElectricalRulesTest(unittest.TestCase):
             )
             yield result
 
-    def judge(self, circuit: Circuit[Rail]) -> None:
+    def judge(self, circuit: Circuit[Rail], *allowed: ErcAllowance) -> None:
         with self.exported(
             circuit, "erc.json", "erc", "--format", "json", "--severity-all"
         ) as report:
-            check_erc(report, (GENERATED_FOOTPRINTS,))
+            check_erc(report, (GENERATED_FOOTPRINTS, *allowed))
 
     def test_declared_roles_and_flags_pass(self) -> None:
         self.judge(supply())
@@ -136,6 +137,28 @@ class ElectricalRulesTest(unittest.TestCase):
         )
         with self.assertRaisesRegex(ValueError, "pin_to_pin.*Power output"):
             self.judge(supply(second))
+
+    def test_a_net_with_one_pin_is_found(self) -> None:
+        """KiCad names no pin here, and no allowance may cover for the net."""
+        circuit = Circuit(Rail, outline=BoardOutline(40, 20))
+        circuit.place(
+            BoardComponent,
+            reference="J1",
+            definition=CONNECTOR,
+            placement=Placement(0, 0),
+            purpose="electrical rule fixture",
+            pins={
+                Pin.GROUND: Rail.GROUND,
+                Pin.IN: NoConnect("spare contact"),
+                Pin.OUT: NoConnect("spare contact"),
+            },
+        )
+        with self.assertRaisesRegex(
+            ValueError, "1 electrical-rule .*\\n.*global_label_dangling.*GND"
+        ):
+            self.judge(
+                circuit, ErcAllowance("global_label_dangling", "nothing to join yet")
+            )
 
     def test_an_undeclared_part_cannot_pass_unnoticed(self) -> None:
         with self.assertRaisesRegex(ValueError, "Unspecified"):
