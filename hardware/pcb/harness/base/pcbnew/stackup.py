@@ -31,7 +31,11 @@ _INSULATION = (StackKind.CORE, StackKind.PREPREG)
 
 @dataclass(frozen=True)
 class StackLayer:
-    """One pressed layer. Copper uses KiCad's layer names, such as ``In1.Cu``."""
+    """One pressed layer. Copper uses KiCad's layer names, such as ``In1.Cu``.
+
+    Insulation needs its material and permittivity, a solder mask has both or
+    neither. KiCad stores neither for copper.
+    """
 
     name: str
     kind: StackKind
@@ -43,8 +47,14 @@ class StackLayer:
         """Require the facts that calculations and the fabricator depend on."""
         if not math.isfinite(self.thickness_mm) or self.thickness_mm <= 0:
             raise ValueError(f"{self.name}: layer thickness must be positive")
-        if self.kind in _INSULATION and (
-            not self.material.strip() or self.epsilon_r is None or self.epsilon_r < 1
+        described = bool(self.material.strip()) or self.epsilon_r is not None
+        if self.kind is StackKind.COPPER:
+            if described:
+                raise ValueError(f"{self.name}: copper has no material or permittivity")
+        elif (described or self.kind in _INSULATION) and (
+            not self.material.strip()
+            or self.epsilon_r is None
+            or not 1 <= self.epsilon_r < math.inf
         ):
             raise ValueError(f"{self.name}: declare its material and permittivity")
 

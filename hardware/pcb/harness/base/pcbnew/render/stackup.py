@@ -14,8 +14,12 @@ from .schematic import quoted
 
 _SETUP = "\t(setup\n"
 _LAYER = "\t\t\t(layer {name}\n{facts}\t\t\t)\n"
-# KiCad stores this value when none is given. It affects no check made here.
-_DEFAULT_LOSS_TANGENT = 0.02
+# KiCad stores these values when none is given. They affect no check made here.
+_DEFAULT_LOSS_TANGENT = {
+    StackKind.CORE: 0.02,
+    StackKind.PREPREG: 0.02,
+    StackKind.SOLDER_MASK: 0.0,
+}
 
 
 def write_stackup(path: Path, stackup: Stackup) -> None:
@@ -58,7 +62,8 @@ def _layer(name: str, kind: str, layer: StackLayer | None = None) -> str:
         if layer.epsilon_r is not None:
             facts.append(f"(material {quoted(layer.material)})")
             facts.append(f"(epsilon_r {_number(layer.epsilon_r)})")
-            facts.append(f"(loss_tangent {_number(_DEFAULT_LOSS_TANGENT)})")
+            loss_tangent = _DEFAULT_LOSS_TANGENT[layer.kind]
+            facts.append(f"(loss_tangent {_number(loss_tangent)})")
     return _LAYER.format(
         name=quoted(name), facts="".join(f"\t\t\t\t{fact}\n" for fact in facts)
     )

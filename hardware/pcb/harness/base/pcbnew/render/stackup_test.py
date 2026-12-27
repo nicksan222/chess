@@ -1,8 +1,10 @@
 """Check that KiCad accepts and keeps the layer stack written into a board."""
 
 import importlib.util
+import re
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
 
 from pcb.harness.base.pcbnew.stackup_test import six_layers
@@ -16,14 +18,39 @@ class WriteStackupTest(unittest.TestCase):
 
         from pcb.harness.base.pcbnew.render.stackup import stackup_block, write_stackup
 
-        board = pcbnew.BOARD()
-        board.SetCopperLayerCount(6)
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "board.kicad_pcb"
-            pcbnew.SaveBoard(str(path), board)
-            write_stackup(path, six_layers())
-            pcbnew.SaveBoard(str(path), pcbnew.LoadBoard(str(path)))
-            self.assertIn(stackup_block(six_layers()), path.read_text())
+        plain = six_layers()
+        mask = replace(plain.layers[0], material="LPI", epsilon_r=3.8)
+        coated = replace(plain, layers=(mask, *plain.layers[1:-1], mask))
+        for name, stack in (("plain mask", plain), ("described mask", coated)):
+            board = pcbnew.BOARD()
+            board.SetCopperLayerCount(6)
+            with self.subTest(name), tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / "board.kicad_pcb"
+                pcbnew.SaveBoard(str(path), board)
+                write_stackup(path, stack)
+                pcbnew.SaveBoard(str(path), pcbnew.LoadBoard(str(path)))
+                self.assertIn(stackup_block(stack), path.read_text())
+
+    def test_layers_are_named_from_top_to_bottom(self) -> None:
+        from pcb.harness.base.pcbnew.render.stackup import stackup_block
+
+        names = re.findall(r'\(layer "([^"]+)"', stackup_block(six_layers()))
+        self.assertEqual(names[:4], ["F.SilkS", "F.Paste", "F.Mask", "F.Cu"])
+        self.assertEqual(
+            names[4:-4],
+            [
+                "dielectric 1",
+                "In1.Cu",
+                "dielectric 2",
+                "In2.Cu",
+                "dielectric 3",
+                "In3.Cu",
+                "dielectric 4",
+                "In4.Cu",
+                "dielectric 5",
+            ],
+        )
+        self.assertEqual(names[-4:], ["B.Cu", "B.Mask", "B.Paste", "B.SilkS"])
 
     def test_file_without_one_setup_section_is_rejected(self) -> None:
         from pcb.harness.base.pcbnew.render.stackup import write_stackup

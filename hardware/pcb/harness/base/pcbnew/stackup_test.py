@@ -84,12 +84,29 @@ class StackupTest(unittest.TestCase):
             replace(six_layers(), finish=" ")
 
     def test_insulation_needs_its_material_and_permittivity(self) -> None:
-        for material, epsilon_r in (("", 4.4), ("7628", None), ("7628", 0.9)):
+        for material, epsilon_r in (
+            ("", 4.4),
+            ("7628", None),
+            ("7628", 0.9),
+            ("7628", float("nan")),
+            ("7628", float("inf")),
+        ):
             with (
                 self.subTest(material=material, epsilon_r=epsilon_r),
                 self.assertRaisesRegex(ValueError, "material and permittivity"),
             ):
                 StackLayer("P", StackKind.PREPREG, 0.2, material, epsilon_r)
+
+    def test_fact_that_kicad_would_drop_is_rejected(self) -> None:
+        """KiCad keeps neither value on copper, and on a mask only both together."""
+        for name, kind, material, epsilon_r, message in (
+            ("foil", StackKind.COPPER, "Foil", None, "copper has no"),
+            ("copper permittivity", StackKind.COPPER, "", 1.0, "copper has no"),
+            ("mask material", StackKind.SOLDER_MASK, "LPI", None, "declare its"),
+            ("mask permittivity", StackKind.SOLDER_MASK, "", 3.8, "declare its"),
+        ):
+            with self.subTest(name), self.assertRaisesRegex(ValueError, message):
+                StackLayer("L", kind, 0.01, material, epsilon_r)
 
     def test_layer_needs_a_positive_thickness(self) -> None:
         for thickness in (0, -0.1, float("nan")):
