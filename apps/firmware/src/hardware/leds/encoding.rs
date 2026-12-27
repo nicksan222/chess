@@ -14,15 +14,18 @@ const LED_MARK: u8 = 0b1110_0000;
 
 const FRAME_BYTES: usize = START.len() + LED_COUNT * 4 + END.len();
 
-/// Which colour each LED takes first, second and third. Batches of this LED type
-/// are known to differ, so a prototype can change it without a new build.
+/// Which colour each LED takes first, second and third. The maker's own data
+/// sheets for this LED name three different orders, so every order can be chosen
+/// without a new build and the first lit board decides.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum ColourOrder {
-    /// The order in the data sheet of the chosen LED.
     #[default]
     GreenRedBlue,
     BlueGreenRed,
     RedGreenBlue,
+    RedBlueGreen,
+    GreenBlueRed,
+    BlueRedGreen,
 }
 
 impl ColourOrder {
@@ -32,6 +35,9 @@ impl ColourOrder {
             0 => Some(Self::GreenRedBlue),
             1 => Some(Self::BlueGreenRed),
             2 => Some(Self::RedGreenBlue),
+            3 => Some(Self::RedBlueGreen),
+            4 => Some(Self::GreenBlueRed),
+            5 => Some(Self::BlueRedGreen),
             _ => None,
         }
     }
@@ -42,6 +48,9 @@ impl ColourOrder {
             Self::GreenRedBlue => [green, red, blue],
             Self::BlueGreenRed => [blue, green, red],
             Self::RedGreenBlue => [red, green, blue],
+            Self::RedBlueGreen => [red, blue, green],
+            Self::GreenBlueRed => [green, blue, red],
+            Self::BlueRedGreen => [blue, red, green],
         }
     }
 }
@@ -88,10 +97,13 @@ mod tests {
     use super::*;
     use crate::hardware::leds::{WEAK_SUPPLY_FRAME_CURRENT_MA, frame_current_ma};
 
-    const ORDERS: [ColourOrder; 3] = [
+    const ORDERS: [ColourOrder; 6] = [
         ColourOrder::GreenRedBlue,
         ColourOrder::BlueGreenRed,
         ColourOrder::RedGreenBlue,
+        ColourOrder::RedBlueGreen,
+        ColourOrder::GreenBlueRed,
+        ColourOrder::BlueRedGreen,
     ];
 
     fn levels() -> impl Iterator<Item = Brightness> {
@@ -160,6 +172,9 @@ mod tests {
             [0xE2, 0x22, 0x11, 0x33],
             [0xE2, 0x33, 0x22, 0x11],
             [0xE2, 0x11, 0x22, 0x33],
+            [0xE2, 0x11, 0x33, 0x22],
+            [0xE2, 0x22, 0x33, 0x11],
+            [0xE2, 0x33, 0x11, 0x22],
         ]) {
             let bytes = encode(&frame, brightness, order);
             // H2 is the second LED of the chain.
@@ -173,7 +188,7 @@ mod tests {
         for (number, order) in (0..).zip(ORDERS) {
             assert_eq!(ColourOrder::from_setting(number), Some(order));
         }
-        assert_eq!(ColourOrder::from_setting(3), None);
+        assert_eq!(ColourOrder::from_setting(6), None);
     }
 
     #[test]

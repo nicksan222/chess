@@ -36,8 +36,9 @@ tuning! {
         /// is asked for a fault.
         refresh_interval: 100 ms in 20..=1000 from "FIRMWARE_LED_REFRESH_INTERVAL_MS";
         /// Which colour each LED takes first, second and third: 0 is green, red,
-        /// blue; 1 is blue, green, red; 2 is red, green, blue.
-        colour_order: 0 order in 0..=2 from "FIRMWARE_LED_COLOUR_ORDER";
+        /// blue; 1 is blue, green, red; 2 is red, green, blue; 3 is red, blue,
+        /// green; 4 is green, blue, red; 5 is blue, red, green.
+        colour_order: 0 order in 0..=5 from "FIRMWARE_LED_COLOUR_ORDER";
     }
     /// Bringing back a screen, touch controller or LED chain that failed.
     recovery: RecoveryTuning {
@@ -176,11 +177,14 @@ mod tests {
             ("0", ColourOrder::GreenRedBlue),
             ("1", ColourOrder::BlueGreenRed),
             ("2", ColourOrder::RedGreenBlue),
+            ("3", ColourOrder::RedBlueGreen),
+            ("4", ColourOrder::GreenBlueRed),
+            ("5", ColourOrder::BlueRedGreen),
         ] {
             let tuning = Tuning::from_vars(vars(&[("FIRMWARE_LED_COLOUR_ORDER", number)])).unwrap();
             assert_eq!(tuning.leds.colour_order, expected);
         }
-        assert!(Tuning::from_vars(vars(&[("FIRMWARE_LED_COLOUR_ORDER", "3")])).is_err());
+        assert!(Tuning::from_vars(vars(&[("FIRMWARE_LED_COLOUR_ORDER", "6")])).is_err());
     }
 
     #[test]
