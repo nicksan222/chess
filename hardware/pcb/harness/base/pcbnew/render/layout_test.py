@@ -193,6 +193,17 @@ class PlainBoardTest(unittest.TestCase):
         self.assertEqual(board.GetTitleBlock().GetTitle(), "")
         self.assertEqual(len(list(board.GetFootprints())), 4)
 
+    def test_equal_planes_on_different_layers_do_not_compete(self) -> None:
+        from pcb.harness.base.pcbnew.render.board import render_board
+
+        planes = (
+            Plane(Nets.GROUND, CopperLayer.INNER_1),
+            Plane(Nets.POWER, CopperLayer.INNER_2),
+        )
+        board = render_board(feature_board(replace(LAYOUT, planes=planes)))
+        filled = {zone.GetNetname() for zone in board.Zones() if zone.GetNetname()}
+        self.assertEqual(filled, {"GND", "+5V"})
+
     def test_full_plane_keeps_its_inset_on_every_side(self) -> None:
         """The fill stops at the edge clearance anyway, which would hide a mistake."""
         import pcbnew

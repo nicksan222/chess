@@ -14,7 +14,7 @@ from pcb.harness.base.net import Net
 from pcb.harness.base.pcbnew.land_pattern import LandPattern
 from pcb.harness.base.pcbnew.markings import PackageMarkings
 from pcb.harness.base.pcbnew.outline import BoardOutline
-from pcb.harness.base.pcbnew.pad import Pad
+from pcb.harness.base.pcbnew.pad import Pad, PadKind, PadShape
 from pcb.harness.base.pcbnew.point import Point
 from pcb.harness.base.product import Product
 from pcb.harness.base.registry import BoardRegistry
@@ -135,6 +135,31 @@ class ComponentTest(unittest.TestCase):
             ComponentDefinition(
                 definition().product, Pin, Courtyard(3, 2), land_pattern=pattern
             )
+
+    def test_pin_lies_at_its_contact_and_not_at_the_peg_beside_it(self) -> None:
+        """A peg names the pin it holds in place, and may come first by number."""
+        contact = Pad(Pin.VCC, Point(1, 0), 0.5, 0.5, number="SH1")
+        peg = Pad(
+            Pin.VCC,
+            Point(-1, 0),
+            0.4,
+            0.4,
+            PadKind.THROUGH_HOLE,
+            PadShape.CIRCLE,
+            0.4,
+            "PEG1",
+            plated=False,
+        )
+        other = Pad(Pin.OUT, Point(0, 0.5), 0.5, 0.5)
+        component = BoardComponent(
+            BoardRegistry(),
+            "J1",
+            replace(definition(), land_pattern=LandPattern(Pin, (peg, contact, other))),
+            Placement(10, 0),
+            "socket",
+            {Pin.VCC: NetConnection(Nets.POWER), Pin.OUT: NoConnect("unused")},
+        )
+        self.assertEqual(component.pin_position(Pin.VCC), Point(11, 0))
 
     def test_product_body_must_fit_inside_its_courtyard(self) -> None:
         """A small clearance cannot hide a body that crosses the board edge."""
