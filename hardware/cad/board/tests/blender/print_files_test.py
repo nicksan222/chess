@@ -5,6 +5,7 @@ from __future__ import annotations
 import sys
 import tempfile
 import unittest
+from math import pi
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 from unittest.mock import patch
@@ -16,12 +17,52 @@ from cad.components.printable.tile_plate import TilePlate
 from cad.harness.base.component import Skin
 from cad.harness.base.stl import StlSolid
 from shared import dimensions as d
+from shared.dimensions.shapes import Point, Span
 
 if TYPE_CHECKING:
     import bpy
 
     from cad.harness.base.blender.print_files import PrintFile
     from cad.harness.base.component import PrintableComponent
+
+
+# Mesh and file coordinates are single precision; this is far above their rounding.
+_ROUNDING_MM = 0.002
+# Places compared over each part. An odd number, so few of them lie on its middle lines.
+_PLACES_ACROSS = 47
+
+
+def differences(
+    file: StlSolid, part: bpy.types.Object, within: Span = (0.0, d.CASE_HEIGHT_MM)
+) -> list[Point]:
+    """Places where a file is not as solid as the seated part between two heights.
+
+    The part is looked at as if it lay on the bed. X and Y must be those of the assembly.
+    """
+    from cad.board.tests.blender.mesh_probe import MeshProbe
+    from cad.harness.base.blender.validation import world_aabb
+
+    probe = MeshProbe(part)
+    (x0, x1), (y0, y1), (bed, _) = world_aabb(part)
+    found: list[Point] = []
+    for column in range(_PLACES_ACROSS):
+        for row in range(_PLACES_ACROSS):
+            x = x0 + (x1 - x0) * (column + 0.513) / _PLACES_ACROSS
+            y = y0 + (y1 - y0) * (row + 0.487) / _PLACES_ACROSS
+            wanted = [
+                (max(bottom - bed, within[0]), min(top - bed, within[1]))
+                for bottom, top in probe.section(x, y)
+                if bottom - bed < within[1] - _ROUNDING_MM
+                and top - bed > within[0] + _ROUNDING_MM
+            ]
+            written = file.solid_heights(x, y)
+            if len(written) != len(wanted) or any(
+                abs(a - b) > _ROUNDING_MM
+                for pair in zip(written, wanted, strict=True)
+                for a, b in zip(*pair, strict=True)
+            ):
+                found.append((x, y))
+    return found
 
 
 @unittest.skipUnless("bpy" in sys.modules, "Executed by the Blender generation worker")
@@ -76,6 +117,42 @@ class PrintFilesTest(unittest.TestCase):
         self.assertAlmostEqual(below[1][2], change, places=3)
         self.assertAlmostEqual(above[0][2], change, places=3)
         self.assertAlmostEqual(above[1][2], d.TILE_PLATE_THICKNESS_MM, places=3)
+
+    def test_every_file_is_the_seated_part_let_down_onto_the_bed(self) -> None:
+        import bpy
+
+        change = COLOUR_CHANGE_ABOVE_BED_MM
+        for component in (BoardCase(), TilePlate(), HatchCover()):
+            part = bpy.data.objects[component.reference]
+            for file in self.write(component):
+                within = {
+                    "tile-plate-dark.stl": (0.0, change),
+                    "tile-plate-light.stl": (change, d.TILE_PLATE_THICKNESS_MM),
+                }.get(file.name, (0.0, d.CASE_HEIGHT_MM))
+                with self.subTest(file=file.name):
+                    solid = StlSolid.read(self.output / file.name)
+                    self.assertEqual(differences(solid, part, within), [])
+
+    def test_a_file_that_was_moved_or_turned_is_noticed(self) -> None:
+        import bpy
+        from mathutils import Matrix
+
+        from cad.board.tests.blender.mesh_probe import altered
+
+        cover = bpy.data.objects[HatchCover().reference]
+        middle = (*d.CASE_HATCH_COVER_MM.centre_mm, 0.0)
+        there, back = Matrix.Translation(middle), Matrix.Translation(middle).inverted()
+        for name, way in (
+            ("moved", Matrix.Translation((0.5, 0.0, 0.0))),
+            ("turned", there @ Matrix.Rotation(pi, 4, "Z") @ back),
+        ):
+            with self.subTest(way=name), altered(cover) as copy:
+                copy.matrix_world = way @ cover.matrix_world
+                bpy.context.view_layer.update()
+                (file,) = self.write(HatchCover(), copy)
+                solid = StlSolid.read(self.output / file.name)
+                self.assertGreater(len(differences(solid, cover)), 5)
+                self.assertEqual(differences(solid, copy), [])
 
     def test_the_seated_part_is_left_alone(self) -> None:
         import bpy
