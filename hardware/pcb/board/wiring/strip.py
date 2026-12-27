@@ -20,7 +20,6 @@ its coordinates, from the centre of the playing area; `_track` and `_via` conver
 
 from __future__ import annotations
 
-from collections.abc import Iterable
 from dataclasses import dataclass
 from itertools import pairwise
 from math import dist
@@ -28,6 +27,7 @@ from types import MappingProxyType
 
 from pcb.board.nets import BoardNet
 from pcb.board.placement import board_point
+from pcb.board.wiring.stages import joined
 from pcb.harness import CopperLayer, CopperPath, Net, RouteStage, Via
 from shared import dimensions
 from shared.components.display_connector import (
@@ -62,7 +62,7 @@ class CopperSize:
 # Data sheet section 4. It gives no drill for the finer via: 0.2 mm is the smallest that
 # the harness accepts, and leaves the widest copper ring.
 STRIP_COPPER = CopperSize(track_mm=0.20, via_mm=0.6, drill_mm=0.3)
-CONTACT_COPPER = CopperSize(track_mm=0.15, via_mm=0.5, drill_mm=0.2)
+CONTACT_COPPER = CopperSize(track_mm=0.15, via_mm=0.5, drill_mm=0.3)
 
 
 @dataclass(frozen=True)
@@ -161,7 +161,7 @@ RX_LANE_Y_MM = -165.0
 
 def strip_copper() -> RouteStage:
     """Every planned track and via of the strip."""
-    return _joined(
+    return joined(
         (
             *(
                 _screen_line(lane, signal, contact)
@@ -174,14 +174,6 @@ def strip_copper() -> RouteStage:
             _sensor_bus(),
             _console(),
         )
-    )
-
-
-def _joined(stages: Iterable[RouteStage]) -> RouteStage:
-    parts = tuple(stages)
-    return RouteStage(
-        paths=tuple(path for part in parts for path in part.paths),
-        vias=tuple(via for part in parts for via in part.vias),
     )
 
 
@@ -198,7 +190,7 @@ def _screen_line(
     landing = (west, pad[1])
     net = _net_after_resistor(signal)
     way_out, start = _to_front_lane(signal, front)
-    return _joined(
+    return joined(
         (
             way_out,
             RouteStage(

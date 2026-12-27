@@ -4,6 +4,7 @@ import unittest
 from dataclasses import replace
 
 from pcb.board.board import Board
+from pcb.board.wiring.sensing import sense_copper
 from shared.electronics.base import ComponentReference
 from shared.electronics.hall_sensor import HallSensorPin
 
@@ -27,23 +28,17 @@ class InstancesTest(unittest.TestCase):
         self.assertIs(five_volts.definition, leds.definition)
         self.assertNotEqual(five_volts.reference, leds.reference)
 
-    def test_one_sensor_can_have_its_own_route_choice(self) -> None:
+    def test_every_sensor_has_copper_of_its_own(self) -> None:
         board = Board()
         target = board.sensors["A1"].net(HallSensorPin.ACTIVE_LOW_OUTPUT)
         neighbour = board.sensors["B1"].net(HallSensorPin.ACTIVE_LOW_OUTPUT)
-        board.wiring = tuple(
-            replace(route, width_mm=0.4) if route.net == target else route
-            for route in board.wiring
-        )
-        self.assertEqual(
-            next(route.width_mm for route in board.wiring if route.net == target), 0.4
-        )
-        self.assertEqual(
-            next(route.width_mm for route in board.wiring if route.net == neighbour),
-            0.31,
-        )
+        paths = {path.net: path for path in sense_copper(board).paths}
+        paths[target] = replace(paths[target], width_mm=0.4)
+        self.assertEqual(paths[neighbour].width_mm, 0.31)
         self.assertEqual(
             board.sensors["A1"].net(HallSensorPin.ACTIVE_LOW_OUTPUT), target
         )
+
+    def test_unknown_square_is_rejected(self) -> None:
         with self.assertRaisesRegex(ValueError, "unknown square"):
-            board.sensor("Z9")
+            Board().sensor("Z9")
