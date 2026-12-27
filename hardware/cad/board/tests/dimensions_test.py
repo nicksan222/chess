@@ -2,13 +2,22 @@
 
 `shared/dimensions/` validates its own internal consistency when imported. These
 tests cover what that cannot: product-level facts a reader would want stated, and
-the relationships between the two printed parts and the board between them.
+the relationships between the printed parts and the board between them.
 """
 
 import unittest
 from math import isclose
 
 from shared import dimensions as cad
+from shared.components.plate_screw import (
+    PLATE_SCREW_HEAD_DIAMETER_MM,
+    PLATE_SCREW_HEAD_HEIGHT_MM,
+)
+
+HATCH_COVER_SIZE_MM = (
+    *cad.CASE_HATCH_COVER_MM.size_mm,
+    cad.CASE_HATCH_COVER_THICKNESS_MM,
+)
 
 
 class UnitContractTest(unittest.TestCase):
@@ -21,7 +30,7 @@ class UnitContractTest(unittest.TestCase):
         for span in (cad.CASE_WIDTH_MM, cad.CASE_DEPTH_MM):
             inches = span / cad.MILLIMETRES_PER_INCH
             self.assertGreater(inches, 12.0)
-            self.assertLess(inches, 16.0)
+            self.assertLess(inches, 17.0)
 
 
 class ProductScaleTest(unittest.TestCase):
@@ -49,12 +58,13 @@ class ProductScaleTest(unittest.TestCase):
 
 
 class PrintedPartsTest(unittest.TestCase):
-    """One case, one plate and twelve separately printable button caps."""
+    """One case, one plate and the small cover under the card of the Pi."""
 
-    def test_case_plate_and_caps_have_print_envelopes(self) -> None:
-        self.assertEqual(len(cad.PRINTED_PART_SIZES_MM), 3)
-        self.assertEqual(cad.PRINTED_PART_SIZES_MM[2], cad.PANEL_BUTTON_CAP_SIZE_MM)
-        self.assertAlmostEqual(cad.BOARD_ASSEMBLED_ENVELOPE_MM[2], 32.2)
+    def test_three_parts_are_printed(self) -> None:
+        self.assertEqual(
+            cad.PRINTED_PART_SIZES_MM,
+            (cad.CASE_OUTER_SIZE_MM, cad.TILE_PLATE_SIZE_MM, HATCH_COVER_SIZE_MM),
+        )
 
     def test_no_per_tile_enclosure_dimensions_survive(self) -> None:
         for gone in (
@@ -75,7 +85,7 @@ class PrintedPartsTest(unittest.TestCase):
                 self.assertTrue(
                     isclose(
                         cad.CASE_PLATE_REBATE_MM[axis] - cad.TILE_PLATE_SIZE_MM[axis],
-                        cad.TILE_PLATE_CLEARANCE_MM,
+                        2.0 * cad.TILE_PLATE_GAP_PER_SIDE_MM,
                     )
                 )
                 self.assertGreater(
@@ -84,16 +94,16 @@ class PrintedPartsTest(unittest.TestCase):
 
 
 class PrintEnvelopeTest(unittest.TestCase):
-    """Both parts are quoted from a print service; see the CAD README."""
+    """The large parts are quoted from a print service; see the CAD README."""
 
-    def test_both_parts_fit_a_print_service(self) -> None:
+    def test_every_part_fits_a_print_service(self) -> None:
         for part in cad.PRINTED_PART_SIZES_MM:
             self.assertTrue(
                 cad.fits_build_volume(part, cad.REFERENCE_SERVICE_BUILD_VOLUME_MM),
                 part,
             )
 
-    def test_neither_part_fits_a_desktop_printer(self) -> None:
+    def test_neither_large_part_fits_a_desktop_printer(self) -> None:
         """Stated rather than assumed: these parts have to be quoted out."""
         for part in cad.PRINTED_PART_SIZES_MM[:2]:
             self.assertFalse(
@@ -101,10 +111,10 @@ class PrintEnvelopeTest(unittest.TestCase):
                 part,
             )
 
-    def test_caps_fit_a_desktop_printer(self) -> None:
+    def test_the_hatch_cover_fits_a_desktop_printer(self) -> None:
         self.assertTrue(
             cad.fits_build_volume(
-                cad.PANEL_BUTTON_CAP_SIZE_MM, cad.REFERENCE_DESKTOP_BUILD_VOLUME_MM
+                HATCH_COVER_SIZE_MM, cad.REFERENCE_DESKTOP_BUILD_VOLUME_MM
             )
         )
 
@@ -126,22 +136,26 @@ class VerticalStackTest(unittest.TestCase):
     def test_the_stack_sums_to_the_case_height(self) -> None:
         total = (
             cad.CASE_FLOOR_MM
-            + cad.PI_BAY_HEIGHT_MM
+            + cad.CASE_CAVITY_HEIGHT_MM
             + cad.PCB_THICKNESS_MM
             + cad.PCB_TO_PLATE_GAP_MM
             + cad.TILE_PLATE_THICKNESS_MM
         )
         self.assertTrue(isclose(total, cad.CASE_HEIGHT_MM))
 
-    def test_the_plate_sits_flush_with_the_case_top(self) -> None:
-        plate_top = (
-            cad.CASE_HEIGHT_MM - cad.TILE_PLATE_REBATE_DEPTH_MM
-        ) + cad.TILE_PLATE_THICKNESS_MM
-        self.assertTrue(isclose(plate_top, cad.CASE_HEIGHT_MM))
+    def test_the_glass_ends_just_below_the_plate_that_frames_it(self) -> None:
+        """Proud glass would take every knock; deep glass would be hard to touch."""
+        below = cad.CASE_HEIGHT_MM - cad.SCREEN_GLASS_FRONT_Z_MM
+        self.assertGreater(below, 0.0)
+        self.assertLessEqual(below, 0.2)
 
-    def test_the_cavity_clears_the_pi_on_its_header(self) -> None:
-        needed = cad.PI_HEADER_HEIGHT_MM + cad.PI_BOARD_SIZE_MM[2] + cad.PI_CLEARANCE_MM
-        self.assertGreaterEqual(cad.PI_BAY_HEIGHT_MM, needed)
+    def test_the_cavity_clears_the_parts_under_the_pi(self) -> None:
+        for model in cad.PI_MODELS:
+            with self.subTest(model=model.name):
+                underside = cad.PI_TOP_FACE_Z_MM - cad.PI_BOARD_THICKNESS_MM
+                self.assertGreater(
+                    underside - model.underside_depth_mm, cad.CASE_FLOOR_MM
+                )
 
     def test_the_plate_clears_the_tallest_thing_on_the_board(self) -> None:
         tallest = max(
@@ -153,20 +167,19 @@ class VerticalStackTest(unittest.TestCase):
 
 
 class FdmFeatureTest(unittest.TestCase):
-    def test_fit_clearance_stays_in_prototype_range(self) -> None:
-        self.assertGreaterEqual(
-            cad.TILE_PLATE_CLEARANCE_MM, cad.FDM_MIN_FIT_CLEARANCE_MM
-        )
-        self.assertLessEqual(cad.TILE_PLATE_CLEARANCE_MM, cad.FDM_MAX_FIT_CLEARANCE_MM)
+    def test_the_plate_keeps_a_gap_after_a_warm_day_and_a_poor_print(self) -> None:
+        """A long part needs more room than the fit clearance of small ones."""
+        self.assertGreater(cad.TILE_PLATE_GAP_PER_SIDE_MM, cad.FDM_MAX_FIT_CLEARANCE_MM)
 
     def test_structural_features_exceed_minimums(self) -> None:
         for name, value in (
-            ("case wall", cad.CASE_WALL_MM),
+            ("case rim wall", cad.CASE_RIM_WALL_MM),
             ("case floor", cad.CASE_FLOOR_MM),
             ("case frame", cad.CASE_FRAME_WIDTH_MM),
             ("plate thickness", cad.TILE_PLATE_THICKNESS_MM),
-            ("diffuser skin", cad.TILE_PLATE_DIFFUSER_SKIN_MM),
-            ("plate rib", cad.TILE_PLATE_RIB_WIDTH_MM),
+            ("roof of an LED pocket", cad.TILE_PLATE_DIFFUSER_SKIN_MM),
+            ("thinnest skin", cad.TILE_PLATE_THINNEST_SKIN_MM),
+            ("seat of a screw head", cad.TILE_PLATE_SCREW_SEAT_MM),
         ):
             with self.subTest(feature=name):
                 self.assertTrue(cad.meets(value, cad.FDM_MIN_FEATURE_MM))
@@ -229,25 +242,14 @@ class PerSquareFeatureTest(unittest.TestCase):
         self.assertEqual(cad.HALL_SENSOR_BODY_MM, (2.92, 1.30))
         self.assertEqual(cad.HALL_SENSOR_HEIGHT_MM, 1.12)
 
-    def test_underside_pockets_clear_the_hall_sensors(self) -> None:
-        self.assertGreater(
-            cad.TILE_PLATE_UNDERSIDE_POCKET_SPAN_MM, cad.HALL_SENSOR_BODY_MM[0]
-        )
-        self.assertTrue(
-            isclose(
-                cad.TILE_PLATE_UNDERSIDE_POCKET_SPAN_MM,
-                cad.SQUARE_SIZE_MM - 2.0 * cad.TILE_PLATE_RIB_WIDTH_MM,
-            )
-        )
-
 
 class ExpanderEnvelopeTest(unittest.TestCase):
     def test_all_eight_bank_positions_are_shared_with_pcb_placement(self) -> None:
         self.assertEqual(
             set(cad.EXPANDER_POSITIONS_BY_BANK_MM),
-            {"A1-D2", "E1-H2", "A3-D4", "E3-H4", "A5-D6", "E5-H6", "A7-D8", "E7-H8"},
+            {"H1-G4", "H5-G8", "F1-E4", "F5-E8", "D1-C4", "D5-C8", "B1-A4", "B5-A8"},
         )
-        self.assertEqual(cad.EXPANDER_BODY_MM, (7.5, 10.3, 2.65))
+        self.assertEqual(cad.EXPANDER_BODY_MM, (4.4, 5.0, 1.2))
 
 
 class BoardSupportTest(unittest.TestCase):
@@ -277,57 +279,10 @@ class BoardSupportTest(unittest.TestCase):
 
     def test_supports_reach_the_underside_of_the_board(self) -> None:
         self.assertTrue(
-            isclose(cad.CASE_FLOOR_MM + cad.PI_BAY_HEIGHT_MM, cad.PCB_UNDERSIDE_Z_MM)
-        )
-
-
-class ControlPanelTest(unittest.TestCase):
-    def test_twelve_buttons_are_laid_out_on_the_strip(self) -> None:
-        self.assertEqual(cad.PANEL_BUTTON_COUNT, 12)
-        self.assertEqual(len(cad.PANEL_BUTTONS), 12)
-        self.assertEqual(len({button.position_mm for button in cad.PANEL_BUTTONS}), 12)
-
-    def test_every_panel_feature_is_on_the_strip_not_the_playing_area(self) -> None:
-        strip_far = -cad.PLAYING_SPAN_MM / 2.0 - cad.PANEL_STRIP_DEPTH_MM
-        strip_near = -cad.PLAYING_SPAN_MM / 2.0
-        radius = cad.PANEL_BUTTON_HOLE_DIAMETER_MM / 2.0
-        for button in cad.PANEL_BUTTONS:
-            x, y = button.position_mm
-            self.assertGreaterEqual(y - radius, strip_far)
-            self.assertLessEqual(y + radius, strip_near)
-            self.assertLess(abs(x) + radius, cad.PLAYING_SPAN_MM / 2.0)
-        display_y = cad.PANEL_OLED_CENTER_MM[1]
-        half_depth = cad.PANEL_OLED_BEZEL_INNER_MM[1] / 2.0
-        self.assertGreaterEqual(display_y - half_depth, strip_far)
-        self.assertLessEqual(display_y + half_depth, strip_near)
-
-    def test_the_display_window_and_recess_fit_the_module(self) -> None:
-        for window, module, recess in zip(
-            cad.PANEL_OLED_SCREEN_SIZE_MM,
-            cad.PANEL_OLED_MODULE_MM[:2],
-            cad.PANEL_OLED_BEZEL_INNER_MM,
-            strict=True,
-        ):
-            self.assertLess(window, module)
-            self.assertEqual(
-                recess - module,
-                2.0 * cad.PANEL_OLED_BEZEL_CLEARANCE_XY_MM,
+            isclose(
+                cad.CASE_FLOOR_MM + cad.CASE_CAVITY_HEIGHT_MM, cad.PCB_UNDERSIDE_Z_MM
             )
-
-    def test_the_panel_and_the_display_do_not_overlap(self) -> None:
-        display_x = cad.PANEL_OLED_CENTER_MM[0]
-        for button in cad.PANEL_BUTTONS:
-            with self.subTest(button=button.name):
-                gap_x = (
-                    abs(button.x_mm - display_x) - cad.PANEL_OLED_BEZEL_OUTER_MM[0] / 2
-                )
-                gap_y = (
-                    abs(button.y_mm - cad.PANEL_OLED_CENTER_MM[1])
-                    - cad.PANEL_OLED_BEZEL_OUTER_MM[1] / 2
-                )
-                self.assertGreater(
-                    max(gap_x, gap_y), cad.PANEL_BUTTON_HOLE_DIAMETER_MM / 2
-                )
+        )
 
 
 class PlateFixingTest(unittest.TestCase):
@@ -335,25 +290,25 @@ class PlateFixingTest(unittest.TestCase):
         """Between the PCB pocket and the plate edge; inboard is over the PCB."""
         pocket = (cad.PCB_POCKET_SIZE_MM[0] / 2.0, cad.PCB_POCKET_SIZE_MM[1] / 2.0)
         plate = (cad.TILE_PLATE_SIZE_MM[0] / 2.0, cad.TILE_PLATE_SIZE_MM[1] / 2.0)
-        pilot = cad.PCB_SUPPORT_PILOT_DIAMETER_MM / 2.0
-        head = cad.TILE_PLATE_SCREW_HEAD_DIAMETER_MM / 2.0
+        insert = cad.CASE_INSERT_HOLE_DIAMETER_MM / 2.0
+        head = cad.TILE_PLATE_SCREW_RECESS_MM[1] / 2.0
         for x, y in cad.TILE_PLATE_SCREW_POSITIONS_MM:
             dx, dy = abs(x), abs(y - cad.TILE_PLATE_CENTER_Y_MM)
             with self.subTest(screw=(x, y)):
-                self.assertGreater(max(dx - pocket[0], dy - pocket[1]), pilot)
+                self.assertGreater(max(dx - pocket[0], dy - pocket[1]), insert)
                 self.assertLessEqual(dx + head, plate[0])
                 self.assertLessEqual(dy + head, plate[1])
 
     def test_screws_are_spread_around_the_perimeter(self) -> None:
-        self.assertEqual(len(cad.TILE_PLATE_SCREW_POSITIONS_MM), 8)
-        self.assertEqual(len(set(cad.TILE_PLATE_SCREW_POSITIONS_MM)), 8)
+        self.assertEqual(len(cad.TILE_PLATE_SCREW_POSITIONS_MM), 12)
+        self.assertEqual(len(set(cad.TILE_PLATE_SCREW_POSITIONS_MM)), 12)
 
     def test_screw_heads_sit_below_the_playing_surface(self) -> None:
-        self.assertLess(cad.TILE_PLATE_SCREW_HEAD_DEPTH_MM, cad.TILE_PLATE_THICKNESS_MM)
-        self.assertGreater(
-            cad.TILE_PLATE_SCREW_HEAD_DIAMETER_MM,
-            cad.TILE_PLATE_SCREW_CLEARANCE_DIAMETER_MM,
-        )
+        width, _, depth = cad.TILE_PLATE_SCREW_RECESS_MM
+        self.assertGreater(depth, PLATE_SCREW_HEAD_HEIGHT_MM)
+        self.assertLess(depth, cad.TILE_PLATE_THICKNESS_MM)
+        self.assertGreater(width, PLATE_SCREW_HEAD_DIAMETER_MM)
+        self.assertLess(cad.TILE_PLATE_SCREW_SLOT_MM[0], PLATE_SCREW_HEAD_DIAMETER_MM)
 
 
 if __name__ == "__main__":
