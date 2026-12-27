@@ -10,7 +10,9 @@ from pcb.harness import (
     Circuit,
     CopperLayer,
     CopperPath,
+    DirectLink,
     Endpoint,
+    Net,
     PackagePath,
     PackageRouting,
     Placement,
@@ -115,6 +117,36 @@ class RoutingPlanTest(unittest.TestCase):
             )
         self.assertEqual(circuit.traces(), ())
         self.assertEqual(circuit.vias(), ())
+
+    def test_a_link_that_does_not_fit_its_pins_is_rejected_by_name(self) -> None:
+        from .run import route
+        from .settings import RoutingSettings
+
+        class OtherNet(Net):
+            POWER = "+3V3"
+
+        ends = Endpoint("First", "1"), Endpoint("Second", "1")
+        for net, reason in (
+            (OtherNet.POWER, "circuit's net enum"),
+            (Nets.GROUND, "cannot change a pin's net"),
+            (Nets.POWER, "pads at the same height"),
+        ):
+            plan = RoutingPlan(stages=(RouteStage(links=(DirectLink(net, *ends),)),))
+            with (
+                self.subTest(reason),
+                self.assertRaisesRegex(
+                    ValueError, f"from First/1 to Second/1 .*{reason}"
+                ),
+            ):
+                route(self.fixture(), plan, RoutingSettings())
+
+    def test_a_part_without_supply_vias_must_be_in_the_circuit(self) -> None:
+        from .run import route
+        from .settings import RoutingSettings
+
+        plan = RoutingPlan((Nets.POWER,), power_exclusions=("Third",))
+        with self.assertRaisesRegex(ValueError, "components from this circuit"):
+            route(self.fixture(), plan, RoutingSettings())
 
     def test_package_stubs_start_on_native_pads_on_either_board_face(self) -> None:
         import pcbnew
