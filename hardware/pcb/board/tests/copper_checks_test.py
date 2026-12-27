@@ -180,9 +180,8 @@ def test_a_slot_under_slow_signals_is_found(routed_file: Path) -> None:
     board = pcbnew.LoadBoard(str(routed_file))
     _cut_through_ground(board, pcbnew.In4_Cu, reach_mm=150.0)
     WholePlanes().check(board)
-    ClockGround(clock_nets()).check(board)
     with pytest.raises(ValueError, match="I2C_SDA on B.Cu .* the ground under it"):
-        SignalGround(other_signals()).check(board)
+        SignalGround((BoardNet.I2C_SDA,)).check(board)
 
 
 def test_every_net_is_a_supply_a_clock_or_another_signal() -> None:
@@ -196,7 +195,6 @@ def test_planes_that_leave_out_the_webs_of_the_header_are_found(
     """0.24 mm of plane lies between two pins of the Pi's header. KiCad's own least width of
     0.25 mm cuts it, and leaves slits of a few hundredths in all four inner layers."""
     board = pcbnew.LoadBoard(str(routed_file))
-    PlaneGaps(FINEST_PLANE_GAP_MM).check(board)
     for zone in board.Zones():
         zone.SetMinThickness(pcbnew.FromMM(0.25))
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())

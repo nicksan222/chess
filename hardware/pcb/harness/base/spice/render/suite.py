@@ -6,6 +6,11 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+# Ends a suite that hangs. It says nothing about the board, so it leaves room for a machine
+# that others use as well: the board's suite takes four minutes on one with twice as much
+# work as cores.
+MOST_SECONDS = 900
+
 
 def run_suite(tests: Path, directory: Path) -> dict[str, object]:
     """Run collected pytest cases; failures, skips and empty suites cannot pass."""
@@ -26,7 +31,7 @@ def run_suite(tests: Path, directory: Path) -> dict[str, object]:
         capture_output=True,
         text=True,
         check=False,
-        timeout=180,
+        timeout=MOST_SECONDS,
     )
     (directory / "tests.log").write_text(result.stdout + result.stderr)
     cases: dict[str, dict[str, str]] = {}
