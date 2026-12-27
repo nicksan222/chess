@@ -152,6 +152,9 @@ After an intended change of a screen, write the pictures again and **look at eac
 cargo test --package firmware --test display rewrite_the_screenshots -- --ignored
 ```
 
+If `main-menu.png` changed, run `just cad` too and commit its output: the pictures of the case show
+this menu.
+
 The Linux adapters themselves (`linux_gpio`, `linux_i2c`, `linux_spi`, NetworkManager) run
 only on a board.
 

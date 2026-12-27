@@ -44,6 +44,7 @@ tuning! {
     /// Bringing back a screen, touch controller or LED chain that failed.
     recovery: RecoveryTuning {
         /// How often a working device is asked whether it still has its settings.
+        /// The screen is also sent a tenth of its picture again each time.
         check_interval: 2000 ms in 500..=60_000 from "FIRMWARE_RECOVERY_CHECK_INTERVAL_MS";
         /// The wait before the first retry. It doubles after every failure in a row.
         retry_delay: 1000 ms in 100..=60_000 from "FIRMWARE_RECOVERY_RETRY_DELAY_MS";

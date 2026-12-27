@@ -17,7 +17,7 @@ const ROWS: usize = HEIGHT as usize;
 const REFRESHED_ROWS: usize = ROWS / 10;
 
 /// A full picture. Drawing changes `drawn`; `shown` remembers what the panel
-/// was last sent, so only rows that differ cross the bus.
+/// was last sent, so a flush sends only rows that differ.
 pub(super) struct Frame {
     drawn: Vec<Rgb565>,
     /// `None` while the panel's contents are unknown.

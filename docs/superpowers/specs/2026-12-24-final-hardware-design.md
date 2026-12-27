@@ -129,10 +129,11 @@ not damage the system or the saved data**. That is a requirement on the image.
   down the Pi.
 - With a supply at its low limit and a Pi at full load, the voltage falls below the
   Pi's 4.63 V warning level. Two limits prevent that:
-  - firmware works out each LED frame's current and keeps it at or below **0.398 A**;
+  - firmware works out each LED frame's current and keeps it at or below **0.370 A**.
+    Only a board with almost all LEDs white is dimmed by it, by less than a tenth;
   - the Pi is held to about **0.75 A** by a lower processor speed.
-- Inside both limits, the calculated voltages are at least 4.635 V at the Pi and 4.604 V at the
-  LEDs. If a further 2 % is lost on top, they are 4.533 V and
+- Inside both limits, the calculated voltages are at least 4.637 V at the Pi and 4.604 V at the
+  LEDs. If a further 2 % is lost on top, they are 4.535 V and
   4.502 V: the LEDs still work, but the Pi may log a low-voltage warning.
 - The Pi must never be powered through its own USB port while fitted.
 
@@ -238,7 +239,8 @@ order comes after that.
 
 - Final values inside the stated limits, reference text positions and test-pad positions.
 - How declared tracks and openings are expressed in the generator.
-- Screen drawing details, as long as only changed rows are redrawn.
+- Screen drawing details, as long as a change redraws only the rows that changed. The slow repeat
+  of the whole picture, see the table in "Without buttons", comes on top.
 - How the image survives power cuts (for example a read-only system and a journaled data area).
 
 ## Calls I made for you

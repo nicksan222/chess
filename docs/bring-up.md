@@ -166,9 +166,10 @@ resistor gets hot: switch on only while you read.
 | Between | At most | What it shows |
 |---|---|---|
 | TP13 and TP18 | 0.10 V | Loss in the eFuse |
-| TP18 and pin 2 of J1 | 0.05 V | Loss in the copper to the Pi. The calculation says about 22 mV here, and about 33 mV at 2.82 A. The limit leaves room for the probes and the socket |
+| TP18 and pin 2 of J1 | 0.05 V | Loss in the copper to the Pi. The calculation says about 22 mV here, and about 33 mV at 2.82 A. The voltage table counts with 23 mV here. Write down a clearly higher reading |
 
-More loss than that eats the reserve that the LEDs need, see [narrow places](#narrow-places).
+More loss in the eFuse lowers the LEDs and the Pi, see [narrow places](#narrow-places). More loss
+on the way to J1 lowers the Pi, which then warns earlier.
 
 ## Step 4: the real supply
 
@@ -289,11 +290,13 @@ The bench card has no program for the screen. Use the project's own card for thi
    the screen stays dark or does not react, the log names the part that does not answer.
 4. The screen shows a status bar and the main menu. The status bar holds no warning, such as
    "Sensors not working". Touch every row: the row under the finger must react, and no other.
-5. Open and close menus for some minutes, and use Settings, Turn Screen. Watch for single wrong
-   pixels and shifted lines.
+5. Open and close menus for some minutes, and use Settings, Turn Screen. Then watch a still picture
+   for a minute. Look for single wrong pixels and shifted lines. The firmware sends the whole
+   picture again every 20 s, so an error goes away by itself. One that you see only for a moment
+   counts too.
 
 The picture is sent at 15 MHz through a level shifter on the module. Nobody has tested whether the
-shifter is fast enough. If the picture has errors, lower `WRITE_HERTZ` in
+shifter is fast enough. If the picture has errors, even short ones, lower `WRITE_HERTZ` in
 [`st7796.rs`](../apps/firmware/src/hardware/display/st7796.rs) and try again.
 
 This image has no login, and no game yet: nothing lights the LEDs. Use the bench card for
@@ -829,7 +832,8 @@ game.
 - **You need:** the board with its plate off, the approved supply, a USB-C power meter between
   supply and board, a multimeter.
 
-1. Light all LEDs with `python3 leds.py 64 3 255 255 255`.
+1. Light all LEDs with `python3 leds.py 64 3 233 233 233`. That is as bright as the firmware lets
+   a white board be.
 2. Load the processor in a second login: `stress-ng --cpu 4 --timeout 10m`.
 3. Read the current at the USB-C meter, and the voltage between TP10 and TP9.
 4. Read the voltage at the LED of A8, between its supply and ground.
@@ -838,7 +842,7 @@ game.
 
 - **Limits:** at least 4.63 V at TP10, where the Pi would warn. At least 4.5 V at the LED.
   `throttled=0x0`. At most 1.3 A in total: 0.75 A for the Pi, 0.15 A for screen and sensors,
-  0.40 A for the LEDs.
+  0.37 A for the LEDs.
 - **If it fails:** lower `arm_freq` for that model in
   [`firmware.yml`](../apps/firmware/yocto/kas/firmware.yml). If the LEDs fall below 4.5 V before
   the Pi warns, also lower their current limit.
