@@ -1,7 +1,9 @@
 """Approved product: 1 kohm 1206 resistor, load of the rocker contacts.
 
 It draws about 4 mA through the closed rocker, which keeps the contacts clean, and pulls
-the enable node down when the rocker opens.
+the enable node down when the rocker opens. At 5.5 V it turns 0.02 W into heat. A wrong
+supply that puts 20 V on the plug makes that 0.27 W, just over its rating of 0.25 W, for as
+long as the rocker stays closed.
 """
 
 from datetime import date
