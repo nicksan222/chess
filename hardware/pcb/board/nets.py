@@ -1,8 +1,9 @@
 """Every electrical net of the board, by name.
 
-Rails and control signals are written out. The nets that repeat across the squares
-are generated from the shared square layout and LED chain, so a name always follows
-the square it serves. Read a generated net through the functions below.
+Nets that other domains also name take their name from `shared.wiring`; the setting pins
+of the power parts are named here, because only the board knows them. The nets that repeat
+across the squares are generated from the shared square layout and LED chain, so a name
+always follows the square it serves. Read a generated net through the functions below.
 """
 
 from collections.abc import Iterator
@@ -11,6 +12,7 @@ from itertools import pairwise
 from pcb.harness import Net, NoConnect
 from shared import dimensions, wiring
 from shared.hall_banks import SquarePosition
+from shared.wiring import HostSignal
 
 UNUSED = NoConnect("Unused by the chessboard")
 
@@ -42,42 +44,67 @@ def _generated_labels() -> Iterator[str]:
 
 
 class BoardNet(Net):
-    THREE_VOLTS_THREE = "+3V3"
-    FIVE_VOLTS = "+5V"
-    BTN_DOWN = "BTN_DOWN"
-    BTN_F1 = "BTN_F1"
-    BTN_F2 = "BTN_F2"
-    BTN_F3 = "BTN_F3"
-    BTN_F4 = "BTN_F4"
-    BTN_F5 = "BTN_F5"
-    BTN_LEFT = "BTN_LEFT"
-    BTN_OK = "BTN_OK"
-    BTN_PASS = "BTN_PASS"
-    BTN_RESET = "BTN_RESET"
-    BTN_RIGHT = "BTN_RIGHT"
-    BTN_UP = "BTN_UP"
-    DC_FUSED = "DC_FUSED"
-    DC_IN = "DC_IN"
-    EFUSE_DVDT = "EFUSE_DVDT"
+    # Supplies, in the order in which the current passes them
+    VBUS = "VBUS"
+    FIVE_VOLTS = wiring.FIVE_VOLT_NET
+    LED_5V = wiring.LED_SUPPLY_NET
+    THREE_VOLTS_THREE = wiring.THREE_VOLT_NET
+    GROUND = wiring.GROUND_NET
+
+    # USB-C socket
+    USB_CC1 = "USB_CC1"
+    USB_CC2 = "USB_CC2"
+
+    # Rocker: its supply behind the 220 ohm resistor, and the contact it switches
+    ROCKER_SUPPLY = "ROCKER_SUPPLY"
+    ROCKER_ON = "ROCKER_ON"
+
+    # Setting pins of the eFuse
     EFUSE_EN = "EFUSE_EN"
+    EFUSE_OVLO = "EFUSE_OVLO"
+    EFUSE_FAULT_N = "EFUSE_FAULT_N"
+    EFUSE_DVDT = "EFUSE_DVDT"
     EFUSE_ILM = "EFUSE_ILM"
     EFUSE_ITIMER = "EFUSE_ITIMER"
-    EFUSE_OVLO = "EFUSE_OVLO"
-    GROUND = "GND"
-    I2C_SCL = "I2C_SCL"
-    I2C_SDA = "I2C_SDA"
-    LED_5V = "LED_5V"
-    LED_CLK_5V = "LED_CLK_5V"
-    LED_DATA_5V = "LED_DATA_5V"
-    LED_DATA_BUF = "LED_DATA_BUF"
-    LED_EN = "LED_EN"
-    LED_EN_GATE = "LED_EN_GATE"
-    LED_EN_N = "LED_EN_N"
-    LED_OE_N = "LED_OE_N"
-    LED_SW_GATE = "LED_SW_GATE"
-    RUN = "RUN"
-    SPI_CLK_3V3 = "SPI_CLK_3V3"
-    SPI_DATA_3V3 = "SPI_DATA_3V3"
+
+    # Setting pins of the LED switch; the first lies behind the resistor in LED_EN
+    LED_SWITCH_EN = "LED_SWITCH_EN"
+    LED_SWITCH_ILIM = "LED_SWITCH_ILIM"
+
+    # Sensor bus
+    I2C_SDA = HostSignal.I2C_SDA.value
+    I2C_SCL = HostSignal.I2C_SCL.value
+
+    # Screen and touch panel
+    LCD_MOSI = HostSignal.LCD_MOSI.value
+    LCD_MOSI_R = wiring.behind_series_resistor(HostSignal.LCD_MOSI)
+    LCD_MISO = HostSignal.LCD_MISO.value
+    LCD_SCLK = HostSignal.LCD_SCLK.value
+    LCD_SCLK_R = wiring.behind_series_resistor(HostSignal.LCD_SCLK)
+    LCD_CS_N = HostSignal.LCD_CS_N.value
+    LCD_DC = HostSignal.LCD_DC.value
+    LCD_RST_N = HostSignal.LCD_RST_N.value
+    LCD_BL_PWM = HostSignal.LCD_BL_PWM.value
+    TOUCH_SDA = HostSignal.TOUCH_SDA.value
+    TOUCH_SCL = HostSignal.TOUCH_SCL.value
+    TOUCH_INT_N = HostSignal.TOUCH_INT_N.value
+    TOUCH_RST_N = HostSignal.TOUCH_RST_N.value
+
+    # LED control, then data and clock from the Pi through the buffer to the first LED
+    LED_EN = HostSignal.LED_EN.value
+    LED_FAULT_N = HostSignal.LED_FAULT_N.value
+    LED_DATA = HostSignal.LED_DATA.value
+    LED_DATA_R = wiring.behind_series_resistor(HostSignal.LED_DATA)
+    LED_DATA_BUF = wiring.LED_DATA_BUFFER_NET
+    LED_DATA_5V = wiring.LED_DATA_NET
+    LED_CLK = HostSignal.LED_CLK.value
+    LED_CLK_R = wiring.behind_series_resistor(HostSignal.LED_CLK)
+    LED_CLK_BUF = wiring.LED_CLOCK_BUFFER_NET
+    LED_CLK_5V = wiring.LED_CLOCK_NET
+
+    # Serial console
+    UART_TX = HostSignal.UART_TX.value
+    UART_RX = HostSignal.UART_RX.value
 
     # An enum accepts members only while its class body runs.
     vars().update({label: label for label in _generated_labels()})
