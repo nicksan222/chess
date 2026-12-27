@@ -40,7 +40,7 @@ def attach_models[BoardNet: Net](circuit: Circuit[BoardNet], board_path: Path) -
         part = cast(BoardComponent[StrEnum], component)
         definition = part.definition
         key = definition.product.key
-        model = definition.model_3d or Model3D.envelope(definition.product.body_mm)
+        model = definition.drawn_model
         if key in models and models[key] != model:
             raise ValueError(f"{key}: conflicting component models")
         if key not in models:
@@ -74,7 +74,8 @@ def record_export[BoardNet: Net](
     parts = tuple(cast(BoardComponent[StrEnum], part) for part in circuit.components())
     snapshot_path = board_path.parent / "pcb-components.json"
     snapshot.write(snapshot_path)
-    check_component_coverage(glb_path, {part.reference for part in parts})
+    # CAD looks every part of the model up in the list beside it.
+    check_component_coverage(glb_path, {part.reference for part in snapshot.parts})
     report = {
         "source_digest": source_fingerprint,
         "toolchain": toolchain_versions(),
@@ -84,10 +85,7 @@ def record_export[BoardNet: Net](
         "components": {
             part.reference: {
                 "model": f"models/{part.definition.product.key}.step",
-                "fidelity": (
-                    part.definition.model_3d
-                    or Model3D.envelope(part.definition.product.body_mm)
-                ).fidelity,
+                "fidelity": part.definition.drawn_model.fidelity,
             }
             for part in parts
         },

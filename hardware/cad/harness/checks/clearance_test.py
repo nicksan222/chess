@@ -4,9 +4,10 @@ import unittest
 from collections.abc import Iterable
 from dataclasses import replace
 
-from cad.board.tests.stand_in_board import stand_in_snapshot
+from cad.board.tests.stand_in_board import stand_in_part, stand_in_snapshot
 from cad.harness.base.pcb import PcbPart, PcbSnapshot
 from shared import dimensions as d
+from shared.components import CAP_100N
 from shared.electronics.base import ComponentReference as Reference
 
 from .clearance import violations
@@ -26,7 +27,8 @@ def with_part(changed: PcbPart) -> PcbSnapshot:
 
 def extra(place: tuple[float, float], height: float, *, bottom: bool) -> PcbPart:
     """A small part that the contract does not know, like a capacitor beside an LED."""
-    return PcbPart("X9", "extra part", (2.0, 1.0, height), place, 90.0, bottom)
+    size = replace(CAP_100N, envelope_mm=(2.0, 1.0, height))
+    return stand_in_part("X9", d.BoardPlacement(size, place, 90.0, bottom))
 
 
 class ClearanceTest(unittest.TestCase):

@@ -18,7 +18,7 @@ CONNECTOR = PcbPart(
     position_mm=(1.5, -2.5),
     rotation_degrees=90.0,
     bottom=True,
-    housing_mm=(4.8, 3.8, 2.8),
+    drawn_mm=((-0.5, 3.5), (-5.0, 0.0), (-3.0, 3.1)),
 )
 
 
@@ -38,6 +38,11 @@ class PcbSnapshotTest(unittest.TestCase):
     def test_nonphysical_body_is_rejected(self) -> None:
         with self.assertRaisesRegex(ValueError, "positive"):
             replace(CONNECTOR, body_mm=(0.0, 1.0, 1.0))
+
+    def test_a_drawn_body_without_volume_is_rejected(self) -> None:
+        along_x, along_y, _ = CONNECTOR.drawn_mm
+        with self.assertRaisesRegex(ValueError, "low edges first"):
+            replace(CONNECTOR, drawn_mm=(along_x, along_y, (0.0, 0.0)))
 
     def test_cad_sources_parse_in_blenders_python_311(self) -> None:
         root = Path(__file__).resolve().parents[2]

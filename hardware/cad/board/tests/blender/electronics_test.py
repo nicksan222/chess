@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import math
 import sys
 import unittest
 from pathlib import Path
@@ -14,6 +13,10 @@ from shared import dimensions
 
 if TYPE_CHECKING:
     import bpy
+
+
+# KiCad draws the board without its copper and solder mask, and round parts as polygons.
+_DRAWING_TOLERANCE_MM = 0.05
 
 
 @unittest.skipUnless("bpy" in sys.modules, "Executed by the Blender generation worker")
@@ -38,50 +41,34 @@ class ElectronicsTest(unittest.TestCase):
             for axis in range(3)
         )
 
-    def test_every_component_is_imported_at_its_pcb_position_and_side(self) -> None:
+    def test_every_part_fills_the_space_that_the_circuit_board_gives_it(self) -> None:
+        """Place, side, rotation and scale: one wrong step of the import moves an edge."""
         import bpy
 
+        solids: dict[str, list[bpy.types.Object]] = {}
+        for obj in bpy.data.objects:
+            if obj.type == "MESH" and "physical_reference" in obj:
+                solids.setdefault(cast(str, obj["physical_reference"]), []).append(obj)
         for part in self.snapshot.parts:
             with self.subTest(reference=part.reference):
                 node = bpy.data.objects[f"PCB_{part.reference}"]
                 self.assertEqual(node["source"], "chess-board.glb")
-                self.assertAlmostEqual(
-                    node.matrix_world.translation.x, part.position_mm[0], places=3
-                )
-                self.assertAlmostEqual(
-                    node.matrix_world.translation.y, part.position_mm[1], places=3
-                )
-                body = bpy.data.objects[f"PCB_{part.reference}_Body"]
-                bounds = self.bounds(body)
-                if part.bottom:
-                    self.assertLess(bounds[2][1], dimensions.PCB_UNDERSIDE_Z_MM)
-                else:
-                    self.assertGreater(bounds[2][0], dimensions.PCB_UNDERSIDE_Z_MM)
-                local = cast(tuple[tuple[float, float, float], ...], body.bound_box)
-                expected = part.housing_mm or part.body_mm
-                for axis in range(3):
+                for axis in (0, 1):
                     self.assertAlmostEqual(
-                        max(p[axis] for p in local) - min(p[axis] for p in local),
-                        expected[axis],
+                        node.matrix_world.translation[axis],
+                        part.position_mm[axis],
                         places=3,
                     )
-                angle = math.radians(part.rotation_degrees)
-                width = (
-                    abs(math.cos(angle)) * expected[0]
-                    + abs(math.sin(angle)) * expected[1]
-                )
-                height = (
-                    abs(math.sin(angle)) * expected[0]
-                    + abs(math.cos(angle)) * expected[1]
-                )
-                self.assertAlmostEqual(bounds[0][1] - bounds[0][0], width, places=3)
-                self.assertAlmostEqual(bounds[1][1] - bounds[1][0], height, places=3)
-                self.assertAlmostEqual(
-                    sum(bounds[0]) / 2, part.position_mm[0], places=3
-                )
-                self.assertAlmostEqual(
-                    sum(bounds[1]) / 2, part.position_mm[1], places=3
-                )
+                imported = [self.bounds(solid) for solid in solids[part.reference]]
+                for axis, (low, high) in enumerate(part.drawn_mm):
+                    above = dimensions.PCB_UNDERSIDE_Z_MM if axis == 2 else 0.0
+                    for edge, found in (
+                        (low, min(bounds[axis][0] for bounds in imported)),
+                        (high, max(bounds[axis][1] for bounds in imported)),
+                    ):
+                        self.assertAlmostEqual(
+                            found, edge + above, delta=_DRAWING_TOLERANCE_MM
+                        )
 
     def test_substrate_has_the_exported_outline_and_mounting_holes(self) -> None:
         import bpy

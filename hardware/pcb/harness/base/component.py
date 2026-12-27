@@ -71,6 +71,11 @@ class ComponentDefinition[Pin: StrEnum]:
     )
     bare_copper: bool = False
 
+    @property
+    def drawn_model(self) -> Model3D:
+        """The 3D model of the package, or a box of its size when none is declared."""
+        return self.model_3d or Model3D.envelope(self.product.body_mm)
+
     def __post_init__(self) -> None:
         """Reject empty pinouts and simulation terminals from another kind."""
         if not isinstance(cast(object, self.pin_type), type) or not issubclass(

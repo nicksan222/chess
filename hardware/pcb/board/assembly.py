@@ -9,16 +9,22 @@ from __future__ import annotations
 import json
 import math
 from dataclasses import asdict, dataclass
+from itertools import product
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
 from shared import dimensions
+from shared.dimensions.shapes import Span
 
 if TYPE_CHECKING:
     from enum import StrEnum
 
     from pcb.board.board import Board
     from pcb.harness import BoardComponent
+
+
+# Edges along X and Y of the product and Z from the board's underside.
+Box = tuple[Span, Span, Span]
 
 
 @dataclass(frozen=True)
@@ -29,7 +35,8 @@ class PcbPart:
     position_mm: tuple[float, float]
     rotation_degrees: float
     bottom: bool
-    housing_mm: tuple[float, float, float] | None = None
+    # The space that the 3D model of the part takes, its pins included.
+    drawn_mm: Box
 
     def __post_init__(self) -> None:
         if (
@@ -47,6 +54,8 @@ class PcbPart:
             or min(self.body_mm) <= 0
         ):
             raise ValueError("PCB snapshot dimensions must be finite and positive")
+        if not all(-math.inf < low < high < math.inf for low, high in self.drawn_mm):
+            raise ValueError("PCB snapshot needs a drawn body, low edges first")
 
 
 @dataclass(frozen=True)
@@ -80,8 +89,7 @@ class PcbSnapshot:
     def from_board(cls, board: Board) -> PcbSnapshot:
         placed = cast("tuple[BoardComponent[StrEnum], ...]", board.components())
         return cls(
-            # A test pad is only copper, so there is no body to draw.
-            tuple(_part(part) for part in placed if not part.definition.bare_copper),
+            tuple(_part(part) for part in placed),
             {name: part.reference for name, part in board.sensors.items()},
             {name: part.reference for name, part in board.leds.items()},
             board.host_header.reference,
@@ -106,12 +114,7 @@ class PcbSnapshot:
                 ),
                 cast(float, part["rotation_degrees"]),
                 cast(bool, part["bottom"]),
-                cast(
-                    tuple[float, float, float],
-                    tuple(cast(list[float], part["housing_mm"])),
-                )
-                if part.get("housing_mm")
-                else None,
+                cast(Box, tuple(map(tuple, cast(list[list[float]], part["drawn_mm"])))),
             )
             for part in cast(list[dict[str, object]], data["parts"])
         )
@@ -129,7 +132,6 @@ def _part(part: BoardComponent[StrEnum]) -> PcbPart:
 
     definition, placement = part.definition, part.placement
     offset_y_mm = dimensions.PCB_CENTER_OFFSET_Y_MM
-    solids = definition.model_3d.solids if definition.model_3d else ()
     return PcbPart(
         reference=part.reference,
         value=definition.product.part_number,
@@ -137,7 +139,35 @@ def _part(part: BoardComponent[StrEnum]) -> PcbPart:
         position_mm=(placement.x_mm, placement.y_mm + offset_y_mm),
         rotation_degrees=placement.rotation_degrees,
         bottom=placement.side is Side.BOTTOM,
-        housing_mm=next(
-            (solid.size_mm for solid in solids if solid.name == "Body"), None
-        ),
+        drawn_mm=_drawn_box(part),
+    )
+
+
+def _drawn_box(part: BoardComponent[StrEnum]) -> Box:
+    """The edges around all solids of the part's 3D model, where it is mounted."""
+    from pcb.harness import Side
+
+    bottom = part.placement.side is Side.BOTTOM
+    corners: list[tuple[float, float, float]] = []
+    for solid in part.definition.drawn_model.solids:
+        for signs in product((-0.5, 0.5), repeat=3):
+            x_mm, y_mm, z_mm = (
+                centre + sign * size
+                for centre, sign, size in zip(
+                    solid.center_mm, signs, solid.size_mm, strict=True
+                )
+            )
+            place = part.local_point(x_mm, y_mm)
+            corners.append(
+                (
+                    place.x_mm,
+                    place.y_mm + dimensions.PCB_CENTER_OFFSET_Y_MM,
+                    -z_mm if bottom else dimensions.PCB_THICKNESS_MM + z_mm,
+                )
+            )
+    along_x, along_y, along_z = zip(*corners, strict=True)
+    return (
+        (min(along_x), max(along_x)),
+        (min(along_y), max(along_y)),
+        (min(along_z), max(along_z)),
     )
