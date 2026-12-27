@@ -15,8 +15,9 @@ use crate::{
     ui::Screen,
 };
 
-/// How to reach the devices behind the outputs. Each `open` is called again
-/// after a failure, so a missing device never stops the firmware.
+/// How to reach the devices behind the outputs. The panel and the LEDs are
+/// opened by a function that is called until it succeeds, so a missing device
+/// never stops the firmware.
 #[derive(Debug)]
 pub struct Devices<P, B, C> {
     pub panel: P,

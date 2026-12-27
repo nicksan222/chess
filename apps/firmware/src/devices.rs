@@ -1,7 +1,8 @@
 //! Opens the devices of the board this firmware runs on.
 //!
-//! Every function here is called again after a failure, and dropping what it
-//! returned releases the lines and buses for the next attempt.
+//! Each function is called until it succeeds once. The device it returns is then
+//! set up again after a failure, never opened twice; dropping it releases its
+//! lines and buses.
 
 use embedded_hal::digital::PinState;
 use linux_embedded_hal::Delay;
