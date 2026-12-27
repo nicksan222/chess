@@ -21,9 +21,12 @@ RES_47K = part(
     lcsc_datasheet(UNIROYAL_RESISTORS, "C25819"),
     envelope_mm=RESISTOR_0603.envelope_mm,
     sourcing=Sourcing(
-        date(2026, 12, 24),
+        date(2026, 12, 27),
         Lifecycle.NOT_STATED,
-        (Source(Distributor.LCSC, "C25819", 3_928_686),),
-        ("any 47 kohm 1 % 0603",),
+        (Source(Distributor.LCSC, "C25819", 1_887_600),),
+        (
+            "Panasonic ERJ-3EKF4702V (C278626, DigiKey 466,288), marked active: 1 % 0.1 W 0603",
+            "any 47 kohm 1 % 0603",
+        ),
     ),
 )

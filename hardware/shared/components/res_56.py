@@ -22,9 +22,11 @@ RES_56 = part(
     lcsc_datasheet(UNIROYAL_RESISTORS, "C25196"),
     envelope_mm=RESISTOR_0603.envelope_mm,
     sourcing=Sourcing(
-        date(2026, 12, 24),
+        date(2026, 12, 27),
         Lifecycle.NOT_STATED,
-        (Source(Distributor.LCSC, "C25196", 380_856),),
-        ("Yageo RC0603FR-0756RL (C126360, 90,686 at LCSC)",),
+        (Source(Distributor.LCSC, "C25196", 332_200),),
+        (
+            "Yageo RC0603FR-0756RL (C126360, DigiKey 96,013), marked active: 1 % 0.1 W 0603",
+        ),
     ),
 )

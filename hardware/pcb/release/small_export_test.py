@@ -37,7 +37,7 @@ NAME = "sample"
 DIGEST = "0123456789abcdef"
 LAYERS = 6
 # The day on which the approved parts were looked up.
-TODAY = date(2026, 12, 24)
+TODAY = date(2026, 12, 27)
 OUTLINE = """\
 %FSLAX46Y46*%
 %MOMM*%

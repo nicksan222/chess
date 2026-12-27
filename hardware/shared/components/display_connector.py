@@ -24,10 +24,12 @@ DISPLAY_CONNECTOR = part(
     lcsc_datasheet("94239c3bf870fbd9168a2953a20da7e1", "C5213754"),
     envelope_mm=(11.15, 5.0, 1.65),
     sourcing=Sourcing(
-        date(2026, 12, 24),
+        date(2026, 12, 27),
         Lifecycle.NOT_STATED,
-        (Source(Distributor.LCSC, "C5213754", 15_047),),
-        ("Hirose FH34SRJ-18S-0.5SH(50) (DigiKey 13,794) on the same land",),
+        (Source(Distributor.LCSC, "C5213754", 14_820),),
+        (
+            "Hirose FH34SRJ-18S-0.5SH(50) (DigiKey 13,794), marked active, on the same land",
+        ),
     ),
 )
 

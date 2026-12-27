@@ -24,6 +24,9 @@ RES_220_1206 = part(
         date(2026, 12, 27),
         Lifecycle.NOT_STATED,
         (Source(Distributor.LCSC, "C17957", 60_100),),
-        ("any 220 ohm 1 % 1206, 0.25 W",),
+        (
+            "Yageo RC1206FR-07220RL (DigiKey 140,865), marked active: 1 % 0.25 W 1206",
+            "any 220 ohm 1 % 0.25 W 1206",
+        ),
     ),
 )

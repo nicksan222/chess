@@ -19,9 +19,12 @@ PIECE_MAGNET = part(
     (10.0, 10.0, 2.0),
     "https://www.supermagnete.de/eng/disc-magnets-neodymium/disc-magnet-10mm-2mm_S-10-02-N",
     sourcing=Sourcing(
-        date(2026, 12, 24),
+        date(2026, 12, 27),
         Lifecycle.NOT_STATED,
-        (Source(Distributor.SUPERMAGNETE, "S-10-02-N", 507_170),),
-        ("any 10 x 2 mm axial neodymium disc, N35 to N42",),
+        (Source(Distributor.SUPERMAGNETE, "S-10-02-N", 506_750),),
+        (
+            "first4magnets F670: 10 x 2 mm, N42, nickel plated, poles on the flat faces",
+            "any 10 x 2 mm axial neodymium disc, N35 to N42",
+        ),
     ),
 )

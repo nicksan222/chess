@@ -21,9 +21,12 @@ RES_1K_1206 = part(
     lcsc_datasheet(UNIROYAL_RESISTORS, "C4410"),
     envelope_mm=RESISTOR_1206.envelope_mm,
     sourcing=Sourcing(
-        date(2026, 12, 24),
+        date(2026, 12, 27),
         Lifecycle.NOT_STATED,
-        (Source(Distributor.LCSC, "C4410", 1_389_481),),
-        ("any 1 kohm 1 % 1206",),
+        (Source(Distributor.LCSC, "C4410", 497_800),),
+        (
+            "Yageo RC1206FR-071KL (C131398, DigiKey 442,748), marked active: 1 % 0.25 W 1206",
+            "any 1 kohm 1 % 1206",
+        ),
     ),
 )

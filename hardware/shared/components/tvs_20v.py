@@ -22,9 +22,13 @@ TVS_20V = part(
     lcsc_datasheet("2fdb55289569ebfc0bc21eab3853afe6", "C364296"),
     envelope_mm=(5.6, 3.95, 2.45),
     sourcing=Sourcing(
-        date(2026, 12, 24),
-        Lifecycle.NOT_STATED,
-        (Source(Distributor.LCSC, "C364296", 148_566),),
+        date(2026, 12, 27),
+        Lifecycle.ACTIVE,  # DigiKey says so.
+        (
+            Source(Distributor.LCSC, "C364296", 146_010),
+            # Another seller's, by the reel of 3,000.
+            Source(Distributor.DIGIKEY, "3372-SMBJ20ATR-ND", 9_000),
+        ),
         ("any SMBJ20A, for example BORN C151922; never the two-way SMBJ20CA",),
     ),
 )

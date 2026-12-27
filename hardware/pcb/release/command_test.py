@@ -178,7 +178,7 @@ class ReleaseCommandTest(SmallExportCase):
         record = cast(dict[str, object], json.loads(path.read_text()))
         self.assertEqual(record["stage"], "prototype")
         self.assertEqual(record["source_digest"], DIGEST)
-        self.assertEqual(record["date"], "2026-12-24")
+        self.assertEqual(record["date"], self.case.today.isoformat())
         self.assertEqual(record["outputs"], hash_outputs(self.generated))
         self.assertEqual(len(cast(list[object], record["gates"])), 7)
         self.assertIn("no proof that the board works", str(record["meaning"]))

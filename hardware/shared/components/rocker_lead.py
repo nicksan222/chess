@@ -18,9 +18,13 @@ ROCKER_LEAD = part(
     datasheet="https://www.adafruit.com/product/3835",
     purchase_unit="bag of 10 pairs",
     sourcing=Sourcing(
-        date(2026, 12, 24),
-        Lifecycle.NOT_STATED,
-        (Source(Distributor.ADAFRUIT, "3835", None),),
+        date(2026, 12, 27),
+        Lifecycle.ACTIVE,  # DigiKey says so, with one bag left.
+        (
+            Source(Distributor.ADAFRUIT, "3835", None),
+            # At its supplier, 3 to 16 working days.
+            Source(Distributor.LITTLE_BIRD, "AF-3835", 96),
+        ),
         ("two wires soldered to the rocker tabs",),
     ),
 )

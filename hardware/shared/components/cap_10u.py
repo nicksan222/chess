@@ -21,9 +21,12 @@ CAP_10U = part(
     lcsc_datasheet("02336ea48ea44ca18c72517dd3cb7b47", "C15850"),
     envelope_mm=(2.2, 1.45, 1.45),
     sourcing=Sourcing(
-        date(2026, 12, 24),
-        Lifecycle.NOT_STATED,
-        (Source(Distributor.LCSC, "C15850", 7_082_322),),
+        date(2026, 12, 27),
+        Lifecycle.ACTIVE,  # DigiKey says so.
+        (
+            Source(Distributor.LCSC, "C15850", 1_999_980),
+            Source(Distributor.DIGIKEY, "1276-CL21A106KAYNNNECT-ND", 61_786),
+        ),
         ("any 10 uF X5R 25 V 0805",),
     ),
 )
