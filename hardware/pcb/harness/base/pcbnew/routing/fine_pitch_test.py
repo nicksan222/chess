@@ -135,6 +135,13 @@ class FinePitchTest(unittest.TestCase):
                 )
                 self.assertEqual(len(circuit.vias()), len(Pin))
 
+    def test_an_area_may_not_undercut_the_packages_gap(self) -> None:
+        """The path search would follow the area where KiCad follows the package."""
+        finer = replace(AROUND, clearance_mm=0.15)
+        with self.assertRaisesRegex(ValueError, "0.15 mm at U1, .* needs 0.16 mm"):
+            self.escaped(areas=(finer,))
+        self.escaped(areas=(AROUND, replace(finer, name="Beside", area=(9, 5, 14, 9))))
+
     def test_a_deliberately_wide_net_leaves_the_package_wide(self) -> None:
         circuit = self.escaped(wide=(Nets.N2,))
         widths = {trace.net: trace.width_mm for trace in circuit.traces()}

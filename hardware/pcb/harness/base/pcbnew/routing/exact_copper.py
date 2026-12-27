@@ -103,6 +103,7 @@ class ExactCopper:
             for reference, definition in packages.items()
             if definition.routing.clearance is not None
         )
+        self._require_package_gaps()
         self._pads = tuple(
             self._pad(footprint, pad)
             for footprint in footprints.values()
@@ -111,6 +112,21 @@ class ExactCopper:
         self._tracks: list[_Placed] = []
         self._names: dict[str, str] = {}
         self._doubts: list[_Doubt] = []
+
+    def _require_package_gaps(self) -> None:
+        """Reject an area that undercuts the rule of a package it touches.
+
+        The package's rule wins in KiCad, but a path search only knows the area's
+        gap and would lay copper that KiCad's check then rejects.
+        """
+        for area in self._rules.areas:
+            gap_mm = area.settings.clearance_mm
+            for package in self._fine_pitch:
+                if gap_mm < package.gap_mm and _gap(area.box, package.courtyard) <= 0:
+                    raise ValueError(
+                        f"a rule area allows a gap of {gap_mm} mm at "
+                        f"{package.reference}, whose own rule needs {package.gap_mm} mm"
+                    )
 
     def trace(
         self,
