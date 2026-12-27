@@ -54,22 +54,20 @@ The owner decided:
 
 | | What it is | For | Against |
 |---|---|---|---|
-| **A. Side strip, 3.5" screen (chosen)** | Strip beside the players grows from 60 to 80 mm. The Pi moves into it. | Works with five Pi models. Everything stays in a 30 mm case. Cables leave on a side where nobody sits. | Needs two openings in the PCB. A full screen redraw takes about 0.17 s. |
+| **A. Side strip, 3.5" screen (chosen)** | A strip of 80 mm beside the players. The Pi is in it. | Works with five Pi models. Everything stays in a 30 mm case. Cables leave on a side where nobody sits. | Needs two openings in the PCB. A full screen redraw takes about 0.17 s. |
 | B. 5" Raspberry Pi display | Strip of about 100 mm. | Better, faster picture and very good stock. | Hole of about 145 × 93 mm in the PCB, an extra flat cable, and it rules out the Zero 2. |
-| C. Smallest change | Keep the 60 mm strip and swap the old display. | Fewest edits. | The 61 mm wide glass does not fit. Only the Zero 2 fits under the board, and it is the hard one to buy. |
+| C. Narrow strip | Strip of 60 mm. | Smallest board. | The 61 mm wide glass of the screen does not fit. Only the Zero 2 fits under the board, and it is the hard one to buy. |
 
-The owner handed over how to build it, so A is my pick. The screen position beside
-the players was announced earlier and not objected to, but it was never
-confirmed. It is the first thing to check when approving.
+The owner has not confirmed the place of the screen beside the players. It is the first
+thing to check when approving.
 
 ## The design
 
 ### Shape
 
-- The case is 346 × 426 × 30 mm and the PCB is 320 × 400 × 1.6 mm. Squares stay 40 mm.
-- White and Black now sit at the two ends **without** the strip. The strip is on
-  White's right. This turns the chessboard by 90 degrees on the same copper:
-  only square names, square colours and the LED rotation rule change.
+- The case is 346 × 426 × 30 mm and the PCB is 320 × 400 × 1.6 mm. Squares are 40 mm wide.
+- White and Black sit at the left and the right end, seen with the strip at the front. The
+  strip is on White's right.
 - The cover has no step between the squares and the strip. Only the dark squares sit 0.4 mm
   lower. The screen glass sits 0.1 mm below the cover.
 - The USB-C socket and the on/off switch are in the strip's outer wall. The two walls
@@ -80,7 +78,7 @@ confirmed. It is the first thing to check when approving.
 
 ### Raspberry Pi
 
-- First choice is the **Pi 3 Model B** ($35, in stock at eight shops when checked).
+- First choice is the **Pi 3 Model B**. Eight shops had it in stock when checked.
 - The 4B, 3B+, 3A+ and Zero 2 WH fit the same socket, screws, case and software image.
 - The maker promises the 3B until January 2028 and the 4B until January 2034, so the 4B is the
   long-term answer.
@@ -125,10 +123,9 @@ not damage the system or the saved data**. That is a requirement on the image.
 
 - USB-C with the Raspberry Pi 15 W supply (5.1 V, 3 A). The 27 W version is also
   approved and gives slightly more margin. Other chargers are not promised to work.
-- An input protection chip guards against over-voltage and overload. The old fuse,
-  barrel jack, wire harness and rear wiring go.
+- An input protection chip guards against over-voltage and overload.
 - A current-limited switch feeds the LEDs, so an LED fault cannot take
-  down the Pi. It replaces three parts.
+  down the Pi.
 - With a supply at its low limit and a Pi at full load, the voltage falls below the
   Pi's 4.63 V warning level. Two limits prevent that:
   - firmware works out each LED frame's current and keeps it at or below **0.398 A**;
@@ -140,26 +137,25 @@ not damage the system or the saved data**. That is a requirement on the image.
 
 ### Sensing and LEDs
 
-- All 64 sensors change to a sister part of the current one, with the same footprint
-  and sensitivity. The current one has no stock at the assembler.
-- The sensor expander chips change to a smaller package with better stock.
-- The 64 LEDs stay. Their colour order becomes a setting, because the maker's own
+- One Hall sensor per square, the DRV5032FA. It needs no resistor, and the assembler has it
+  in stock.
+- Eight expander chips read the sensors, in the package with the best stock.
+- One SK9822 LED per square. The colour order is a setting, because the maker's own
   datasheets disagree.
 
 ### PCB
 
-- **Six layers instead of eight.** Removing the buttons freed the two inner signal
-  layers. The routed board meets all four conditions that the data sheet sets for six
-  layers: no rule error or open connection, the `+5V` drop, the I²C rise time, and ground
+- **Six layers.** The routed board meets all four conditions that the data sheet sets for
+  them: no rule error or open connection, the `+5V` drop, the I²C rise time, and ground
   beside the clocks.
 - Built and assembled by JLCPCB (Standard service, parts on both sides), because
   the stock figures were checked there.
 - The tracks of the strip, the power input, the sensors and the turns of the LED chain are
   declared in the board code as explicit paths. The signals of the strip follow the
   [track plan](2026-12-24-final-hardware-strip-tracks.csv).
-- Added for manufacturing: alignment marks, visible part names, pin-1 and polarity
+- For manufacturing: alignment marks, visible part names, pin-1 and polarity
   marks, board name with revision and date, declared layer stack and finish,
-  bare-copper test pads, and a copper-free area at the Pi's antenna.
+  bare-copper test pads, and two copper-free areas for the Pi's Wi-Fi antenna.
 
 ### Case
 
@@ -168,19 +164,16 @@ not damage the system or the saved data**. That is a requirement on the image.
 - **Square colours:** the cover's top 0.4 mm is printed in a light colour, by changing the material
   once near the end. The dark squares are cut 0.4 mm deep, so the dark body shows. If the
   service won't change colour, the same part is printed dark and its light areas are painted.
-  The shape is the same either way, and it is how the case code already works.
+  The shape is the same either way.
 - Prints this large can warp. The order asks for a flatness of 1 mm over the full length, and one case
   and cover are measured before any more are made.
 - Clearances suit a print this large. Parts over 300 mm need wider gaps than small ones.
-- Faults fixed on the way: a leftover lip around the rim, no support under the
-  middle of the plate, vents blocked because there are no feet, no way out for warm air,
-  nothing to lift the cover by, thin skins, and no printable STL files at all.
 - Standard M3 screws and press-in inserts, plus four M2.5 screws for the screen.
 - Pieces need a 10 × 2 mm magnet each. The chess set itself is not part of this design.
 
 ### Software this hardware needs
 
-- Drivers for the display, touch and LEDs. No button code.
+- Drivers for the display, touch and LEDs.
 - Menu rows that react to a tap, and three menu items: *Shut down*, *Turn screen* and
   *Brightness*.
 - One system image for all five Pi models.
