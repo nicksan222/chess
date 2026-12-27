@@ -8,7 +8,7 @@ mod piece;
 
 use crate::events::{Bus, Subscription};
 
-use super::{pins::ButtonEvent, supply::Supply};
+use super::{pins::ButtonEvent, supply::Supply, touch::Touch};
 
 pub use piece::PieceEvent;
 
@@ -16,6 +16,8 @@ pub use piece::PieceEvent;
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum HardwareEvent {
     Button(ButtonEvent),
+    /// What touches the screen now; `None` when nothing does.
+    Touch(Option<Touch>),
     Piece(PieceEvent),
     Supply(Supply),
 }
@@ -28,6 +30,12 @@ pub type HardwareEventSubscription = Subscription<HardwareEvent>;
 impl From<ButtonEvent> for HardwareEvent {
     fn from(event: ButtonEvent) -> Self {
         Self::Button(event)
+    }
+}
+
+impl From<Option<Touch>> for HardwareEvent {
+    fn from(touch: Option<Touch>) -> Self {
+        Self::Touch(touch)
     }
 }
 
@@ -45,6 +53,8 @@ impl From<Supply> for HardwareEvent {
 
 #[cfg(test)]
 mod tests {
+    use embedded_graphics::geometry::Point;
+
     use super::*;
     use crate::hardware::pins::Button;
 
@@ -67,6 +77,20 @@ mod tests {
             for event in [ButtonEvent::Pressed(button), ButtonEvent::Released(button)] {
                 assert_eq!(HardwareEvent::from(event), HardwareEvent::Button(event));
             }
+        }
+    }
+
+    #[test]
+    fn every_observation_converts_to_its_hardware_event() {
+        for touch in [
+            None,
+            Some(Touch::Unclear),
+            Some(Touch::Finger(Point::new(3, 4))),
+        ] {
+            assert_eq!(HardwareEvent::from(touch), HardwareEvent::Touch(touch));
+        }
+        for supply in [Supply::Good, Supply::Weak] {
+            assert_eq!(HardwareEvent::from(supply), HardwareEvent::Supply(supply));
         }
     }
 }

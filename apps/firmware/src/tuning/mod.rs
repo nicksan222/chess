@@ -32,6 +32,11 @@ tuning! {
         /// How long a new level must hold before it counts as a press or release.
         debounce: 20 ms in 1..=500 from "FIRMWARE_BUTTON_DEBOUNCE_MS";
     }
+    /// The touch controller.
+    touch: TouchTuning {
+        /// How often the controller's interrupt line is looked at.
+        poll_interval: 20 ms in 5..=100 from "FIRMWARE_TOUCH_POLL_INTERVAL_MS";
+    }
     /// The LED under each square.
     leds: LedTuning {
         /// How often lit LEDs are sent their colours again and their power switch

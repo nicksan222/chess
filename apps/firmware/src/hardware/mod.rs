@@ -19,5 +19,6 @@ pub mod orientation;
 pub mod pins;
 pub mod spi;
 pub mod supply;
+pub mod touch;
 
 pub use events::{HardwareEvent, HardwareEventBus, HardwareEventSubscription, PieceEvent};
