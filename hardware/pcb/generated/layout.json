@@ -236,7 +236,7 @@
       0.0
     ],
     "C141": [
-      -80.0,
+      -82.5,
       -181.0,
       270.0
     ],
@@ -291,7 +291,7 @@
       270.0
     ],
     "C153": [
-      -82.5,
+      -80.0,
       -181.0,
       270.0
     ],
@@ -1220,6 +1220,16 @@
       -146.5,
       0.0
     ],
+    "R33": [
+      -82.5,
+      -185.0,
+      270.0
+    ],
+    "R34": [
+      75.83,
+      -125.0,
+      0.0
+    ],
     "R4": [
       -81.0,
       -176.0,
@@ -2044,7 +2054,7 @@
     },
     "C144": {
       "description": "Keeps short spikes from tripping the eFuse",
-      "value": "CC0603KRX7R9BB103",
+      "value": "CC0603KRX7R9BB102",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
@@ -3400,6 +3410,20 @@
       "manufacturer": "Yageo",
       "side": "top"
     },
+    "R33": {
+      "description": "Damps the ringing of a cable plugged in live",
+      "value": "CRCW12061R00FKEAHP",
+      "package": "1206 (3216 metric)",
+      "manufacturer": "Vishay",
+      "side": "top"
+    },
+    "R34": {
+      "description": "Limits the current from a serial adapter into the Pi",
+      "value": "RC0603FR-071KL",
+      "package": "0603 (1608 metric)",
+      "manufacturer": "Yageo",
+      "side": "top"
+    },
     "R4": {
       "description": "Over-voltage divider, upper resistor",
       "value": "RT0603BRD0747KL",
@@ -3430,7 +3454,7 @@
     },
     "R8": {
       "description": "Contact load, and pull-down while the rocker is open",
-      "value": "RC1206FR-071KL",
+      "value": "RC1206FR-7W1KL",
       "package": "1206 (3216 metric)",
       "manufacturer": "Yageo",
       "side": "top"

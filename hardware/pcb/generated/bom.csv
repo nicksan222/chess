@@ -49,7 +49,7 @@ C140,CAP_470U,Rubycon,16ZLH470MEFC8X11.5,radial 8 x 11.5 mm P3.5,https://www.rub
 C141,CAP_4U7,Samsung Electro-Mechanics,CL21A475KAQNNNE,0805 (2012 metric),https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C1779,Input capacitor of the eFuse
 C142,CAP_10N,Yageo,CC0603KRX7R9BB103,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C100042,Sets how slowly +5V rises
 C143,CAP_1N,Yageo,CC0603KRX7R9BB102,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C100040,Sets how long an overload may last
-C144,CAP_10N,Yageo,CC0603KRX7R9BB103,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C100042,Keeps short spikes from tripping the eFuse
+C144,CAP_1N,Yageo,CC0603KRX7R9BB102,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C100040,Keeps short spikes from tripping the eFuse
 C147,CAP_10U,Samsung Electro-Mechanics,CL21A106KAYNNNE,0805 (2012 metric),https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C15850,Output capacitor of the eFuse
 C148,CAP_10U,Samsung Electro-Mechanics,CL21A106KAYNNNE,0805 (2012 metric),https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C15850,Output capacitor of the eFuse
 C149,CAP_10U,Samsung Electro-Mechanics,CL21A106KAYNNNE,0805 (2012 metric),https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C15850,Input capacitor of the LED switch
@@ -242,11 +242,13 @@ R3,RES_1K3,Yageo,RC0603FR-071K3L,0603 (1608 metric),https://datasheet.lcsc.com/d
 R30,RES_1K,Yageo,RC0603FR-071KL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C22548,Keeps the backlight off until the Pi drives it
 R31,RES_10K,Yageo,RC0603FR-0710KL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C98220,Pull-up of the touch bus
 R32,RES_10K,Yageo,RC0603FR-0710KL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C98220,Pull-up of the touch bus
+R33,RES_1R_1206,Vishay,CRCW12061R00FKEAHP,1206 (3216 metric),https://datasheet.lcsc.com/datasheet/pdf/70e99cdc272b25c1326e86f9599283f7.pdf?productCode=C844653,Damps the ringing of a cable plugged in live
+R34,RES_1K,Yageo,RC0603FR-071KL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C22548,Limits the current from a serial adapter into the Pi
 R4,RES_47K_PRECISION,Yageo,RT0603BRD0747KL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/46d7760c582640714d605308a25a220a.pdf?productCode=C326725,"Over-voltage divider, upper resistor"
 R5,RES_13K_PRECISION,Yageo,RT0603BRD0713KL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/46d7760c582640714d605308a25a220a.pdf?productCode=C861121,"Over-voltage divider, lower resistor"
 R6,RES_47K,Yageo,RC0603FR-0747KL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C105579,"Enable divider, upper resistor"
 R7,RES_24K,Yageo,RC0603FR-0724KL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C137760,"Enable divider, lower resistor"
-R8,RES_1K_1206,Yageo,RC1206FR-071KL,1206 (3216 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C131398,"Contact load, and pull-down while the rocker is open"
+R8,RES_1K_1206,Yageo,RC1206FR-7W1KL,1206 (3216 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C859155,"Contact load, and pull-down while the rocker is open"
 R9,RES_56,Yageo,RC0603FR-0756RL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C126360,Series resistor of the LED data at the buffer
 U1,TCA9554,Texas Instruments,TCA9554PWR,TSSOP-16 0.65 mm,https://www.ti.com/lit/ds/symlink/tca9554.pdf,Reads the Hall sensors H1-G4 over I2C
 U10,SK9822,Opsco Optoelectronics,SK9822-A,PLCC-6 5050,https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf?productCode=C5378730,LED of square H5
