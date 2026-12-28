@@ -1,4 +1,4 @@
-"""One board's bag of loose parts, counted as data sheet section 1 counts it."""
+"""One board's bag of loose parts, counted one by one."""
 
 import unittest
 

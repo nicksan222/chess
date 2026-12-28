@@ -112,7 +112,7 @@ plate show whether it does (`printed-samples`, `printed-fit`).
 
 | Assumption | Rests on | Disproved by | Record |
 |---|---|---|---|
-| JLCPCB can make the finest features | Its capability page, read through a page summariser. The values are in the [data sheet, section 4](superpowers/specs/2026-12-24-final-hardware-data.md#4-pcb) | The page itself, or a question from the maker. Read it before an order | - |
+| JLCPCB can make the finest features | Its capability page, read through a page summariser. The values are in [fabrication](fabrication.md#the-shop-pages) | The page itself, or a question from the maker. Read it before an order | - |
 | The stack has the thicknesses in [`stackup.py`](../hardware/pcb/board/stackup.py) | The maker's table | Another stack on the order confirmation | - |
 | Parts on the underside are placed the right way round | The rule of the tool that JLCPCB's KiCad guide recommends. The maker itself does not say from which side it reads a rotation | The placement preview. Compare every part that has a pin 1 or a polarity | - |
 | JLCPCB still draws every part as on the day in the part's file | Its library, compared pad by pad | The placement preview: all parts of one kind lie turned | - |

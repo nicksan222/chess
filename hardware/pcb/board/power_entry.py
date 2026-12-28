@@ -4,7 +4,7 @@
              |                          |
              +-- 220 ohm -- rocker -- enable
 
-Data sheet section 3 derives every value; `board/power` calculates with the same parts.
+`docs/power.md` says what each part is for; `board/power` calculates with the same parts.
 """
 
 from __future__ import annotations

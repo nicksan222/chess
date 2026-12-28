@@ -1,7 +1,7 @@
 """The LED switch must feed every allowed frame and hold a short below the eFuse.
 
 Calculated from the limits of the SK9822-A and the TPS2553 (SLVS841G). The expected
-figures are those of section 3 of the hardware data sheet, to the digits that it states.
+figures are those in `docs/power.md`, to the digits that it states.
 """
 
 from dataclasses import dataclass

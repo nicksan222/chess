@@ -1,4 +1,4 @@
-"""The Pi's socket and the console carry the nets of data sheet section 2."""
+"""The Pi's socket and the console carry the nets that `docs/host.md` lists."""
 
 import re
 
@@ -70,7 +70,7 @@ def test_no_open_pin_is_left_without_a_kind() -> None:
 
 def test_the_console_pads_are_ground_transmit_and_receive() -> None:
     assert nets_of(BOARD, "J8") == {"1": "GND", "2": "UART_TX", "3": "UART_RX"}
-    # Data sheet section 4: x 70, 72.54 and 75.08 at y -167, seen from above.
+    # From the middle of the playing area: x 70, 72.54 and 75.08 at y -167, seen from above.
     pads = BOARD.strip_parts[ComponentReference.UART_PADS]
     places = [pads.pin_position(pin) for pin in pads.definition.pin_type]
     assert [round(place.x_mm, 2) for place in places] == [70, 72.54, 75.08]

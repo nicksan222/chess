@@ -34,7 +34,7 @@ STRIP_RULES_REACH_MM = 2.0
 
 
 def strip_rules() -> RuleArea:
-    """Data sheet section 4: finer tracks and vias between the Pi and its neighbours."""
+    """Finer tracks and vias between the Pi and its neighbours."""
     board = dimensions.PCB_OUTLINE_MM
     corner = board_point(board.x0, board.y0)
     opposite = board_point(

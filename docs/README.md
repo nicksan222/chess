@@ -23,7 +23,3 @@ also has its own README.
 | [Bring-up](bring-up.md) | How do I switch the first board on safely, and what do I measure? |
 
 **To change it:** [Development](development.md) explains the tools, the checks and the CI.
-
-**The design itself:** the [design](superpowers/specs/2026-12-24-final-hardware-design.md)
-says what was decided and why, and its
-[data sheet](superpowers/specs/2026-12-24-final-hardware-data.md) holds the numbers.

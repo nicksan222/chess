@@ -1,7 +1,7 @@
 """The rocker must switch the board on at any normal supply, once per movement.
 
-The thresholds are calculated from the limits of TI SLVSFC9C and are those of section 3
-of the hardware data sheet. The contact movements run in ngspice with typical parts. The
+The thresholds are calculated from the limits of TI SLVSFC9C and are those in
+`docs/power.md`. The contact movements run in ngspice with typical parts. The
 maker of the rocker states no bounce time, so the chatter and the knock are assumptions.
 """
 

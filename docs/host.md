@@ -62,8 +62,20 @@ a pin, change both.
 | 27, 28 | 0, 1 | open, never connect | The Pi looks for a memory chip here at boot |
 | 15, 26, 29, 31, 32 | 22, 7, 5, 6, 12 | open | Spare |
 
-A name that ends in `_N` is active when it is low. The resistors beside these pins are in
-the [data sheet, section 2](superpowers/specs/2026-12-24-final-hardware-data.md#2-header-pins).
+A name that ends in `_N` is active when it is low.
+
+| Signal | Resistors on the board |
+|---|---|
+| `TOUCH_SDA`, `TOUCH_SCL` | 10 kΩ each to `+3V3` |
+| `LCD_MOSI`, `LCD_SCLK` | 56 Ω in series, at the Pi |
+| `LCD_BL_PWM` | 1 kΩ to `GND` |
+| `LED_FAULT_N` | 10 kΩ to `+3V3` |
+| `LED_EN` | 1 kΩ in series, 47 kΩ to `GND` |
+| `LED_DATA`, `LED_CLK` | 33 Ω in series, at the Pi |
+
+`I2C_SDA` and `I2C_SCL` have 1.8 kΩ on the Pi itself, and `TOUCH_INT_N` uses the Pi's internal
+pull-up. The screen module holds both reset lines high with 4.7 kΩ. Do not add pull-downs
+there: they would leave 2.24 V, which is not a reset.
 
 ## Buses and devices
 

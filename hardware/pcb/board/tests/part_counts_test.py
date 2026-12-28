@@ -1,4 +1,4 @@
-"""How many of each part one board takes: data sheet section 1, line by line."""
+"""How many of each part one board takes, line by line."""
 
 from collections import Counter
 

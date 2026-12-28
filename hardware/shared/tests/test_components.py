@@ -56,7 +56,7 @@ from shared.sourcing import Lifecycle, Sourcing
 
 _SOURCING = Sourcing(date(2026, 12, 24), Lifecycle.STANDARD, ())
 
-# Data sheet section 1, "On the board": the exact part numbers to be placed.
+# On the board: the exact part numbers to be placed.
 _BOARD_PART_NUMBERS = {
     "HALL_SENSOR": "DRV5032FADBZR",
     "TCA9554": "TCA9554PWR",

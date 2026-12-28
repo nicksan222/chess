@@ -13,7 +13,7 @@ from shared.dimensions import STRIP_PLACEMENTS
 from shared.electronics.references import RETIRED_REFERENCES, ComponentReference
 from shared.wiring import HEADER_NETS
 
-# Reference, part, X, Y, rotation, underside: data sheet section 4.
+# Reference, part, X, Y, rotation, underside.
 _PLACEMENTS = """
 J1  PI_SOCKET          123.0   -232.0    270 bottom
 J5  DISPLAY_CONNECTOR  54.5    -200.0    90  bottom
@@ -91,7 +91,7 @@ class StripPlacementTest(unittest.TestCase):
         self.assertFalse(RETIRED_REFERENCES & {ref.value for ref in STRIP_PLACEMENTS})
 
     def test_quantities_follow_the_parts_table(self) -> None:
-        """Data sheet section 1 counts these parts for the whole board."""
+        """The approved number of each part in the strip."""
         counts = Counter(
             placed.part.key for placed in STRIP_PLACEMENTS.values() if placed.part
         )

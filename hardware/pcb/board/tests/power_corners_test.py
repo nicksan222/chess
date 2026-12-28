@@ -1,7 +1,7 @@
 """The Pi and the farthest LED must keep their voltage at the supply's low corners.
 
 Calculated with every resistance at its limit. The expected figures are the voltage table
-in section 3 of the hardware data sheet, in millivolts.
+in `docs/power.md`, in millivolts.
 """
 
 import pytest

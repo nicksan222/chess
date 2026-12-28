@@ -1,4 +1,4 @@
-"""The LED switch and the LED buffer are joined as data sheet section 3 says.
+"""The LED switch and the LED buffer are joined pin by pin as listed here.
 
 Pinouts: U76 from TI SLVS841G, U5 from TI SCLS264R. Of a resistor, pin 1 is the end of the
 first net named in the description of its part.

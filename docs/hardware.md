@@ -19,7 +19,7 @@ calculation or by simulation.
 | Which expander reads which square | [`hall_banks.py`](../hardware/shared/hall_banks.py) |
 | Every approved part, its sources and its substitutes | [`hardware/shared/components`](../hardware/shared/components) |
 | The circuit | [`hardware/pcb/board`](../hardware/pcb/board), composed in [`board.py`](../hardware/pcb/board/board.py) |
-| Reasons, read values and results in one place | [Data sheet](superpowers/specs/2026-12-24-final-hardware-data.md) |
+| The limits and voltages of the supply | [Power](power.md#the-numbers) |
 
 There is no separate schematic. KiCad's schematic, parts list and order files are
 generated from the circuit, so they cannot disagree with it.
@@ -83,8 +83,15 @@ Both signal layers have ground right beside them, so a fast signal always has it
 path next to it. The materials and thicknesses are in
 [`stackup.py`](../hardware/pcb/board/stackup.py).
 
-Six layers are enough because the routed board meets four conditions. They are listed in
-the [data sheet, section 4](superpowers/specs/2026-12-24-final-hardware-data.md#4-pcb).
+Six layers are enough because the routed board meets four conditions. Every generation checks
+them:
+
+- KiCad finds no rule error and no open connection.
+- `+5V` loses at most 50 mV between the eFuse and the Pi at the largest current.
+- The sensor bus rises within 500 ns.
+- The ground under the screen clock and the LED clock has no gap.
+
+A board that cannot meet them needs eight layers.
 
 The strip uses finer tracks than the squares. The finest are at the screen connector and
 at the expanders. The widths and gaps are in

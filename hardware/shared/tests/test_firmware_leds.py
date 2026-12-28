@@ -17,7 +17,7 @@ from shared.electronics.sk9822 import (
     STATIC_AMPS,
 )
 
-# Data sheet, section 3: while the supply is weak, all LEDs at the lowest white.
+# While the supply is weak, all LEDs at the lowest white.
 WEAK_SUPPLY_FRAME_AMPS_MAX = 0.175
 
 ROOT = Path(__file__).resolve().parents[3]

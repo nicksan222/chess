@@ -47,8 +47,8 @@ class CatalogueSourcingTest(unittest.TestCase):
                         needed = _BOARDS * per_board.get(spec.key, 1)
                         self.assertGreaterEqual(source.stock, needed)
 
-    def test_order_codes_and_stock_match_the_data_sheet(self) -> None:
-        # Data sheet section 1, column "Stock", one line per part.
+    def test_order_codes_and_stock_match_what_was_read(self) -> None:
+        # As read by hand on the pages of LCSC and JLCPCB, one line per part.
         expected = {
             "HALL_SENSOR": ("C140921", 139_686),
             "TCA9554": ("C477924", 4_063),
@@ -92,8 +92,8 @@ class CatalogueSourcingTest(unittest.TestCase):
         }
         self.assertEqual(actual, expected)
 
-    def test_the_other_shops_match_the_data_sheet(self) -> None:
-        # Data sheet section 1: the columns "Second source" and "Seen in stock". The order
+    def test_the_other_shops_match_what_was_read(self) -> None:
+        # Second sources, and where the loose parts were seen in stock. The order
         # codes come from the shops' own pages; None stands for stock without a number.
         expected = {
             ("HALL_SENSOR", "DigiKey"): ("296-47765-1-ND", 15_384),
@@ -144,7 +144,7 @@ class CatalogueSourcingTest(unittest.TestCase):
         self.assertEqual(actual, expected)
 
     def test_a_record_is_as_old_as_the_oldest_page_in_it(self) -> None:
-        # Data sheet section 1, column "Read".
+        # These parts were read again after the first day.
         read_again = _NO_PAGE_SAYS_ACTIVE | {
             "EFUSE",
             "RES_43K",
@@ -204,7 +204,6 @@ class CatalogueSourcingTest(unittest.TestCase):
         )
 
     def test_a_part_is_active_only_where_a_page_says_so(self) -> None:
-        # Data sheet section 1, column "Marked active".
         self.assertEqual(
             {
                 spec.key

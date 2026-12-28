@@ -13,7 +13,7 @@ from shared.electronics.references import ComponentReference as Ref
 
 BOARD = Board()
 
-# From the middle of the playing area, as in data sheet section 4.
+# From the middle of the playing area.
 FIRST_PIN_MM = {
     # Pin n of the socket: x = 147.13 - 2.54 * ((n - 1) div 2), odd pins at y -230.73.
     Ref.HOST_GPIO_HEADER: (147.13, -230.73),

@@ -4,15 +4,13 @@ How the board gets its power, what protects it, and what a measurement still has
 settle.
 
 **Nothing here has been measured.** Every value is calculated or simulated from data
-sheets, the approved parts and the routed copper. The numbers have two homes:
+sheets, the approved parts and the routed copper. The [tables below](#the-numbers) are
+there to read. [`hardware/pcb/board/power`](../hardware/pcb/board/power) holds the
+calculations and simulations behind them.
 
-| Home | What it holds |
-|---|---|
-| [Data sheet, section 3](superpowers/specs/2026-12-24-final-hardware-data.md#3-power) | The limits and the voltage table, to read |
-| [`hardware/pcb/board/power`](../hardware/pcb/board/power) | The calculations and simulations behind them |
-
-The tests in [`hardware/pcb/board/tests`](../hardware/pcb/board/tests) compare the two.
-Run them with `just --justfile hardware/pcb/justfile board-tests`.
+The tests in [`hardware/pcb/board/tests`](../hardware/pcb/board/tests) hold the figures of the
+tables and compare them with the calculations. After a change, correct the tables here too. Run
+the tests with `just --justfile hardware/pcb/justfile board-tests`.
 
 ## The chain
 
@@ -85,20 +83,42 @@ All LEDs at full white would take more than the supply can give. The firmware th
 scales every frame to a limit, and to a lower one while the supply is weak. See
 [host](host.md#leds).
 
-## How to read the tables
+## The numbers
 
 ### Limits
 
-Each limit in the data sheet has a smallest, a typical and a largest value, because parts
-differ. The design uses the end that is worse for the question:
+| Quantity | Value |
+|---|---|
+| LED frame current, all white | 1/31: 0.175 A. 2/31: 0.287 A. 3/31: 0.398 A. Full: 3.52 A |
+| **Most current of one LED frame** | **0.370 A**, all white a tenth below 3/31. The firmware dims what is above it |
+| eFuse limit | 2.26 / 2.57 / 2.82 A (min / typical / max) |
+| LED switch limit | 0.547 / 0.607 / 0.676 A |
+| Shorted LEDs plus a 3B at peak | 2.17 A, below the eFuse minimum |
+| Over-voltage trip / restart | 5.445 to 5.660 V / 4.952 to 5.166 V |
+| Rocker on / off threshold | 4.20 to 4.51 V / 3.82 to 4.11 V |
+| Start-up current into `+5V` | 0.03 to 0.23 A, 0.10 A typical |
+
+Parts differ, so a limit has a smallest and a largest value. The design uses the end that is
+worse for the question:
 
 - A load must stay below the **smallest** limit, or some boards would switch off.
 - A fault must be survived at the **largest** limit, because some boards allow that much.
 
 ### Voltages
 
-Each cell of the voltage table holds two values: the voltage at the Pi, and at the LED
-that is farthest from the supply. Rows are supplies, columns are the load of the Pi.
+With the brightest LED frame that the firmware allows:
+
+| Supply case | Pi held to 0.75 A | 3B typical, 0.40 A | 3B peak, 1.34 A, no limit | 4B peak, 1.25 A, no limit |
+|---|---|---|---|---|
+| 5.10 V nominal, cable loss | 4.892 / 4.859 | 4.952 / 4.911 | 4.791 / 4.772 | 4.807 / 4.786 |
+| 4.845 V at the plug | 4.723 / 4.691 | 4.759 / 4.719 | 4.663 / 4.644 | 4.672 / 4.651 |
+| 4.845 V, cable loss on top | 4.637 / 4.604 | 4.697 / 4.656 | 4.536 / 4.517 | 4.552 / 4.531 |
+| 4.743 V, cable loss on top | 4.535 / 4.502 | 4.595 / 4.554 | 4.434 / 4.415 | 4.450 / 4.429 |
+| Same, 27 W supply | 4.567 / 4.534 | 4.618 / 4.577 | 4.481 / 4.462 | 4.494 / 4.473 |
+
+Each cell holds two values: the voltage at the Pi, and at the LED that is farthest from the
+supply. Rows are supplies, columns are the load of the Pi. The boot settings hold a Pi to the
+first column.
 
 - Every resistance on the way is at its upper limit. The table shows the low end of what
   to expect.
@@ -126,8 +146,8 @@ Two floors decide whether a cell is good:
 | **Charger with less current** | The board starts, because starting takes less than any USB supply must give. Under load it behaves like a weak supply |
 | **Cable plugged in while the rocker is on** | The input rings for a moment, below the rating of the eFuse, and the board starts |
 
-The substitute eFuse named in the data sheet differs in one point: after an overload it
-stays off until the supply is unplugged.
+The substitute in [`efuse.py`](../hardware/shared/components/efuse.py) differs in one point:
+after an overload it stays off until the supply is unplugged.
 
 **Never power the Pi through its own USB port while it is fitted to the board.** Its 5 V
 is joined to `+5V`, so that supply would feed the whole board without the eFuse.
@@ -135,22 +155,22 @@ is joined to `+5V`, so that supply would feed the whole board without the eFuse.
 ## Open risk: a supply that is too high
 
 A supply at the top of its tolerance puts more on dark LEDs than their recommended
-maximum, though less than their absolute maximum. The eFuse does not close this gap:
+maximum, though less than their absolute maximum: about 5.33 V, against 5.3 V and 5.5 V. The
+eFuse does not close this gap:
 
-- Its highest trip point is above the absolute maximum of the LEDs.
-- Its lowest trip point is just below the highest voltage that the supply's brief
-  allows. The board could switch off with such a supply.
+- Its highest trip point, 5.660 V, is above the absolute maximum of the LEDs.
+- Its lowest trip point, 5.445 V, is just below the highest voltage that the supply's brief
+  allows, 5.46 V. The board could switch off with such a supply.
 
-The values are in the data sheet under "Open high-side risk". Measure a real supply
-before boards are ordered.
+Measure a real supply before boards are ordered.
 
 ## Copper
 
 Every generation calculates the voltage loss of the supplies in the routed copper and
 fails above a limit. It also compares the copper with the values that the power
 calculations use, so the two cannot drift apart. The limits are in
-[`copper_checks.py`](../hardware/pcb/board/copper_checks.py). The results are in the data
-sheet under "Routed board", and in the log of each generation.
+[`copper_checks.py`](../hardware/pcb/board/copper_checks.py). The results are in the
+[log of each generation](../hardware/pcb/generated/generation.log).
 
 ## What a bench test must settle
 

@@ -55,7 +55,7 @@ class LedChainTest(unittest.TestCase):
         )
 
     def test_the_brightest_frame_stays_below_the_switch_limit(self) -> None:
-        """Data sheet section 3: a tenth below all white at 3/31 brightness."""
+        """A tenth below all white at 3/31 brightness."""
         white = 3 * sk9822.CHANNEL_AMPS_MAX
         colours = 64 * white * 3 / (sk9822.BRIGHTNESS_LEVELS - 1)
         left = sk9822.LED_FRAME_AMPS_MAX - 64 * sk9822.STATIC_AMPS

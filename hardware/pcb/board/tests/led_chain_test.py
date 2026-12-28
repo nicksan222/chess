@@ -1,4 +1,4 @@
-"""The chain visits the squares in the order of data sheet section 6, each LED facing on."""
+"""The chain runs back and forth from H1 to A1, each LED facing on."""
 
 from itertools import pairwise
 from math import dist

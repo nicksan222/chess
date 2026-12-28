@@ -62,7 +62,7 @@ SUPPLIES = (
     BoardNet.THREE_VOLTS_THREE,
 )
 
-# Limits of the data sheet, section 4. The first covers +5V alone, without its ground.
+# Limits that six layers have to meet, see `docs/hardware.md`. The first covers +5V alone, without its ground.
 FIVE_VOLT_DROP_MV = 50.0
 SENSOR_BUS_RISE_NS = 500.0
 # The touch bus is software I2C (`i2c-gpio`) at that driver's default speed, about 100 kHz.

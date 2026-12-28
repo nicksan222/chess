@@ -9,9 +9,8 @@ that breaks as little as possible. The second half describes the twelve
 the routed copper. You make the measurements. If a reading does not fit, trust the reading, switch
 off and find out why.
 
-The voltages and limits come from section 3 of the
-[data sheet](superpowers/specs/2026-12-24-final-hardware-data.md). [Power](power.md) explains how
-the supply works.
+The voltages and limits come from the [tables in Power](power.md#the-numbers), which also explains
+how the supply works.
 
 ## Rules
 
@@ -488,7 +487,8 @@ lists them as a reminder.
 
 - **Limit:** no light in any of the 20 starts. At most 5 mA for each LED: then 64 of them stay
   below the limit of the LED switch.
-- **If it fails:** do not order this LED. Try another lot or the substitute in the data sheet.
+- **If it fails:** do not order this LED. Try another lot, or the substitute in
+  [`sk9822.py`](../hardware/shared/components/sk9822.py).
 
 ```json
 {

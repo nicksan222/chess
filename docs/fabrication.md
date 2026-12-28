@@ -99,8 +99,23 @@ For a part on the board, one more page counts: the drawing in JLCPCB's library. 
 that drawing, so the part's file says how far it is turned (`LibraryTurn`), and the position file
 corrects for it. [`sourcing.py`](../hardware/shared/sourcing.py) says where to read it.
 
-Read the capability page of the board maker again too, and compare it with section 4 of the
-[data sheet](superpowers/specs/2026-12-24-final-hardware-data.md#4-pcb).
+Read the capability page of the board maker again too, and compare it with this table. It is
+JLCPCB's page for multilayer boards with 1 oz copper outside, as read on 2026-12-27:
+
+| Feature | Finest on this board | Shop's limit |
+|---|---|---|
+| Track / gap | 0.15 / 0.15 mm, only at the display connector | 0.09 / 0.09 mm |
+| Via hole / via | 0.3 / 0.5 mm, only at the display connector | 0.15 / 0.25 mm |
+| Via hole to other copper | rule 0.25 mm | 0.20 mm |
+| Ring around the hole of a part | 0.20 mm, legs of the USB-C shell | 0.15 mm, 0.20 mm advised |
+| Hole of a part to other copper | over 0.30 mm | 0.28 mm to a track, 0.30 mm inside |
+| Hole of a part to the next one | over 0.45 mm | 0.45 mm |
+| Plated slot, unplated hole | 0.6 mm, 0.6 mm | 0.35 mm, 0.50 mm |
+| Copper to a routed edge | 0.5 mm | 0.2 mm |
+| Print: height, line | 1.0 mm, 0.15 mm | 1.0 mm, 0.15 mm |
+| Print to a mask opening | over 0.15 mm | 0.15 mm |
+| Solder mask between two openings | 0.10 mm, contacts of J5 and J6 | "Pad spacing" 0.10 mm in green, 0.13 mm in black or white |
+| Board of six layers | 320 × 400 mm | 586 × 656 mm |
 
 ## The order files
 

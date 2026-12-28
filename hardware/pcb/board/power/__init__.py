@@ -1,4 +1,4 @@
-"""Power calculations and simulations behind section 3 of the hardware data sheet.
+"""Power calculations and simulations behind the tables in `docs/power.md`.
 
 Every function takes the values of the parts as arguments. `contract` reads the approved
 ones, so a check can run on the contract today and on the placed parts once they exist.

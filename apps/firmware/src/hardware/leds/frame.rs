@@ -69,7 +69,7 @@ fn chain_index(square: Square) -> usize {
 mod tests {
     use super::*;
 
-    /// The chain as the hardware data sheet lists it.
+    /// The chain as the board is wired: back and forth from H1 to A1.
     const CHAIN: &str = "H1 H2 H3 H4 H5 H6 H7 H8 G8 G7 G6 G5 G4 G3 G2 G1 \
                          F1 F2 F3 F4 F5 F6 F7 F8 E8 E7 E6 E5 E4 E3 E2 E1 \
                          D1 D2 D3 D4 D5 D6 D7 D8 C8 C7 C6 C5 C4 C3 C2 C1 \

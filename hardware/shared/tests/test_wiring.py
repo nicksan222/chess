@@ -7,7 +7,7 @@ from shared.electronics import RaspberryPiHeaderPin
 from shared.hall_banks import FILES, SquarePosition
 from shared.wiring import HostSignal
 
-# Data sheet section 2, pin by pin: GPIO number and net. A missing net stays open.
+# Pin by pin, as `docs/host.md` lists them: GPIO number and net. A missing net stays open.
 _HEADER_TABLE: dict[int, tuple[int | None, str | None]] = {
     1: (None, "+3V3"),
     2: (None, "+5V"),
@@ -130,7 +130,7 @@ class WiringTest(unittest.TestCase):
             )
 
     def test_each_expander_reads_its_published_squares_in_channel_order(self):
-        # Data sheet section 6, word for word: P0 to P7 of each address.
+        # P0 to P7 of each address.
         expected = {
             0x20: "H1 H2 G1 G2 H3 H4 G3 G4",
             0x21: "H5 H6 G5 G6 H7 H8 G7 G8",

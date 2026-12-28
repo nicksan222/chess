@@ -1,7 +1,7 @@
 """The eFuse must pass every normal supply and load, and stop what lies beyond.
 
-Calculated from the limits of TI SLVSFC9C. The expected figures are those of section 3 of
-the hardware data sheet, to the digits that it states.
+Calculated from the limits of TI SLVSFC9C. The expected figures are those in
+`docs/power.md`, to the digits that it states.
 """
 
 from pcb.board.power.contract import capacitance, resistance

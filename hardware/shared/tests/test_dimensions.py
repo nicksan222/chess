@@ -16,7 +16,7 @@ from shared.components.plate_screw import PLATE_SCREW_HEAD_DIAMETER_MM
 
 
 class BoardTest(unittest.TestCase):
-    """Data sheet section 4."""
+    """The approved circuit board."""
 
     def test_outline_and_openings(self) -> None:
         self.assertEqual(d.PCB_SIZE_MM, (320.0, 400.0, 1.6))
@@ -63,7 +63,7 @@ class BoardTest(unittest.TestCase):
 
 
 class StackTest(unittest.TestCase):
-    """Heights from the outside of the case floor, data sheet sections 4 and 5."""
+    """Heights from the outside of the case floor."""
 
     def test_heights(self) -> None:
         self.assertEqual((d.CASE_HEIGHT_MM, d.CASE_FLOOR_MM), (30.0, 3.0))
@@ -115,7 +115,7 @@ class ScreenTest(unittest.TestCase):
 
 
 class PlateTest(unittest.TestCase):
-    """Data sheet section 5."""
+    """The approved plate."""
 
     def test_outline_and_strip(self) -> None:
         self.assertEqual(d.TILE_PLATE_SIZE_MM, (339.6, 419.6, 3.0))
@@ -172,7 +172,7 @@ class PlateTest(unittest.TestCase):
 
 
 class CaseTest(unittest.TestCase):
-    """Data sheet section 5."""
+    """The approved case."""
 
     def test_outline_and_supports(self) -> None:
         self.assertEqual(d.CASE_OUTER_SIZE_MM, (346.0, 426.0, 30.0))

@@ -1,6 +1,6 @@
-"""The power entry joins exactly the pins of data sheet section 3, and nothing else.
+"""The power entry joins exactly the pins listed here, and nothing else.
 
-The tables are written from the data sheet and from the pinouts of the makers: U74 from TI
+The tables are written by hand from the pinouts of the makers: U74 from TI
 SLVSFC9C table 5-1, J6 from the USB Type-C specification. Pin 1 of a resistor or capacitor
 is the end that carries the first net named in its entry.
 """

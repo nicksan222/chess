@@ -1,4 +1,4 @@
-"""Screen and touch panel reach the Pi as data sheet section 2 says."""
+"""Screen and touch panel reach the Pi on the pins that `docs/host.md` lists."""
 
 import pytest
 

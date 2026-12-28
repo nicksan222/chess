@@ -1,7 +1,6 @@
 //! What the Yocto image has to contain and set, by name. The build stops on a
 //! named package, module or overlay that does not exist; these tests stop a change
-//! that no longer names it. The hardware data sheet in `docs/superpowers/specs`
-//! is where the boot lines and drivers come from.
+//! that no longer names it. `docs/host.md` explains the boot lines and drivers.
 
 #![allow(clippy::panic, reason = "a test helper panics to report a failure")]
 

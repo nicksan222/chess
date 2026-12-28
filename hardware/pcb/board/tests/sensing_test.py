@@ -1,4 +1,4 @@
-"""Every sensor is read by the expander input of data sheet section 6."""
+"""Every sensor is read by the expander input that this table names."""
 
 from math import dist
 

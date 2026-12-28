@@ -88,7 +88,7 @@ def test_three_alignment_marks_lie_on_each_side() -> None:
         (mark.side, mark.center.x_mm, mark.center.y_mm - 40, mark.copper_mm)
         for mark in BOARD.layout.fiducials
     }
-    # Data sheet section 4. Three marks in an L, so a turned board is noticed.
+    # Three marks in an L, so a turned board is noticed.
     assert marks == {
         (side, x, y, 1.0)
         for side in Side
