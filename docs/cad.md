@@ -14,9 +14,10 @@ and checks them is in the [CAD README](../hardware/cad/README.md).
   See [fabrication](fabrication.md).
 - **The checks treat every part as rigid and exact.** A large print shrinks and bends. The checks
   cannot see that.
-- No check shows how the light spreads, whether a sensor sees its magnet, or whether a screwdriver
-  reaches a screw. The [bench checks](bring-up.md#the-twelve-bench-checks) `printed-samples`,
-  `printed-fit` and `all-squares` settle these points.
+- No check shows how the light spreads or whether a screwdriver reaches a screw. Whether a sensor
+  sees its magnet is calculated, not measured. The
+  [bench checks](bring-up.md#the-twelve-bench-checks) `printed-samples`, `printed-fit`,
+  `sensor-magnet` and `all-squares` settle these points.
 
 ## The three parts
 
@@ -112,9 +113,19 @@ freely, nothing holds it.
 | Groove in the plate | 18.0 mm | 14.0 mm | 1.0 mm deep |
 | Ring under the piece | 17.5 mm | 14.5 mm | 0.6 mm high |
 
-The magnet sits in the middle of the foot, as low as possible: every millimetre above the sensor
-weakens it. Its size is in [`piece_magnet.py`](../hardware/shared/components/piece_magnet.py). The
-sensor accepts either pole.
+A thin disc magnet sits in the foot, inside the ring:
+
+- **Height:** level with the underside of the foot is best. At most 0.2 mm of plastic may lie below
+  it, and no felt. Higher up, a weak magnet over a plate that bulges is no longer seen.
+- **Place:** at most 0.5 mm off the middle of the foot along each side.
+- **Size:** only the one in [`piece_magnet.py`](../hardware/shared/components/piece_magnet.py). A
+  larger magnet also reaches the squares around it, and a piece that is lifted there would still
+  count as present.
+- **Pole:** the sensor accepts either. The same one down in all pieces is
+  [better](assembly.md#pieces).
+
+A [calculation](../hardware/pcb/board/piece_field.py) stands behind these limits. It counts with
+pieces that sit in their groove. Beside it a piece stands 0.6 mm higher and can be missed.
 
 The repository has no model of a piece. Try one piece before you make 32.
 

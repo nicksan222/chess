@@ -35,6 +35,8 @@ TOUCH_ESD_ARRAY = part(
             ),
             Source(Distributor.HQONLINE, "PD0000348", 45_480),
         ),
-        ("R+O SRV05-4 (C7420376): the same pins, stand-off voltage and land",),
+        (
+            "R+O SRV05-4 (C7420376): the same pins, stand-off voltage and land, but with library turn 270 because JLCPCB draws it a quarter turn away",
+        ),
     ),
 )

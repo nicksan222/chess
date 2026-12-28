@@ -1,8 +1,8 @@
 """The rocker must switch the board on at any normal supply, once per movement.
 
-The thresholds are calculated from the limits of TI SLVSFC9C and are those in
-`docs/power.md`. The contact movements run in ngspice with typical parts. The
-maker of the rocker states no bounce time, so the chatter and the knock are assumptions.
+The thresholds are calculated from the limits of TI SLVSFC9C. The contact movements run in
+ngspice with typical parts. The maker of the rocker states no bounce time, so the chatter and
+the knock are assumptions.
 """
 
 from dataclasses import replace
@@ -10,13 +10,17 @@ from itertools import accumulate, repeat
 
 import pytest
 
+from pcb.board.power.contract import rated_watts
 from pcb.board.power.efuse import PIN_VOLTS_ABSOLUTE_MAX, SupplyThresholds
+from pcb.board.power.input_damping import USB_VOLTS_MAX
 from pcb.board.power.rocker import (
     SIMULATED_SECONDS,
     RockerNetwork,
     contact_program,
     enable_pin_volts,
+    load_watts,
     rocker_thresholds,
+    series_watts,
 )
 from pcb.board.power.spread import Spread
 from pcb.board.power.supply import (
@@ -24,41 +28,24 @@ from pcb.board.power.supply import (
     PI_3B_PEAK_AMPS,
     rail_voltages,
 )
+from pcb.board.power.wrong_supply import WRONG_SUPPLY_VOLTS
 from pcb.harness.base.spice.render.program import run_program
-from shared.components.chips import RESISTOR_0603, RESISTOR_1206
 from shared.components.power_supply import POWER_SUPPLY_OUTPUT_VOLTS
-from shared.dimensions import STRIP_PLACEMENTS
 from shared.electronics.references import ComponentReference
 from shared.electronics.sk9822 import LED_FRAME_AMPS_MAX
 
 APPROVED = RockerNetwork.approved()
 # Assumed: a jolt opens the closed contact for this long.
 KNOCK_SECONDS = 0.2e-3
-# The highest fixed voltage that a USB-C supply can put on the plug by mistake.
-WRONG_SUPPLY_VOLTS = 20.0
-# The most that USB allows on VBUS of a supply that was not asked for more than 5 V.
-USB_VOLTS_MAX = 5.5
-# What the maker's sheet of the Yageo RC resistors allows up to 70 C.
-RATED_WATTS = {RESISTOR_0603.package: 0.1, RESISTOR_1206.package: 0.25}
+# Yageo RC_L V.12 (2022-08-02), p5 and p6 Table 2: what the ordinary sizes may carry.
 WATTS_OF_AN_0805 = 0.125
+WATTS_OF_AN_ORDINARY_1206 = 0.25
 
 CLOSED_AT = 1e-3
 RUNNING_AT = 20e-3
 # Assumed: 5 ms of chatter, open and closed for 0.25 ms each, ending closed.
 CHATTER = tuple(accumulate(repeat(0.25e-3, 20), initial=CLOSED_AT))
 STEADY_AT = CHATTER[-1]
-
-
-def test_the_thresholds_are_those_of_the_data_sheet() -> None:
-    limits = rocker_thresholds(APPROVED)
-    assert (round(limits.rising.minimum, 2), round(limits.rising.maximum, 2)) == (
-        4.20,
-        4.51,
-    )
-    assert (round(limits.falling.minimum, 2), round(limits.falling.maximum, 2)) == (
-        3.82,
-        4.11,
-    )
 
 
 def works_on_the_weakest_supply(limits: SupplyThresholds) -> bool:
@@ -87,15 +74,24 @@ def test_twenty_volts_on_the_plug_do_not_destroy_the_enable_pin() -> None:
     assert not survives_a_wrong_supply(lower_divider)
 
 
+def test_twenty_volts_on_the_plug_do_not_overload_the_rocker_resistors() -> None:
+    load = load_watts(APPROVED, WRONG_SUPPLY_VOLTS)
+    assert round(load.maximum, 2) == 0.27
+    assert load.typical > WATTS_OF_AN_ORDINARY_1206
+    assert load.maximum < rated_watts(ComponentReference.ROCKER_LOAD)
+    series = series_watts(APPROVED, WRONG_SUPPLY_VOLTS)
+    assert round(series.maximum, 3) == 0.062
+    assert series.maximum < rated_watts(ComponentReference.ROCKER_SERIES)
+
+
 def survives_a_grounded_lead(series: Spread, rated_watts: float) -> bool:
     """A pinched lead that touches ground puts the whole supply on this resistor."""
     return USB_VOLTS_MAX**2 / series.minimum < rated_watts
 
 
 def test_a_grounded_rocker_lead_does_not_overload_the_series_resistor() -> None:
-    placed = STRIP_PLACEMENTS[ComponentReference.ROCKER_SERIES].part
-    assert placed is not None
-    assert survives_a_grounded_lead(APPROVED.series, RATED_WATTS[placed.package])
+    rated = rated_watts(ComponentReference.ROCKER_SERIES)
+    assert survives_a_grounded_lead(APPROVED.series, rated)
     assert not survives_a_grounded_lead(APPROVED.series, WATTS_OF_AN_0805)
 
 

@@ -77,11 +77,11 @@ mod tests {
     }
 
     #[test]
-    fn only_the_highest_step_dims_a_white_board_and_by_less_than_a_tenth() {
+    fn only_the_highest_step_dims_a_white_board_and_by_less_than_a_fifth() {
         let white = LedFrame::filled(Rgb888::WHITE);
         let drawn = |step: Brightness| frame_current_ma(&white, step.leds());
         assert!(drawn(Brightness::Medium) < MAX_FRAME_CURRENT_MA);
         let high = drawn(Brightness::High);
-        assert!(MAX_FRAME_CURRENT_MA * 10 > high * 9, "{high} mA");
+        assert!(MAX_FRAME_CURRENT_MA * 5 > high * 4, "{high} mA");
     }
 }

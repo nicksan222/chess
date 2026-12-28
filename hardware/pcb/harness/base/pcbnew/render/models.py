@@ -52,7 +52,8 @@ def attach_models[BoardNet: Net](circuit: Circuit[BoardNet], board_path: Path) -
         native = pcbnew.FP_3DMODEL()
         native.m_Filename = f"${{KIPRJMOD}}/models/{key}.step"
         footprint.Models().push_back(native)
-    if not pcbnew.SaveBoard(str(board_path), board):
+    # As in `fill_planes`, the project keeps its rules.
+    if not pcbnew.SaveBoard(str(board_path), board, aSkipSettings=True):
         raise OSError("KiCad could not save attached component models")
 
 

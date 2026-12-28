@@ -16,7 +16,7 @@ pub const WEAK_SUPPLY_FRAME_CURRENT_MA: u32 = 175;
 /// What one LED draws, lit or not.
 const LED_STANDING_MA: u32 = 1;
 /// What one colour of one LED adds at most.
-const CHANNEL_MA: u32 = 18;
+const CHANNEL_MA: u32 = 21;
 #[allow(
     clippy::cast_possible_truncation,
     reason = "the chain has 64 LEDs and usize does not convert in a const"
@@ -98,8 +98,8 @@ mod tests {
 
     #[test]
     fn all_white_draws_what_the_hardware_data_sheet_lists() {
-        // 175.48, 286.97, 398.45 and 3520 mA, rounded up.
-        for (brightness, expected) in [(1, 176), (2, 287), (3, 399), (31, 3520)] {
+        // 194.06, 324.13, 454.19 and 4096 mA, rounded up.
+        for (brightness, expected) in [(1, 195), (2, 325), (3, 455), (31, 4096)] {
             assert_eq!(frame_current_ma(&WHITE, level(brightness)), expected);
         }
     }
@@ -114,7 +114,7 @@ mod tests {
     fn one_colour_of_one_led_is_counted_by_level_and_value() {
         let mut frame = LedFrame::DARK;
         frame.set(Square::E4, Rgb888::new(255, 0, 0));
-        assert_eq!(frame_current_ma(&frame, Brightness::MAX), 64 + 18);
+        assert_eq!(frame_current_ma(&frame, Brightness::MAX), 64 + 21);
         frame.set(Square::E4, Rgb888::new(0, 1, 0));
         assert_eq!(frame_current_ma(&frame, level(1)), 65, "rounded up");
     }
@@ -132,7 +132,7 @@ mod tests {
     fn a_frame_that_does_not_fit_drops_its_level_first() {
         let fitted = Fitted::new(&WHITE, Brightness::MAX, MAX_FRAME_CURRENT_MA);
         assert_eq!(fitted.brightness, level(3));
-        assert_eq!(fitted.scale(Rgb888::WHITE), Rgb888::new(233, 233, 233));
+        assert_eq!(fitted.scale(Rgb888::WHITE), Rgb888::new(199, 199, 199));
     }
 
     #[test]

@@ -1,6 +1,8 @@
 """Local clearance rules are scoped to the actual placed package, on its own face."""
 
+import importlib.util
 import json
+import shutil
 import tempfile
 import unittest
 from dataclasses import replace
@@ -10,15 +12,19 @@ from typing import cast
 from pcb.harness import (
     BoardComponent,
     Circuit,
+    CopperLayer,
     PackageClearance,
     PackageRouting,
     Placement,
+    Point,
     Side,
+    Trace,
 )
 from pcb.harness.base.pcbnew.render.board_test import Nets, Pin, sample_board
 
-from .design_rules import DesignRules, write_rules
+from .design_rules import DesignRules, RuleArea, write_rules
 from .routing.settings import RoutingSettings
+from .rule_area_test import copper_findings
 
 
 class DesignRulesTest(unittest.TestCase):
@@ -43,7 +49,9 @@ class DesignRulesTest(unittest.TestCase):
             project.write_text(
                 json.dumps(
                     {
-                        "board": {"design_settings": {"rules": {}}},
+                        "board": {
+                            "design_settings": {"rules": {}, "rule_severities": {}}
+                        },
                         "net_settings": {"classes": [{}]},
                     }
                 )
@@ -62,3 +70,42 @@ class DesignRulesTest(unittest.TestCase):
     def test_routing_cannot_relax_the_declared_process_floor(self) -> None:
         with self.assertRaisesRegex(ValueError, "process floors"):
             DesignRules(RoutingSettings(clearance_mm=0.1))
+
+
+@unittest.skipUnless(
+    importlib.util.find_spec("pcbnew") and shutil.which("kicad-cli"), "KiCad required"
+)
+class NarrowJointTest(unittest.TestCase):
+    def test_joint_narrower_than_the_finest_track_is_found(self) -> None:
+        """The pad ends at x = 1.5 mm, and the track begins with a half circle."""
+        fine = RuleArea("Fine", (-9, -4, -8, -3), 0.15, 0.16, 0.6, 0.3)
+        rules = DesignRules(RoutingSettings(), areas=(fine,))
+        for overlap_mm, expected in ((0.01, {"connection_width": 1}), (0.05, {})):
+            circuit = sample_board()
+            start = Point(1.5 + 0.31 / 2 - overlap_mm, 0)
+            circuit.trace(Trace(Nets.GROUND, start, Point(5, 0), CopperLayer.TOP, 0.31))
+            with self.subTest(overlap_mm):
+                self.assertEqual(copper_findings(circuit, rules), expected)
+
+
+@unittest.skipUnless(
+    importlib.util.find_spec("pcbnew") and importlib.util.find_spec("cadquery"),
+    "KiCad and CadQuery required",
+)
+class SavedRulesTest(unittest.TestCase):
+    def test_later_steps_leave_the_rules_of_the_project_alone(self) -> None:
+        """KiCad would save its own settings with the board, over the rules."""
+        from .render.fill import fill_planes
+        from .render.models import attach_models
+        from .render.project import write_schematic_project
+
+        circuit = sample_board()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            project = write_schematic_project(circuit, root, "fixture")
+            write_rules(circuit, DesignRules(RoutingSettings()), root, "fixture")
+            written = project.read_text()
+            self.assertIn('"min_connection": 0.31', written)
+            fill_planes(project.with_suffix(".kicad_pcb"))
+            attach_models(circuit, project.with_suffix(".kicad_pcb"))
+            self.assertEqual(project.read_text(), written)

@@ -58,7 +58,10 @@ Sizes, approved parts, signal names and pins come from
 | Shape, layers, supply areas | `layout.py`, `stackup.py`, `planes.py` |
 | Widths and gaps | `design_rules.py` |
 | Tracks | `wiring/`, one file per subject |
-| Calculations and simulations | `power/`, `clock_edges.py`, `copper_checks.py` |
+| Supplies: calculations and simulations | `power/`, `supply_holes.py` |
+| Signal lines: levels, edges, noise | `signals/` |
+| Field of the magnets under the pieces | `piece_field.py` |
+| Limits of the routed copper, of the order files | `copper_checks.py`, `order_file_checks.py` |
 | The order of all steps | `generate.py` |
 
 `Board()` only declares. It needs no KiCad and writes nothing, so tests can read it
@@ -102,7 +105,8 @@ It stops at the first failure and keeps the previous output.
 | Connections | KiCad's netlist differs from the declared circuit |
 | Electrical rules (ERC) | Two pins must not share a net, and no exception in `ERC_ALLOWANCES` names them |
 | Rule check (DRC) | A gap, width or hole breaks a rule, or a connection is open |
-| Copper checks | A supply loses too much voltage, an I²C line rises too slowly, a clock has no ground beside it, or a plane is in pieces |
+| Copper checks | A supply loses too much voltage or gets one of its vias too warm, an I²C line rises too slowly, a clock has no ground beside it, or a plane is in pieces |
+| Order files | The copper, read back from the Gerber and drill files, does not join exactly the pins that the circuit joins, or the print lacks a dot at pin 1 or a plus sign |
 | 3D model | A part has no body |
 
 Electrical rules work because every part declares what its pins do (`PinRole`), and the
@@ -137,7 +141,8 @@ its largest size. `3d-models.json` says how exact each one is.
 
 ## What stays open
 
-- The circuit tests use simplified models. They know nothing about magnets, the pauses
-  between two samples of a sensor, or the messages on the I²C bus.
+- The circuit tests use simplified models. They know nothing about the pauses between two
+  samples of a sensor or the messages on the I²C bus. The field of the magnets is calculated in
+  `piece_field.py`, without steel, and not measured.
 - Estimates behind the calculations: [engineering assumptions](../../docs/pcb-assumptions.md).
 - Measurements on real parts: [bring-up](../../docs/bring-up.md).

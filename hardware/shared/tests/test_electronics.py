@@ -38,7 +38,7 @@ class LedChainTest(unittest.TestCase):
     """The figures of the SK9822 that the firmware and the current budget rely on."""
 
     def test_frames_match_the_datasheet(self) -> None:
-        self.assertEqual(sk9822.FRAME_COLOUR_ORDER, ("green", "red", "blue"))
+        self.assertEqual(sk9822.FRAME_COLOUR_ORDER, ("red", "blue", "green"))
         self.assertEqual(sk9822.START_FRAME_BITS, 32)
         self.assertEqual(sk9822.BRIGHTNESS_LEVELS, 32)
         self.assertEqual(sk9822.BLANK_LED_FRAME, b"\xe0\x00\x00\x00")
@@ -54,12 +54,16 @@ class LedChainTest(unittest.TestCase):
             (4.5, 5.3, 5.5),
         )
 
+    def test_each_led_is_counted_with_the_most_that_its_maker_allows(self) -> None:
+        """SK9822-A-000 Rev B/0, page 6: 16 to 21 mA per colour, 1 mA typical standing."""
+        self.assertEqual((sk9822.CHANNEL_AMPS_MAX, sk9822.STATIC_AMPS), (0.021, 0.001))
+
     def test_the_brightest_frame_stays_below_the_switch_limit(self) -> None:
-        """A tenth below all white at 3/31 brightness."""
+        """A fifth below all white at 3/31 brightness."""
         white = 3 * sk9822.CHANNEL_AMPS_MAX
         colours = 64 * white * 3 / (sk9822.BRIGHTNESS_LEVELS - 1)
         left = sk9822.LED_FRAME_AMPS_MAX - 64 * sk9822.STATIC_AMPS
-        self.assertAlmostEqual(left / colours, 0.915, places=3)
+        self.assertAlmostEqual(left / colours, 0.784, places=3)
         self.assertLess(sk9822.LED_FRAME_AMPS_MAX, 0.547)
 
     def test_the_switch_has_time_to_charge_the_led_capacitor(self) -> None:

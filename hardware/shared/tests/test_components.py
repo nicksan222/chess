@@ -34,6 +34,7 @@ from shared.components import (
     pcb_screw,
     pcb_washer,
     pi_spacer,
+    piece_magnet,
     plate_screw,
     power_supply,
     rubber_foot,
@@ -69,7 +70,8 @@ _BOARD_PART_NUMBERS = {
     "RES_47K_PRECISION": "RT0603BRD0747KL",
     "RES_13K_PRECISION": "RT0603BRD0713KL",
     "RES_220_1206": "RC1206FR-07220RL",
-    "RES_1K_1206": "RC1206FR-071KL",
+    "RES_1K_1206": "RC1206FR-7W1KL",
+    "RES_1R_1206": "CRCW12061R00FKEAHP",
     "RES_47K": "RC0603FR-0747KL",
     "RES_24K": "RC0603FR-0724KL",
     "USB_C_RECEPTACLE": "TYPE-C-31-M-12",
@@ -94,7 +96,7 @@ _BOARD_PART_NUMBERS = {
 # Key | body | largest outline on the board with its height: the nominal and the largest
 # size in the maker's drawing. Outlines count the leads and are turned like the land
 # pattern, so their first two numbers can be the other way round.
-_CHIP_AND_CONNECTOR_SIZES = """
+_PART_SIZES = """
 SK9822             | 5.4 5.0 1.6    | 5.5 5.1 1.7
 HALL_SENSOR        | 2.92 1.3 1.12  | 2.64 3.04 1.12
 TCA9554            | 5.0 4.4 1.2    | 6.6 5.1 1.2
@@ -113,8 +115,10 @@ CAP_100N           | 1.6 0.8 0.8    | 1.75 0.95 0.95
 CAP_4U7            | 2.0 1.25 1.25  | 2.15 1.4 1.4
 CAP_10U            | 2.0 1.25 1.25  | 2.2 1.45 1.45
 CAP_470U           | 8.0 8.0 11.5   | 8.5 8.5 13.0
+RES_1R_1206        | 3.1 1.6 0.5    | 3.3 1.75 0.65
 """
-_RESISTOR_SIZES = """
+# Every other resistor is a Yageo, with one size for each package.
+_YAGEO_RESISTOR_SIZES = """
 0603 (1608 metric) | 1.6 0.8 0.45   | 1.7 0.9 0.55
 1206 (3216 metric) | 3.1 1.6 0.55   | 3.25 1.7 0.65
 """
@@ -174,13 +178,13 @@ class ComponentsTest(unittest.TestCase):
                 )
 
     def test_sizes_of_the_board_parts_match_the_makers_drawings(self) -> None:
-        chips = _sizes(_CHIP_AND_CONNECTOR_SIZES)
-        resistors = _sizes(_RESISTOR_SIZES)
+        parts = _sizes(_PART_SIZES)
+        resistors = _sizes(_YAGEO_RESISTOR_SIZES)
         for spec in BOARD_COMPONENTS:
             table, name = (
                 (resistors, spec.package)
-                if spec.key.startswith("RES_")
-                else (chips, spec.key)
+                if spec.manufacturer == "Yageo" and spec.key.startswith("RES_")
+                else (parts, spec.key)
             )
             with self.subTest(part=spec.key):
                 self.assertEqual((spec.body_mm, spec.envelope_mm), table[name])
@@ -198,7 +202,7 @@ class ComponentsTest(unittest.TestCase):
             (THREADED_INSERT, 4.6, (5.7,)),
             (PI_SPACER, 5.0, (11.0,)),
             (RUBBER_FOOT, 11.18, (5.0,)),
-            (PIECE_MAGNET, 10.0, (2.0,)),
+            (PIECE_MAGNET, 6.0, (1.0,)),
         ):
             with self.subTest(part=spec.key):
                 self.assertEqual(
@@ -275,6 +279,24 @@ class ComponentsTest(unittest.TestCase):
             strict=True,
         ):
             self.assertAlmostEqual(size, high - low)
+
+    def test_the_piece_magnet_covers_every_grade_that_may_be_bought(self) -> None:
+        # Remanence in tesla at 20 °C: supermagnete's table of physical magnet data, then
+        # Arnold Magnetic Technologies, catalogue 151021.
+        grades = {
+            "N42": (1.29, 1.32, 1.28, 1.35),
+            "N45": (1.32, 1.37, 1.32, 1.38),
+            "N48": (1.37, 1.42, 1.37, 1.43),
+            "N50": (1.40, 1.46, 1.39, 1.46),
+            "N52": (1.42, 1.47, 1.42, 1.48),
+        }
+        limits = [tesla for grade in grades.values() for tesla in grade]
+        self.assertEqual(
+            piece_magnet.PIECE_MAGNET_REMANENCE_TESLA, (min(limits), max(limits))
+        )
+        self.assertIn(PIECE_MAGNET.description.split()[-1], grades)
+        self.assertIn("N42 to N52", PIECE_MAGNET.sourcing.substitutes[-1])
+        self.assertEqual(piece_magnet.PIECE_MAGNET_TOLERANCE_MM, 0.1)
 
     def test_empty_identity_fields_are_refused(self) -> None:
         with self.assertRaisesRegex(ValueError, "mpn must not be empty"):

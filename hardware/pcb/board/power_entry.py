@@ -34,6 +34,7 @@ from pcb.components.resistors.precision_resistor_47_kilohm import (
 )
 from pcb.components.resistors.resistor_1_3_kilohm import Resistor1Point3Kilohm
 from pcb.components.resistors.resistor_1_kilohm_1206 import Resistor1Kilohm1206
+from pcb.components.resistors.resistor_1_ohm_1206 import Resistor1Ohm1206
 from pcb.components.resistors.resistor_5_1_kilohm import Resistor5Point1Kilohm
 from pcb.components.resistors.resistor_24_kilohm import Resistor24Kilohm
 from pcb.components.resistors.resistor_47_kilohm import Resistor47Kilohm
@@ -104,6 +105,14 @@ def _add_input_protection(board: Board) -> None:
         Ref.INPUT_CAPACITOR,
         purpose="Input capacitor of the eFuse",
         terminal_a=BoardNet.VBUS,
+        terminal_b=BoardNet.INPUT_DAMPING,
+    )
+    place_on_strip(
+        board,
+        Resistor1Ohm1206,
+        Ref.INPUT_DAMPING,
+        purpose="Damps the ringing of a cable plugged in live",
+        terminal_a=BoardNet.INPUT_DAMPING,
         terminal_b=BoardNet.GROUND,
     )
     place_on_strip(
@@ -188,7 +197,7 @@ def _add_overvoltage_divider(board: Board) -> None:
     )
     place_on_strip(
         board,
-        Capacitor10Nanofarad,
+        Capacitor1Nanofarad,
         Ref.EFUSE_OVERVOLTAGE_FILTER,
         purpose="Keeps short spikes from tripping the eFuse",
         terminal_a=BoardNet.EFUSE_OVLO,

@@ -73,7 +73,9 @@ local_conf_header:
     # has the optional crypto instructions.
     DEFAULTTUNE = "cortexa53-nocrypto"
 
-    # Kernel messages on the board's UART pads.
+    # Kernel messages on the board's UART pads. This line also holds the core clock at
+    # 250 MHz, from which the SPI clocks are divided. With a core clock that moves, the
+    # screen's clock could rise to more than twice its limit.
     ENABLE_UART = "1"
 
     # Sensors on I2C 1, screen on SPI 0.
@@ -109,8 +111,9 @@ local_conf_header:
     RPI_EXTRA_CONFIG .= "dtoverlay=spi1-1cs\n"
     # The screen's backlight.
     RPI_EXTRA_CONFIG .= "dtoverlay=pwm,pin=13,func=4\n"
-    # /dev/i2c-7 is touch. The 4B already names its own buses 3 to 6.
-    RPI_EXTRA_CONFIG .= "dtoverlay=i2c-gpio,bus=7,i2c_gpio_sda=23,i2c_gpio_scl=24\n"
+    # /dev/i2c-7 is touch. The 4B already names its own buses 3 to 6. The delay gives
+    # the touch chip its start and stop times; the overlay's own 2 us are too short.
+    RPI_EXTRA_CONFIG .= "dtoverlay=i2c-gpio,bus=7,i2c_gpio_sda=23,i2c_gpio_scl=24,i2c_gpio_delay_us=6\n"
     RPI_EXTRA_CONFIG .= "dtoverlay=\n"
     # Analogue audio would drive the backlight's PWM.
     RPI_EXTRA_CONFIG .= "dtparam=audio=off\n"
@@ -119,8 +122,10 @@ local_conf_header:
     # The kernel is 64-bit only; the 3B, 3B+, 3A+ and Zero 2 W default to 32-bit.
     RPI_EXTRA_CONFIG .= "arm_64bit=1\n"
     # With a supply at its low limit, a processor at full speed pulls the Pi below
-    # its 4.63 V warning. Starting values, to be confirmed on the prototype.
+    # its 4.63 V warning. Starting values, to be confirmed on the prototype. The
+    # Zero 2 W has the same processor as the 3B, but does not read its section.
     RPI_EXTRA_CONFIG .= "[pi3]\narm_freq=800\n"
+    RPI_EXTRA_CONFIG .= "[pi02]\narm_freq=800\n"
     RPI_EXTRA_CONFIG .= "[pi4]\narm_freq=1000\n"
     RPI_EXTRA_CONFIG .= "[all]\n"
 

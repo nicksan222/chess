@@ -8,23 +8,29 @@ from dataclasses import replace
 import pytest
 
 from pcb.board.power.efuse import (
+    INPUT_FALL_VOLTS_PER_US_MAX,
+    INPUT_RISE_VOLTS_PER_US_MAX,
     INPUT_VOLTS_MAX,
     RISING_THRESHOLD_VOLTS,
     startup_amps,
 )
 from pcb.board.power.spread import Spread, total
-from pcb.board.power.supply import NOMINAL
+from pcb.board.power.supply import (
+    HIGH_AT_PLUG,
+    HIGHEST_AT_PLUG,
+    NOMINAL,
+    SupplyCase,
+)
+from pcb.board.power.usb_input import UsbInput
 from pcb.board.power.usb_inrush import (
+    CABLE_HENRY,
+    CABLES_HENRY,
     FiveVoltRail,
-    UsbInput,
     plug_program,
     start_program,
 )
 from pcb.harness.base.spice.render.program import run_program
-from shared.components.power_supply import (
-    POWER_SUPPLY_OUTPUT_VOLTS,
-    POWER_SUPPLY_RATED_AMPERES,
-)
+from shared.components.power_supply import POWER_SUPPLY_RATED_AMPERES
 
 USB = UsbInput.approved()
 RAIL = FiveVoltRail.approved()
@@ -35,32 +41,56 @@ DEFAULT_USB_AMPS = 0.5
 
 
 def fits_the_usb_limit(usb: UsbInput) -> bool:
-    return usb.input_farads.maximum <= SINK_FARADS_MAX
+    return usb.farads.maximum <= SINK_FARADS_MAX
 
 
 def test_the_capacitance_on_vbus_is_within_the_usb_limit() -> None:
     assert fits_the_usb_limit(USB)
-    another_ten = total(USB.input_farads, Spread.within(10e-6, 0.1))
-    assert not fits_the_usb_limit(replace(USB, input_farads=another_ten))
+    another_ten = total(USB.large_farads, Spread.within(10e-6, 0.1))
+    assert not fits_the_usb_limit(replace(USB, large_farads=another_ten))
 
 
-@pytest.mark.parametrize("share", [1.0, 1.05], ids=["nominal", "5 % high"])
-def test_the_ringing_of_a_hot_plug_does_no_harm(share: float) -> None:
-    # An undamped cable at most doubles the step. More than 1.5 times shows that it rings.
-    volts = POWER_SUPPLY_OUTPUT_VOLTS * share
+def survives_the_ringing(usb: UsbInput, case: SupplyCase) -> None:
     run_program(
-        plug_program(USB, volts)
-        .expect("vbus", 1.5 * volts, INPUT_VOLTS_MAX)
-        .expect("overvoltage_pin", 1.0, RISING_THRESHOLD_VOLTS.minimum)
+        plug_program(usb.quickest_trip(), case.volts)
+        .expect("vbus", case.volts, INPUT_VOLTS_MAX)
+        .expect("rise", 0, INPUT_RISE_VOLTS_PER_US_MAX)
+        .expect("fall", 0, INPUT_FALL_VOLTS_PER_US_MAX)
     )
+
+
+@pytest.mark.parametrize(
+    "case",
+    [NOMINAL, HIGHEST_AT_PLUG, HIGHEST_AT_PLUG.ripple_crest],
+    ids=["nominal", "highest", "highest with ripple"],
+)
+def test_the_ringing_of_a_hot_plug_stays_within_the_ratings_of_the_efuse(
+    case: SupplyCase,
+) -> None:
+    survives_the_ringing(USB, case)
+
+
+def test_without_its_large_capacitor_the_input_would_fall_too_fast() -> None:
+    small = replace(USB, large_farads=Spread.within(100e-9, 0.1))
+    with pytest.raises(ValueError, match="result_fall above"):
+        survives_the_ringing(small, NOMINAL)
+
+
+def does_not_trip(usb: UsbInput, case: SupplyCase, cable_henry: float) -> None:
+    program = plug_program(usb.quickest_trip(), case.volts, cable_henry)
+    trip_volts = RISING_THRESHOLD_VOLTS.minimum
+    run_program(program.expect("overvoltage_pin", 1.0, trip_volts))
+
+
+@pytest.mark.parametrize("cable_henry", CABLES_HENRY)
+def test_the_ringing_of_a_hot_plug_does_not_trip_the_efuse(cable_henry: float) -> None:
+    does_not_trip(USB, HIGH_AT_PLUG.ripple_crest, cable_henry)
 
 
 def test_without_its_filter_the_overvoltage_pin_would_trip() -> None:
     unfiltered = replace(USB, overvoltage_filter=Spread.exactly(10e-12))
-    program = plug_program(unfiltered, POWER_SUPPLY_OUTPUT_VOLTS)
-    program.expect("overvoltage_pin", 1.0, RISING_THRESHOLD_VOLTS.minimum)
     with pytest.raises(ValueError, match="result_overvoltage_pin above"):
-        run_program(program)
+        does_not_trip(unfiltered, NOMINAL, CABLE_HENRY)
 
 
 def start(rail: FiveVoltRail) -> dict[str, float]:

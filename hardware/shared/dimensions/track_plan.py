@@ -20,7 +20,7 @@ from shared.electronics.raspberry_pi_header import RaspberryPiHeaderPin
 from shared.electronics.references import ComponentReference
 from shared.wiring import (
     HEADER_NETS,
-    SERIES_TERMINATED_SIGNALS,
+    SIGNALS_WITH_SERIES_RESISTOR,
     HostSignal,
     behind_series_resistor,
 )
@@ -77,13 +77,13 @@ def _net(label: str) -> str:
     """Net of a row. The file names the two sides of a series resistor in words."""
     signal_name, _, side = label.partition(" ")
     signal = HostSignal(signal_name)
-    if signal not in SERIES_TERMINATED_SIGNALS:
+    if signal not in SIGNALS_WITH_SERIES_RESISTOR:
         if side:
             raise ValueError(f"{signal} has only one side, not {side}")
         return signal.value
     if side == "(Pi side)":
         return signal.value
-    if side in ("(screen side)", "(buffer side)"):
+    if side in ("(screen side)", "(buffer side)", "(pad side)"):
         return behind_series_resistor(signal)
     raise ValueError(f"The track plan does not say which side of {signal} it means")
 
@@ -133,6 +133,7 @@ _BOTH_SIDES_OF_RESISTOR = {
     _Ref.DISPLAY_DATA_SERIES: HostSignal.LCD_MOSI,
     _Ref.LED_CLOCK_HOST_SERIES: HostSignal.LED_CLK,
     _Ref.LED_DATA_HOST_SERIES: HostSignal.LED_DATA,
+    _Ref.CONSOLE_RECEIVE_SERIES: HostSignal.UART_RX,
 }
 # Nets that end on a body and may therefore run up to it, by the start of its name. The
 # console pads are, from left to right, ground, the Pi's output and the Pi's input.
@@ -142,7 +143,7 @@ _OWN_NETS = {
         for reference, signal in _BOTH_SIDES_OF_RESISTOR.items()
     },
     "UART pad 2 ": (HostSignal.UART_TX.value,),
-    "UART pad 3 ": (HostSignal.UART_RX.value,),
+    "UART pad 3 ": (behind_series_resistor(HostSignal.UART_RX),),
 }
 # Tracks run between the pads of these connectors, under or beside the plastic body.
 _BODIES_WITH_TRACKS_BELOW = (

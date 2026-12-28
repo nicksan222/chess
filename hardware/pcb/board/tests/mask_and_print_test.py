@@ -116,6 +116,11 @@ def test_the_mask_is_ordered_in_the_colour_of_that_limit() -> None:
     assert STACKUP.mask_color == "Green"
 
 
+def test_the_finish_is_flat_enough_for_the_finest_contacts() -> None:
+    """Tin from a hot bath stands in drops, which bridge or miss the contacts of J5 and J6."""
+    assert STACKUP.finish == "ENIG"
+
+
 def test_solder_mask_and_print_can_be_made(routed_file: Path) -> None:
     board = pcbnew.LoadBoard(str(routed_file))
     assert not thin_webs(board)

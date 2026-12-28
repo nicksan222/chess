@@ -69,11 +69,17 @@ def test_no_open_pin_is_left_without_a_kind() -> None:
 
 
 def test_the_console_pads_are_ground_transmit_and_receive() -> None:
-    assert nets_of(BOARD, "J8") == {"1": "GND", "2": "UART_TX", "3": "UART_RX"}
+    assert nets_of(BOARD, "J8") == {"1": "GND", "2": "UART_TX", "3": "UART_RX_R"}
     # From the middle of the playing area: x 70, 72.54 and 75.08 at y -167, seen from above.
     pads = BOARD.strip_parts[ComponentReference.UART_PADS]
     places = [pads.pin_position(pin) for pin in pads.definition.pin_type]
     assert [round(place.x_mm, 2) for place in places] == [70, 72.54, 75.08]
+
+
+def test_the_console_reaches_the_pi_only_through_its_resistor() -> None:
+    assert pins_on(BOARD, BoardNet.UART_RX) == {"J1.10", "R34.2"}
+    assert pins_on(BOARD, BoardNet.UART_RX_R) == {"J8.3", "R34.1"}
+    assert pins_on(BOARD, BoardNet.UART_TX) == {"J1.8", "J8.2"}
 
 
 def test_the_sensor_bus_has_no_resistor_of_its_own() -> None:

@@ -13,12 +13,15 @@ the first board has to confirm them.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from shared.components.power_supply import POWER_SUPPLY_OUTPUT_VOLTS
 
 from .efuse import ON_RESISTANCE_OHMS_MAX as EFUSE_OHMS
+from .efuse import ON_RESISTANCE_OHMS_TYPICAL as COOL_EFUSE_OHMS
 from .led_supply import ON_RESISTANCE_OHMS_MAX as LED_SWITCH_OHMS
+from .led_supply import ON_RESISTANCE_OHMS_TYPICAL as COOL_LED_SWITCH_OHMS
+from .led_supply import led_frame_amps
 from .spread import Spread
 
 # USB-C: 50 mohm per contact at the end of its life (USB Type-C R2.0, 3.7.8.1). Four
@@ -68,6 +71,11 @@ def _cable_ohms(length_m: float, ohms_per_metre: float) -> float:
 CABLE_15W_OHMS = _cable_ohms(1.5, 0.02095)
 CABLE_27W_OHMS = _cable_ohms(1.2, 0.01661)
 
+# Ripple and noise from the lowest to the highest point (15 W product brief). The brief gives
+# no frequency, so the ripple is taken to be slow enough for no capacitor to hold it back. The
+# brief of the 27 W supply has no figure; the same one is assumed.
+RIPPLE_VOLTS = 0.120
+
 
 @dataclass(frozen=True)
 class SupplyCase:
@@ -81,6 +89,16 @@ class SupplyCase:
         """From the supply through the eFuse, and back through ground."""
         return self.cable_ohms + SOCKET_OHMS + INPUT_COPPER_OHMS + EFUSE_OHMS
 
+    @property
+    def ripple_trough(self) -> SupplyCase:
+        """The same supply at the lowest point of its ripple."""
+        return replace(self, volts=self.volts - RIPPLE_VOLTS / 2)
+
+    @property
+    def ripple_crest(self) -> SupplyCase:
+        """The same supply at the highest point of its ripple."""
+        return replace(self, volts=self.volts + RIPPLE_VOLTS / 2)
+
 
 # Load regulation is 5 % and line regulation 2 % (15 W product brief). The brief does not
 # say whether the voltage is that of the plug, so the cable counts on top in most cases.
@@ -89,11 +107,15 @@ LOW_AT_PLUG = SupplyCase(POWER_SUPPLY_OUTPUT_VOLTS * 0.95)
 LOW_BEHIND_CABLE = SupplyCase(POWER_SUPPLY_OUTPUT_VOLTS * 0.95, CABLE_15W_OHMS)
 LOWEST_BEHIND_CABLE = SupplyCase(POWER_SUPPLY_OUTPUT_VOLTS * 0.93, CABLE_15W_OHMS)
 LOWEST_27W = SupplyCase(POWER_SUPPLY_OUTPUT_VOLTS * 0.93, CABLE_27W_OHMS)
+LOW_CASES = (NOMINAL, LOW_AT_PLUG, LOW_BEHIND_CABLE, LOWEST_BEHIND_CABLE, LOWEST_27W)
+HIGH_AT_PLUG = SupplyCase(POWER_SUPPLY_OUTPUT_VOLTS * 1.05)
+HIGHEST_AT_PLUG = SupplyCase(POWER_SUPPLY_OUTPUT_VOLTS * 1.07)
 
 # Currents of a bare Pi. Raspberry Pi documentation, power supplies: typical current of the
-# 3B, and the largest under a stress test. The first is the limit that the firmware's
-# processor setting has to hold.
+# 3B, idle and at work, and the largest under a stress test. The first is the limit that the
+# firmware's processor setting has to hold.
 PI_LIMITED_AMPS = 0.75
+PI_3B_IDLE_AMPS = 0.30
 PI_3B_TYPICAL_AMPS = 0.40
 PI_3B_PEAK_AMPS = 1.34
 PI_4B_PEAK_AMPS = 1.25
@@ -121,6 +143,16 @@ def rail_voltages(case: SupplyCase, pi_amps: float, led_amps: float) -> RailVolt
         - led_amps * LED_BRANCH_OHMS
         - header_amps * SHARED_COPPER_OHMS,
     )
+
+
+def dark_led_volts(case: SupplyCase) -> float:
+    """The most that dark LEDs see: no loss in the contacts, both switches cool, the Pi idle."""
+    led_amps = led_frame_amps(0)
+    total = PI_3B_IDLE_AMPS + DISPLAY_AMPS + SENSOR_AMPS + led_amps
+    five_volts = case.volts - total * (
+        case.cable_ohms + INPUT_COPPER_OHMS + COOL_EFUSE_OHMS
+    )
+    return five_volts - led_amps * COOL_LED_SWITCH_OHMS
 
 
 def amps_with_shorted_leds(pi_amps: float, led_limit: Spread) -> float:

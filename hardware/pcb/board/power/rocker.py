@@ -65,18 +65,43 @@ def rocker_thresholds(network: RockerNetwork) -> SupplyThresholds:
     )
 
 
+def _contact_volts(supply_volts: float, *parts: float) -> float:
+    """The steady voltage behind a closed rocker."""
+    series, load, top, bottom = parts
+    behind_contact = load * (top + bottom) / (load + top + bottom)
+    return supply_volts * behind_contact / (behind_contact + series)
+
+
 def enable_pin_volts(network: RockerNetwork, supply_volts: float) -> Spread:
     """The steady voltage of the enable pin behind a closed rocker."""
 
     def pin_volts(*parts: float) -> float:
-        series, load, top, bottom = parts
-        behind_contact = load * (top + bottom) / (load + top + bottom)
-        contact_volts = supply_volts * behind_contact / (behind_contact + series)
-        return contact_volts * bottom / (top + bottom)
+        _, _, top, bottom = parts
+        return _contact_volts(supply_volts, *parts) * bottom / (top + bottom)
 
     return worst_case(
         pin_volts, network.series, network.load, network.top, network.bottom
     )
+
+
+def series_watts(network: RockerNetwork, supply_volts: float) -> Spread:
+    """The heat in the series resistor while the rocker is closed."""
+
+    def watts(*parts: float) -> float:
+        series = parts[0]
+        return (supply_volts - _contact_volts(supply_volts, *parts)) ** 2 / series
+
+    return worst_case(watts, network.series, network.load, network.top, network.bottom)
+
+
+def load_watts(network: RockerNetwork, supply_volts: float) -> Spread:
+    """The heat in the load resistor while the rocker is closed."""
+
+    def watts(*parts: float) -> float:
+        load = parts[1]
+        return _contact_volts(supply_volts, *parts) ** 2 / load
+
+    return worst_case(watts, network.series, network.load, network.top, network.bottom)
 
 
 def contact_program(

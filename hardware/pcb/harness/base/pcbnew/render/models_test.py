@@ -6,17 +6,19 @@ import shutil
 import subprocess
 import tempfile
 import unittest
-from contextlib import ExitStack
+from collections.abc import Generator
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 from types import SimpleNamespace
 from typing import cast
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from pcb.board.assembly import PcbSnapshot
 from pcb.harness.base.circuit import Circuit
 from pcb.harness.base.net import Net
 from pcb.harness.base.pcbnew.layout import BoardLayout
 from pcb.harness.base.pcbnew.render.board_test import sample_board
+from pcb.harness.checks.fabrication.comparison import Comparison
 
 
 class RecordExportTest(unittest.TestCase):
@@ -69,78 +71,120 @@ class RecordExportTest(unittest.TestCase):
 
         from .report import hash_tests
 
-        board = SimpleNamespace(
-            route=lambda: None,
-            design_rules=None,
-            fabrication_pending=(),
-            layout=BoardLayout(),
-        )
-        snapshot = SimpleNamespace()
         source_state = "captured-source"
 
-        def build_board() -> SimpleNamespace:
-            nonlocal source_state
-            source_state = "changed-source"
-            return board
+        with _old_output() as output, _without_tools() as steps:
+            board = cast(object, steps["Board"].return_value)
 
-        patched_functions = (
-            "run",
-            "write_schematic_project",
-            "write_bom",
-            "apply_netlist",
-            "write_rules",
-            "fill_planes",
-            "attach_models",
-            "write_connections",
-            "check_electrical_rules",
-            "check_schematic_parity",
-            "check_routed_copper",
-            "check_copper",
-            "prepare_svg",
-            "record_export",
-            "write_assembly",
-            "write_fabrication",
-            "write_report",
-        )
-        with tempfile.TemporaryDirectory() as directory, ExitStack() as stack:
-            output = Path(directory) / "generated"
-            output.mkdir()
-            (output / "old").write_text("reviewed")
-            writers = {
-                name: stack.enter_context(patch.object(generate, name))
-                for name in patched_functions
-            }
-            stack.enter_context(
-                patch.object(generate, "Board", side_effect=build_board)
-            )
-            stack.enter_context(
-                patch.object(generate, "run_suite", return_value={"complete": True})
-            )
-            stack.enter_context(
-                patch.object(PcbSnapshot, "from_board", return_value=snapshot)
-            )
-            stack.enter_context(
-                patch.object(
-                    generate,
-                    "source_digest",
-                    side_effect=lambda: source_state,
-                )
-            )
+            def change_source() -> object:
+                nonlocal source_state
+                source_state = "changed-source"
+                return board
+
+            steps["Board"].side_effect = change_source
+            steps["source_digest"].side_effect = lambda: source_state
             with self.assertRaisesRegex(RuntimeError, "source changed"):
                 generate.generate(output)
             self.assertEqual((output / "old").read_text(), "reviewed")
-            # A reader of the export can tell which tests ran and on which stack.
-            reported = cast(tuple[object, ...], writers["write_report"].call_args.args)
-            self.assertIn(
-                {"complete": True, "tests": hash_tests(generate.TESTS)}, reported
-            )
-            ordered = cast(
-                tuple[object, ...], writers["write_fabrication"].call_args.args
-            )
-            self.assertIn(
-                generate.FabricationPackage("chess-board", (), "JLC06161H-7628"),
-                ordered,
-            )
+        # A reader of the export can tell which tests ran and on which stack.
+        reported = cast(tuple[object, ...], steps["write_report"].call_args.args)
+        self.assertIn({"complete": True, "tests": hash_tests(generate.TESTS)}, reported)
+        ordered = cast(tuple[object, ...], steps["write_fabrication"].call_args.args)
+        self.assertIn(
+            generate.FabricationPackage("chess-board", (), "JLC06161H-7628"), ordered
+        )
+
+    def test_finding_of_any_check_keeps_the_old_output(self) -> None:
+        from pcb.board import generate
+
+        for check in (
+            "check_electrical_rules",
+            "check_schematic_parity",
+            "check_routed_copper",
+            "require_explained_checks",
+            "check_copper",
+            "check_order_files",
+        ):
+            with (
+                self.subTest(check),
+                _old_output() as output,
+                _without_tools() as steps,
+            ):
+                steps[check].side_effect = ValueError("a finding")
+                with self.assertRaisesRegex(ValueError, "a finding"):
+                    generate.generate(output)
+                self.assertEqual((output / "old").read_text(), "reviewed")
+
+    def test_order_files_must_match_the_circuit(self) -> None:
+        from pcb.board import generate
+
+        board = cast(generate.Board, SimpleNamespace())
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch.object(generate, "compare_order_files") as compare,
+        ):
+            compare.return_value = Comparison((), "two pads on one piece of copper")
+            generate.check_order_files(Path(directory), board)
+            log = (Path(directory) / "generation.log").read_text()
+            self.assertIn("two pads on one piece of copper", log)
+            compare.return_value = Comparison(("GND is open", "+5V is open"), "")
+            with self.assertRaisesRegex(ValueError, "in 2 places:\n  GND is open"):
+                generate.check_order_files(Path(directory), board)
+
+
+@contextmanager
+def _old_output() -> Generator[Path]:
+    """The folder of an earlier generation, which a person has reviewed."""
+    with tempfile.TemporaryDirectory() as directory:
+        output = Path(directory) / "generated"
+        output.mkdir()
+        (output / "old").write_text("reviewed")
+        yield output
+
+
+@contextmanager
+def _without_tools() -> Generator[dict[str, MagicMock]]:
+    """Every step of the generation that needs KiCad, the simulator or the real board."""
+    from pcb.board import generate
+
+    steps = (
+        "run",
+        "source_digest",
+        "write_schematic_project",
+        "write_bom",
+        "apply_netlist",
+        "write_rules",
+        "fill_planes",
+        "attach_models",
+        "write_connections",
+        "check_electrical_rules",
+        "check_schematic_parity",
+        "check_routed_copper",
+        "require_explained_checks",
+        "check_copper",
+        "prepare_svg",
+        "record_export",
+        "write_assembly",
+        "write_fabrication",
+        "check_order_files",
+        "write_report",
+    )
+    board = SimpleNamespace(
+        route=lambda: None,
+        design_rules=None,
+        fabrication_pending=(),
+        layout=BoardLayout(),
+    )
+    with (
+        ExitStack() as stack,
+        patch.object(generate, "Board", return_value=board) as build_board,
+        patch.object(generate, "run_suite", return_value={"complete": True}),
+        patch.object(PcbSnapshot, "from_board", return_value=SimpleNamespace()),
+    ):
+        patched = {
+            name: stack.enter_context(patch.object(generate, name)) for name in steps
+        }
+        yield {**patched, "Board": build_board}
 
 
 @unittest.skipUnless(

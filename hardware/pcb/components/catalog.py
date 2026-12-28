@@ -40,6 +40,7 @@ from pcb.components.resistors.precision_resistor_47_kilohm import (
 from pcb.components.resistors.resistor_1_3_kilohm import RES_1K3_DEFINITION
 from pcb.components.resistors.resistor_1_kilohm import RES_1K_DEFINITION
 from pcb.components.resistors.resistor_1_kilohm_1206 import RES_1K_1206_DEFINITION
+from pcb.components.resistors.resistor_1_ohm_1206 import RES_1R_1206_DEFINITION
 from pcb.components.resistors.resistor_5_1_kilohm import RES_5K1_DEFINITION
 from pcb.components.resistors.resistor_10_kilohm import RES_10K_DEFINITION
 from pcb.components.resistors.resistor_24_kilohm import RES_24K_DEFINITION
@@ -78,6 +79,7 @@ PCB_DEFINITIONS = (
     RES_56_DEFINITION,
     RES_220_1206_DEFINITION,
     RES_1K_1206_DEFINITION,
+    RES_1R_1206_DEFINITION,
     RES_1K3_DEFINITION,
     RES_5K1_DEFINITION,
     RES_13K_PRECISION_DEFINITION,

@@ -31,6 +31,10 @@ while IFS= read -r -d '' file; do
         pcb=true
         cad=true
         ;;
+    # Tests of the PCB compare these pages with the calculations and the circuit.
+    docs/power.md | docs/bring-up.md | docs/host.md)
+        pcb=true
+        ;;
     # Inert: prose and repository metadata that decide no result.
     *.md | docs/* | LICENSE | .github/CODEOWNERS | .github/ISSUE_TEMPLATE/* | \
         .agents/* | .claude/* | .codex/*) ;;
@@ -38,6 +42,14 @@ while IFS= read -r -d '' file; do
     apps/firmware/tests/display/screenshots/main-menu.png)
         rust=true
         cad=true
+        ;;
+    # How the firmware uses the pins and buses of the Pi: tests of the PCB read it.
+    apps/firmware/src/hardware/pins.rs | apps/firmware/src/hardware/linux_gpio.rs | \
+        apps/firmware/src/hardware/leds/chain.rs | \
+        apps/firmware/src/hardware/display/st7796.rs | apps/firmware/src/devices.rs | \
+        apps/firmware/tests/led_frame.txt | apps/firmware/yocto/kas/firmware.yml)
+        rust=true
+        pcb=true
         ;;
     # Rust workspace and its lint and dependency policy only.
     apps/* | crates/* | Cargo.toml | Cargo.lock | rust-toolchain.toml | \

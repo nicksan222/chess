@@ -1,4 +1,4 @@
-"""Planned copper of the strip: 23 nets between the Pi and the rest of the strip.
+"""Planned copper of the strip: 24 nets between the Pi and the rest of the strip.
 
 Seen from above, with the board's front edge at the bottom:
 
@@ -49,7 +49,7 @@ from shared.electronics.display_connector import DisplayConnectorPin
 from shared.electronics.references import ComponentReference
 from shared.wiring import (
     HEADER_NETS,
-    SERIES_TERMINATED_SIGNALS,
+    SIGNALS_WITH_SERIES_RESISTOR,
     HostSignal,
     behind_series_resistor,
 )
@@ -150,6 +150,8 @@ RX_STEP_Y_MM = ZERO_ANTENNA.y0 - 0.5
 # Behind every screen lane.
 TX_LANE_Y_MM = -164.4
 RX_LANE_Y_MM = -165.0
+# Here the receive line comes up to its resistor, clear of the resistor's pad.
+RX_RISE_X_MM = 77.75
 
 
 def strip_copper() -> RouteStage:
@@ -209,7 +211,7 @@ def _to_front_lane(signal: HostSignal, front_y: float) -> tuple[RouteStage, Posi
     A clock or data output passes its resistor, which stands on top behind the pin. The
     others leave on the underside, below the front lanes of their neighbours.
     """
-    if signal in SERIES_TERMINATED_SIGNALS:
+    if signal in SIGNALS_WITH_SERIES_RESISTOR:
         at_pi, far_end = _resistor_ends(signal)
         start = (far_end[0], front_y)
         paths = (
@@ -294,11 +296,19 @@ def _sensor_bus() -> RouteStage:
 
 
 def _console() -> RouteStage:
-    """Transmit and receive, behind the screen lanes to their two pads."""
+    """Transmit and receive, behind the screen lanes to their two pads.
+
+    Receive comes up to the resistor behind its pad, and goes on from there on top.
+    """
     middle_x, pads_y = dimensions.STRIP_PLACEMENTS[
         ComponentReference.UART_PADS
     ].centre_mm
     receive_x = middle_x + dimensions.UART_PAD_PITCH_MM
+    resistor_x, _ = dimensions.STRIP_PLACEMENTS[
+        ComponentReference.CONSOLE_RECEIVE_SERIES
+    ].centre_mm
+    rise = (RX_RISE_X_MM, RX_LANE_Y_MM)
+    resistor = (resistor_x + RESISTOR_REACH_MM, RX_LANE_Y_MM)
     tx = _leave_header(HostSignal.UART_TX, TX_LANE_Y_MM)
     rx = _leave_header(HostSignal.UART_RX, RX_STEP_Y_MM)
     return RouteStage(
@@ -318,10 +328,17 @@ def _console() -> RouteStage:
                 (rx[-1][0], RX_STEP_Y_MM),
                 (RX_COLUMN_X_MM, RX_STEP_Y_MM),
                 (RX_COLUMN_X_MM, RX_LANE_Y_MM),
+                rise,
+            ),
+            track(BoardNet.UART_RX, TOP, rise, resistor),
+            track(
+                BoardNet.UART_RX_R,
+                TOP,
                 (receive_x, RX_LANE_Y_MM),
                 (receive_x, pads_y),
             ),
-        )
+        ),
+        (via(BoardNet.UART_RX, rise),),
     )
 
 
@@ -369,6 +386,6 @@ def _contact(pin: DisplayConnectorPin) -> Position:
 
 def _net_after_resistor(signal: HostSignal) -> BoardNet:
     """The net that leaves the area of the Pi: behind the resistor, if there is one."""
-    if signal in SERIES_TERMINATED_SIGNALS:
+    if signal in SIGNALS_WITH_SERIES_RESISTOR:
         return BoardNet(behind_series_resistor(signal))
     return BoardNet(signal)

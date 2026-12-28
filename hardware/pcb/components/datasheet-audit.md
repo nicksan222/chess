@@ -1,7 +1,7 @@
 # Datasheet audit
 
-Checked on 2026-12-27 from the development container with the code behind
-`just --justfile hardware/pcb/justfile datasheets`: 44 addresses answered with a
+Checked on 2026-12-28 from the development container with the code behind
+`just --justfile hardware/pcb/justfile datasheets`: 45 addresses answered with a
 document, none failed, none was missing.
 
 An answer means that the address holds a document. It does not show that the document
@@ -22,7 +22,7 @@ belongs to the part, that its revision is the latest or that a delivered part ma
 | HALL_SENSOR | [www.ti.com](https://www.ti.com/lit/ds/symlink/drv5032.pdf) |
 | LED_CURRENT_SWITCH | [www.ti.com](https://www.ti.com/lit/ds/symlink/tps2553.pdf) |
 | MICRO_SD | [documents.sandisk.com](https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/sandisk/product/memory-cards/high-endurance-uhs-i-microsd/data-sheet-high-endurance-uhs-i-microsd.pdf) |
-| PIECE_MAGNET | [www.supermagnete.de](https://www.supermagnete.de/eng/disc-magnets-neodymium/disc-magnet-10mm-2mm_S-10-02-N) |
+| PIECE_MAGNET | [www.supermagnete.de](https://www.supermagnete.de/eng/disc-magnets-neodymium/disc-magnet-6mm-1mm_S-06-01-N) |
 | PI_SOCKET | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/3b14debf07a36a1891d4e7bca44d0f5d.pdf?productCode=C2977589) |
 | PI_SPACER | [content.harwin.com](https://content.harwin.com/m/59ea9f8d8b59e3a8/original/DRG-01991-Technical-Drawing-Datasheet-R25-100-pdf.pdf) |
 | POWER_SUPPLY | [datasheets.raspberrypi.com](https://datasheets.raspberrypi.com/power-supply/15w-usb-c-power-supply-product-brief.pdf) |
@@ -34,7 +34,8 @@ belongs to the part, that its revision is the latest or that a delivered part ma
 | RES_13K_PRECISION | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/46d7760c582640714d605308a25a220a.pdf?productCode=C861121) |
 | RES_1K | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C22548) |
 | RES_1K3 | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C125319) |
-| RES_1K_1206 | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C131398) |
+| RES_1K_1206 | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C859155) |
+| RES_1R_1206 | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/70e99cdc272b25c1326e86f9599283f7.pdf?productCode=C844653) |
 | RES_220_1206 | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C137353) |
 | RES_24K | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C137760) |
 | RES_33 | [datasheet.lcsc.com](https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C108661) |

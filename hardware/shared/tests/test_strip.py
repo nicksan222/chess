@@ -22,8 +22,9 @@ J7  ROCKER_HEADER      -131.0  -215.0    0   bottom
 J8  -                  72.54   -167.0    0   top
 D1  TVS_20V            -75.0   -227.5    0   top
 U74 EFUSE              -75.0   -220.0    0   top
-C141 CAP_4U7           -80.0   -221.0    270 top
-C153 CAP_100N          -82.5   -221.0    270 top
+C153 CAP_100N          -80.0   -221.0    270 top
+C141 CAP_4U7           -82.5   -221.0    270 top
+R33 RES_1R_1206        -82.5   -225.0    270 top
 R20 RES_5K1            -66.0   -229.0    0   top
 R21 RES_5K1            -84.0   -229.0    180 top
 C2  CAP_10U            -70.0   -221.0    270 top
@@ -32,7 +33,7 @@ C148 CAP_10U           -65.0   -221.0    270 top
 C1  CAP_470U           -88.0   -212.0    0   bottom
 R4  RES_47K_PRECISION  -81.0   -216.0    270 top
 R5  RES_13K_PRECISION  -78.6   -216.0    90  top
-C144 CAP_10N           -76.2   -216.0    90  top
+C144 CAP_1N            -76.2   -216.0    90  top
 C143 CAP_1N            -73.8   -216.0    90  top
 R3  RES_1K3            -71.4   -216.0    90  top
 C142 CAP_10N           -69.0   -216.0    90  top
@@ -66,6 +67,7 @@ R30 RES_1K             53.0    -191.5    180 top
 R31 RES_10K            53.0    -189.0    0   top
 R32 RES_10K            53.0    -186.5    0   top
 U77 TOUCH_ESD_ARRAY    53.0    -182.5    0   top
+R34 RES_1K             75.83   -165.0    0   top
 """
 
 
@@ -97,8 +99,8 @@ class StripPlacementTest(unittest.TestCase):
         )
         for key, quantity in {
             "CAP_10U": 6,
-            "CAP_10N": 2,
-            "CAP_1N": 1,
+            "CAP_10N": 1,
+            "CAP_1N": 2,
             "CAP_4U7": 1,
             "CAP_470U": 2,
             "RES_5K1": 2,

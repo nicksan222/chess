@@ -27,6 +27,7 @@ from shared.components import (
     RES_1K,
     RES_1K3,
     RES_1K_1206,
+    RES_1R_1206,
     RES_5K1,
     RES_10K,
     RES_13K_PRECISION,
@@ -110,8 +111,11 @@ STRIP_PLACEMENTS = MappingProxyType(
         # the socket's CC1 contact is the one towards +X.
         _Ref.INPUT_TVS: BoardPlacement(TVS_20V, (-75.0, -227.5)),
         _Ref.INPUT_EFUSE: BoardPlacement(EFUSE, (-75.0, -220.0)),
-        _Ref.INPUT_CAPACITOR: BoardPlacement(CAP_4U7, (-80.0, -221.0), 270.0),
-        _Ref.INPUT_BYPASS: BoardPlacement(CAP_100N, (-82.5, -221.0), 270.0),
+        # The small capacitor stands next to the eFuse. The large one, to its left, reaches
+        # ground through the resistor in front of it.
+        _Ref.INPUT_BYPASS: BoardPlacement(CAP_100N, (-80.0, -221.0), 270.0),
+        _Ref.INPUT_CAPACITOR: BoardPlacement(CAP_4U7, (-82.5, -221.0), 270.0),
+        _Ref.INPUT_DAMPING: BoardPlacement(RES_1R_1206, (-82.5, -225.0), 270.0),
         _Ref.CC1_PULL_DOWN: BoardPlacement(RES_5K1, (-66.0, -229.0)),
         _Ref.CC2_PULL_DOWN: BoardPlacement(RES_5K1, (-84.0, -229.0), 180.0),
         _Ref.EFUSE_OUTPUT_1: BoardPlacement(CAP_10U, (-70.0, -221.0), 270.0),
@@ -126,7 +130,7 @@ STRIP_PLACEMENTS = MappingProxyType(
         _Ref.EFUSE_OVERVOLTAGE_BOTTOM: BoardPlacement(
             RES_13K_PRECISION, (-78.6, -216.0), 90.0
         ),
-        _Ref.EFUSE_OVERVOLTAGE_FILTER: BoardPlacement(CAP_10N, (-76.2, -216.0), 90.0),
+        _Ref.EFUSE_OVERVOLTAGE_FILTER: BoardPlacement(CAP_1N, (-76.2, -216.0), 90.0),
         _Ref.EFUSE_OVERLOAD_TIMER: BoardPlacement(CAP_1N, (-73.8, -216.0), 90.0),
         _Ref.EFUSE_CURRENT_LIMIT: BoardPlacement(RES_1K3, (-71.4, -216.0), 90.0),
         _Ref.EFUSE_SLEW_RATE: BoardPlacement(CAP_10N, (-69.0, -216.0), 90.0),
@@ -166,6 +170,8 @@ STRIP_PLACEMENTS = MappingProxyType(
         _Ref.TOUCH_SDA_PULL_UP: BoardPlacement(RES_10K, (53.0, -189.0)),
         _Ref.TOUCH_SCL_PULL_UP: BoardPlacement(RES_10K, (53.0, -186.5)),
         _Ref.TOUCH_ESD: BoardPlacement(TOUCH_ESD_ARRAY, (53.0, -182.5)),
+        # Serial console: one end of the resistor stands straight behind the receive pad.
+        _Ref.CONSOLE_RECEIVE_SERIES: BoardPlacement(RES_1K, (75.83, -165.0)),
     }
 )
 

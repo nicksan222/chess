@@ -5,7 +5,13 @@ from datetime import datetime
 from pathlib import Path
 
 from pcb.board.board import Board
-from pcb.board.generate import ERC_ALLOWANCES, GENERATED, NAME, generate
+from pcb.board.generate import (
+    ERC_ALLOWANCES,
+    GENERATED,
+    NAME,
+    circuit_findings,
+    generate,
+)
 from pcb.harness.base.pcbnew.model_export import source_digest
 from pcb.harness.checks.run import check, quality
 from pcb.release.accepted_parts import ACCEPTED_PARTS
@@ -67,6 +73,7 @@ def _release_case() -> ReleaseCase:
         erc_allowances=ERC_ALLOWANCES,
         accepted_parts=ACCEPTED_PARTS,
         assumptions=UNVERIFIED_DIMENSIONS,
+        circuit_findings=circuit_findings,
     )
 
 

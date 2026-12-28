@@ -17,7 +17,7 @@ from pcb.board.board import Board
 from pcb.board.layout import OUTLINE, screw_holes, spacer_holes
 from pcb.board.markings import IDENTITY, labels, text_width_mm
 from pcb.board.placement import board_point
-from pcb.board.tests.reading import placed_parts
+from pcb.board.tests.reading import placed_parts, square_under
 from pcb.harness import BoardComponent, PadKind, Point, Side
 from pcb.harness.base.pcbnew.layout import Label
 from shared.dimensions import BOARD_SQUARES
@@ -205,6 +205,14 @@ def test_the_board_names_itself_and_every_square_once() -> None:
     texts = [label.text for label in LABELS if label.side is Side.TOP]
     assert texts.count(IDENTITY.legend()) == 1
     assert all(texts.count(square.name) == 1 for square in BOARD_SQUARES)
+
+
+def test_every_square_name_stands_on_its_own_square() -> None:
+    names = {square.name for square in BOARD_SQUARES}
+    printed = [label for label in LABELS if label.text in names]
+    assert {label.text: square_under(label.center) for label in printed} == {
+        name: name for name in names
+    }
 
 
 def nearest_part(text: str, side: Side) -> str:

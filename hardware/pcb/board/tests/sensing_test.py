@@ -89,6 +89,8 @@ def test_every_sensor_and_expander_has_its_capacitor() -> None:
     assert len({capacitor.reference for capacitor in capacitors}) == 64 + 8
     for capacitor in capacitors:
         assert nets_of(BOARD, capacitor.reference) == {"1": "+3V3", "2": "GND"}
+        # TI SLVSDC7H, page 3: at least 0.1 uF at the sensor. Chosen for the expander.
+        assert capacitor.capacitance_farads >= 100e-9
 
 
 def test_every_capacitor_is_near_the_supply_pin_that_it_serves() -> None:

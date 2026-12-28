@@ -73,6 +73,7 @@ class ReleaseCommandTest(SmallExportCase):
             ("Committed output", replace(self.case, source_digest="other")),
             ("Committed output", replace(self.case, uncommitted=("board.py",))),
             ("KiCad electrical check", replace(self.case, erc_allowances=None)),
+            ("Order files", replace(self.case, circuit_findings=None)),
             ("Sourcing", replace(self.case, today=later)),
             ("Printed parts", replace(self.case, printed_parts=self.root / "no")),
         ):
@@ -90,6 +91,20 @@ class ReleaseCommandTest(SmallExportCase):
                     self._open(Stage.PROTOTYPE, self.case), ["Committed output", name]
                 )
             self.edit(file, new, old)
+
+    def test_order_gate_passes_on_what_the_comparison_with_the_circuit_says(
+        self,
+    ) -> None:
+        seen: list[Path] = []
+
+        def circuit_findings(folder: Path) -> tuple[str, ...]:
+            seen.append(folder)
+            return ("GND is in 2 pieces",)
+
+        case = replace(self.case, circuit_findings=circuit_findings)
+        (gate,) = (gate for gate in gates(Stage.PROTOTYPE, case) if not gate.met)
+        self.assertEqual((gate.name, seen), ("Order files", [self.generated]))
+        self.assertIn("GND is in 2 pieces", gate.detail)
 
     def test_sourcing_gate_asks_about_soldered_and_loose_parts(self) -> None:
         for key in ("CAP_470U", "THREADED_INSERT"):
@@ -173,11 +188,12 @@ class ReleaseCommandTest(SmallExportCase):
             today=self.case.today + timedelta(days=31),
         )
         details = {gate.name: gate.detail for gate in gates(Stage.PROTOTYPE, case)}
+        age = case.today - COMPONENTS["TOUCHSCREEN"].sourcing.checked
         for name, finding in (
             ("Committed output", "board.py: not committed"),
             ("Committed output", "the source is now other"),
             ("Committed output", "cannot be judged"),
-            ("Sourcing", "TOUCHSCREEN: its pages were read 31 days ago"),
+            ("Sourcing", f"TOUCHSCREEN: its pages were read {age.days} days ago"),
             ("Sourcing", "cannot be judged"),
         ):
             with self.subTest(finding):

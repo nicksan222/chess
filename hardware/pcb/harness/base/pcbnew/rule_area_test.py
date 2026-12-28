@@ -37,6 +37,7 @@ BOARD = DesignRules(RoutingSettings(), process_annular_ring_mm=0.125)
 JUDGED = (
     "clearance",
     "track_width",
+    "connection_width",
     "via_diameter",
     "annular_width",
     "drill_out_of_range",
@@ -112,7 +113,9 @@ class RuleAreaTest(unittest.TestCase):
             (root / "plain.kicad_pro").write_text(
                 json.dumps(
                     {
-                        "board": {"design_settings": {"rules": {}}},
+                        "board": {
+                            "design_settings": {"rules": {}, "rule_severities": {}}
+                        },
                         "net_settings": {"classes": [{}]},
                     }
                 )

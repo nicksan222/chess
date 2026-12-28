@@ -13,7 +13,7 @@ from .spec import part
 
 RES_220_1206 = part(
     "RES_220_1206",
-    "220 ohm 1 % thick-film resistor",
+    "220 ohm 1 % 0.25 W thick-film resistor",
     RESISTOR_1206.package,
     "Yageo",
     "RC1206FR-07220RL",

@@ -1,7 +1,9 @@
 """Approved product: the magnet under every chess piece.
 
-N35 to N42. The sensing margin is calculated, not measured: one square is tested on the
-bench before the pieces are fitted.
+It has to switch the sensor under its own piece, and all pieces around an empty square
+together must not hold that square's sensor. Few sizes do both: 5 x 2 mm is too strong and
+5 x 1 mm too weak. `hardware/pcb/board/tests/piece_field_test.py` calculates it, nothing is
+measured yet. The disc is thin, so heat above about 60 °C can weaken it for good.
 """
 
 from datetime import date
@@ -12,19 +14,28 @@ from .spec import part
 
 PIECE_MAGNET = part(
     "PIECE_MAGNET",
-    "Neodymium disc 10 x 2 mm, axial, nickel plated, N42",
-    "disc 10 x 2 mm",
+    "Neodymium disc 6 x 1 mm, axial, nickel plated, N45",
+    "disc 6 x 1 mm",
     "supermagnete",
-    "S-10-02-N",
-    (10.0, 10.0, 2.0),
-    "https://www.supermagnete.de/eng/disc-magnets-neodymium/disc-magnet-10mm-2mm_S-10-02-N",
+    "S-06-01-N",
+    (6.0, 6.0, 1.0),
+    "https://www.supermagnete.de/eng/disc-magnets-neodymium/disc-magnet-6mm-1mm_S-06-01-N",
     sourcing=Sourcing(
-        date(2026, 12, 27),
+        date(2026, 12, 28),
         Lifecycle.NOT_STATED,
-        (Source(Distributor.SUPERMAGNETE, "S-10-02-N", 506_750),),
+        (Source(Distributor.SUPERMAGNETE, "S-06-01-N", 115_060),),
         (
-            "first4magnets F670: 10 x 2 mm, N42, nickel plated, poles on the flat faces",
-            "any 10 x 2 mm axial neodymium disc, N35 to N42",
+            "first4magnets F306 (never F306DM): 6 x 1 mm, N42, poles on the flat faces",
+            "any 6 x 1 mm axial neodymium disc, N42 to N52",
         ),
     ),
 )
+
+# Both shops state it, for the diameter and for the thickness.
+PIECE_MAGNET_TOLERANCE_MM = 0.1
+# At 20 °C, from the weakest N42 to the strongest N52 that a maker allows.
+PIECE_MAGNET_REMANENCE_TESLA = (1.28, 1.48)
+# How the magnet may sit in the foot of a piece: its lower face above the underside of the
+# foot, and its middle beside the middle of the foot, along each side.
+PIECE_MAGNET_RECESS_MAX_MM = 0.2
+PIECE_MAGNET_OFF_CENTRE_MAX_MM = 0.5

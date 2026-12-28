@@ -20,6 +20,7 @@ QUANTITIES = {
     "RES_13K_PRECISION": 1,
     "RES_220_1206": 1,
     "RES_1K_1206": 1,
+    "RES_1R_1206": 1,
     "RES_47K": 2,  # Above the eFuse's enable pin, below the LED switch's.
     "RES_24K": 1,
     "USB_C_RECEPTACLE": 1,
@@ -33,13 +34,13 @@ QUANTITIES = {
     # At every LED, sensor and expander; at the LED buffer, the display connector, the
     # eFuse's input and its enable pin.
     "CAP_100N": 64 + 64 + 8 + 4,
-    "CAP_10N": 2,
-    "CAP_1N": 1,
+    "CAP_10N": 1,
+    "CAP_1N": 2,  # The timer and the over-voltage filter of the eFuse.
     "CAP_10U": 6,
     "RES_33": 2,  # LED data and clock at the Pi.
     # Display data and clock at the Pi, LED data and clock at the buffer, three turns.
     "RES_56": 2 + 2 + 3,
-    "RES_1K": 2,  # LED enable and backlight.
+    "RES_1K": 3,  # LED enable, backlight and console.
     # Below LED data and clock, above the LED fault line and the two touch lines.
     "RES_10K": 2 + 1 + 2,
     "RES_100K": 1,  # Above the eFuse's fault pin.

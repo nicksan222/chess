@@ -9,7 +9,6 @@ import json
 import tempfile
 import unittest
 from dataclasses import replace
-from datetime import date
 from pathlib import Path
 
 from cad.harness.base.provenance import record_provenance
@@ -37,14 +36,15 @@ from pcb.release.accepted_parts import Acceptance
 from pcb.release.gates import ReleaseCase
 from pcb.release.order_files import placed_products
 from pcb.release.sourcing import board_demands, kit_demands
+from shared.components import COMPONENTS
 from shared.sourcing import Lifecycle
 
 NAME = "sample"
 DIGEST = "0123456789abcdef"
 LAYERS = 6
 PRINT_FILE = "board-case.stl"
-# The day on which the approved parts were looked up.
-TODAY = date(2026, 12, 27)
+# The day on which an approved part was last looked up.
+TODAY = max(spec.sourcing.checked for spec in COMPONENTS.values())
 OUTLINE = """\
 %FSLAX46Y46*%
 %MOMM*%
@@ -179,6 +179,8 @@ class SmallExportCase(unittest.TestCase):
             erc_allowances=(),
             accepted_parts=_accept_parts(self.generated),
             assumptions={},
+            # The copper files of this export are empty.
+            circuit_findings=lambda _: (),
         )
 
     def edit(self, name: str, old: str, new: str) -> None:

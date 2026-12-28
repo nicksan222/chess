@@ -15,8 +15,10 @@ from build_support import staged_output
 from pcb.board.assembly import PcbSnapshot
 from pcb.board.board import Board
 from pcb.board.copper_checks import check_limits, copper_limits
+from pcb.board.order_file_checks import compare_order_files
 from pcb.harness import Side
 from pcb.harness.base.pcbnew.design_rules import write_rules
+from pcb.harness.base.pcbnew.ignored_checks import require_explained_checks
 from pcb.harness.base.pcbnew.model_export import source_digest
 from pcb.harness.base.pcbnew.render.assembly import write_assembly
 from pcb.harness.base.pcbnew.render.bom import write_bom
@@ -107,6 +109,26 @@ def check_copper(directory: Path, declaration: Board, board_path: Path) -> None:
         )
 
 
+def check_order_files(directory: Path, declaration: Board) -> None:
+    """Read the finished files back as a factory would, and compare them with the circuit."""
+    comparison = compare_order_files(declaration, directory, NAME)
+    if comparison.findings:
+        shown = "\n".join(f"  {finding}" for finding in comparison.findings[:10])
+        raise ValueError(
+            f"the order files differ from the circuit in {len(comparison.findings)} "
+            f"places:\n{shown}"
+        )
+    with (directory / "generation.log").open("a") as log:
+        log.write(f"read from the order files: {comparison.summary}\n")
+
+
+def circuit_findings(generated: Path) -> tuple[str, ...]:
+    """What the release command asks about files that were generated earlier."""
+    declaration = Board()
+    declaration.route()
+    return compare_order_files(declaration, generated, NAME).findings
+
+
 def generate(destination: Path = GENERATED) -> Path:
     """Publish the complete export set, preserving previous output on failure."""
     expected_source = source_digest()
@@ -155,6 +177,7 @@ def generate(destination: Path = GENERATED) -> Path:
         )
         check_schematic_parity(stage / "drc.json")
         check_routed_copper(stage / "drc.json")
+        require_explained_checks(stage / f"{NAME}.kicad_pro")
         check_copper(stage, declaration, board_path)
         run(
             stage,
@@ -243,6 +266,7 @@ def generate(destination: Path = GENERATED) -> Path:
             FabricationPackage(NAME, declaration.fabrication_pending, STACK_NAME),
             run,
         )
+        check_order_files(stage, declaration)
         write_report(
             declaration, stage, NAME, declaration.fabrication_pending, electrical_checks
         )

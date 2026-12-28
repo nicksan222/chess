@@ -54,6 +54,8 @@ class BoardNet(Net):
     # USB-C socket
     USB_CC1 = "USB_CC1"
     USB_CC2 = "USB_CC2"
+    # Between the input capacitor and its resistor
+    INPUT_DAMPING = "INPUT_DAMPING"
 
     # Rocker: its supply behind the 220 ohm resistor, and the contact it switches
     ROCKER_SUPPLY = "ROCKER_SUPPLY"
@@ -105,6 +107,7 @@ class BoardNet(Net):
     # Serial console
     UART_TX = HostSignal.UART_TX.value
     UART_RX = HostSignal.UART_RX.value
+    UART_RX_R = wiring.behind_series_resistor(HostSignal.UART_RX)
 
     # An enum accepts members only while its class body runs.
     vars().update({label: label for label in _generated_labels()})

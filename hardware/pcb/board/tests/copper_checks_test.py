@@ -99,32 +99,25 @@ def test_the_routed_board_holds_every_limit(
     assert len(check_limits(limits, routed_file)) == len(limits)
 
 
-def test_every_supply_beyond_its_limit_is_reported(
-    limits: tuple[CopperLimit, ...], routed_file: Path
-) -> None:
-    drops = [limit for limit in limits if isinstance(limit, DropLimit)]
-    tight = tuple(replace(limit, most_mv=0.5) for limit in drops)
-    with pytest.raises(ValueError, match="routed copper fails") as failure:
-        check_limits((*tight, WholePlanes()), routed_file)
-    assert str(failure.value).count("mV of 0.5 mV allowed") == len(drops) == 6
-
-
 def test_no_supply_loses_much_less_than_the_voltages_count_with(
     limits: tuple[CopperLimit, ...], routed_file: Path
 ) -> None:
     """A leg that is left out of a sum would only make the board look better.
 
-    The least part of any sum is a fifth of it. +3V3 is the one limit that the voltages
-    do not use.
+    The least part of any sum is a fifth of it. The voltages do not count with the limit of
+    +3V3, so that one may be far off. It only has to be there.
     """
-    counted = [
-        replace(limit, most_mv=0.8 * limit.most_mv)
+    tight = [
+        replace(
+            limit,
+            most_mv=limit.most_mv * (0.1 if limit.name.startswith("+3V3") else 0.8),
+        )
         for limit in limits
-        if isinstance(limit, DropLimit) and not limit.name.startswith("+3V3")
+        if isinstance(limit, DropLimit)
     ]
     with pytest.raises(ValueError, match="routed copper fails") as failure:
-        check_limits(tuple(counted), routed_file)
-    assert str(failure.value).count("mV allowed") == len(counted) == 5
+        check_limits(tuple(tight), routed_file)
+    assert str(failure.value).count("mV allowed") == len(tight) == 6
 
 
 def test_five_volts_needs_its_pour(

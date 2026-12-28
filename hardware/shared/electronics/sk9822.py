@@ -3,8 +3,10 @@
 Role: pin names for the 5050 LED. Data and clock flow in on pins 1-2 and out on pins 6-5 to
 the next LED.
 
-The constants below are the firmware-facing contract for the approved Opsco SK9822-A
-(SPC/SK9822-A Rev 01).
+The constants below are the firmware-facing contract for the approved Opsco SK9822-A. The sheet
+of the ordered part is SK9822-A-000 Rev B/0. It leaves out the clock and pulse times and the
+absolute limits, so those come from the older sheet, SPC/SK9822-A Rev 01. A section sign without a
+revision means the older one.
 """
 
 from enum import StrEnum
@@ -16,25 +18,30 @@ from enum import StrEnum
 # (https://cpldcpu.com/2016/12/13/sk9822-a-clone-of-the-apa102/). After ones, a frame
 # would stay hidden until the next one starts. The APA102 shows its colours as soon as it
 # has them and takes zeros as well.
-# This sheet sends green, red, blue. Makers of the same part number disagree about the
-# order, so the firmware treats it as a setting; this is its default, to be confirmed
-# by eye on the first LED.
-FRAME_COLOUR_ORDER = ("green", "red", "blue")
+# The colours go out as in the sheet of the ordered LED, SK9822-A-000 Rev B/0 page 7. The
+# older Rev 01 says green, red, blue, so the firmware treats the order as a setting; this
+# is its default, to be confirmed by eye on the first LED.
+FRAME_COLOUR_ORDER = ("red", "blue", "green")
 START_FRAME_BITS = 32
 BRIGHTNESS_LEVELS = 32  # 5-bit global brightness, §11(4).
 BLANK_LED_FRAME = bytes((0xE0, 0x00, 0x00, 0x00))  # "111" + brightness 0, all off.
 # §8 / §10: VDD +3.7..+5.5 V range, IC characterised at 4.5-5.5 V (the LED
-# minimum this design holds), chip supply 5.0 V typical and 5.3 V maximum; IDD
-# 1 mA static. Channel current: §10 says Imax 17 mA but the part name and §9 say
-# "SK9822-A 18MA", so the conservative 18 mA is used.
+# minimum this design holds). The sheet of the ordered part, SK9822-A-000 Rev B/0 §9
+# (page 6), has neither figure, only 5.0 V typical and 5.3 V maximum.
+SUPPLY_MIN_VOLTS = 4.5
 SUPPLY_RECOMMENDED_MAX_VOLTS = 5.3
 SUPPLY_ABSOLUTE_MAX_VOLTS = 5.5
-CHANNEL_AMPS_MAX = 0.018
-SUPPLY_MIN_VOLTS = 4.5
+# Rev B/0 §9: a colour takes 16 to 21 mA, at 25 C and 1 V across its driver. The 18 mA in
+# the part name is no maximum. The 1 mA that each LED takes on its own is a typical value.
+CHANNEL_AMPS_MAX = 0.021
 STATIC_AMPS = 0.001
+# The global brightness sets the height of the current pulses and the colour bytes only
+# their width. All LEDs may pulse together, so the level that a player can choose has a limit.
+PLAYER_BRIGHTNESS_MAX = 3
 # §3 allows serial input up to 30 MHz, but §10 gives TCLKH/TCLKL only as 17 ns
-# typical and TSETUP 10 ns max: the board contract is derated to 10 MHz, where
-# every link's data-to-clock skew leaves the setup time with margin.
+# typical and TSETUP 10 ns max: 10 MHz is the limit from the Pi to the first LED. From
+# LED to LED every link shortens the clock pulses by about 2 ns, so the whole chain is
+# meant for the 2 MHz of the firmware (`pcb/board/signals/led_links.py`).
 CLOCK_HZ_MAX = 10_000_000
 # Power sequence: the LED rail is off at boot, because the board's pull-down holds
 # LED_EN low. The LED buffer runs from the same rail, so no sequence can drive the
@@ -48,10 +55,12 @@ CLOCK_HZ_MAX = 10_000_000
 # On exit or crash the kernel releases the line and the pull-down turns the rail off.
 LED_ENABLE_BLANKING_S = 0.010
 LED_FAULT_MASK_S = 0.020
-# Most current one frame may ask for, over all 64 LEDs: a tenth below all white at 3/31
+# Most current one frame may ask for, over all 64 LEDs: a fifth below all white at 3/31
 # brightness. With it the farthest LED keeps SUPPLY_MIN_VOLTS on the weakest supply
 # (`pcb/board/power/supply.py`). The switch limit starts at 0.547 A (`components/res_43k.py`).
 LED_FRAME_AMPS_MAX = 0.370
+# The same while the Pi reports a low supply: a tenth below all white at 1/31.
+WEAK_SUPPLY_FRAME_AMPS_MAX = 0.175
 
 
 def end_frame_bits(led_count: int) -> int:
