@@ -20,8 +20,9 @@ pr-report base_ref="main":
     just --justfile "{{ justfile() }}" review
     cd "{{ root }}" && PYTHONPATH=hardware python3 -m pcb.harness.checks.pr_report --base-ref "{{ base_ref }}"
 
-release:
-    cd "{{ root }}" && PYTHONPATH=hardware python3 -m pcb release
+# List what is open before an order: stage `prototype` or `proven`. Orders nothing.
+release stage:
+    cd "{{ root }}" && PYTHONPATH=hardware python3 -m pcb release --stage "{{ stage }}"
 
 # Root/CI entry point.
 quality:
@@ -31,9 +32,17 @@ quality:
 harness-tests:
     cd "{{ root }}" && PYTHONPATH=hardware python3 -m unittest discover -s hardware/pcb/harness -t hardware -p '*_test.py'
 
+# The gates of the release command, against a small complete export.
+release-tests:
+    cd "{{ root }}" && PYTHONPATH=hardware python3 -m unittest discover -s hardware/pcb/release -t hardware -p '*_test.py'
+
 # Board-specific electrical scenarios, including pytest parameterized cases.
 board-tests:
     cd "{{ root }}" && python3 -m pytest hardware/pcb/board/tests
+
+# Record the circuit, its parts and its placement after a change on purpose.
+record-board:
+    cd "{{ root }}" && PYTHONPATH=hardware python3 -m pcb.board.tests.golden
 
 # Component-specific pin maps, values, dimensions and purchasing identity.
 component-tests:

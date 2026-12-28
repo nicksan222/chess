@@ -29,3 +29,11 @@ def native_point(point: Point, outline: BoardOutline) -> pcbnew.VECTOR2I:
         pcbnew.FromMM(outline.width_mm / 2 + point.x_mm),
         pcbnew.FromMM(outline.height_mm / 2 - point.y_mm),
     )
+
+
+def drawing_point(position: pcbnew.VECTOR2I, outline: BoardOutline) -> Point:
+    """The harness position of a native point: the inverse of ``native_point``."""
+    return Point(
+        pcbnew.ToMM(position.x) - outline.width_mm / 2,
+        outline.height_mm / 2 - pcbnew.ToMM(position.y),
+    )

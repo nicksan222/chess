@@ -1,4 +1,4 @@
-"""Generate the chess board project and review outputs from its new circuit.
+"""Generate the KiCad project of the board and its review files from the circuit.
 
 Run: PYTHONPATH=hardware python3 -m pcb.board.generate.
 The harness owns conversion and checks; this file states their execution order.
@@ -14,6 +14,8 @@ from build_support import staged_output
 
 from pcb.board.assembly import PcbSnapshot
 from pcb.board.board import Board
+from pcb.board.copper_checks import check_limits, copper_limits
+from pcb.harness import Side
 from pcb.harness.base.pcbnew.design_rules import write_rules
 from pcb.harness.base.pcbnew.model_export import source_digest
 from pcb.harness.base.pcbnew.render.assembly import write_assembly
@@ -25,12 +27,19 @@ from pcb.harness.base.pcbnew.render.fabrication import (
 )
 from pcb.harness.base.pcbnew.render.fill import fill_planes
 from pcb.harness.base.pcbnew.render.models import attach_models, record_export
-from pcb.harness.base.pcbnew.render.preview import prepare_svg
+from pcb.harness.base.pcbnew.render.preview import (
+    prepare_svg,
+    routing_picture_layers,
+    three_d_picture,
+)
 from pcb.harness.base.pcbnew.render.project import write_schematic_project
-from pcb.harness.base.pcbnew.render.report import write_report
+from pcb.harness.base.pcbnew.render.report import hash_tests, write_report
 from pcb.harness.base.spice.render.suite import run_suite
 from pcb.harness.checks.pcbnew.netlist import apply_netlist
 from pcb.harness.checks.pcbnew.reports import (
+    GENERATED_FOOTPRINTS,
+    ErcAllowance,
+    check_erc,
     check_routed_copper,
     check_schematic_parity,
 )
@@ -38,6 +47,11 @@ from shared import dimensions
 
 GENERATED = Path(__file__).resolve().parents[1] / "generated"
 NAME = "chess-board"
+TESTS = Path(__file__).resolve().parent / "tests"
+# Every other finding of KiCad's electrical rules stops the export.
+ERC_ALLOWANCES: tuple[ErcAllowance, ...] = (GENERATED_FOOTPRINTS,)
+# JLCPCB's name of the layers that `stackup.py` declares.
+STACK_NAME = "JLC06161H-7628"
 
 
 def run(directory: Path, *arguments: str) -> None:
@@ -51,6 +65,48 @@ def run(directory: Path, *arguments: str) -> None:
         raise RuntimeError(f"{arguments[0]} failed: {result.stdout}{result.stderr}")
 
 
+def draw_board(
+    directory: Path, board_path: Path, side: str, layers: str, *, mirror: bool = False
+) -> None:
+    """Export these layers as `board-<side>.svg`; mirrored, as seen from below."""
+    run(
+        directory,
+        *("kicad-cli", "pcb", "export", "svg", "--mode-single"),
+        *("--page-size-mode", "2", "--fit-page-to-board", "--exclude-drawing-sheet"),
+        *(("--mirror",) if mirror else ()),
+        *("--layers", layers),
+        *("-o", str(directory / f"board-{side}.svg")),
+        str(board_path),
+    )
+
+
+def check_electrical_rules(directory: Path, schematic: Path) -> None:
+    """Let KiCad compare the roles of all pins that share a net."""
+    report = directory / "erc.json"
+    run(
+        directory,
+        "kicad-cli",
+        "sch",
+        "erc",
+        "--format",
+        "json",
+        "--severity-all",
+        "-o",
+        str(report),
+        str(schematic),
+    )
+    check_erc(report, ERC_ALLOWANCES)
+
+
+def check_copper(directory: Path, declaration: Board, board_path: Path) -> None:
+    """Judge what KiCad's own rules do not, and log the calculated values."""
+    readings = check_limits(copper_limits(declaration), board_path)
+    with (directory / "generation.log").open("a") as log:
+        log.writelines(
+            f"calculated from {board_path.name}: {line}\n" for line in readings
+        )
+
+
 def generate(destination: Path = GENERATED) -> Path:
     """Publish the complete export set, preserving previous output on failure."""
     expected_source = source_digest()
@@ -58,9 +114,8 @@ def generate(destination: Path = GENERATED) -> Path:
     declaration.route()
     with staged_output(destination) as stage:
         write_schematic_project(declaration, stage, NAME)
-        electrical_checks = run_suite(
-            Path(__file__).resolve().parent / "tests", stage / "electrical-checks"
-        )
+        tested = {"tests": hash_tests(TESTS)}
+        electrical_checks = run_suite(TESTS, stage / "electrical-checks") | tested
         if electrical_checks["complete"] is not True:
             raise ValueError("board electrical checks are incomplete")
         write_bom(declaration, stage / "bom.csv")
@@ -84,18 +139,7 @@ def generate(destination: Path = GENERATED) -> Path:
         fill_planes(board_path)
         attach_models(declaration, board_path)
         write_connections(declaration, board_path, stage / "board-connections.svg")
-        run(
-            stage,
-            "kicad-cli",
-            "sch",
-            "erc",
-            "--format",
-            "json",
-            "--severity-all",
-            "-o",
-            str(stage / "erc.json"),
-            str(schematic_path),
-        )
+        check_electrical_rules(stage, schematic_path)
         run(
             stage,
             "kicad-cli",
@@ -111,6 +155,7 @@ def generate(destination: Path = GENERATED) -> Path:
         )
         check_schematic_parity(stage / "drc.json")
         check_routed_copper(stage / "drc.json")
+        check_copper(stage, declaration, board_path)
         run(
             stage,
             "kicad-cli",
@@ -131,57 +176,12 @@ def generate(destination: Path = GENERATED) -> Path:
             str(stage / "schematic"),
             str(schematic_path),
         )
-        run(
-            stage,
-            "kicad-cli",
-            "pcb",
-            "export",
-            "svg",
-            "--mode-single",
-            "--page-size-mode",
-            "2",
-            "--fit-page-to-board",
-            "--exclude-drawing-sheet",
-            "--layers",
-            "F.Cu,F.SilkS,F.Fab,Edge.Cuts",
-            "-o",
-            str(stage / "board-top.svg"),
-            str(board_path),
+        draw_board(stage, board_path, "top", "F.Cu,F.SilkS,F.Fab,Edge.Cuts")
+        draw_board(
+            stage, board_path, "bottom", "B.Cu,B.SilkS,B.Fab,Edge.Cuts", mirror=True
         )
-        run(
-            stage,
-            "kicad-cli",
-            "pcb",
-            "export",
-            "svg",
-            "--mode-single",
-            "--page-size-mode",
-            "2",
-            "--fit-page-to-board",
-            "--exclude-drawing-sheet",
-            "--mirror",
-            "--layers",
-            "B.Cu,B.SilkS,B.Fab,Edge.Cuts",
-            "-o",
-            str(stage / "board-bottom.svg"),
-            str(board_path),
-        )
-        run(
-            stage,
-            "kicad-cli",
-            "pcb",
-            "export",
-            "svg",
-            "--mode-single",
-            "--page-size-mode",
-            "2",
-            "--fit-page-to-board",
-            "--exclude-drawing-sheet",
-            "--layers",
-            "F.Cu,B.Cu,In4.Cu,In5.Cu,F.SilkS,Edge.Cuts",
-            "-o",
-            str(stage / "board-routing.svg"),
-            str(board_path),
+        draw_board(
+            stage, board_path, "routing", routing_picture_layers(declaration.layout)
         )
         for side in ("top", "bottom", "routing"):
             prepare_svg(stage / f"board-{side}.svg", side)
@@ -218,17 +218,9 @@ def generate(destination: Path = GENERATED) -> Path:
             PcbSnapshot.from_board(declaration),
             expected_source,
         )
-        run(
-            stage,
-            "kicad-cli",
-            "pcb",
-            "render",
-            "--rotate",
-            "-35,0,25",
-            "-o",
-            str(stage / "board-3d.png"),
-            str(board_path),
-        )
+        for side in Side:
+            picture = stage / f"board-3d-{side}.png"
+            run(stage, *three_d_picture(board_path, picture, side))
         run(
             stage,
             "kicad-cli",
@@ -248,7 +240,7 @@ def generate(destination: Path = GENERATED) -> Path:
             declaration,
             board_path,
             stage,
-            FabricationPackage(NAME, declaration.fabrication_pending),
+            FabricationPackage(NAME, declaration.fabrication_pending, STACK_NAME),
             run,
         )
         write_report(

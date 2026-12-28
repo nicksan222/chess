@@ -14,7 +14,8 @@ use super::{
 pub(super) struct Monitor {
     bank: HallBank,
     configured: bool,
-    faulted: bool,
+    /// How many reads have failed in a row.
+    failures: u8,
 }
 
 impl Monitor {
@@ -22,12 +23,16 @@ impl Monitor {
         Self {
             bank,
             configured: false,
-            faulted: false,
+            failures: 0,
         }
     }
 
     pub(super) const fn bank(&self) -> HallBank {
         self.bank
+    }
+
+    pub(super) const fn failures(&self) -> u8 {
+        self.failures
     }
 
     /// Reads the bank's occupancy, one bit per channel, or `None` if it is
@@ -48,8 +53,8 @@ impl Monitor {
                 return self.fail(&error);
             }
         };
-        if self.faulted {
-            self.faulted = false;
+        if self.failures > 0 {
+            self.failures = 0;
             info!(
                 "Hall bank {} at {address:#04x} recovered; reconciling its squares",
                 self.bank.label()
@@ -61,14 +66,14 @@ impl Monitor {
 
     /// Logged once per run of failures; the bank's squares become unknown.
     fn fail<E: Debug>(&mut self, error: &BankError<E>) -> Option<u8> {
-        if !self.faulted {
+        if self.failures == 0 {
             warn!(
                 "Hall bank {} at {:#04x} failed: {error}; its squares are unknown until it recovers",
                 self.bank.label(),
                 self.bank.address()
             );
         }
-        self.faulted = true;
+        self.failures = self.failures.saturating_add(1);
         None
     }
 }
@@ -82,7 +87,7 @@ mod tests {
     #[test]
     fn configures_once_then_reads_occupancy_as_set_bits() {
         let mut expanders = Expanders::new();
-        expanders.place(Square::B1);
+        expanders.place(Square::H2);
         let mut monitor = Monitor::new(HallBank::all()[0]);
 
         assert_eq!(monitor.read(&mut expanders), Some(0b0000_0010));

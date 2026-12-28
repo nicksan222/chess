@@ -4,6 +4,193 @@
 (rule "Board track width"
   (condition "A.Type == 'Track'")
   (constraint track_width (min 0.31mm)))
+(rule "Board via size"
+  (condition "A.Type == 'Via'")
+  (constraint via_diameter (min 0.9mm))
+  (constraint hole_size (min 0.4mm))
+  (constraint annular_width (min 0.25mm)))
+(rule "Strip clearance"
+  (condition "A.enclosedByArea('Strip') && B.enclosedByArea('Strip')")
+  (constraint clearance (min 0.2mm)))
+(rule "Strip track width"
+  (condition "A.Type == 'Track' && A.enclosedByArea('Strip')")
+  (constraint track_width (min 0.2mm)))
+(rule "Strip via size"
+  (condition "A.Type == 'Via' && A.enclosedByArea('Strip')")
+  (constraint via_diameter (min 0.6mm))
+  (constraint hole_size (min 0.3mm))
+  (constraint annular_width (min 0.15mm)))
+(rule "Expander H1-G4 clearance"
+  (condition "A.enclosedByArea('Expander H1-G4') && B.enclosedByArea('Expander H1-G4')")
+  (constraint clearance (min 0.2mm)))
+(rule "Expander H1-G4 track width"
+  (condition "A.Type == 'Track' && A.enclosedByArea('Expander H1-G4')")
+  (constraint track_width (min 0.2mm)))
+(rule "Expander H1-G4 via size"
+  (condition "A.Type == 'Via' && A.enclosedByArea('Expander H1-G4')")
+  (constraint via_diameter (min 0.6mm))
+  (constraint hole_size (min 0.3mm))
+  (constraint annular_width (min 0.15mm)))
+(rule "Expander H5-G8 clearance"
+  (condition "A.enclosedByArea('Expander H5-G8') && B.enclosedByArea('Expander H5-G8')")
+  (constraint clearance (min 0.2mm)))
+(rule "Expander H5-G8 track width"
+  (condition "A.Type == 'Track' && A.enclosedByArea('Expander H5-G8')")
+  (constraint track_width (min 0.2mm)))
+(rule "Expander H5-G8 via size"
+  (condition "A.Type == 'Via' && A.enclosedByArea('Expander H5-G8')")
+  (constraint via_diameter (min 0.6mm))
+  (constraint hole_size (min 0.3mm))
+  (constraint annular_width (min 0.15mm)))
+(rule "Expander F1-E4 clearance"
+  (condition "A.enclosedByArea('Expander F1-E4') && B.enclosedByArea('Expander F1-E4')")
+  (constraint clearance (min 0.2mm)))
+(rule "Expander F1-E4 track width"
+  (condition "A.Type == 'Track' && A.enclosedByArea('Expander F1-E4')")
+  (constraint track_width (min 0.2mm)))
+(rule "Expander F1-E4 via size"
+  (condition "A.Type == 'Via' && A.enclosedByArea('Expander F1-E4')")
+  (constraint via_diameter (min 0.6mm))
+  (constraint hole_size (min 0.3mm))
+  (constraint annular_width (min 0.15mm)))
+(rule "Expander F5-E8 clearance"
+  (condition "A.enclosedByArea('Expander F5-E8') && B.enclosedByArea('Expander F5-E8')")
+  (constraint clearance (min 0.2mm)))
+(rule "Expander F5-E8 track width"
+  (condition "A.Type == 'Track' && A.enclosedByArea('Expander F5-E8')")
+  (constraint track_width (min 0.2mm)))
+(rule "Expander F5-E8 via size"
+  (condition "A.Type == 'Via' && A.enclosedByArea('Expander F5-E8')")
+  (constraint via_diameter (min 0.6mm))
+  (constraint hole_size (min 0.3mm))
+  (constraint annular_width (min 0.15mm)))
+(rule "Expander D1-C4 clearance"
+  (condition "A.enclosedByArea('Expander D1-C4') && B.enclosedByArea('Expander D1-C4')")
+  (constraint clearance (min 0.2mm)))
+(rule "Expander D1-C4 track width"
+  (condition "A.Type == 'Track' && A.enclosedByArea('Expander D1-C4')")
+  (constraint track_width (min 0.2mm)))
+(rule "Expander D1-C4 via size"
+  (condition "A.Type == 'Via' && A.enclosedByArea('Expander D1-C4')")
+  (constraint via_diameter (min 0.6mm))
+  (constraint hole_size (min 0.3mm))
+  (constraint annular_width (min 0.15mm)))
+(rule "Expander D5-C8 clearance"
+  (condition "A.enclosedByArea('Expander D5-C8') && B.enclosedByArea('Expander D5-C8')")
+  (constraint clearance (min 0.2mm)))
+(rule "Expander D5-C8 track width"
+  (condition "A.Type == 'Track' && A.enclosedByArea('Expander D5-C8')")
+  (constraint track_width (min 0.2mm)))
+(rule "Expander D5-C8 via size"
+  (condition "A.Type == 'Via' && A.enclosedByArea('Expander D5-C8')")
+  (constraint via_diameter (min 0.6mm))
+  (constraint hole_size (min 0.3mm))
+  (constraint annular_width (min 0.15mm)))
+(rule "Expander B1-A4 clearance"
+  (condition "A.enclosedByArea('Expander B1-A4') && B.enclosedByArea('Expander B1-A4')")
+  (constraint clearance (min 0.2mm)))
+(rule "Expander B1-A4 track width"
+  (condition "A.Type == 'Track' && A.enclosedByArea('Expander B1-A4')")
+  (constraint track_width (min 0.2mm)))
+(rule "Expander B1-A4 via size"
+  (condition "A.Type == 'Via' && A.enclosedByArea('Expander B1-A4')")
+  (constraint via_diameter (min 0.6mm))
+  (constraint hole_size (min 0.3mm))
+  (constraint annular_width (min 0.15mm)))
+(rule "Expander B5-A8 clearance"
+  (condition "A.enclosedByArea('Expander B5-A8') && B.enclosedByArea('Expander B5-A8')")
+  (constraint clearance (min 0.2mm)))
+(rule "Expander B5-A8 track width"
+  (condition "A.Type == 'Track' && A.enclosedByArea('Expander B5-A8')")
+  (constraint track_width (min 0.2mm)))
+(rule "Expander B5-A8 via size"
+  (condition "A.Type == 'Via' && A.enclosedByArea('Expander B5-A8')")
+  (constraint via_diameter (min 0.6mm))
+  (constraint hole_size (min 0.3mm))
+  (constraint annular_width (min 0.15mm)))
+(rule "Display connector clearance"
+  (condition "A.enclosedByArea('Display connector') && B.enclosedByArea('Display connector')")
+  (constraint clearance (min 0.15mm)))
+(rule "Display connector track width"
+  (condition "A.Type == 'Track' && A.enclosedByArea('Display connector')")
+  (constraint track_width (min 0.15mm)))
+(rule "Display connector via size"
+  (condition "A.Type == 'Via' && A.enclosedByArea('Display connector')")
+  (constraint via_diameter (min 0.5mm))
+  (constraint hole_size (min 0.3mm))
+  (constraint annular_width (min 0.1mm)))
+(rule "J6 fine-pitch clearance"
+  (layer "B.Cu")
+  (condition "A.memberOfFootprint('J6') || ((A.Type == 'Track' || A.Type == 'Via') && A.intersectsCourtyard('J6')) || B.memberOfFootprint('J6') || ((B.Type == 'Track' || B.Type == 'Via') && B.intersectsCourtyard('J6'))")
+  (constraint clearance (min 0.2mm)))
+(rule "J6 escape track width"
+  (layer "B.Cu")
+  (condition "A.Type == 'Track' && A.intersectsCourtyard('J6')")
+  (constraint track_width (min 0.2mm)))
+(rule "U1 fine-pitch clearance"
+  (layer "F.Cu")
+  (condition "A.memberOfFootprint('U1') || ((A.Type == 'Track' || A.Type == 'Via') && A.intersectsCourtyard('U1')) || B.memberOfFootprint('U1') || ((B.Type == 'Track' || B.Type == 'Via') && B.intersectsCourtyard('U1'))")
+  (constraint clearance (min 0.16mm)))
+(rule "U1 escape track width"
+  (layer "F.Cu")
+  (condition "A.Type == 'Track' && A.intersectsCourtyard('U1')")
+  (constraint track_width (min 0.2mm)))
+(rule "U2 fine-pitch clearance"
+  (layer "F.Cu")
+  (condition "A.memberOfFootprint('U2') || ((A.Type == 'Track' || A.Type == 'Via') && A.intersectsCourtyard('U2')) || B.memberOfFootprint('U2') || ((B.Type == 'Track' || B.Type == 'Via') && B.intersectsCourtyard('U2'))")
+  (constraint clearance (min 0.16mm)))
+(rule "U2 escape track width"
+  (layer "F.Cu")
+  (condition "A.Type == 'Track' && A.intersectsCourtyard('U2')")
+  (constraint track_width (min 0.2mm)))
+(rule "U3 fine-pitch clearance"
+  (layer "F.Cu")
+  (condition "A.memberOfFootprint('U3') || ((A.Type == 'Track' || A.Type == 'Via') && A.intersectsCourtyard('U3')) || B.memberOfFootprint('U3') || ((B.Type == 'Track' || B.Type == 'Via') && B.intersectsCourtyard('U3'))")
+  (constraint clearance (min 0.16mm)))
+(rule "U3 escape track width"
+  (layer "F.Cu")
+  (condition "A.Type == 'Track' && A.intersectsCourtyard('U3')")
+  (constraint track_width (min 0.2mm)))
+(rule "U4 fine-pitch clearance"
+  (layer "F.Cu")
+  (condition "A.memberOfFootprint('U4') || ((A.Type == 'Track' || A.Type == 'Via') && A.intersectsCourtyard('U4')) || B.memberOfFootprint('U4') || ((B.Type == 'Track' || B.Type == 'Via') && B.intersectsCourtyard('U4'))")
+  (constraint clearance (min 0.16mm)))
+(rule "U4 escape track width"
+  (layer "F.Cu")
+  (condition "A.Type == 'Track' && A.intersectsCourtyard('U4')")
+  (constraint track_width (min 0.2mm)))
+(rule "U70 fine-pitch clearance"
+  (layer "F.Cu")
+  (condition "A.memberOfFootprint('U70') || ((A.Type == 'Track' || A.Type == 'Via') && A.intersectsCourtyard('U70')) || B.memberOfFootprint('U70') || ((B.Type == 'Track' || B.Type == 'Via') && B.intersectsCourtyard('U70'))")
+  (constraint clearance (min 0.16mm)))
+(rule "U70 escape track width"
+  (layer "F.Cu")
+  (condition "A.Type == 'Track' && A.intersectsCourtyard('U70')")
+  (constraint track_width (min 0.2mm)))
+(rule "U71 fine-pitch clearance"
+  (layer "F.Cu")
+  (condition "A.memberOfFootprint('U71') || ((A.Type == 'Track' || A.Type == 'Via') && A.intersectsCourtyard('U71')) || B.memberOfFootprint('U71') || ((B.Type == 'Track' || B.Type == 'Via') && B.intersectsCourtyard('U71'))")
+  (constraint clearance (min 0.16mm)))
+(rule "U71 escape track width"
+  (layer "F.Cu")
+  (condition "A.Type == 'Track' && A.intersectsCourtyard('U71')")
+  (constraint track_width (min 0.2mm)))
+(rule "U72 fine-pitch clearance"
+  (layer "F.Cu")
+  (condition "A.memberOfFootprint('U72') || ((A.Type == 'Track' || A.Type == 'Via') && A.intersectsCourtyard('U72')) || B.memberOfFootprint('U72') || ((B.Type == 'Track' || B.Type == 'Via') && B.intersectsCourtyard('U72'))")
+  (constraint clearance (min 0.16mm)))
+(rule "U72 escape track width"
+  (layer "F.Cu")
+  (condition "A.Type == 'Track' && A.intersectsCourtyard('U72')")
+  (constraint track_width (min 0.2mm)))
+(rule "U73 fine-pitch clearance"
+  (layer "F.Cu")
+  (condition "A.memberOfFootprint('U73') || ((A.Type == 'Track' || A.Type == 'Via') && A.intersectsCourtyard('U73')) || B.memberOfFootprint('U73') || ((B.Type == 'Track' || B.Type == 'Via') && B.intersectsCourtyard('U73'))")
+  (constraint clearance (min 0.16mm)))
+(rule "U73 escape track width"
+  (layer "F.Cu")
+  (condition "A.Type == 'Track' && A.intersectsCourtyard('U73')")
+  (constraint track_width (min 0.2mm)))
 (rule "U74 fine-pitch clearance"
   (layer "F.Cu")
   (condition "A.memberOfFootprint('U74') || ((A.Type == 'Track' || A.Type == 'Via') && A.intersectsCourtyard('U74')) || B.memberOfFootprint('U74') || ((B.Type == 'Track' || B.Type == 'Via') && B.intersectsCourtyard('U74'))")

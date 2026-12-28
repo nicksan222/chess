@@ -1,14 +1,15 @@
 # Hardware
 
-This directory contains the shared physical contract, manufacturable PCB, and
-mechanical design:
+| Folder | What it holds |
+|---|---|
+| [`shared/`](shared/README.md) | Sizes, approved parts, signals and pins: the contracts that the other two read |
+| [`pcb/`](pcb/README.md) | The circuit board: circuit, copper, checks and order files |
+| [`cad/`](cad/README.md) | The printed case, plate and hatch cover, made with Blender |
 
-- **`shared/`** — tool-independent dimensions, component identities, wiring,
-  mappings, and host GPIO assignments.
-- **`pcb/`** — reviewed connectivity, bill of materials, footprints, placement,
-  routing, Gerber and Excellon fabrication output.
-- **`cad/`** — printable enclosure and tile plate generated with Blender.
+There is no separate schematic. The circuit is declared in
+[`pcb/board/board.py`](pcb/board/board.py), and KiCad's files are generated from it.
 
-There is intentionally no separate electronics/schematic domain. The PCB is the
-electrical design, and `pcb/board/board.py` composes its explicit connectivity
-contract from typed components through the harness. The expanded netlist is generated output. Run `just --justfile hardware/pcb/justfile review` to validate and generate review and fabrication files. Manufacturing approval remains pending; `release` refuses approval.
+**Nothing has been built or measured yet.** `just pcb-release prototype` and
+`just pcb-release proven` list what is still open. They order nothing.
+
+The [hardware design](../docs/hardware.md) explains the board.

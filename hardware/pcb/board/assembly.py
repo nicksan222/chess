@@ -1,21 +1,30 @@
-"""PCB-owned assembly metadata, readable by Blender's Python 3.11.
+"""Where every part sits on the board, readable by Blender's Python 3.11.
 
-This snapshot is generated beside the checked KiCad model by the PCB build. It is derived data, never an
-editable source, and contains no electrical implementation or KiCad dependency.
+The board generator writes this snapshot beside the checked KiCad model. It is derived
+data, never an editable source, and needs neither the circuit nor KiCad to be read.
 """
 
 from __future__ import annotations
 
 import json
 import math
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass
+from itertools import product
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
-if TYPE_CHECKING:
-    from pcb.board.board import Board
-
 from shared import dimensions
+from shared.dimensions.shapes import Span
+
+if TYPE_CHECKING:
+    from enum import StrEnum
+
+    from pcb.board.board import Board
+    from pcb.harness import BoardComponent
+
+
+# Edges along X and Y of the product and Z from the board's underside.
+Box = tuple[Span, Span, Span]
 
 
 @dataclass(frozen=True)
@@ -26,12 +35,8 @@ class PcbPart:
     position_mm: tuple[float, float]
     rotation_degrees: float
     bottom: bool
-    housing_mm: tuple[float, float, float] | None = None
-    panel_passage: str | None = None
-    mated_zones: tuple[tuple[float, float, float, float], ...] = ()
-    pin_positions_mm: dict[str, tuple[float, float]] = field(default_factory=dict)
-    mated_zone_roles: tuple[str, ...] = ()
-    wire_exit_mm: tuple[float, float] | None = None
+    # The space that the 3D model of the part takes, its pins included.
+    drawn_mm: Box
 
     def __post_init__(self) -> None:
         if (
@@ -49,6 +54,8 @@ class PcbPart:
             or min(self.body_mm) <= 0
         ):
             raise ValueError("PCB snapshot dimensions must be finite and positive")
+        if not all(-math.inf < low < high < math.inf for low, high in self.drawn_mm):
+            raise ValueError("PCB snapshot needs a drawn body, low edges first")
 
 
 @dataclass(frozen=True)
@@ -56,7 +63,6 @@ class PcbSnapshot:
     parts: tuple[PcbPart, ...]
     sensors: dict[str, str]
     leds: dict[str, str]
-    buttons: dict[str, str]
     host_header: str
 
     def __post_init__(self) -> None:
@@ -66,7 +72,6 @@ class PcbSnapshot:
         grouped = {
             *self.sensors.values(),
             *self.leds.values(),
-            *self.buttons.values(),
             self.host_header,
         }
         if grouped - names:
@@ -82,63 +87,11 @@ class PcbSnapshot:
 
     @classmethod
     def from_board(cls, board: Board) -> PcbSnapshot:
-        from enum import StrEnum
-
-        from pcb.harness import BoardComponent, Side
-
-        parts: list[PcbPart] = []
-        for component in board.components():
-            part = cast(BoardComponent[StrEnum], component)
-            parts.append(
-                PcbPart(
-                    part.reference,
-                    part.definition.product.part_number,
-                    part.definition.product.body_mm,
-                    (
-                        part.placement.x_mm,
-                        part.placement.y_mm + dimensions.PCB_CENTER_OFFSET_Y_MM,
-                    ),
-                    part.placement.rotation_degrees,
-                    part.placement.side is Side.BOTTOM,
-                    next(
-                        (
-                            solid.size_mm
-                            for solid in part.definition.model_3d.solids
-                            if solid.name == "Body"
-                        ),
-                        None,
-                    )
-                    if part.definition.model_3d
-                    else None,
-                    part.definition.panel_passage,
-                    tuple(
-                        (zone.start_mm, zone.end_mm, zone.width_mm, zone.height_mm)
-                        for zone in part.definition.mated_zones
-                    ),
-                    {
-                        str(pin): (
-                            part.pin_position(pin).x_mm,
-                            part.pin_position(pin).y_mm
-                            + dimensions.PCB_CENTER_OFFSET_Y_MM,
-                        )
-                        for pin in part.definition.pin_type
-                    },
-                    tuple(zone.role for zone in part.definition.mated_zones),
-                    next(
-                        (
-                            (zone.start_mm, zone.height_mm)
-                            for zone in part.definition.mated_zones
-                            if zone.role == "wire_exit"
-                        ),
-                        None,
-                    ),
-                )
-            )
+        placed = cast("tuple[BoardComponent[StrEnum], ...]", board.components())
         return cls(
-            tuple(parts),
+            tuple(_part(part) for part in placed),
             {name: part.reference for name, part in board.sensors.items()},
             {name: part.reference for name, part in board.leds.items()},
-            {name: part.reference for name, part in board.buttons.items()},
             board.host_header.reference,
         )
 
@@ -161,29 +114,7 @@ class PcbSnapshot:
                 ),
                 cast(float, part["rotation_degrees"]),
                 cast(bool, part["bottom"]),
-                cast(
-                    tuple[float, float, float],
-                    tuple(cast(list[float], part["housing_mm"])),
-                )
-                if part.get("housing_mm")
-                else None,
-                cast(str | None, part.get("panel_passage")),
-                tuple(
-                    cast(tuple[float, float, float, float], tuple(zone))
-                    for zone in cast(list[list[float]], part.get("mated_zones", []))
-                ),
-                {
-                    pin: cast(tuple[float, float], tuple(position))
-                    for pin, position in cast(
-                        dict[str, list[float]], part.get("pin_positions_mm", {})
-                    ).items()
-                },
-                tuple(cast(list[str], part.get("mated_zone_roles", []))),
-                cast(
-                    tuple[float, float], tuple(cast(list[float], part["wire_exit_mm"]))
-                )
-                if part.get("wire_exit_mm")
-                else None,
+                cast(Box, tuple(map(tuple, cast(list[list[float]], part["drawn_mm"])))),
             )
             for part in cast(list[dict[str, object]], data["parts"])
         )
@@ -191,6 +122,52 @@ class PcbSnapshot:
             parts,
             cast(dict[str, str], data["sensors"]),
             cast(dict[str, str], data["leds"]),
-            cast(dict[str, str], data["buttons"]),
             cast(str, data["host_header"]),
         )
+
+
+def _part(part: BoardComponent[StrEnum]) -> PcbPart:
+    """One placed part in the coordinates of the whole product."""
+    from pcb.harness import Side
+
+    definition, placement = part.definition, part.placement
+    offset_y_mm = dimensions.PCB_CENTER_OFFSET_Y_MM
+    return PcbPart(
+        reference=part.reference,
+        value=definition.product.part_number,
+        body_mm=definition.product.body_mm,
+        position_mm=(placement.x_mm, placement.y_mm + offset_y_mm),
+        rotation_degrees=placement.rotation_degrees,
+        bottom=placement.side is Side.BOTTOM,
+        drawn_mm=_drawn_box(part),
+    )
+
+
+def _drawn_box(part: BoardComponent[StrEnum]) -> Box:
+    """The edges around all solids of the part's 3D model, where it is mounted."""
+    from pcb.harness import Side
+
+    bottom = part.placement.side is Side.BOTTOM
+    corners: list[tuple[float, float, float]] = []
+    for solid in part.definition.drawn_model.solids:
+        for signs in product((-0.5, 0.5), repeat=3):
+            x_mm, y_mm, z_mm = (
+                centre + sign * size
+                for centre, sign, size in zip(
+                    solid.center_mm, signs, solid.size_mm, strict=True
+                )
+            )
+            place = part.local_point(x_mm, y_mm)
+            corners.append(
+                (
+                    place.x_mm,
+                    place.y_mm + dimensions.PCB_CENTER_OFFSET_Y_MM,
+                    -z_mm if bottom else dimensions.PCB_THICKNESS_MM + z_mm,
+                )
+            )
+    along_x, along_y, along_z = zip(*corners, strict=True)
+    return (
+        (min(along_x), max(along_x)),
+        (min(along_y), max(along_y)),
+        (min(along_z), max(along_z)),
+    )

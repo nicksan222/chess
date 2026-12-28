@@ -4,10 +4,16 @@
 use embedded_hal::i2c::I2c;
 
 use super::{HallBank, filter::Filter, monitor::Monitor};
-use crate::{hardware::PieceEvent, tuning::HallTuning};
+use crate::{
+    hardware::{PieceEvent, health::Health},
+    tuning::HallTuning,
+};
 
 pub(super) struct Scanner {
     banks: [(Monitor, Filter); HallBank::COUNT],
+    /// How many scans in a row a bank has to fail before that is reported.
+    stable_scans: u8,
+    reported: Health,
 }
 
 impl Scanner {
@@ -15,7 +21,23 @@ impl Scanner {
         Self {
             banks: HallBank::all()
                 .map(|bank| (Monitor::new(bank), Filter::new(tuning.stable_scans))),
+            stable_scans: tuning.stable_scans,
+            reported: Health::Working,
         }
+    }
+
+    /// Whether every bank could be read, if that changed since the last call.
+    pub(super) fn health_change(&mut self) -> Option<Health> {
+        let failed = |(monitor, _): &(Monitor, Filter)| monitor.failures() >= self.stable_scans;
+        let health = if self.banks.iter().any(failed) {
+            Health::Failed
+        } else {
+            Health::Working
+        };
+        (health != self.reported).then(|| {
+            self.reported = health;
+            health
+        })
     }
 
     /// Scans every bank once, in address order, and returns the confirmed
@@ -82,8 +104,8 @@ mod tests {
         assert_eq!(
             scanner.scan(&mut expanders),
             [
-                PieceEvent::Placed(Square::A1),
-                PieceEvent::Placed(Square::H8)
+                PieceEvent::Placed(Square::H8),
+                PieceEvent::Placed(Square::A1)
             ]
         );
         assert_eq!(scanner.scan(&mut expanders), []);
@@ -113,28 +135,67 @@ mod tests {
     }
 
     #[test]
-    fn a_failed_bank_is_reconciled_with_what_changed_while_it_was_unknown() {
+    fn readings_on_both_sides_of_a_failure_do_not_add_up() {
         let mut expanders = Expanders::new();
-        expanders.place(Square::E1);
-        expanders.place(Square::G1);
         let mut scanner = Scanner::new(TUNING);
         settle(&mut scanner, &mut expanders);
 
-        // The E1–H2 expander drops off the bus; failure is not emptiness.
+        expanders.place(Square::D3);
+        assert_eq!(scanner.scan(&mut expanders), []);
+        // The D1–C4 expander.
+        expanders.absent[4] = true;
+        assert_eq!(scanner.scan(&mut expanders), []);
+        expanders.absent[4] = false;
+        assert_eq!(scanner.scan(&mut expanders), []);
+        assert_eq!(
+            scanner.scan(&mut expanders),
+            [PieceEvent::Placed(Square::D3)]
+        );
+    }
+
+    #[test]
+    fn a_failed_bank_is_reconciled_with_what_changed_while_it_was_unknown() {
+        let mut expanders = Expanders::new();
+        expanders.place(Square::H5);
+        expanders.place(Square::H7);
+        let mut scanner = Scanner::new(TUNING);
+        settle(&mut scanner, &mut expanders);
+
+        // The H5–G8 expander drops off the bus; failure is not emptiness.
         expanders.absent[1] = true;
         assert_eq!(settle(&mut scanner, &mut expanders), []);
 
-        // Meanwhile G1 left and F1 arrived; E1 never moved, so it is not
+        // Meanwhile H7 left and H6 arrived; H5 never moved, so it is not
         // reported again.
-        expanders.remove(Square::G1);
-        expanders.place(Square::F1);
+        expanders.remove(Square::H7);
+        expanders.place(Square::H6);
         expanders.absent[1] = false;
         assert_eq!(
             settle(&mut scanner, &mut expanders),
             [
-                PieceEvent::Placed(Square::F1),
-                PieceEvent::Removed(Square::G1)
+                PieceEvent::Placed(Square::H6),
+                PieceEvent::Removed(Square::H7)
             ]
         );
+    }
+
+    #[test]
+    fn the_sensors_have_failed_while_any_bank_keeps_failing() {
+        let mut expanders = Expanders::new();
+        let mut scanner = Scanner::new(TUNING);
+        let mut health_after_scan = |absent: &[usize]| {
+            expanders.absent = [false; HallBank::COUNT];
+            for &bank in absent {
+                expanders.absent[bank] = true;
+            }
+            scanner.scan(&mut expanders);
+            scanner.health_change()
+        };
+        assert_eq!(health_after_scan(&[]), None, "working is the start");
+        assert_eq!(health_after_scan(&[4]), None, "one scan proves nothing");
+        assert_eq!(health_after_scan(&[4]), Some(Health::Failed));
+        assert_eq!(health_after_scan(&[4, 6]), None);
+        assert_eq!(health_after_scan(&[6]), None, "another bank still fails");
+        assert_eq!(health_after_scan(&[]), Some(Health::Working));
     }
 }

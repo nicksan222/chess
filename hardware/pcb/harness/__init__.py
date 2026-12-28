@@ -14,12 +14,14 @@ from .base.circuit import Circuit
 from .base.component import BoardComponent, ComponentDefinition
 from .base.connections import Endpoint, NetConnection, NoConnect
 from .base.geometry import Courtyard, Placement, Side
-from .base.model import MatedZone, Model3D, Solid3D
+from .base.model import Model3D, Solid3D
 from .base.net import Net
 from .base.pcbnew import (
     BoardOutline,
     CopperLayer,
+    Cutout,
     LandPattern,
+    PackageMarkings,
     Pad,
     PadKind,
     PadShape,
@@ -30,16 +32,15 @@ from .base.pcbnew import (
 from .base.pcbnew.escape import EscapeAxis, PackageRouting
 from .base.pcbnew.package_copper import PackageClearance, PackagePath, PackageVia
 from .base.pcbnew.routing.definition import (
-    Bend,
     CopperPath,
     DirectLink,
-    NetRoute,
-    PinLaunch,
     RouteStage,
     RoutingPlan,
 )
+from .base.pin_role import PinRole
 from .base.product import Product
 from .base.registry import BoardRegistry
+from .base.schematic_sheet import SchematicSheet
 from .base.spice import (
     AcSweep,
     CurrentSource,
@@ -63,7 +64,6 @@ from .base.spice.state import StateChange
 
 __all__ = (
     "AcSweep",
-    "Bend",
     "BoardComponent",
     "BoardOutline",
     "BoardRegistry",
@@ -74,35 +74,36 @@ __all__ = (
     "Courtyard",
     "CurrentSource",
     "CurrentThrough",
+    "Cutout",
     "DcVoltage",
     "DirectLink",
     "Endpoint",
     "EscapeAxis",
     "LandPattern",
     "Limit",
-    "MatedZone",
     "Model3D",
     "ModelParameter",
     "Net",
     "NetConnection",
-    "NetRoute",
     "NoConnect",
     "Observation",
     "OperatingPoint",
     "PackageClearance",
+    "PackageMarkings",
     "PackagePath",
     "PackageRouting",
     "PackageVia",
     "Pad",
     "PadKind",
     "PadShape",
-    "PinLaunch",
+    "PinRole",
     "Placement",
     "Point",
     "Product",
     "PulseVoltage",
     "RouteStage",
     "RoutingPlan",
+    "SchematicSheet",
     "Side",
     "Solid3D",
     "SpiceModel",

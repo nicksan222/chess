@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pcbnew
 
-from pcb.harness.base.pcbnew.render.order import order_footprints
+from pcb.harness.base.pcbnew.render.order import order_board_items
 
 _NAMESPACE = uuid.UUID("8e953e42-4f68-47ae-9c71-b0d9b6829701")
 _UUID_PATTERN = re.compile(r'\(uuid "([0-9a-fA-F-]+)"\)')
@@ -25,8 +25,8 @@ def stable_uuid_map(board: pcbnew.BOARD) -> dict[str, str]:
     """Map native random IDs to stable IDs for the same semantic board items.
 
     Component references and pad numbers provide durable names. Copper paths
-    use net, layer, endpoints and size; exact duplicates receive a local
-    occurrence number. Adding an unrelated item therefore leaves existing
+    use net, layer, endpoints and size, rule areas their name; exact duplicates
+    receive a local occurrence number. Adding an unrelated item therefore leaves existing
     references, pads and unlike paths unchanged.
     """
     identities: dict[str, str] = {}
@@ -39,23 +39,18 @@ def stable_uuid_map(board: pcbnew.BOARD) -> dict[str, str]:
             uuid.uuid5(_NAMESPACE, f"{key}:{index}")
         )
 
-    def segment_key(shape: pcbnew.PCB_SHAPE, origin: pcbnew.VECTOR2I) -> str:
-        ends = sorted(
-            (point.x - origin.x, point.y - origin.y)
-            for point in (shape.GetStart(), shape.GetEnd())
-        )
-        return f"shape:{shape.GetLayer()}:{shape.GetShape()}:{ends}:{shape.GetWidth()}"
-
     for footprint in board.GetFootprints():
         key = f"footprint:{footprint.GetReference()}"
         add(footprint, key)
         for field in footprint.GetFields():
             add(field, f"{key}/field:{field.GetName()}")
-        for pad in footprint.Pads():
+        # Bare holes have no number and are told apart by where they lie.
+        for pad in sorted(footprint.Pads(), key=_pad_place):
             add(pad, f"{key}/pad:{pad.GetNumber()}")
         for shape in footprint.GraphicalItems():
-            add(shape, f"{key}/{segment_key(shape, footprint.GetPosition())}")
-    for track in board.GetTracks():
+            add(shape, f"{key}/{_shape_key(shape, footprint.GetPosition())}")
+    # One segment laid twice, once from each end, is told apart by its start.
+    for track in sorted(board.GetTracks(), key=_track_start):
         if isinstance(track, pcbnew.PCB_VIA):
             point = track.GetPosition()
             key = (
@@ -73,7 +68,7 @@ def stable_uuid_map(board: pcbnew.BOARD) -> dict[str, str]:
         add(track, key)
     for drawing in board.GetDrawings():
         if isinstance(drawing, pcbnew.PCB_SHAPE):
-            add(drawing, segment_key(drawing, pcbnew.VECTOR2I(0, 0)))
+            add(drawing, _shape_key(drawing, pcbnew.VECTOR2I(0, 0)))
         elif isinstance(drawing, pcbnew.PCB_TEXT):
             point = drawing.GetPosition()
             add(
@@ -82,9 +77,45 @@ def stable_uuid_map(board: pcbnew.BOARD) -> dict[str, str]:
             )
         else:
             raise ValueError("unsupported board drawing for stable identity")
-    for zone in board.Zones():
-        add(zone, f"plane:{zone.GetNetname()}:{zone.GetLayer()}")
+    # Planes that share a net and a layer are told apart by where they lie.
+    for zone in sorted(board.Zones(), key=_corners):
+        add(zone, _zone_key(zone))
     return identities
+
+
+def _track_start(track: pcbnew.PCB_TRACK) -> tuple[int, int]:
+    start = track.GetStart()
+    return start.x, start.y
+
+
+def _pad_place(pad: pcbnew.PAD) -> tuple[int, int]:
+    position = pad.GetPosition()
+    return position.x, position.y
+
+
+def _shape_key(shape: pcbnew.PCB_SHAPE, origin: pcbnew.VECTOR2I) -> str:
+    ends = sorted(
+        (point.x - origin.x, point.y - origin.y)
+        for point in (shape.GetStart(), shape.GetEnd())
+    )
+    key = f"shape:{shape.GetLayer()}:{shape.GetShape()}:{ends}:{shape.GetWidth()}"
+    if shape.GetShape() == pcbnew.SHAPE_T_ARC:
+        # Two arcs can join the same ends, bulging to either side.
+        middle = shape.GetArcMid()
+        key += f":{middle.x - origin.x}:{middle.y - origin.y}"
+    return key
+
+
+def _zone_key(zone: pcbnew.ZONE) -> str:
+    if zone.GetIsRuleArea():
+        return f"rule area:{zone.GetZoneName()}"
+    return f"plane:{zone.GetNetname()}:{zone.GetLayer()}"
+
+
+def _corners(zone: pcbnew.ZONE) -> tuple[tuple[int, int], ...]:
+    outline = zone.Outline().Outline(0)
+    points = (outline.CPoint(index) for index in range(outline.PointCount()))
+    return tuple((point.x, point.y) for point in points)
 
 
 def normalize_board_uuids(board: pcbnew.BOARD, path: Path) -> None:
@@ -97,4 +128,4 @@ def normalize_board_uuids(board: pcbnew.BOARD, path: Path) -> None:
     normalized = _UUID_PATTERN.sub(
         lambda match: f'(uuid "{identities[match.group(1)]}")', source
     )
-    path.write_text(order_footprints(normalized))
+    path.write_text(order_board_items(normalized))

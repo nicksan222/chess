@@ -52,9 +52,10 @@ toolchain is absent. Report unavailable verification rather than inventing it.
 - `just quality` checks formatting and lints; `just precommit` is the commit
   gate run by `.githooks/pre-commit`; `just check` validates and generates
   across domains. PCB review is `just pcb`, CAD is `just cad`.
-- Physical release (`just pcb-release`) and Yocto (`just firmware-check`,
-  `just firmware`) are separate, explicit gates. Keep one owner for each
-  expensive generation, Docker/QEMU or image run and reuse its result.
+- Physical release (`just pcb-release prototype`, then `proven`) and Yocto
+  (`just firmware-check`, `just firmware`) are separate, explicit gates. Keep one
+  owner for each expensive generation, Docker/QEMU or image run and reuse its
+  result.
 - Label evidence: datasheet calculation, unit test, SPICE, mesh/render, Linux
   simulation, AArch64 linkage, Yocto metadata/image or bench observation. None
   of the automated kinds proves electrical safety, magnet margin or printed fit.

@@ -16,19 +16,19 @@ macro_rules! banks {
     };
 }
 
-/// The square on each expander channel, one row per bank in address order:
-/// left to right, then bottom to top. Each bank reads a 4-file by 2-rank block;
-/// P0–P3 serve its left half and P4–P7 its right.
+/// The square on each expander channel, one row per bank in address order. Each
+/// bank reads four ranks of two files: P0–P3 serve its lower ranks and P4–P7
+/// its higher ones. File H lies nearest the screen.
 const BANKS: [[Square; HallBank::CHANNELS]; HallBank::COUNT] = banks![
     //P0 P1  P2  P3  P4  P5  P6  P7
-    [A1, B1, A2, B2, C1, D1, C2, D2],
-    [E1, F1, E2, F2, G1, H1, G2, H2],
-    [A3, B3, A4, B4, C3, D3, C4, D4],
-    [E3, F3, E4, F4, G3, H3, G4, H4],
-    [A5, B5, A6, B6, C5, D5, C6, D6],
-    [E5, F5, E6, F6, G5, H5, G6, H6],
-    [A7, B7, A8, B8, C7, D7, C8, D8],
-    [E7, F7, E8, F8, G7, H7, G8, H8],
+    [H1, H2, G1, G2, H3, H4, G3, G4],
+    [H5, H6, G5, G6, H7, H8, G7, G8],
+    [F1, F2, E1, E2, F3, F4, E3, E4],
+    [F5, F6, E5, E6, F7, F8, E7, E8],
+    [D1, D2, C1, C2, D3, D4, C3, C4],
+    [D5, D6, C5, C6, D7, D8, C7, C8],
+    [B1, B2, A1, A2, B3, B4, A3, A4],
+    [B5, B6, A5, A6, B7, B8, A7, A8],
 ];
 
 /// One TCA9554 expander and the block of squares it reads.
@@ -57,7 +57,7 @@ impl HallBank {
         &BANKS[self.index as usize]
     }
 
-    /// Diagonal-corner name such as "A1-D2", matching the contract's labels.
+    /// Diagonal-corner name such as "H1-G4", matching the contract's labels.
     pub fn label(self) -> String {
         let squares = self.squares();
         format!("{}-{}", squares[0], squares[Self::CHANNELS - 1]).to_ascii_uppercase()
@@ -76,29 +76,39 @@ mod tests {
         assert_eq!(squares.len(), 64);
     }
 
+    /// The square's rank and file as zero-based numbers.
+    fn rank_and_file(square: Square) -> (u8, u8) {
+        let index = square.index().value();
+        (index / Square::FILES, index % Square::FILES)
+    }
+
+    /// From the screen's edge, file H is nearest and rank 1 is on the left.
     #[test]
-    fn each_bank_is_a_four_by_two_block_split_into_halves() {
-        for bank in HallBank::all() {
-            let [origin, ..] = bank.squares();
-            for (channel, square) in bank.squares().iter().enumerate() {
-                let (half, row, column) = (channel / 4, channel / 2 % 2, channel % 2);
+    fn each_bank_is_four_ranks_by_two_files_split_into_halves() {
+        for (number, bank) in (0..).zip(HallBank::all()) {
+            for (channel, &square) in (0..).zip(bank.squares()) {
+                let (half, file, rank) = (channel / 4, channel / 2 % 2, channel % 2);
                 assert_eq!(
-                    usize::from(
-                        square.index().value() / Square::FILES
-                            - origin.index().value() / Square::FILES
+                    rank_and_file(square),
+                    (
+                        number % 2 * 4 + half * 2 + rank,
+                        7 - (number / 2 * 2 + file)
                     ),
-                    row
-                );
-                assert_eq!(
-                    usize::from(
-                        square.index().value() % Square::FILES
-                            - origin.index().value() % Square::FILES
-                    ),
-                    half * 2 + column
+                    "bank {number} channel {channel}"
                 );
             }
         }
-        assert_eq!(HallBank::all()[3].label(), "E3-H4");
+    }
+
+    #[test]
+    fn a_label_names_the_first_and_last_square() {
+        let labels = HallBank::all().map(HallBank::label);
+        assert_eq!(
+            labels,
+            [
+                "H1-G4", "H5-G8", "F1-E4", "F5-E8", "D1-C4", "D5-C8", "B1-A4", "B5-A8"
+            ]
+        );
     }
 
     #[test]

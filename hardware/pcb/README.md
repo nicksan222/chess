@@ -1,112 +1,143 @@
-# PCB authoring
+# Circuit board
 
-The PCB has three source folders:
+Python describes the whole board: its parts, how they are connected, where they stand and
+where the copper runs. KiCad files, pictures and order files are generated from it.
 
-- `components/`: one concrete component per file, including its purchasing facts,
-  land pattern and named connections to physical pins.
-- `harness/`: reusable circuit declarations, SPICE conversion, native KiCad
-  rendering and automatic component checks. KiCad type stubs live in
-  `harness/typings/`.
-- `board/`: just `board.py` (components, placement, layout and rules),
-  `wiring.py` (copper intent), and `generate.py` (the single output pipeline).
-  `board/tests/` holds specific electrical behavior tests using the harness.
+**No board has been built.** Every check here works on files. It cannot show that a real
+board works or is safe.
 
-`generated/` contains output, not source. Generate inside the devcontainer:
+## Commands
 
-```sh
-just --justfile hardware/pcb/justfile generate
-# or
-PYTHONPATH=hardware python3 -m pcb.board.generate
-```
+Run them in the development container, from the root of the repository.
 
-Open `generated/chess-board.kicad_pro` in KiCad. Generation writes the PCB,
-connection schematics, BOM, expanded netlist, placement CSV, PDF/SVG/PNG previews,
-ERC/DRC findings, a native `chess-board.glb` assembly, portable component STEP
-models, `3d-models.json` provenance/fidelity, a manifest, and `chess-board-fabrication.zip`. The ZIP contains
-all eight copper layers, masks, silkscreens, outline, paste layers and separate
-plated/non-plated Excellon drill files. It validates exported schematic pin maps and
-schematic/PCB parity before atomically replacing previous output.
+| Command | What it does |
+|---|---|
+| `just pcb` | Checks the source, then writes `generated/`. The same as `review` below |
+| `just pcb-release prototype` | Lists what is open before the first small order |
+| `just pcb-release proven` | Lists what is open before anyone relies on the board |
 
-The board owns its eight-layer stackup, four rail planes, mounting holes and
-silkscreen in `board/board.py`. `board/wiring.py` declares routing intent with
-`NetRoute` records (layer choices, widths and local areas); the harness supplies the obstacle-aware
-multilayer router. Exact paths use `CopperPath` through named component pins.
-`RoutingPlan` orders power connections, LED links and signal routes; execution lives entirely
-in the harness. Package escape geometry and local clearance rules belong to each
-component definition. There is no native routing implementation under `board/`.
-Connections come from the components' pin maps. Generation checks native routed connectivity
-and exports full-board copper SVGs and matching PNGs (using `rsvg-convert`).
-`board-connections.svg` remains a separate logical airwire view.
-Board pytest tests run ngspice against actual sensing and button components and
-their pin maps. They cover every square, piece placement/removal, a move between
-banks, startup bypass charging, crossed inputs, individual button presses,
-three simultaneous presses, all buttons held, bounce and release. Button checks
-explicitly supply an external 3.3 V bias through a declared source resistance;
-this represents host GPIO pull-ups, not additional PCB components or guaranteed
-Pi pull-up limits. Both `check` and generation collect all board tests with pytest.
-Generation writes `electrical-checks/results.json`, `junit.xml` and `tests.log`;
-failed, skipped or empty suites stop the export. Run them directly with
-`python3 -m pytest hardware/pcb/board/tests` inside the devcontainer.
-The models are ideal: magnetic margins, sensor sampling delay, I2C, firmware
-debounce and electrical behavior outside the sensing/button circuits remain untested.
+For a shorter loop, use a recipe of this folder with
+`just --justfile hardware/pcb/justfile <recipe>`:
 
-```sh
-just --justfile hardware/pcb/justfile quality        # lint and types only
-just --justfile hardware/pcb/justfile check          # quality, harness/catalog and electrical tests
-just --justfile hardware/pcb/justfile review         # check, then generate authoring output
-just --justfile hardware/pcb/justfile harness-tests
-just --justfile hardware/pcb/justfile component-tests
-just --justfile hardware/pcb/justfile component-checks
-just --justfile hardware/pcb/justfile pr-report main
-```
+| Recipe | What it does |
+|---|---|
+| `quality` | Lint and types |
+| `board-tests` | The circuit of this board: connections, power, LEDs, sensors, copper plan |
+| `component-tests`, `component-checks` | Every part: pins, lands, sizes, data sheet |
+| `harness-tests`, `release-tests` | The generator and the release command themselves |
+| `check` | All of the above |
+| `generate` | Writes `generated/` without checking the source first |
+| `record-board` | Records the circuit, the parts and their places after a change on purpose |
+| `pr-report main` | Describes how the board differs from another revision |
+| `datasheets` | Tries every data sheet link |
 
-Automatic checks live in [harness/checks/](harness/checks/README.md). Documentation
-checks use real HTTP requests. Shared products, dimensions and electrical
-contracts in `hardware/shared/` remain authoritative.
+## Folders
 
-Pin electrical roles, reassessed manufacturing constraints,
-detailed supplier geometry, active-device simulations and physical evidence are still
-pending. Previous engineering assumptions are retained in
-[engineering assumptions](../../docs/pcb-assumptions.md) for reassessment, not as proof of
-the new design. Fabrication files are generated locally for review; manufacturing
-approval remains pending. The separate release command still refuses approval.
+| Folder | What it holds |
+|---|---|
+| [`board/`](board) | This board |
+| [`components/`](components/README.md) | One file per part: product, lands, named pins, simulation model |
+| [`harness/`](harness) | The reusable generator: circuits, routing, KiCad, SPICE, [checks](harness/checks/README.md) |
+| [`release/`](release) | The gates of `just pcb-release` |
+| `generated/` | Output. Never edit it |
 
-Repeated components are created in loops as separate instances. Select them by
-square or bank: `board.sensors["A1"]`, `board.leds["H8"]`,
-`board.sensor_bypasses["A1"]` or `board.sensor_banks["A1-D2"]`.
-Their own pin maps remain the source of electrical connectivity. Routing can be
-changed for one sensor without defining another component or reconnecting it:
+Sizes, approved parts, signal names and pins come from
+[`hardware/shared`](../shared/README.md). Change them there first.
+
+## The board, file by file
+
+[`board.py`](board/board.py) puts these together:
+
+| Subject | Files in `board/` |
+|---|---|
+| Names of the nets | `nets.py` |
+| Power input, LED supply | `power_entry.py`, `led_rail.py` |
+| Squares | `sensing.py`, `led_chain.py` |
+| Raspberry Pi, screen | `host.py`, `display.py` |
+| Test pads, printed text | `probe_pads.py`, `markings.py` |
+| Shape, layers, supply areas | `layout.py`, `stackup.py`, `planes.py` |
+| Widths and gaps | `design_rules.py` |
+| Tracks | `wiring/`, one file per subject |
+| Calculations and simulations | `power/`, `clock_edges.py`, `copper_checks.py` |
+| The order of all steps | `generate.py` |
+
+`Board()` only declares. It needs no KiCad and writes nothing, so tests can read it
+quickly:
 
 ```python
-from dataclasses import replace
-from shared.electronics.hall_sensor import HallSensorPin
+from pcb.board.board import Board
 
-sensor_net = board.sensors["A1"].net(HallSensorPin.ACTIVE_LOW_OUTPUT)
-board.wiring = tuple(
-    replace(route, width_mm=0.4) if route.net == sensor_net else route
-    for route in board.wiring
-)
+board = Board()
+# By the name of the square.
+sensor = board.sensors["A1"]
+led = board.leds["H8"]
+# By the squares that an expander reads.
+expander = board.sensor_banks["H1-G4"]
+# The parts of the strip, by their shared name.
+strip = board.strip_parts
 ```
 
+## How the copper is declared
 
-The 3D pipeline is owned by the PCB harness. `ComponentDefinition.model_3d`
-optionally declares package-local colored solids. Other products receive an
-explicitly labeled envelope from their existing body dimensions. CadQuery writes
-one STEP per product; the harness attaches `${KIPRJMOD}/models/...` references to
-native footprints. KiCad then supplies board-side placement, rotation, mounting
-height, holes, copper and artwork in the GLB. Missing component meshes fail the
-export. CAD imports that exact artifact instead of maintaining electronic bodies.
-These models do not claim supplier detail or physical manufacturing validation.
+- **Paths** (`CopperPath`) are written out from pin to pin, with every bend.
+- **Links** (`DirectLink`) name two pins at the same height and get one straight track. The
+  LEDs of one row are joined like this.
+- **Supply pins** get a via to their plane from the router. The parts of the power input and
+  of the LED supply are left out, because their copper is written out as paths.
+- **The order** is in [`wiring/__init__.py`](board/wiring/__init__.py). Copper that comes
+  first is an obstacle to what follows.
+- **Rule areas** (`RuleArea`) give a named rectangle finer tracks, gaps and vias. The
+  router and KiCad read the same rule. It counts only for copper that is wholly inside.
 
-The PCB export also owns `pcb-components.json`: component bodies, mating envelopes,
-contact positions and named sensor/LED/control groups for the Blender bridge.
-`3d-models.json` binds that snapshot, native PCB and GLB to source and exporter
-version fingerprints. Portable `Model3D`, `Solid3D` and `MatedZone` values are
-available through `pcb.harness`; native conversion stays under `pcbnew`.
+Nothing is routed around an obstacle. A path or a link that comes too close to other copper
+stops the routing, and the error names both.
 
-Assembly review outputs include `assembly-bom.csv` (grouped quantities, MPNs and
-mounting types), `assembly-smd.csv` and `assembly-through-hole.csv` (disjoint
-placement lists). `positions.csv` retains native XY/rotation conventions and adds
-package identity from component definitions. `harness.md` and `harness-bom.csv`
-cover the separate off-board wire assemblies. See `generated/assembly.md` for
-assembler interpretation and the outstanding release requirements.
+## What a generation checks
+
+It stops at the first failure and keeps the previous output.
+
+| Check | Fails when |
+|---|---|
+| Circuit tests in `board/tests` | One fails, is skipped or does not run |
+| Connections | KiCad's netlist differs from the declared circuit |
+| Electrical rules (ERC) | Two pins must not share a net, and no exception in `ERC_ALLOWANCES` names them |
+| Rule check (DRC) | A gap, width or hole breaks a rule, or a connection is open |
+| Copper checks | A supply loses too much voltage, an I²C line rises too slowly, a clock has no ground beside it, or a plane is in pieces |
+| 3D model | A part has no body |
+
+Electrical rules work because every part declares what its pins do (`PinRole`), and the
+circuit names the supplies that enter through a connector (`power_flags`).
+
+The limits of the copper checks are in [`copper_checks.py`](board/copper_checks.py). The
+calculated values are written to `generated/generation.log`. To read them:
+
+```sh
+grep 'calculated from' hardware/pcb/generated/generation.log
+```
+
+## The output
+
+`generated/README.md` explains the output, and `output-hashes.json` lists every file. The most
+useful ones:
+
+| File | For |
+|---|---|
+| `chess-board.kicad_pro` | Opening the board in KiCad |
+| `board-top.png`, `board-bottom.png`, `schematic.pdf` | Looking at it |
+| `chess-board-fabrication.zip` | The board maker |
+| `assembly-bom.csv`, `positions.csv` | The assembler |
+| `drc.json`, `erc.json`, `electrical-checks/` | The results of the checks |
+| `chess-board.glb`, `pcb-components.json` | The case, which is built around them |
+| `manifest.json` | A summary, with the work that is still open |
+
+How to order is in [fabrication](../../docs/fabrication.md).
+
+**3D bodies.** A part may declare its own body (`model_3d`). Every other part gets a box of
+its largest size. `3d-models.json` says how exact each one is.
+
+## What stays open
+
+- The circuit tests use simplified models. They know nothing about magnets, the pauses
+  between two samples of a sensor, or the messages on the I²C bus.
+- Estimates behind the calculations: [engineering assumptions](../../docs/pcb-assumptions.md).
+- Measurements on real parts: [bring-up](../../docs/bring-up.md).

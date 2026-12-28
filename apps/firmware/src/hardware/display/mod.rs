@@ -1,97 +1,185 @@
-//! Driver for the display installed in the board.
+//! Driver for the 3.5 inch screen installed in the board.
 
-use display_interface::DisplayError;
+mod st7796;
+
+mod error;
+mod frame;
+
+use core::{convert::Infallible, ops::Range};
+
 use embedded_graphics::{
     Pixel,
     draw_target::DrawTarget,
     geometry::{OriginDimensions, Size},
-    pixelcolor::BinaryColor,
+    pixelcolor::Rgb565,
 };
-use embedded_hal::i2c::I2c;
+use embedded_hal::{delay::DelayNs, digital::OutputPin};
 
-mod ssd1309;
+use super::{orientation::Orientation, spi::ClockedSpi};
+use frame::Frame;
+use st7796::Controller;
 
-/// Width of the installed display in pixels.
-pub const WIDTH: u8 = 128;
-/// Height of the installed display in pixels.
-pub const HEIGHT: u8 = 64;
-/// Seven-bit I2C address of the installed display.
-pub const I2C_ADDRESS: u8 = 0x3C;
+pub use error::DisplayError;
+pub use st7796::WRITE_HERTZ;
 
-/// Buffered driver for the display installed in the board.
+/// Width of the installed screen in pixels, held upright.
+pub const WIDTH: u16 = 320;
+/// Height of the installed screen in pixels, held upright.
+pub const HEIGHT: u16 = 480;
+
+/// A screen that shows what was drawn on it. [`Display`] is the installed one;
+/// tests replace it to script failures.
 ///
-/// Construction performs no I/O. Call [`Self::initialize`] before drawing the
-/// first frame. Drawing changes the in-memory frame; call [`Self::flush`] to
-/// send it to the panel.
-pub struct Display<I2C> {
-    controller: ssd1309::Controller<I2C>,
+/// Drawing changes the picture in memory only; [`Self::flush`] sends it.
+pub trait Panel: DrawTarget<Color = Rgb565, Error = Infallible> {
+    /// Resets the panel and sets it up. Its memory then holds noise until the
+    /// next [`Self::flush`] sends the whole picture. Blocks for about 300 ms.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`DisplayError`] when the panel cannot be reached.
+    fn initialize(&mut self) -> Result<(), DisplayError>;
+
+    /// Turns the picture. The panel applies this to rows as they are written,
+    /// so the next [`Self::flush`] sends the whole picture.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`DisplayError`] when the panel cannot be reached; the new
+    /// orientation then applies from the next [`Self::initialize`].
+    fn set_orientation(&mut self, orientation: Orientation) -> Result<(), DisplayError>;
+
+    /// Sends the rows that differ from what the panel shows.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`DisplayError`] when the panel cannot be reached; the next
+    /// flush then sends the whole picture.
+    fn flush(&mut self) -> Result<(), DisplayError>;
+
+    /// Reads the panel's status back and compares it with the settings
+    /// [`Self::initialize`] gave it.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`DisplayError`] when the read itself fails.
+    fn is_healthy(&mut self) -> Result<bool, DisplayError>;
+
+    /// Sends the next tenth of the picture again. A disturbed transfer leaves
+    /// wrong pixels that no status tells of; ten calls replace all of them.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`DisplayError`] when the panel cannot be reached; the next
+    /// flush then sends the whole picture.
+    fn refresh(&mut self) -> Result<(), DisplayError>;
 }
 
-impl<I2C> core::fmt::Debug for Display<I2C> {
+/// Buffered driver for the screen installed in the board.
+///
+/// Construction performs no I/O. Everything else is in [`Panel`].
+pub struct Display<SPI, DC, RST, DELAY> {
+    controller: Controller<SPI, DC, RST, DELAY>,
+    frame: Frame,
+    orientation: Orientation,
+}
+
+impl<SPI, DC, RST, DELAY> core::fmt::Debug for Display<SPI, DC, RST, DELAY> {
     fn fmt(&self, formatter: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-        formatter.debug_struct("Display").finish_non_exhaustive()
+        formatter
+            .debug_struct("Display")
+            .field("orientation", &self.orientation)
+            .finish_non_exhaustive()
     }
 }
 
-impl<I2C: I2c> Display<I2C> {
-    /// Creates the board display around an exclusive I2C bus handle.
-    pub fn new(i2c: I2C) -> Self {
+impl<SPI, DC, RST, DELAY> Display<SPI, DC, RST, DELAY>
+where
+    SPI: ClockedSpi,
+    DC: OutputPin,
+    RST: OutputPin,
+    DELAY: DelayNs,
+{
+    /// Creates the display around its SPI device, data/command line and
+    /// active-low reset line.
+    pub fn new(spi: SPI, data_command: DC, reset: RST, delay: DELAY) -> Self {
         Self {
-            controller: ssd1309::new(i2c),
+            controller: Controller::new(spi, data_command, reset, delay),
+            frame: Frame::new(),
+            orientation: Orientation::default(),
         }
     }
 
-    /// Initializes the panel and clears its in-memory frame.
-    ///
-    /// # Errors
-    ///
-    /// Returns [`DisplayError`] when the I2C transfer fails.
-    pub fn initialize(&mut self) -> Result<(), DisplayError> {
-        self.controller.init()
-    }
-
-    /// Sends the in-memory frame to the panel.
-    ///
-    /// # Errors
-    ///
-    /// Returns [`DisplayError`] when the I2C transfer fails.
-    pub fn flush(&mut self) -> Result<(), DisplayError> {
-        self.controller.flush()
-    }
-
-    /// Clears the in-memory frame without performing I/O.
-    pub fn clear_buffer(&mut self) {
-        self.controller.clear_buffer();
-    }
-
-    /// Turns the panel on or off without changing its in-memory frame.
-    ///
-    /// # Errors
-    ///
-    /// Returns [`DisplayError`] when the I2C transfer fails.
-    pub fn set_power(&mut self, enabled: bool) -> Result<(), DisplayError> {
-        self.controller.set_display_on(enabled)
+    /// Sends rows of the picture in memory. After a failure the panel's
+    /// contents are unknown.
+    fn send(&mut self, rows: Range<usize>) -> Result<(), DisplayError> {
+        let sent = u16::try_from(rows.start)
+            .map_err(|cause| DisplayError::Settings(cause.to_string()))
+            .and_then(|first| self.controller.write_rows(first, self.frame.pixels(rows)));
+        if sent.is_err() {
+            self.frame.forget_shown();
+        }
+        sent
     }
 }
 
-impl<I2C: I2c> OriginDimensions for Display<I2C> {
+impl<SPI, DC, RST, DELAY> Panel for Display<SPI, DC, RST, DELAY>
+where
+    SPI: ClockedSpi,
+    DC: OutputPin,
+    RST: OutputPin,
+    DELAY: DelayNs,
+{
+    fn initialize(&mut self) -> Result<(), DisplayError> {
+        self.frame.forget_shown();
+        self.controller.start(self.orientation)
+    }
+
+    fn set_orientation(&mut self, orientation: Orientation) -> Result<(), DisplayError> {
+        if self.orientation == orientation {
+            return Ok(());
+        }
+        self.orientation = orientation;
+        self.frame.forget_shown();
+        self.controller.turn(orientation)
+    }
+
+    fn flush(&mut self) -> Result<(), DisplayError> {
+        for rows in self.frame.stale_rows() {
+            self.send(rows)?;
+        }
+        self.frame.mark_shown();
+        Ok(())
+    }
+
+    fn is_healthy(&mut self) -> Result<bool, DisplayError> {
+        self.controller.is_running(self.orientation)
+    }
+
+    fn refresh(&mut self) -> Result<(), DisplayError> {
+        let rows = self.frame.next_refresh();
+        self.send(rows)
+    }
+}
+
+impl<SPI, DC, RST, DELAY> OriginDimensions for Display<SPI, DC, RST, DELAY> {
     fn size(&self) -> Size {
-        self.controller.size()
+        self.frame.size()
     }
 }
 
-impl<I2C: I2c> DrawTarget for Display<I2C> {
-    type Color = BinaryColor;
-    type Error = DisplayError;
+impl<SPI, DC, RST, DELAY> DrawTarget for Display<SPI, DC, RST, DELAY> {
+    type Color = Rgb565;
+    type Error = Infallible;
 
-    fn draw_iter<T>(&mut self, pixels: T) -> Result<(), Self::Error>
+    fn draw_iter<I>(&mut self, pixels: I) -> Result<(), Self::Error>
     where
-        T: IntoIterator<Item = Pixel<Self::Color>>,
+        I: IntoIterator<Item = Pixel<Self::Color>>,
     {
-        self.controller.draw_iter(pixels)
+        self.frame.draw_iter(pixels)
     }
 
-    fn clear(&mut self, color: Self::Color) -> Result<(), Self::Error> {
-        DrawTarget::clear(&mut self.controller, color)
+    fn clear(&mut self, colour: Self::Color) -> Result<(), Self::Error> {
+        self.frame.clear(colour)
     }
 }

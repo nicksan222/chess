@@ -16,6 +16,7 @@ class Product:
     style. ``body_mm`` is the nominal length, width and height from its drawing.
     The body is distinct from the larger courtyard reserved for assembly.
     ``datasheet`` is the evidence for these facts, not a simulation model.
+    ``description`` says in words what the part is, for readers of the schematic.
     """
 
     key: str
@@ -24,6 +25,7 @@ class Product:
     package: str
     body_mm: tuple[float, float, float]
     datasheet: str
+    description: str = ""
 
     def __post_init__(self) -> None:
         """Fail early when a product cannot be identified or measured."""

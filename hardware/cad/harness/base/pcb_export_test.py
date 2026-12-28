@@ -8,6 +8,7 @@ from functools import partial
 from pathlib import Path
 from unittest.mock import patch
 
+from cad.board.tests.stand_in_board import stand_in_snapshot
 from cad.harness.base.pcb import PcbSnapshot
 from cad.harness.base.pcb_export import (
     export_current,
@@ -39,7 +40,7 @@ class PcbExportTest(unittest.TestCase):
         return report
 
     def test_reviewed_export_is_reused_without_regenerating_pcb(self) -> None:
-        snapshot = PcbSnapshot.current()
+        snapshot = stand_in_snapshot()
         with tempfile.TemporaryDirectory() as directory:
             source, stage = Path(directory) / "source", Path(directory) / "stage"
             source.mkdir()
@@ -50,7 +51,7 @@ class PcbExportTest(unittest.TestCase):
                 patch(
                     "cad.harness.base.pcb_export.source_digest", return_value="current"
                 ),
-                patch("pcb.board.generate.generate") as generate,
+                patch("cad.harness.base.pcb_export.regenerate_pcb") as generate,
             ):
                 prepare_export(stage)
                 generate.assert_not_called()
@@ -61,7 +62,7 @@ class PcbExportTest(unittest.TestCase):
             )
 
     def test_missing_stale_or_damaged_export_is_refreshed_before_copy(self) -> None:
-        snapshot = PcbSnapshot.current()
+        snapshot = stand_in_snapshot()
         for invalid in ("missing", "stale", "damaged"):
             with (
                 self.subTest(invalid=invalid),
@@ -84,7 +85,7 @@ class PcbExportTest(unittest.TestCase):
                         return_value="current",
                     ),
                     patch(
-                        "pcb.board.generate.generate",
+                        "cad.harness.base.pcb_export.regenerate_pcb",
                         side_effect=partial(self.write_export, source, snapshot),
                     ) as generate,
                 ):
@@ -104,7 +105,7 @@ class PcbExportTest(unittest.TestCase):
             with (
                 patch("cad.harness.base.pcb_export.SOURCE", root / "missing-pcb"),
                 patch(
-                    "pcb.board.generate.generate",
+                    "cad.harness.base.pcb_export.regenerate_pcb",
                     side_effect=RuntimeError("PCB checks failed"),
                 ),
                 patch("cad.harness.base.generation.blender_command") as blender,
@@ -118,7 +119,7 @@ class PcbExportTest(unittest.TestCase):
             self.assertEqual((output / "reviewed.blend").read_text(), "previous CAD")
 
     def test_export_must_match_source_and_both_artifacts(self) -> None:
-        snapshot = PcbSnapshot.current()
+        snapshot = stand_in_snapshot()
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             self.write_export(root, snapshot)
@@ -139,7 +140,7 @@ class PcbExportTest(unittest.TestCase):
             self.assertFalse(export_current(root, snapshot))
 
     def test_mixed_copy_is_retried_and_metadata_is_not_rebuilt(self) -> None:
-        snapshot = PcbSnapshot.current()
+        snapshot = stand_in_snapshot()
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             source, stage = root / "source", root / "stage"
@@ -176,7 +177,7 @@ class PcbExportTest(unittest.TestCase):
     def test_cad_bundle_rechecks_pcb_source_and_report_binding(self) -> None:
         from cad.harness.base.provenance import artifacts_current, record_provenance
 
-        snapshot = PcbSnapshot.current()
+        snapshot = stand_in_snapshot()
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             report = self.write_export(root, snapshot)

@@ -44,8 +44,8 @@ mod tests {
         assert_eq!(
             events,
             [
-                PieceEvent::Removed(Square::A1),
-                PieceEvent::Placed(Square::D2)
+                PieceEvent::Removed(Square::H1),
+                PieceEvent::Placed(Square::G4)
             ]
         );
     }

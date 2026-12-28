@@ -2,27 +2,29 @@
 
 from math import isclose
 
-from .case import CASE_OUTER_SIZE_MM
-from .panel import (
-    PANEL_BUTTON_CAP_BOTTOM_Z_MM,
-    PANEL_BUTTON_CAP_SIZE_MM,
-    PANEL_OLED_BEZEL_TOP_Z_MM,
-    PANEL_OLED_LEDGE_BOTTOM_Z_MM,
+from .case import (
+    CASE_HATCH_COVER_MM,
+    CASE_HATCH_COVER_THICKNESS_MM,
+    CASE_OUTER_SIZE_MM,
 )
 from .tile_plate import TILE_PLATE_SIZE_MM
 
 # Prototype FDM guardrails. These catch implausible geometry, but do not replace
 # printer-, material-, and orientation-specific slicer validation.
 #
-# Both parts are larger than a desktop printer bed, so they are quoted from an
-# FDM print service. The desktop figure is kept to document that fact rather than
-# to gate anything: a 404 mm case does not fit a 256 mm bed and never will.
+# Case and plate are larger than a desktop printer bed, so they come from an FDM print
+# service. The desktop figure documents that fact and gates nothing.
 REFERENCE_DESKTOP_BUILD_VOLUME_MM = (256.0, 256.0, 256.0)
-REFERENCE_SERVICE_BUILD_VOLUME_MM = (420.0, 420.0, 420.0)
+REFERENCE_SERVICE_BUILD_VOLUME_MM = (600.0, 500.0, 500.0)
+# Size error of the assumed service, as a fraction of a length. A service of 0.4 % needs
+# wider gaps around the board and the plate, and larger board holes.
+PRINT_SERVICE_TOLERANCE = 0.002
 PRINT_BED_EDGE_MARGIN_MM = 5.0
 FDM_REFERENCE_NOZZLE_MM = 0.4
 FDM_MIN_FEATURE_MM = 2.0 * FDM_REFERENCE_NOZZLE_MM
 FDM_MIN_FLOOR_MM = 1.0
+# Gap per side between small parts that locate each other. The case, board and plate are
+# too long for it: their gaps follow from `PRINT_SERVICE_TOLERANCE`.
 FDM_MIN_FIT_CLEARANCE_MM = 0.2
 FDM_MAX_FIT_CLEARANCE_MM = 0.5
 
@@ -31,18 +33,11 @@ FDM_MAX_FIT_CLEARANCE_MM = 0.5
 BOOLEAN_RECESS_OVERLAP_MM = 0.2
 BOOLEAN_THROUGH_OVERLAP_MM = 0.4
 
+# Case, plate and hatch cover, each printed in one piece.
 PRINTED_PART_SIZES_MM = (
     CASE_OUTER_SIZE_MM,
-    (*TILE_PLATE_SIZE_MM[:2], PANEL_OLED_BEZEL_TOP_Z_MM - PANEL_OLED_LEDGE_BOTTOM_Z_MM),
-    PANEL_BUTTON_CAP_SIZE_MM,
-)
-LONGEST_PRINTED_PART_MM = max(max(part) for part in PRINTED_PART_SIZES_MM)
-BOARD_ASSEMBLED_ENVELOPE_MM = (
-    *CASE_OUTER_SIZE_MM[:2],
-    max(
-        CASE_OUTER_SIZE_MM[2],
-        PANEL_BUTTON_CAP_BOTTOM_Z_MM + PANEL_BUTTON_CAP_SIZE_MM[2],
-    ),
+    TILE_PLATE_SIZE_MM,
+    (*CASE_HATCH_COVER_MM.size_mm, CASE_HATCH_COVER_THICKNESS_MM),
 )
 
 

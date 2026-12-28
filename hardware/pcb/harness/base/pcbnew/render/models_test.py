@@ -15,6 +15,7 @@ from unittest.mock import patch
 from pcb.board.assembly import PcbSnapshot
 from pcb.harness.base.circuit import Circuit
 from pcb.harness.base.net import Net
+from pcb.harness.base.pcbnew.layout import BoardLayout
 from pcb.harness.base.pcbnew.render.board_test import sample_board
 
 
@@ -22,15 +23,17 @@ class RecordExportTest(unittest.TestCase):
     def test_record_export_stamps_the_digest_captured_before_generation(self) -> None:
         from .models import record_export
 
-        product = SimpleNamespace(key="TEST", body_mm=(1.0, 1.0, 1.0))
-        definition = SimpleNamespace(product=product, model_3d=None)
+        product = SimpleNamespace(key="TEST")
+        model = SimpleNamespace(fidelity="box")
+        definition = SimpleNamespace(product=product, drawn_model=model)
         part = SimpleNamespace(reference="U1", definition=definition)
         circuit = SimpleNamespace(components=lambda: (part,))
 
         def write_snapshot(path: Path) -> None:
             path.write_text("{}\n")
 
-        snapshot = SimpleNamespace(write=write_snapshot)
+        listed = (SimpleNamespace(reference="U1"),)
+        snapshot = SimpleNamespace(write=write_snapshot, parts=listed)
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             board_path = root / "fixture.kicad_pcb"
@@ -38,7 +41,9 @@ class RecordExportTest(unittest.TestCase):
             board_path.write_bytes(b"board")
             glb_path.write_bytes(b"model")
             with (
-                patch("pcb.harness.base.pcbnew.model_export.check_component_coverage"),
+                patch(
+                    "pcb.harness.base.pcbnew.model_export.check_component_coverage"
+                ) as check_model,
                 patch(
                     "pcb.harness.base.pcbnew.model_export.source_digest",
                     side_effect=AssertionError("source digest must not be recaptured"),
@@ -56,12 +61,19 @@ class RecordExportTest(unittest.TestCase):
                 json.loads((root / "3d-models.json").read_text()),
             )
             self.assertEqual(report["source_digest"], "captured-source")
+            # The model is held against the list that CAD reads, not against the circuit.
+            check_model.assert_called_once_with(glb_path, {"U1"})
 
     def test_generation_refuses_publication_if_sources_change(self) -> None:
         from pcb.board import generate
 
+        from .report import hash_tests
+
         board = SimpleNamespace(
-            route=lambda: None, design_rules=None, fabrication_pending=True
+            route=lambda: None,
+            design_rules=None,
+            fabrication_pending=(),
+            layout=BoardLayout(),
         )
         snapshot = SimpleNamespace()
         source_state = "captured-source"
@@ -80,8 +92,10 @@ class RecordExportTest(unittest.TestCase):
             "fill_planes",
             "attach_models",
             "write_connections",
+            "check_electrical_rules",
             "check_schematic_parity",
             "check_routed_copper",
+            "check_copper",
             "prepare_svg",
             "record_export",
             "write_assembly",
@@ -92,8 +106,10 @@ class RecordExportTest(unittest.TestCase):
             output = Path(directory) / "generated"
             output.mkdir()
             (output / "old").write_text("reviewed")
-            for name in patched_functions:
-                stack.enter_context(patch.object(generate, name))
+            writers = {
+                name: stack.enter_context(patch.object(generate, name))
+                for name in patched_functions
+            }
             stack.enter_context(
                 patch.object(generate, "Board", side_effect=build_board)
             )
@@ -113,6 +129,18 @@ class RecordExportTest(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "source changed"):
                 generate.generate(output)
             self.assertEqual((output / "old").read_text(), "reviewed")
+            # A reader of the export can tell which tests ran and on which stack.
+            reported = cast(tuple[object, ...], writers["write_report"].call_args.args)
+            self.assertIn(
+                {"complete": True, "tests": hash_tests(generate.TESTS)}, reported
+            )
+            ordered = cast(
+                tuple[object, ...], writers["write_fabrication"].call_args.args
+            )
+            self.assertIn(
+                generate.FabricationPackage("chess-board", (), "JLC06161H-7628"),
+                ordered,
+            )
 
 
 @unittest.skipUnless(

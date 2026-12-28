@@ -1,156 +1,151 @@
-# CAD
+# The case
 
-## Purpose
+The enclosure is three printed parts: a **case**, a **plate** that closes it, and a **cover** for
+the memory card hatch. This page explains how they are designed and why. How the package builds
+and checks them is in the [CAD README](../hardware/cad/README.md).
 
-Record mechanical source conventions and reviewed design decisions.
+**Nothing has been printed yet.** Every statement here comes from the 3D models and their checks.
 
-## Known direction
+## Known limits
 
-Component definitions under `hardware/cad/components` and the composed
-assembly under `hardware/cad/board` are source; the `.blend`
-models they produce live in `hardware/cad/generated`. Manufacturing
-exports will be derived later.
+- **The memory card clears the Pi with 0.5 mm to spare.** The wall behind it cannot get thinner.
+  Take the card out by hand, slowly, and never with the board half in the case.
+- **Case and plate are too large for common desktop printers.** They come from a print service.
+  See [fabrication](fabrication.md).
+- **The checks treat every part as rigid and exact.** A large print shrinks and bends. The checks
+  cannot see that.
+- No check shows how the light spreads, whether a sensor sees its magnet, or whether a screwdriver
+  reaches a screw. The [bench checks](bring-up.md#the-twelve-bench-checks) `printed-samples`,
+  `printed-fit` and `all-squares` settle these points.
 
-The single `hardware/cad/board/generate.py` entry point uses the CAD harness to
-build, validate, save and render every model atomically. Run
-`just --justfile hardware/cad/justfile check` for checks and regeneration. Board
-and harness tests are separate, like PCB; no legacy project discovery is required.
+## The three parts
 
-## Printed parts
+| Part | Size | Job |
+|---|---|---|
+| Case | 346 x 426 x 30 mm | Floor and walls in one piece. Carries the circuit board, the screen and the power switch |
+| Plate | 339.6 x 419.6 x 3 mm | Playing surface and frame of the screen. Lies flush in the case |
+| Hatch cover | 34 x 44 x 2 mm | Closes the opening under the memory card |
 
-Revision A needed 129 prints to cover a board: 64 tile lids, 64 tile trays and a
-tray to hold them. The enclosure uses one case, one plate and twelve separately printable button caps.
-
-- **`components/printable/board_case.py`** produces `Printable_Board_Case`, 344 x 404 x 30 mm,
-  an open tub. The PCB drops straight into a pocket (outline plus 0.5 mm per
-  side), rests on a ledge under its edge and on 20 bosses, and the Raspberry Pi
-  hangs underneath it, component side up, at the shared Pi transform
-  (`pi_header_pin_xy`) that also places J1. The power jack and rocker are
-  panel-mounted in the back wall and wired to J4 on the board's underside.
-- **`components/printable/tile_plate.py`** produces `Printable_Tile_Plate`, 335 x 395 mm,
-  covering the whole board: the checkerboard engraved over the playing area with
-  a through-window over each LED and an 18 × 18 mm square ring channel around a retained 14 × 14 mm island above each sensor, and the control bezel (twelve button holes,
-  the raised bezel for the larger display) over the strip. It rests on the case rim
-  outboard of the PCB pocket.
-
-The bezel belongs to the plate rather than the case so that the board can be
-lowered in from above: with a fixed bezel, the button stems that pass through it
-would stop the board going in.
-
-`board/board.py` composes the assembly. The harness imports both exact owning
-meshes and imports the checked KiCad `chess-board.glb` assembly, including its
-substrate, mounting holes, copper, artwork and package-local STEP models. All 327 component placements are represented, along with the
-host board and display. It does not recreate printable geometry or rely on stale
-PCB position exports. CAD refreshes stale PCB exports automatically; source and
-artifact fingerprints prevent mixing revisions. Component model fidelity is
-recorded in `3d-models.json`; dimension-based envelopes remain simplified.
-
-The case is deeper than it is wide by exactly the 60 mm control strip. Putting
-the buttons and the display on a face-up strip at the front of the same PCB is
-what keeps every component on one side of the board and avoids right-angle parts.
-
-## Coordinates and the assembly datum
-
-Coordinates are centred on the **playing area**, not the case, so square centres,
-LED positions and Hall-sensor positions stay symmetric about the origin while the case
-carries `CASE_CENTER_OFFSET_Y_MM`.
-
-All printable parts are generated in **assembly coordinates**: the case floor at
-z = 0, the plate occupying the top 3 mm. `board-assembly` therefore moves neither
-of them. That is deliberate — if the plate ever stops meeting the case, it is a
-real error in `hardware/shared/dimensions/` rather than a positioning mistake in a view, and
-the render shows it.
-
-## Shared measurements
-
-Shared CAD measurements live in `hardware/shared/dimensions/`, grouped by
-board, case, panel, and tile plate. The package validates itself on import. Among other things it checks that the internal stack
-— floor, Pi cavity, board, gap, plate — sums exactly to the case height, that
-the board fits its pocket and the ledge carries every edge however the board
-floats, that every plate screw lands on the rim rather than over the PCB, that
-button stems stand 0.5-2.0 mm proud of the bezel, that no
-support boss collides with an LED or a Hall sensor, and that every control-panel feature
-stays on the control strip.
-
-All modeled physical dimensions use millimetres. Generators must consume those
-values rather than repeating physical measurements locally. Run the file directly
-to print the current scale summary:
+The numbers live in [`hardware/shared/dimensions`](../hardware/shared/dimensions). This prints a
+summary and checks them:
 
 ```sh
 PYTHONPATH=hardware python3 -m shared.dimensions
 ```
 
-## Scale
+Change a size there and nowhere else. The case, the circuit board and the tests all read it from
+there.
 
-The selected form factor is intentionally a compact electronic chessboard. It
-does not claim tournament-size compliance. For context, the FIDE equipment
-specification effective March 2026 recommends 50-60 mm squares:
-<https://handbook.fide.com/chapter/ChessEquipmentWithoutElectronicComponenets032026>.
+## Coordinates
 
-40 mm squares suit a set whose king base is 32 mm or less, which covers most
-ordinary club sets. Measure before buying magnets.
+Everything is in millimetres. The origin is the middle of the playing area, at the underside of
+the case floor. Seen from above, with the strip at the front:
 
-## Printing
+| Axis | Points to |
+|---|---|
+| X | The right, from White to Black |
+| Y | The rear, away from the strip |
+| Z | Up |
 
-The two enclosure parts are larger than a desktop printer bed: the case spans
-404 mm and the plate 395 mm, so they are quoted from an FDM print service.
-The twelve button caps fit a desktop printer.
-`REFERENCE_DESKTOP_BUILD_VOLUME_MM` exists to state that rather than to gate
-anything, and the tests assert that neither enclosure part fits it. An edge margin is
-reserved before testing whether a part fits.
+**Nobody sits at the front.** The strip with the screen, the power switch and the Pi lies there,
+so the case reaches further to the front than to the rear.
 
-The plate's underside is pocketed square by square, leaving ribs on the grid
-lines. A 3 mm solid sheet 320 mm across is a lot of material to have quoted and a
-warping risk; the pockets remove about a third of it and double as the clearance
-over the Hall sensors.
+## What lies above what
 
-## Validation
+Heights from the outside of the case floor, from
+[`stack.py`](../hardware/shared/dimensions/stack.py):
 
-Pure Python tests run in CI without Blender. During local regeneration,
-`harness/base/blender/validation.py` additionally rejects non-manifold or zero-volume FDM meshes
-and checks each generated part's measured bounding box against its build
-envelope.
+| From | To | What |
+|---|---|---|
+| 0 | 3.0 mm | Case floor |
+| 3.0 | 21.4 mm | Space for the Pi, the screen, the plug and the wires |
+| 21.4 | 23.0 mm | Circuit board |
+| 23.0 | 27.0 mm | Gap for the LEDs and the screw heads |
+| 27.0 | 30.0 mm | Plate. Its top is level with the rim of the case |
 
-Two Blender-specific traps are guarded in `harness/base/blender/modeling.py`, because both fail
-silently rather than reporting an error:
+The glass of the screen lies 0.1 mm below the top of the plate.
 
-- A **bevel radius** must be under half the box's thinnest dimension, or the
-  bevel folds through itself and produces an invalid mesh. `rounded_box` refuses
-  it. The studio floor had been quietly invalid for exactly this reason.
-- Cutters batched into **one boolean operand must be disjoint**. Joining is mesh
-  concatenation, not a union, so overlapping members give the exact solver a
-  self-intersecting operand and it deletes the body outright. Crossing grid
-  grooves, and a screw shaft with its own head recess, go in separate batches.
+## The case
 
-## TODO
+- **Circuit board:** its edge lies on a ledge, and 20 posts under it take its screws. A board of
+  this size would bend without them.
+- **Screen:** stands on four posts. Thin rings under it set its height, and screws from below hold
+  it. Its cable hangs down in a loop.
+- **Pi:** hangs under the circuit board, not in the case. All five supported models fit.
+- **Power switch:** clips into the front wall. The wall is only 1.6 mm thick there, as the clips
+  need.
+- **USB-C:** an opening in the front wall, wide enough for the body of the plug.
+- **Air:** slots in the floor under the Pi and in the front wall. There is no fan.
+- **Feet:** fourteen rubber feet, also under the squares and the screen, where people press.
 
-Confirm clearances, wall thicknesses, orientation, material shrinkage, and bed
-adhesion with calibrated test prints before producing manufacturing exports.
+### Memory card hatch
 
-## Piece placement and visible controls
+The card leaves the Pi to the right, into a pocket in the side wall, and then falls down through
+the hatch. The pocket is as deep as a side wall of 2.0 mm allows. That leaves the 0.5 mm.
 
-Each square has an 18 × 18 mm square ring channel, 0.8 mm deep relative to its
-own surface, surrounding a 14 × 14 mm center island. The island remains at the
-square's surface level, elevated relative to the channel floor. Solid 19.6 × 19.6 mm
-underside supports preserve the floor above the Hall sensors. The shared interface
-for future pieces is a square ring foot, 17.5 mm outside and 14.5 mm inside,
-projecting 0.6 mm below the base. Pieces lift out freely without a mechanical latch.
-Their magnet pockets and physical sensing margin remain to be designed and tested.
+**Take the card out before you lift the circuit board.** It reaches into the wall and would break.
 
-The LEDs are exposed by 4.6 mm square through-windows. The control strip is
-lowered 1 mm. The D-pad is on the left, OK beside the centered display, function
-buttons on the right and Reset separated from them. Shared button identities
-supply PCB switch positions, CAD placement, render labels and GPIO assignments.
+## The plate
 
-The 2.42-inch MC242GW screen is exposed through a raised bezel. The module's
-carrier rests on four mounting ledges with blind screw pilots and four top access holes; screen, frame,
-carrier holes and solder pads follow the supplier drawing. Omit the supplied
-upright header and solder the four 180 mm harness wires directly to pins 1–4;
-RES remains open for onboard power-on reset. Print tolerances, screws, cap
-retention and real wire dressing still require a physical prototype.
+- **Squares:** 40 mm each. The body is dark and its last 0.4 mm are light. The dark squares are
+  cut through that light skin, so they lie 0.4 mm lower.
+- **Printing:** flat side down, with one change of colour 2.6 mm above the bed. The file
+  `manifest.json` beside the print files states the height.
+- **Light:** each square has a window of 4.6 x 4.6 mm above its LED. Below it is a pocket of 6.2 x
+  6.2 x 1.0 mm for a piece of diffuser film.
+- **Screws:** twelve, all on the rim of the case. Their holes are slots that point to the middle,
+  so the plate can grow with warmth without bending.
+- **Removal:** two finger notches in the front of the case.
+- **Thinnest place:** 1.6 mm, under the groove of a dark square.
 
-The OLED mount uses four [M2.5 × 3 DIN 912 socket screws](https://www.newstarfastenings.com/en-gb/products/m25-x-3-socket-cap-screw-din-912-steel-129-self-finish),
-with 4.5 mm heads and a 2 mm hex driver. The bezel's 5 mm access holes allow
-installation from above. Calibrate/drill and tap the printed 2 mm pilots to M2.5
-before installing the carrier; verify thread holding and screw-tip clearance on
-a prototype. Screw models are not included in the electronics envelope render.
+## Pieces
+
+40 mm squares suit pieces whose king has a base of 32 mm or less. That is smaller than the 50 to
+60 mm squares that the [FIDE equipment rules][fide] recommend, and the board does not claim to
+follow them.
+
+Each square has a square groove. A matching ring under the piece locates it. The piece lifts out
+freely, nothing holds it.
+
+| | Outside | Inside | Depth or height |
+|---|---|---|---|
+| Groove in the plate | 18.0 mm | 14.0 mm | 1.0 mm deep |
+| Ring under the piece | 17.5 mm | 14.5 mm | 0.6 mm high |
+
+The magnet sits in the middle of the foot, as low as possible: every millimetre above the sensor
+weakens it. Its size is in [`piece_magnet.py`](../hardware/shared/components/piece_magnet.py). The
+sensor accepts either pole.
+
+The repository has no model of a piece. Try one piece before you make 32.
+
+[fide]: https://handbook.fide.com/chapter/ChessEquipmentWithoutElectronicComponenets032026
+
+## What the checks cover
+
+| Check | Question | It cannot see |
+|---|---|---|
+| Dimensions | Do heights, walls and gaps add up? Has every part its least distance? | Whether an assumed size is true |
+| Clearance | Do the parts on the exported circuit board clear the case, the plate, the screen and every supported Pi? | Parts whose maker states a wrong size |
+| Seated fit | Does any body overlap another, with the exact printed shapes? | Prints that differ from the model |
+| Seats and screws | Does every part rest on something, and has every screw enough thread? | Torque, and how well an insert holds |
+| Way to the seat | Can every part move to its place, in steps of half a millimetre? | Bending, tilting, and your hand |
+| Print files | Is each file closed, in one piece and of the right size? | Warping, and the quality of the print |
+
+**An overlap is always an error**, unless two parts belong into each other, such as a plug and its
+socket. Those pairs are listed.
+
+A few sizes still need a real part. They are listed with their reason in
+[`unverified.py`](../hardware/shared/dimensions/unverified.py). `just pcb-release proven` stays
+open until each is measured.
+
+## When you change something
+
+1. Change the size in `hardware/shared/dimensions` and run the [summary](#the-three-parts). It names
+   every rule that breaks.
+2. Run `just --justfile hardware/cad/justfile test-native`. It tests the real shapes on a stand-in
+   circuit board.
+3. Run `just cad`, and look at the pictures. A check does not notice what looks wrong.
+
+`just cad` replaces [`hardware/cad/generated`](../hardware/cad/generated) only when every check has
+passed. Never edit that folder by hand. All commands are in the
+[CAD README](../hardware/cad/README.md#commands).

@@ -62,10 +62,11 @@ if [[ ${YOCTO_CACHE_PLAIN_HTTP:-0} == 1 ]]; then
 fi
 
 # Print the group's completed cache entries, NUL-separated, relative to $cache.
+# A build stopped at its time limit leaves unfinished files next to them.
 list_group() {
   if [[ $group == sources ]]; then
     [[ -d downloads ]] || return 0
-    find downloads ! -name '*.lock' ! -name '*.tmp' -print0
+    find downloads ! -name '*.lock' ! -name '*.tmp' ! -name '*_bad-checksum_*' -print0
     return
   fi
 
@@ -82,7 +83,10 @@ list_group() {
   if [[ $group == system ]]; then
     select=(! "${select[@]}")
   fi
-  find sstate-cache -type f -name 'sstate:*' ! -name '*.lock' ! -name '*.tmp' \
+  # BitBake writes an archive as its final name plus random characters, so only
+  # the complete suffix marks a finished one.
+  find sstate-cache -type f -name 'sstate:*' \
+    \( -name '*.tar.zst' -o -name '*.tar.zst.sig' -o -name '*.tar.zst.siginfo' \) \
     "${select[@]}" -print0
 }
 

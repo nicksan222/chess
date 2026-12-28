@@ -1,5 +1,5 @@
 //! Whole user journeys through a small product-shaped menu, as firmware would
-//! drive it: physical presses in, events and callbacks out.
+//! drive it: inputs in, events and callbacks out.
 
 #[path = "../common/mod.rs"]
 mod common;

@@ -1,139 +1,118 @@
-# PCB engineering assumptions
-
-These retained assumptions need reassessment against the current board. They are not validation evidence or fabrication approval. No prototype measurements are recorded.
-
-## PTH copper rings
-
-0.4 mm annulus (rules.THT_ANNULAR_RING_MM) on JST VH (J4), TL1105, Sullins and Rubycon pads: their drawings give holes only
-
-## CAP_560U drill
-
-0.9 mm: Rubycon ZLJ lead φ0.6 plus the repository's 0.3 mm THT allowance; no recommended hole is published
-
-## OLED harness
-
-J2 pins GND/3V3/SCL/SDA are soldered to MC242GW pins 1–4; optional RES is left open for onboard RC reset. The approved module supports 3.3 V per its supplier specification; omit its upright header.
-
-## Jack/plug fit
-
-Switchcraft 722A split Ø0.080 in centre pin is made for the 5.5 x 2.1 plug (EDG41 p134: S760, bore 2.03-2.13; plf6: pin .075-.077 in, insertion <= 3 lb, withdrawal >= 4 oz, contact <= 0.01 ohm initial, 0.02 ohm after humidity and durability); the GST18A05-P1J plug itself is not dimensioned on file; bench fit/retention/contact check
-
-## J4 back offset
-
-B4PS-VH body taken to start 1.0 mm behind the hole row; JST VH p3/p4 do not dimension it
-
-## J2 circuit 1
-
-SH side-entry land p1 has no circuit-1 mark; pin 1 at -X with the tabs at -Y is inferred from the p2 top view
-
-## Harness parts
-
-18 AWG wire (Alpha Wire 3055, four colour suffixes), 28 AWG PTFE wire (Alpha Wire 2842/7, 0.69 mm OD for the SSH contact, four colours) and TE 2-520275-2 FASTON (0.81 mm tab) are from distributor listings; manufacturing confirms the MPNs (the RA1 tab is 4.80 x 0.80 mm, E-Switch RA1 catalog drawing 11/2/2022, which the 0.81 mm FASTON fits)
-
-## Pi Wi-Fi
-
-Pi Zero 2 W PCB antenna (inferred, board x 118..138.5, y -54.5..-48.5) sits 11 mm under the full-plane 8-layer board in a printed case; no copper window (the rank-3 LED chain crosses that area); bench: hotspot RSSI/throughput at 1/3/10 m, case closed vs open
-
-## MLCC lands
-
-the 0603 MLCCs (100 nF, 10 nF, 1 nF, 1 uF) are Yageo class DA, 1.6 +-0.1 x 0.8 +-0.1 (CC X7R V.18 Table 3), matching the Murata ±0.10 lands; CAP_10U (0805 X5R) uses the 2.0x1.25 ±0.20 land, its Yageo X5R thickness class not read (sheet not obtained)
-
-## Pi GPIO pull-ups
-
-panel buttons rely on the Pi's internal pull-up, requested by firmware (apps/firmware/src/hardware/linux_gpio.rs Bias::PullUp); no board resistor
-
-## GST18A05 output
-
-GST18A-SPEC 2026-04-03 gives 5 V +-5 %, 80 mV p-p ripple, 3 A rated, overload 110-150 % hiccup, OVP 110-140 %, 16 AWG 1.2 m cord; bench: no-load and 2 A output voltage of the supplied unit (the board retains its 2 A budget)
-
-## eFuse model
-
-U74 (TPS259474ARPWR) is simulated from SLVSFC9C tables, no vendor model [BEH], with OVLO hysteresis and separate EN/OVLO thresholds, start-up limiting at ILIM, the ITIMER breaker (C143 1 nF: 1.286-1.741 V x 0.9-1.1 nF / 1.2-2.5 uA = 0.46-1.6 ms), the fast trip at ISC (2.01 x ILIM, typical only: no limits published) into limiting, and the 110 ms auto-retry; which branch a 4 A overload takes (fast trip, or the breaker) depends on that unpublished ISC spread and tSC is specified only above 3 x ILIM, so both branches are tested and bounded; thermal shutdown is not simulated (no transient thermal impedance published), so how long U74 limits before TSD is a bench item; reversed plug: 5.25 V / 604k = 8.7 uA per pin with an ideal clamp (< 10 uA, 8.2), the simulated figure uses a generic pin clamp; bench: scope inrush at hot plug and switch-on, OVLO trip with a lab supply, reversed plug, breaker trip at full white
-
-## LED power-up state
-
-SK9822-A Rev 01 p3 says 'default on electric lights'; distributors say no illumination at power-on. LED_5V stays off until LED_EN (S6), but if the chain wakes lit, enabling it pulls about 4 A: U74 either fast-trips and limits at 1.8 A (+5V about 3 V) or passes it until its breaker opens about 1.6 ms later (+5V then decays) [BEH], both before U5 can clock a blank frame (U75 holds U5 off until LED_5V is up, S6b H6): the Pi resets, R14 turns the rail off, the Pi reboots and enables again, a boot loop. PRE-ORDER bench test, before any LED purchase for assembly: a loose SK9822-A on a current-limited lab supply, DI and CI held low through 10 kOhm as on the board (S6d; the SK9822-A gives no input leakage, and 10 kOhm keeps DI/CI under 0.3 V for up to 30 uA of U5 plus U6 leakage, U5's IOZ being 2.5 uA max), VDD ramped 0 -> 5 V twenty times with no clock or data; pass = no LED lights and each LED draws < 5 mA before its first frame; then, on the board, enable an uninitialised chain and scope +5V, LED_5V and U74 current
-
-## Host and logic current
-
-+5V carries the Pi plus logic as 0.45 A: the Pi Zero 2 W's 'typical bare-board active' 350 mA (Raspberry Pi power-supplies documentation; no maximum is published) plus a 100 mA allowance for the OLED, U5, U75, the eight TCA9554 and the 64 DRV5032, not a datasheet sum; Pi peaks above typical (CPU load, Wi-Fi) are not covered; bench: board input current with LEDs off, idle and at full CPU load with Wi-Fi
-
-## OVLO window
-
-OVLO trips at 5.34-5.66 V (604k/169k 0.1 %, VOV(R) 1.183-1.223 V, +-0.1 uA) and restarts below 4.85-5.17 V (VOV(F)); C144 10 nF stops plug-in rings tripping it (without it a +5 % supply locks out at the low corner [BEH]); an overshoot above 5.34 V for about 1 ms or more that settles above 4.85 V still locks out until replugged; a supply failing into 5.5-5.66 V stays on and stresses the LEDs (VDD abs max 5.5 V); after any trip a supply at +5 % never restarts and 5.0 V restarts only at the high VOV(F) corner [BEH], so the product must be unplugged and replugged after an over-voltage event; bench: trip/restart points, plug-in with the real adapter
-
-## LED supply window
-
-SK9822-A Rev 01 lists the chip supply at 5.0 V typical, 5.3 V maximum (VDD range to 5.5 V): the PSU's +5 % (5.25 V) is inside it, but the OVLO trip (5.34-5.66 V) sits above 5.3 V and up to 0.16 V above the 5.5 V maximum at its latest corner; a supply between 5.3 V and the trip runs the LEDs beyond their recommended supply; bench: LED behaviour at 5.3-5.5 V
-
-## OVLO filter
-
-C144 delays OVLO: a running supply stepping to 6 V / 7 V trips after 1.72 / 0.65 ms; the rail peaks at 5.99 / 6.03 V and stays above 5.5 V for 10.5 / 10.0 ms with only the LEDs' static load (bulk capacitors hold it) [BEH]; D1 (VBR >= 13.3 V) does not clamp 6-7 V; bench: step a lab supply 5 -> 6 V under the idle board
-
-## Fuse resistance
-
-Littelfuse 451/453 gives F1's nominal cold resistance only (0.0367 ohm at 10 % of rated current, 25 C): the supply corner allows 1.5 x for tolerance and self-heating; bench: F1 voltage drop at 1 A
-
-## Reversed 12 V adapter
-
-D1 SMBJ12CA (user decision D2): a reversed 12 V adapter keeps the rail off (U74 IN -15 V rating, D1 off below 13.3 V) but pushes about 12 V / 604k = 20 uA into EN and OVLO with an ideal clamp, above TI's 10 uA (SLVSFC9C 8.2); surges clamp at VC 19.9 V (IN max 28 V); bench: reversed 12 V adapter, U74 still works afterwards
-
-## EN at the surge clamp
-
-at D1's 19.9 V clamp (SMBJ12CA VC at IPP) R6/R7 put U74 EN at 19.9 x 261k / 865k = 6.0 V, 0.5 V under its 6.5 V absolute maximum (SLVSFC9C 6.1); a clamp above about 21.5 V (a part swap, or a surge past IPP) would exceed it; bench: none, a part-change check
-
-## LED moisture sensitivity
-
-SK9822-A Rev 01 p1: MSL 5a (24 h floor life after opening the dry pack, then bake per J-STD-033); 64 LEDs on one panel make floor life an assembly constraint; U74 TPS259474ARPWR is MSL 2; the assembler confirms dry-pack handling and bake
-
-## Cord inductance
-
-supply cord and harness loop 0.5-1.5 uH (parallel-wire estimate about 0.8 uH for the 1 m UL2468 16 AWG cord; no cord drawing on file); bench: scope DC_FUSED at plug-in
-
-## Rocker dry circuit
-
-E-Switch RA1 (11.3.2022) rates RA11131100 at 10 A 125 VAC with 30 mOhm contact resistance max but gives no minimum switching current or dry-circuit rating: the rocker switches DC_FUSED onto RUN with a 1 kOhm wetting load (about 5 mA, 28 mW at 5.25 V); bench: RUN voltage and contact resistance over repeated switching
-
-## U74 fine-pitch DRC
-
-Lead-approved scoped rule (generated chess-board.kicad_dru): 0.16 mm clearance and 0.20 mm tracks only for U74 pads and escape copper inside its courtyard (RPW0010A 0.2 mm pad gaps), board 0.30/0.31 elsewhere; above PCBWay's 1 oz outer 5/6 mil (rules.PCBWAY_MIN_*); fab confirms at order
-
-## Pi low voltage
-
-Worst corner (PSU -5 %, end-of-life contacts, 70 C, fuse 1.5 x, Q1 hot) gives 4.525 V at the Pi header and 4.518 V at the farthest LED (Q1 drops 6.5 mV) [BEH]: SK9822/AHCT125 4.5 V met, the 4.63 V Pi warning level (not detected on the Zero range) not; bench: vcgencmd get_throttled with a low supply at the approved LED cap
-
-## SK9822 input levels
-
-Opsco SK9822-A Rev 01 gives no VIH/VIL: SPICE uses CMOS 0.7/0.3 x VDD for the AHCT125-driven data and clock; bench: chain test at the SPI clock
-
-## Stackup
-
-PCBWay 8-layer regular 1.6 mm (1 oz, 2116/7628 prepreg, Dk 4.45-4.74) from the fab's published table, +10 % capacitance: I2C load and LED line impedance (spice/bus_lines.py); fab confirms the stackup at order
-
-## OLED pull-ups
-
-The Pi's 1.8 kΩ and MC242GW's documented 4.7 kΩ (R2/R3 on its supplier schematic) give 1.30 kΩ nominal and 2.23 mA at 0.4 V; PCB R1/R2 remain omitted. Module input 10 pF and harness 50 pF/m remain estimates. Verify the delivered variant's resistors before fitting, then measure populated bus rise time and low voltage at the retained 100 kHz setting.
-
-## LED line drivers
-
-AHCT125 output 75/43 Ohm (SCLS264R VOH/VOL slopes) and 1-3 ns edges (not specified); SK9822 input 5 pF, output 25-100 Ohm with 1-3 ns edges (not in the Opsco sheet; R10-R12 terminate the In4 rank-turn data hops for that range); bench: scope U6 CKI/SDI and LED_D16 at the SPI clock
-
-## Via plating
-
-0.018 mm hole-wall copper (PCBWay standard 18-25 um, per the manufacturing review) for via ampacity; the fab's plating certificate confirms at order
-
-## CAD CASE_ROCKER_BAY_DEPTH_MM
-
-Rocker body and tabs reach 18.5 +/- 1.0 mm behind the panel (E-Switch RA1 sheet p2); the two TE 2-520275-2 receptacles and wire exit are not drawn. 50.5 mm reserved.
-
-## CAD CASE_JACK_BAY_DEPTH_MM
-
-722A body and lugs reach 15.3 mm behind the panel (drawing 20.8 - 5.46); 30 mm reserved for the soldered 18 AWG wires and their bend.
-
-## CAD PI_SD_SOCKET_ON_PI_MM
-
-microSD socket centre measured from the rendered RP-008358-DS-1 view; the drawing does not dimension it.
-
-## CAD PI_SD_SOCKET_HEIGHT_MM
-
-microSD socket height on the Pi Zero 2 W assumed (1.4 mm); sets the slot height.
+# Engineering assumptions
+
+The design rests on these points, and nobody has shown yet that they are true. Each row
+says what the point rests on and what would disprove it. **No measurement has been made.**
+
+The last column names the record that settles a point. [Bring-up](bring-up.md) has the
+steps. A record is a file in `hardware/pcb/board/evidence`; the folder appears with the
+first one. A dash means that no record is asked for: look at the point when the prototype
+is on the bench.
+
+Remove a row once it is settled, and write the measured value where the estimate stood in
+the code.
+
+## Supply and cable
+
+| Assumption | Rests on | Disproved by | Record |
+|---|---|---|---|
+| The approved supplies stay within the tolerances of their product briefs | Raspberry Pi product briefs | A voltage at the plug outside the rows of the voltage table | `supply-voltage` |
+| The voltage in the brief may count before the cable. The calculations subtract the cable loss as well | The brief does not say where it counts | The voltage at the plug under load. It may show that the lowest rows are too strict | `supply-voltage` |
+| Cable loss follows from the wire gauge and length in the briefs, at about 40 °C | [`supply.py`](../hardware/pcb/board/power/supply.py) | A larger drop between no load and full load | `supply-voltage` |
+| Each USB-C contact has at most 50 mΩ, each header contact at most 20 mΩ | The USB-C specification at the end of a contact's life; the drawing of a similar header | A larger drop across the socket or the header | - |
+| A cable has about 1 µH, so the ringing at plug-in stays below the rating of the eFuse | An estimate per metre of wire, in [`usb_inrush.py`](../hardware/pcb/board/power/usb_inrush.py) | A higher peak on `VBUS` while a cable is plugged in | - |
+| A supply at the top of its tolerance does not harm the LEDs or trip the eFuse | Nothing. This is an [open risk](power.md#open-risk-a-supply-that-is-too-high) | A supply above the LEDs' recommended maximum | `supply-voltage` |
+
+## Power on the board
+
+| Assumption | Rests on | Disproved by | Record |
+|---|---|---|---|
+| The screen takes up to 0.10 A and the sensors 0.05 A at 3.3 V | Estimates | A higher current of the screen module | `screen` |
+| The processor limits in the boot settings hold a Pi to 0.75 A | Published currents of the models | A higher current, or a low-voltage warning, while a game is played | `processor-load` |
+| The Pi warns about low voltage before the LEDs fail | The typical level of its detector. At the low end of the detector's tolerance the warning comes too late | LEDs that show wrong colours without a warning | `processor-load` |
+| The LED switch fills its capacitor without a pause for heat | A model that does not know the temperature of the switch | `LED_5V` that rises in steps, or a fault after the time that the firmware ignores | - |
+| The rocker's contact stays clean at a few milliamperes | The load resistor. The maker states no smallest current | A contact resistance that grows with use | - |
+| The rocker bounces for at most 5 ms and a knock opens it for at most 0.2 ms | An estimate; the maker states neither. See [`rocker_threshold_test.py`](../hardware/pcb/board/tests/rocker_threshold_test.py) | A board that starts twice, or restarts when it is knocked | - |
+| Copper a little thinner than in the maker's table, and the few milliamperes of the rocker, the eFuse and the LED buffer, do not matter. The voltage table leaves them out | A calculation: together about 3 mV at the farthest LED. The table counts 1 mA per colour more than the LEDs' limit, which is worth more | Less than 4.5 V at the LED of A8 | `processor-load` |
+| Copper is at most 60 °C warm | An estimate for the closed case | A hotter board. The copper then loses more voltage | `heat` |
+
+## LEDs
+
+| Assumption | Rests on | Disproved by | Record |
+|---|---|---|---|
+| The LEDs stay dark when their supply rises without data | The board holds the first data and clock input low. The data sheet leaves the state open | Light, or more than their idle current, before the first frame | `leds-dark` |
+| Each colour takes at most 18 mA and each LED 1 mA on its own | The data sheet, whose own pages disagree by 1 mA per colour | A white frame at the limit that takes more | - |
+| The colour order is green, red, blue | The maker's sheet. Sheets of the same part disagree | A wrong colour on the first LED. The firmware has a setting for it | - |
+| The LEDs show a frame once zeros follow it | Published measurements of this LED. The maker's sheet draws ones there and does not say when a frame shows | An LED test in which every colour comes one frame late, or not at all | - |
+| The assembler follows the moisture rules of the LED | The data sheet asks for soldering within 24 hours of opening the bag, or baking | LEDs that crack or fail after soldering | - |
+
+## Fast lines
+
+[`clock_edges.py`](../hardware/pcb/board/clock_edges.py) simulates the screen clock, the
+LED clock to the buffer and the first LED.
+
+| Assumption | Rests on | Disproved by | Record |
+|---|---|---|---|
+| The strongest output of the Pi and of the buffer, and edges of 1 to 3 ns | Estimates; the sheets state only the weakest output | A scope picture that rings beyond the rating of an input | - |
+| Input capacitances of the screen, the buffer and the LEDs | Estimates | As above | - |
+| Track impedance within 15 % of the calculated value | The stack is ordered without controlled impedance | As above | - |
+| The screen cable behaves like a line of 90 to 130 Ω | Its pitch, with ground on one side of the clock | As above, or wrong pixels | - |
+| The LEDs pass on data as cleanly as they receive it | The data sheet gives no output strength. The links between LEDs are not simulated | Wrong colours far down the chain | `all-squares` |
+
+## Slow buses
+
+| Assumption | Rests on | Disproved by | Record |
+|---|---|---|---|
+| The Pi's pull-ups are 1.8 kΩ within 5 % | The published value of the resistors; their tolerance is an estimate | A slower rise on the sensor bus than calculated | - |
+| The touch module and its cable add little capacitance | Nothing. The calculated rise time leaves them out | A rise time above the limit on the touch bus | - |
+| The input of an expander reads a sensor without a resistor | The sensor drives both levels | A square that flickers | `all-squares` |
+
+## Sensing
+
+| Assumption | Rests on | Disproved by | Record |
+|---|---|---|---|
+| The magnet of a piece switches its own sensor and no other | The sensor's thresholds and the heights in [`stack.py`](../hardware/shared/dimensions/stack.py) | A square that misses a piece, or reports the one beside it | `sensor-magnet`, `all-squares` |
+| The steel screws near some sensors do not change that | Nothing | A sensor beside a screw that switches at another distance | `sensor-magnet` |
+
+## Screen and cable
+
+| Assumption | Rests on | Disproved by | Record |
+|---|---|---|---|
+| Pin 1 of the cable arrives at the pin that the board calls VCC | The maker's drawings; makers number the contacts from opposite ends. The connector touches both faces of the cable | A meter between the module's VCC and that pin | `screen` |
+| The top of the picture is at the end that the module's 18-pin slot opens to, so White reads the menu upright | Nothing. The maker does not say at which end the panel has its first row | A status bar at the other end | `screen` |
+| Tin-plated cable contacts work in the connector | One maker of the connector advises gold | Pixels or touches that fail after some months | - |
+
+## Raspberry Pi and Wi-Fi
+
+| Assumption | Rests on | Disproved by | Record |
+|---|---|---|---|
+| The tall sockets, the card and the underside of every model fit | Official drawings where they have the value, else estimates | A socket that touches the plate, or a card that touches the case | `pi-fit` |
+| Wi-Fi works under the board with the copper left out above the antenna | The estimated places of the two antennas | A weaker signal than without the board | `wifi-copper`, `wifi-range` |
+| The Pi stays cool enough in the closed case | The vents; no calculation exists | A Pi that slows down, or a case that gets hot | `heat` |
+
+## Dimensions
+
+[`unverified.py`](../hardware/shared/dimensions/unverified.py) lists the dimensions that
+need a real part, with the reason for each. The release command prints them in the stage
+`prototype`. The stage `proven` stays open while an entry is left.
+
+| Entry | What it is |
+|---|---|
+| `PI_MODELS` | Heights and card positions of the Pi models |
+| `SCREEN_POST_POSITIONS_MM` | Places and thread of the screen's standoffs |
+| `SCREEN_CABLE_RESERVE_MM` | The path of the screen cable |
+| `CASE_USB_OPENING_X_MM` | The plug body of the approved supplies |
+| `CASE_ROCKER_BAY_DEPTH_MM` | The space behind the rocker |
+| `TILE_PLATE_SCREEN_OPENING_MM` | The outline of the screen's glass |
+
+The gaps of the printed parts also assume a print service that keeps sizes within the
+tolerance in [`printing.py`](../hardware/shared/dimensions/printing.py). The first case and
+plate show whether it does (`printed-samples`, `printed-fit`).
+
+## The board maker
+
+| Assumption | Rests on | Disproved by | Record |
+|---|---|---|---|
+| JLCPCB can make the finest features | Its capability page, read through a page summariser. The values are in [fabrication](fabrication.md#the-shop-pages) | The page itself, or a question from the maker. Read it before an order | - |
+| The stack has the thicknesses in [`stackup.py`](../hardware/pcb/board/stackup.py) | The maker's table | Another stack on the order confirmation | - |
+| Parts on the underside are placed the right way round | The rule of the tool that JLCPCB's KiCad guide recommends. The maker itself does not say from which side it reads a rotation | The placement preview. Compare every part that has a pin 1 or a polarity | - |
+| JLCPCB still draws every part as on the day in the part's file | Its library, compared pad by pad | The placement preview: all parts of one kind lie turned | - |

@@ -88,7 +88,7 @@ def _component_rows(
             for parameter in model.parameters
         ),
     )
-    if model.key in {"open_drain_sensor", "button_contact"}:
+    if model.key == "push_pull_sensor":
         rows.append(render_state(component.reference, states.get(component.reference)))
     elif component.reference in states:
         raise ValueError(

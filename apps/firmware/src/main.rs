@@ -1,10 +1,16 @@
 use std::{env, io};
 
 use firmware::{
-    board::{GPIO_CHIP, I2C_BUS},
-    hardware::{button_panel::ButtonPanel, hall::HallSensors},
-    modules::firmware::{NAME, version},
+    board::{HWMON_CLASS, SENSOR_BUS},
+    devices,
+    hardware::{hall::HallSensors, supply::SupplyMonitor, touch::TouchPanel},
+    modules::{
+        Config,
+        firmware::{NAME, version},
+    },
+    outputs::{Devices, Outputs},
     runtime::Firmware,
+    system::{Supervisor, termination},
     tuning::Tuning,
 };
 use logger::{LevelFilter, error, implementations::SystemdLogger, info, register};
@@ -35,10 +41,36 @@ fn main() -> io::Result<()> {
     tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()?
-        .block_on(async {
-            let mut firmware = Firmware::start()?;
-            let _buttons = ButtonPanel::open(GPIO_CHIP, &firmware.events(), tuning.buttons)?;
-            let _hall = HallSensors::open(I2C_BUS, &firmware.events(), tuning.hall)?;
-            firmware.wait().await
-        })
+        .block_on(run(&tuning))
+}
+
+/// Runs until systemd stops the firmware or its event loop fails. Either way the
+/// screen and the LEDs end dark. A worker that panics does not come back here: it
+/// ends the released firmware on the spot (`panic` in `yocto/Cargo.toml`).
+async fn run(tuning: &Tuning) -> io::Result<()> {
+    let supervisor = Supervisor::from_env()?;
+    let mut firmware = Firmware::start(&Config::device(), supervisor.clone())?;
+    let events = firmware.events();
+    let _hall = HallSensors::open(SENSOR_BUS, &events, tuning.hall)?;
+    let _supply = SupplyMonitor::start(HWMON_CLASS, &events, tuning.supply)?;
+    let _touch = TouchPanel::start(devices::touch, &events, tuning.touch, tuning.recovery)?;
+    let outputs = Outputs::start(
+        &firmware,
+        Devices {
+            panel: devices::panel,
+            backlight: devices::backlight(),
+            leds: devices::leds,
+        },
+        tuning,
+    )?;
+    supervisor.ready();
+
+    let result = tokio::select! {
+        failure = firmware.wait() => failure,
+        asked = termination() => asked,
+    };
+    info!("stopping");
+    supervisor.stopping();
+    let dark = outputs.shutdown().await;
+    result.and(dark)
 }

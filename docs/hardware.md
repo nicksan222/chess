@@ -1,105 +1,141 @@
 # Hardware design
 
-D-PROTOTYPE is a fixed-function sensor-and-light PCB connected directly to a Raspberry
-Pi Zero 2 W, which hangs under the board and plugs into a socket (J1) on the board's
-bottom side. There is no microcontroller and no separate schematic source tree.
+One circuit board holds everything: 64 squares with a sensor and an LED each, and a
+control strip beside them with the power input, a touchscreen and a Raspberry Pi. The Pi
+hangs under the strip in a socket. There is no other processor.
 
-## Sources of truth
+**No board has been built.** What this page calls checked is checked by KiCad, by
+calculation or by simulation.
 
-- [`hardware/shared/wiring.py`](../hardware/shared/wiring.py) owns net names,
-  GPIO assignments, expander mapping, and LED chain order.
-- [`hardware/shared/components/`](../hardware/shared/components/) contains one
-  approved-product file per part, with its identity and physical package metadata.
-- [`hardware/shared/dimensions/board.py`](../hardware/shared/dimensions/board.py) owns
-  the playing grid and PCB envelope; the neighboring case, panel, and tile-plate
-  modules own their physical measurements.
-- [`hardware/pcb/board/board.py`](../hardware/pcb/board/board.py) composes
-  the component instances and their declared connectivity.
-- [`hardware/shared/electronics/harness.py`](../hardware/shared/electronics/harness.py)
-  defines the off-board wiring harnesses (power entry, OLED) cavity by cavity.
-- [`hardware/pcb/generated/bom.csv`](../hardware/pcb/generated/bom.csv) lists the
-  PCB components. Off-board assembly output still needs migration.
+![The strip with its cover off, and a cut through it](superpowers/specs/2026-12-24-final-hardware-strip.svg)
 
-The PCB implementation supplies footprints, placement, routing, and fabrication
-output for those shared definitions. This avoids maintaining a drawing that can
-drift from the board actually sent to fabrication.
+## Where each fact lives
 
-## Architecture
+| Fact | Home |
+|---|---|
+| Sizes, places and heights | [`hardware/shared/dimensions`](../hardware/shared/dimensions) |
+| Signal names, header pins | [`wiring.py`](../hardware/shared/wiring.py) |
+| Where each square lies, and the order of the LEDs | [`squares.py`](../hardware/shared/squares.py) |
+| Which expander reads which square | [`hall_banks.py`](../hardware/shared/hall_banks.py) |
+| Every approved part, its sources and its substitutes | [`hardware/shared/components`](../hardware/shared/components) |
+| The circuit | [`hardware/pcb/board`](../hardware/pcb/board), composed in [`board.py`](../hardware/pcb/board/board.py) |
+| The limits and voltages of the supply | [Power](power.md#the-numbers) |
 
-Eight TI TCA9554DWR expanders read all 64 DRV5032FC active-low omnipolar Hall
-sensors. Each owns a compact 2-rank × 4-file bank and all eight P0–P7 inputs. Sixty-four Opsco SK9822-A LEDs (GRB colour order, budgeted at 18 mA per channel) form a serpentine
-SPI chain beginning at A1, powered from a switchable `LED_5V` rail that is off at boot (see
-[power](power.md#led-rail-switch)); the Pi's 3.3 V SPI clock and data reach the 5 V
-chain through a 74AHCT125 buffer (U5, held off by a SN74LVC1G97 gate, U75, until the LED rail is up) and a 56 Ω series resistor (R9) that damps the
-first link. Later LED links run over a plane reference, and the three left rank-turn
-data links carry their own 56 Ω series resistors (R10-R12). Twelve E-Switch TL1105CF100Q panel buttons
-connect to dedicated Pi GPIO lines, and an SSD1309 OLED module on the shared I²C
-bus is wired to a JST SH header (J2) and sits in the tile plate's bezel.
+There is no separate schematic. KiCad's schematic, parts list and order files are
+generated from the circuit, so they cannot disagree with it.
 
-`hardware/shared/hall_banks.py` defines bank membership, input order, address
-straps, and labels once. Shared dimensions derive placement from bank geometry
-and package/LED clearance; PCB generation composes and validates the typed electrical graph
-against that mapping. CAD depicts the same eight package obstructions.
+## Shape and directions
 
-Banks use 0x20–0x27; the OLED remains 0x3C. Acquisition is polled, with each INT
-and GPIO4 explicitly no-connect. See [host acquisition](host.md#reading-the-board)
-for register setup, non-atomic scans, pull-up assumptions, and required testing.
-The SOIC-16W land pattern follows TI DW0016A (SCPS233E pp. 39–40): 1.27 mm pitch,
-9.3 mm pad-row spacing, 2.0 × 0.6 mm lands. This is not a scaled old package.
+- The squares are 40 mm wide. The origin of all coordinates is the centre of the squares.
+- White sits at the left, Black at the right, seen from above with the strip at the front.
+  The strip is on White's right, next to the h-file.
+- The USB-C socket and the power rocker are at the front edge, where nobody sits.
+- The board has two openings: one for the screen, one for the tall sockets of a full-size
+  Pi.
 
-## Power entry and bottom side
+## The squares
 
-The 5 V supply enters through a panel jack and a panel rocker in the case's rear
-wall, wired to a JST VH header (J4) on the board; see [power](power.md) for the eFuse protection (the rocker
-switches the eFuse's enable signal, not the load). Only
-through-hole parts sit on the bottom side: J1 (the Pi socket), J4 and the two bulk
-capacitors. Everything else is top side.
+Each square holds:
 
-## Buses and LED lines (S5)
+- **A Hall sensor** (DRV5032FA) in its centre. It pulls its output low while either pole of
+  a magnet is near.
+- **An LED** (SK9822-A) towards one corner.
+- A small capacitor beside each of them.
 
-- **I²C:** the PCB has no pull-ups (R1/R2 removed). The Pi supplies 1.8 kΩ;
-  the approved MC242GW module adds 4.7 kΩ on each line to its 3.3 V logic rail
-  ([supplier schematic](https://www.lcdwiki.com/res/MC242GX/2.42inch_IIC_Module_MC242GX_Schematic.pdf)).
-  Their nominal parallel resistance is 1.30 kΩ: the existing capacitance estimates
-  of 243 pF SDA / 230 pF SCL imply about 268 / 254 ns rise time using 0.8473RC,
-  with about 2.23 mA sink current at 0.4 V. These are estimates, not measured bus
-  timing. Firmware retains the Pi's default **100 kHz**; this change does not qualify
-  400 kHz. Verify the supplied module variant and measure the populated bus.
-- **LED lines:** the LED rail is an inner plane, so the outer-layer links are
-  referenced to it. The first data link (through R9) and the clock stay within the
-  SK9822's input range at 4.5 V and 5.25 V in simulation (lossless-line model, assumed
-  25-100 Ω driver, 1-3 ns edges). Rank-turn links are plane-referenced. The three left
-  rank-turn data links (LED_D16/D32/D48, on an inner layer) were out of range without
-  a terminator and pass with R10-R12 (56 Ω, 3 mm after each LED's data output). Edges
-  settle in at most about 6 ns, well inside the SK9822-A's 30 MHz serial limit.
-  The SK9822-A's driver strength is not in its datasheet, so a bench scope of LED_D16 at
-  the SPI clock remains. Test points TP3/TP4 sit next to U5/R9. The datasheet's
-  optional 500 Ω series resistors are not fitted. R9 is kept as margin; R17/R18 (10 kΩ) hold LED_DATA_5V and LED_CLK_5V low while the buffer is off. The SPI clock
-  is limited to 10 MHz, which leaves a worst-case data setup margin of about 33 ns
-  against the SK9822-A (about 1.5 ns would remain at 30 MHz).
+Eight sensors share one **expander** (TCA9554), a chip that the Pi reads over I²C. Each
+expander serves a block of four by two squares and stands inside that block, which keeps
+the sensor tracks short. How the firmware reads them is in
+[host](host.md#reading-the-board).
 
-The single PCB retains its validated eight-layer, 1.6 mm stackup. No compatible
-layer reduction or physical operation has been established. Hall routes are
-confined to their bank rectangles; native-board tests separately bound copper
-length and footprint-centre distance rather than conflating them.
+The LEDs form **one chain**, back and forth over the files from H1 to A1. Each LED passes
+data and clock on to the next. LED data and clock leave the Pi at 3.3 V; a buffer on the
+strip raises them to 5 V.
 
-## Validation
+## The strip
 
-Run:
+| Part | What it does | More |
+|---|---|---|
+| USB-C socket, eFuse, rocker header | Power input and its protection | [Power](power.md) |
+| LED switch and LED buffer | Supply and signals of the LED chain | [Power](power.md#led-rail-switch) |
+| Screen connector | One flat cable for picture, touch and backlight | [Host](host.md#screen-and-touch) |
+| Pi socket | 40 pins, from below | [Host](host.md#header-pins) |
+| Console pads | Serial console of the Pi, 3.3 V | [Host](host.md#serial-console) |
+| Test pads | Bare copper to measure supplies and switching nodes | [`probe_pads.py`](../hardware/pcb/board/probe_pads.py) |
+
+Connectors, the Pi socket and the two large capacitors are on the underside. Everything
+else is on top, so the plate can lie close to the squares.
+
+A row of test pads near the front edge has the supplies side by side. Ground lies between
+3.3 V and 5 V there, because a probe that joins those two destroys the Pi.
+
+## Layers
+
+| Layer | Carries |
+|---|---|
+| Top | Signals, supply areas of the strip |
+| Inner 1 | Ground |
+| Inner 2 | `+5V` under the strip, `LED_5V` under the squares |
+| Inner 3 | `+3V3` |
+| Inner 4 | Ground |
+| Bottom | Signals |
+
+Both signal layers have ground right beside them, so a fast signal always has its return
+path next to it. The materials and thicknesses are in
+[`stackup.py`](../hardware/pcb/board/stackup.py).
+
+Six layers are enough because the routed board meets four conditions. Every generation checks
+them:
+
+- KiCad finds no rule error and no open connection.
+- `+5V` loses at most 50 mV between the eFuse and the Pi at the largest current.
+- The sensor bus rises within 500 ns.
+- The ground under the screen clock and the LED clock has no gap.
+
+A board that cannot meet them needs eight layers.
+
+The strip uses finer tracks than the squares. The finest are at the screen connector and
+at the expanders. The widths and gaps are in
+[`design_rules.py`](../hardware/pcb/board/design_rules.py).
+
+## Fast lines
+
+| Line | Clock | How it is kept clean |
+|---|---|---|
+| Screen | 15 MHz | 56 Ω in series at the Pi, ground beside the whole track |
+| LEDs, Pi to buffer | 2 MHz, designed for up to 10 MHz | 33 Ω in series at the Pi |
+| LEDs, buffer to first LED | As above | 56 Ω in series at the buffer |
+| LEDs, at three turns of the chain | As above | 56 Ω in the data line, which takes a longer way there |
+
+A simulation checks the first three lines from the driver to the far end. Some of its
+inputs are estimates. The file lists them:
+[`clock_edges.py`](../hardware/pcb/board/clock_edges.py).
+
+The two I²C buses are slow. The sensor bus uses the pull-ups of the Pi, and the touch bus
+has its own on the board. Their rise times are calculated from the routed copper.
+
+## What is checked
+
+| Check | When | What it covers |
+|---|---|---|
+| Collisions and fits | On every import of the shared dimensions | Parts, openings, case and all five Pi models |
+| KiCad rule check | Every generation | Gaps, widths, holes, open connections |
+| KiCad electrical check | Every generation | Pins that must not share a net |
+| Copper checks | Every generation | Voltage loss, I²C rise time, ground beside the clocks, whole planes |
+| Circuit tests | `check` and every generation | Sensors, power entry, LED supply, header pins, start-up |
+| Firmware agreement | Shared tests | Pin and expander tables of the firmware |
+
+Run them with:
 
 ```sh
 just --justfile hardware/shared/justfile check
 just --justfile hardware/pcb/justfile review
 ```
 
-PCB checks cover component declarations, pin maps, package geometry, documentation
-URLs and native PCB checks. Generation requires zero routed-copper DRC violations,
-unconnected pads and schematic parity mismatches. Board pytest/SPICE scenarios
-cover Hall sensing, bypass charging and button presses, chords, bounce and release.
-Power-path, ampacity, bus timing and firmware pin parity checks still need migration;
-older calculated figures in these documents are retained assumptions, not current
-validation. See the [PCB README](../hardware/pcb/README.md).
+The [PCB README](../hardware/pcb/README.md) explains the output.
 
-`just pcb-release` currently refuses manufacturing approval. Review the
-[engineering assumptions](pcb-assumptions.md) and record real prototype evidence
-before treating the generated files as a physically validated design.
+## Before an order
+
+`just pcb-release prototype` and `just pcb-release proven` list what is still open. They
+order nothing. The estimates behind the design are in
+[engineering assumptions](pcb-assumptions.md), and the measurements that settle them in
+[bring-up](bring-up.md).

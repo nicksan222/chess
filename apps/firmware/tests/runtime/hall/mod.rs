@@ -2,12 +2,20 @@ mod board;
 
 use std::time::Duration;
 
+use crate::shows;
 use board::{Board, square};
 use firmware::{
     hardware::{HardwareEvent, HardwareEventBus, PieceEvent, hall::HallSensors},
+    modules::Config,
     runtime::Firmware,
+    system::Supervisor,
     tuning::HallTuning,
+    ui::Notice,
 };
+
+fn start_firmware() -> Firmware {
+    Firmware::start(&Config::offline(), Supervisor::default()).unwrap()
+}
 
 async fn next_piece(firmware: &mut Firmware, after: u64) -> PieceEvent {
     let snapshot = tokio::time::timeout(Duration::from_secs(1), firmware.after(after))
@@ -24,7 +32,7 @@ async fn next_piece(firmware: &mut Firmware, after: u64) -> PieceEvent {
 async fn hall_banks_drive_piece_events_into_the_runtime() {
     let board = Board::empty();
     board.place("E2");
-    let mut firmware = Firmware::start().unwrap();
+    let mut firmware = start_firmware();
     let sensors =
         HallSensors::start(board.clone(), &firmware.events(), HallTuning::DEFAULT).unwrap();
 
@@ -52,6 +60,21 @@ async fn hall_banks_drive_piece_events_into_the_runtime() {
     firmware.shutdown().await.unwrap();
 }
 
+#[tokio::test]
+async fn an_expander_that_does_not_answer_is_shown_until_it_does() {
+    let board = Board::empty();
+    board.set_answering(3, false);
+    let mut firmware = start_firmware();
+    let _sensors =
+        HallSensors::start(board.clone(), &firmware.events(), HallTuning::DEFAULT).unwrap();
+    let warning = Notice::Warning("Sensors not working".to_owned());
+    shows(&mut firmware, Some(warning)).await;
+
+    board.set_answering(3, true);
+    shows(&mut firmware, None).await;
+    firmware.shutdown().await.unwrap();
+}
+
 #[test]
 fn hall_sensors_need_a_runtime() {
     let error = HallSensors::start(
@@ -68,7 +91,7 @@ fn hall_sensors_need_a_runtime() {
 #[tokio::test]
 async fn a_slow_hall_bus_does_not_stall_the_runtime() {
     use embedded_hal::i2c::{ErrorType, I2c, Operation};
-    use firmware::hardware::pins::{Button, ButtonEvent};
+    use firmware::hardware::touch::Touch;
     use std::sync::{
         Arc,
         atomic::{AtomicUsize, Ordering},
@@ -87,7 +110,7 @@ async fn a_slow_hall_bus_does_not_stall_the_runtime() {
         }
     }
     let entered = Arc::new(AtomicUsize::new(0));
-    let mut firmware = Firmware::start().unwrap();
+    let mut firmware = start_firmware();
     let start = std::time::Instant::now();
     let sensors = HallSensors::start(
         SlowBus(entered.clone()),
@@ -98,18 +121,13 @@ async fn a_slow_hall_bus_does_not_stall_the_runtime() {
     while entered.load(Ordering::SeqCst) == 0 {
         tokio::task::yield_now().await;
     }
-    firmware
-        .events()
-        .emit(ButtonEvent::Pressed(Button::Down).into())
-        .unwrap();
+    let touch = HardwareEvent::Touch(Some(Touch::Unclear));
+    firmware.events().emit(touch).unwrap();
     let snapshot = tokio::time::timeout(Duration::from_millis(100), firmware.after(0))
         .await
         .unwrap()
         .unwrap();
-    assert_eq!(
-        snapshot.last_event,
-        Some(ButtonEvent::Pressed(Button::Down).into())
-    );
+    assert_eq!(snapshot.last_event, Some(touch));
     assert!(start.elapsed() < Duration::from_millis(100));
     drop(sensors);
     firmware.shutdown().await.unwrap();
@@ -145,7 +163,7 @@ async fn a_full_board_is_delivered_without_losing_square_events() {
             board.place(&format!("{file}{rank}"));
         }
     }
-    let mut firmware = Firmware::start().unwrap();
+    let mut firmware = start_firmware();
     let _sensors =
         HallSensors::start(board.clone(), &firmware.events(), HallTuning::DEFAULT).unwrap();
     let full = tokio::time::timeout(Duration::from_secs(1), firmware.after(63))

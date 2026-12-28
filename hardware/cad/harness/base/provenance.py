@@ -31,6 +31,8 @@ def source_digest() -> str:
         HARDWARE / "build_support.py",
         HARDWARE.parent / ".devcontainer/Dockerfile",
         HARDWARE.parent / "pyproject.toml",
+        # The menu on the glass in every picture of the assembly.
+        HARDWARE.parent / "apps/firmware/tests/display/screenshots/main-menu.png",
     ):
         if path.is_file():
             digest.update(str(path.relative_to(HARDWARE.parent)).encode())

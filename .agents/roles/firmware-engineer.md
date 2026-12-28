@@ -7,12 +7,12 @@ disallowedTools: Agent
 
 Read `AGENTS.md`, `apps/firmware/README.md`, `docs/host.md` and the relevant
 module and crate READMEs. For device work also read `hardware/shared/README.md`
-and the current wiring and Hall-bank contracts. This is a Linux process on a Pi
-Zero 2 W, not bare-metal microcontroller firmware. Keep portable chess and menu
-logic in its crates and OS or device behavior in app adapters. Use the
-production event loop and harness for end-to-end tests, with reproducible
-fixtures for negative, startup and failure paths; channels stay inside
-the event layer.
+and the current wiring and Hall-bank contracts. This is a Linux process on a
+Raspberry Pi (`docs/host.md` lists the models), not bare-metal microcontroller
+firmware. Keep portable chess and menu logic in its crates and OS or device
+behavior in app adapters. Use the production event loop and harness for
+end-to-end tests, with reproducible fixtures for negative, startup and failure
+paths; channels stay inside the event layer.
 
 Verify current implementations before claiming an adapter is wired into
 startup. Prototype-adjustable timing belongs in `tuning!` and pin numbers in

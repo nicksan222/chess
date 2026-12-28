@@ -7,80 +7,148 @@ Role: the naming authority for electrical nets and the Pi GPIO assignments, plus
 square -> (Hall bank, expander channel) mapping. The PCB assemblies, schematic
 generator and tests import these names; the firmware's hand-maintained pin
 declarations (`apps/firmware/src/hardware/pins.rs`) must be kept in step with the GPIO
-numbers here (there is no generator, so changing one side means changing both).
+numbers here (`tests/test_firmware_pins.py` compares them net by net).
 """
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
+from enum import StrEnum
+from types import MappingProxyType
 
 from .dimensions import HALL_BANKS
+from .electronics.raspberry_pi_header import (
+    FIVE_VOLT_PINS,
+    GROUND_PINS,
+    THREE_VOLT_PINS,
+    RaspberryPiHeaderPin,
+)
 from .hall_banks import HallBank, SquarePosition
-from .panel_buttons import PANEL_BUTTONS
 
-# --- I2C bus ----------------------------------------------------------------
-# Eight compact Hall banks share the bus with the display. Acquisition is polled.
-# One expander per bank, so the count follows the bank layout rather than a literal.
-EXPANDER_COUNT = len(HALL_BANKS)
-# 7-bit I2C address of the display; the expanders use 0x20+ (see HallBank.address),
-# so the two ranges cannot collide.
-OLED_ADDRESS = 0x3C
-SDA_NET = "I2C_SDA"
-SCL_NET = "I2C_SCL"
+# --- Supply nets ------------------------------------------------------------
+THREE_VOLT_NET = "+3V3"  # From the Pi: screen, sensors and expanders.
+FIVE_VOLT_NET = "+5V"  # Behind the eFuse: the Pi and the LED switch.
+GROUND_NET = "GND"
+
+
+class HostSignal(StrEnum):
+    """Every signal between the Pi and the board; the value is the net at the Pi's pin.
+
+    The two SPI outputs of the screen and of the LEDs pass a series resistor next to the
+    Pi: `behind_series_resistor` names the net on its far side.
+    """
+
+    I2C_SDA = "I2C_SDA"  # Sensors only.
+    I2C_SCL = "I2C_SCL"
+    TOUCH_SDA = "TOUCH_SDA"
+    TOUCH_SCL = "TOUCH_SCL"
+    TOUCH_INT_N = "TOUCH_INT_N"
+    TOUCH_RST_N = "TOUCH_RST_N"
+    LCD_MOSI = "LCD_MOSI"
+    LCD_MISO = "LCD_MISO"
+    LCD_SCLK = "LCD_SCLK"
+    LCD_CS_N = "LCD_CS_N"
+    LCD_DC = "LCD_DC"
+    LCD_RST_N = "LCD_RST_N"
+    LCD_BL_PWM = "LCD_BL_PWM"
+    LED_DATA = "LED_DATA"
+    LED_CLK = "LED_CLK"
+    LED_EN = "LED_EN"
+    LED_FAULT_N = "LED_FAULT_N"
+    UART_TX = "UART_TX"
+    UART_RX = "UART_RX"
+
+
+# BCM GPIO number of every signal. The buses sit where the Pi's kernel drivers put them:
+# I2C1 on 2/3, SPI0 on 8-11, SPI1 on 18-21, PWM on 13, the console on 14/15. The touch bus
+# is a software I2C bus on 23/24, so a stuck touch chip cannot block the sensors.
+HOST_GPIO: Mapping[HostSignal, int] = MappingProxyType(
+    {
+        HostSignal.I2C_SDA: 2,
+        HostSignal.I2C_SCL: 3,
+        HostSignal.TOUCH_SDA: 23,
+        HostSignal.TOUCH_SCL: 24,
+        HostSignal.TOUCH_INT_N: 4,
+        HostSignal.TOUCH_RST_N: 17,
+        HostSignal.LCD_MOSI: 10,
+        HostSignal.LCD_MISO: 9,
+        HostSignal.LCD_SCLK: 11,
+        HostSignal.LCD_CS_N: 8,
+        HostSignal.LCD_DC: 25,
+        HostSignal.LCD_RST_N: 27,
+        HostSignal.LCD_BL_PWM: 13,
+        HostSignal.LED_DATA: 20,
+        HostSignal.LED_CLK: 21,
+        HostSignal.LED_EN: 26,
+        HostSignal.LED_FAULT_N: 16,
+        HostSignal.UART_TX: 14,
+        HostSignal.UART_RX: 15,
+    }
+)
+# The SPI1 driver claims these two as chip select and MISO, so nothing else may use them.
+SPI1_CLAIMED_GPIO = (18, 19)
+# The Pi reads an add-on board's EEPROM on these at boot; the board never connects them.
+ID_EEPROM_GPIO = (0, 1)
+# Linux bus numbers: /dev/i2c-1 and /dev/i2c-7. Bus 7, because the Pi 4 already uses 3 to 6.
+SENSOR_BUS = 1
+TOUCH_BUS = 7
+
+
+def _header_net(pin: RaspberryPiHeaderPin) -> str | None:
+    """Net of one header pin, or None for a pin the board leaves open."""
+    for net, pins in (
+        (THREE_VOLT_NET, THREE_VOLT_PINS),
+        (FIVE_VOLT_NET, FIVE_VOLT_PINS),
+        (GROUND_NET, GROUND_PINS),
+    ):
+        if pin in pins:
+            return net
+    return next(
+        (signal.value for signal, gpio in HOST_GPIO.items() if gpio == pin.gpio), None
+    )
+
+
+# What each of the 40 pins connects to; None stays open.
+HEADER_NETS: Mapping[RaspberryPiHeaderPin, str | None] = MappingProxyType(
+    {pin: _header_net(pin) for pin in RaspberryPiHeaderPin}
+)
 
 # --- LED chain --------------------------------------------------------------
-# The Pi drives 3.3 V SPI into a buffer; the chain itself runs at 5 V.
-# Net names carry their voltage domain (3V3 vs 5V) so a schematic reader can see
-# where the level shift sits; the _3V3 pair is the Pi side, the _5V pair the LEDs.
-SPI_DATA_NET = "SPI_DATA_3V3"
-SPI_CLOCK_NET = "SPI_CLK_3V3"
-LED_DATA_NET = "LED_DATA_5V"
-# U5 output to R9 (S5 source termination); LED_DATA_5V runs on from R9.
-LED_DATA_BUFFER_NET = "LED_DATA_BUF"
-LED_CLOCK_NET = "LED_CLK_5V"
-# S6 LED rail switch (user decision D1, interface H5): the LEDs run from LED_5V,
-# switched from +5V by Q1 when the Pi drives LED_EN high; LED_EN_N (Q2 drain, 5 V
-# logic, active low) gates Q1 and the buffer's output enables.
+# The Pi drives 3.3 V SPI into a buffer; the chain itself runs at 5 V from LED_5V, which
+# the LED switch derives from +5V when the Pi drives LED_EN high. The names follow the
+# signal: LED_DATA (Pi), LED_DATA_R (behind its resistor), LED_DATA_BUF (buffer output),
+# LED_DATA_5V (first LED).
 LED_SUPPLY_NET = "LED_5V"
-LED_ENABLE_NET = "LED_EN"
-LED_ENABLE_N_NET = "LED_EN_N"
-# S6b (H6): U75 OR of Q1's gate and LED_EN_N, the buffer's 1OE/2OE (active low).
-LED_OUTPUT_ENABLE_N_NET = "LED_OE_N"
+LED_DATA_BUFFER_NET = "LED_DATA_BUF"
+LED_CLOCK_BUFFER_NET = "LED_CLK_BUF"
+LED_DATA_NET = "LED_DATA_5V"
+LED_CLOCK_NET = "LED_CLK_5V"
+
+# Signals with a series resistor at the Pi: 56 ohm for the screen, 33 ohm for the LEDs.
+SERIES_TERMINATED_SIGNALS = (
+    HostSignal.LCD_SCLK,
+    HostSignal.LCD_MOSI,
+    HostSignal.LED_CLK,
+    HostSignal.LED_DATA,
+)
+
+
+def behind_series_resistor(signal: HostSignal) -> str:
+    """Net on the far side of a signal's series resistor at the Pi."""
+    if signal not in SERIES_TERMINATED_SIGNALS:
+        raise ValueError(f"{signal} has no series resistor")
+    return f"{signal}_R"
 
 
 def led_link_nets(left: SquarePosition, right: SquarePosition) -> tuple[str, str]:
-    """Name the data and clock link by its two physical squares.
+    """Name the data and clock link between two LEDs, such as LED_DATA_H1_TO_H2.
 
     Each LED-to-LED hop needs its own pair of nets because the chain is
     daisy-chained: one LED's output is a different net from the next LED's input.
-    This is only the fallback for a hop not in `led_link_names.LEGACY_NAMES`
-    (which `led_link_names.for_squares` consults first); currently every hop is
-    in that table, so no board net uses these generated names yet.
     """
     link = f"{left.name}_TO_{right.name}"
     return (f"LED_DATA_{link}", f"LED_CLOCK_{link}")
-
-
-# --- Pi line assignment -----------------------------------------------------
-# BCM GPIO numbers. 2/3 are the Pi's I2C1 pins and 10/11 its SPI0 MOSI/SCLK, which
-# is why these are fixed by the hardware peripherals rather than free choices.
-# Button GPIOs come from panel_buttons.py so each is defined exactly once.
-SDA_GPIO = 2
-SCL_GPIO = 3
-SPI_DATA_GPIO = 10
-SPI_CLOCK_GPIO = 11
-# LED rail enable (header pin 37): BCM2835 peripherals 6.2 reset pull Low, so the
-# rail stays off while the Pi boots; firmware output, default low (S6 H5/F).
-LED_EN_GPIO = 26
-# Every GPIO used by the board; firmware pin parity checks need reinstating.
-ASSIGNED_GPIO = (
-    SDA_GPIO,
-    SCL_GPIO,
-    SPI_DATA_GPIO,
-    SPI_CLOCK_GPIO,
-    LED_EN_GPIO,
-    *(button.gpio for button in PANEL_BUTTONS),
-)
 
 
 @dataclass(frozen=True, slots=True)

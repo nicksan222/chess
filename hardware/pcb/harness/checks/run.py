@@ -1,4 +1,4 @@
-"""Validate the new board, its component catalog and the reusable harness."""
+"""Validate the board, its component catalog and the reusable harness."""
 
 import subprocess
 import sys
@@ -9,17 +9,20 @@ from pcb.harness import Circuit, Net
 from pcb.harness.base.spice.render.suite import run_suite
 
 PCB_ROOT = Path(__file__).resolve().parents[2]
+# Folder and file pattern of every unittest suite. pytest runs the tests of the board.
+SUITES = (
+    (PCB_ROOT / "harness", "*_test.py"),
+    (PCB_ROOT / "components", "*_test.py"),
+    (PCB_ROOT / "release", "*_test.py"),
+    (PCB_ROOT / "harness/checks", "test_*.py"),
+)
 
 
 def check[BoardNet: Net](
     declaration: Circuit[BoardNet], *, electrical: bool = True
 ) -> None:
     declaration.validate()
-    for directory, pattern in (
-        (PCB_ROOT / "harness", "*_test.py"),
-        (PCB_ROOT / "components", "*_test.py"),
-        (PCB_ROOT / "harness/checks", "test_*.py"),
-    ):
+    for directory, pattern in SUITES:
         subprocess.run(
             (
                 sys.executable,

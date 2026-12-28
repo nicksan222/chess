@@ -11,8 +11,8 @@ definition. Shared dimensions and coordinates belong in
 `hardware/shared/dimensions/`; CAD-only modeling and presentation stay in CAD.
 Coordinates centre on the playing area and printable models use assembly
 coordinates. Each printable object has one owning generator; assembly imports
-it instead of redefining it. The PCB proxy is a render stand-in, not the
-electrical or placement source of truth.
+it instead of redefining it. The imported circuit board is a copy to fit
+and look at, not the electrical or placement source of truth.
 
 Hall-to-magnet distance, LED-to-plate spacing and material choices need
 evidence, not attractive renders. Do not change the shared stack, PCB footprint

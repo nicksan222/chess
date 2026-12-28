@@ -8,8 +8,11 @@ from typing import cast
 from pcb.harness import (
     BoardComponent,
     Circuit,
+    CopperLayer,
     CopperPath,
+    DirectLink,
     Endpoint,
+    Net,
     PackagePath,
     PackageRouting,
     Placement,
@@ -18,6 +21,7 @@ from pcb.harness import (
     RoutingPlan,
     Side,
 )
+from pcb.harness.base.pcbnew.design_rules import RuleArea
 from pcb.harness.base.pcbnew.render.board_test import Nets, Pin, sample_board
 
 
@@ -55,7 +59,7 @@ class RoutingPlanTest(unittest.TestCase):
         from .settings import RoutingSettings
 
         circuit = self.fixture()
-        route(circuit, RoutingPlan("First", (), (), ()), RoutingSettings())
+        route(circuit, RoutingPlan(), RoutingSettings())
         self.assertEqual(len(circuit.traces()), 2)
         self.assertEqual(len(circuit.vias()), 2)
         first, second = (
@@ -71,6 +75,32 @@ class RoutingPlanTest(unittest.TestCase):
         self.assertEqual(endpoints, {(-7, 0), (4, -3)})
         self.assertTrue(all(trace.net is Nets.POWER for trace in circuit.traces()))
 
+    def test_package_copper_runs_on_the_face_of_its_part(self) -> None:
+        from .run import route
+        from .settings import RoutingSettings
+
+        circuit = self.fixture(Side.BOTTOM)
+        route(circuit, RoutingPlan(), RoutingSettings())
+        self.assertEqual(
+            {(trace.start.x_mm > 0, trace.layer) for trace in circuit.traces()},
+            {(False, CopperLayer.TOP), (True, CopperLayer.BOTTOM)},
+        )
+
+    def test_a_package_via_takes_the_sizes_of_its_area(self) -> None:
+        from .run import route
+        from .settings import RoutingSettings
+
+        circuit = self.fixture()
+        area = RuleArea("Around", (1, -5, 7, 5), 0.2, 0.2, 0.6, 0.3)
+        route(circuit, RoutingPlan(), RoutingSettings(), (area,))
+        self.assertEqual(
+            {
+                via.center.x_mm > 0: (via.diameter_mm, via.drill_mm)
+                for via in circuit.vias()
+            },
+            {False: (0.9, 0.4), True: (0.6, 0.3)},
+        )
+
     def test_invalid_wiring_leaves_circuit_copper_untouched(self) -> None:
         from .run import route
         from .settings import RoutingSettings
@@ -82,11 +112,41 @@ class RoutingPlanTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "pin's net"):
             route(
                 circuit,
-                RoutingPlan("First", (), (), (RouteStage(paths=(invalid,)),)),
+                RoutingPlan(stages=(RouteStage(paths=(invalid,)),)),
                 RoutingSettings(),
             )
         self.assertEqual(circuit.traces(), ())
         self.assertEqual(circuit.vias(), ())
+
+    def test_a_link_that_does_not_fit_its_pins_is_rejected_by_name(self) -> None:
+        from .run import route
+        from .settings import RoutingSettings
+
+        class OtherNet(Net):
+            POWER = "+3V3"
+
+        ends = Endpoint("First", "1"), Endpoint("Second", "1")
+        for net, reason in (
+            (OtherNet.POWER, "circuit's net enum"),
+            (Nets.GROUND, "cannot change a pin's net"),
+            (Nets.POWER, "pads at the same height"),
+        ):
+            plan = RoutingPlan(stages=(RouteStage(links=(DirectLink(net, *ends),)),))
+            with (
+                self.subTest(reason),
+                self.assertRaisesRegex(
+                    ValueError, f"from First/1 to Second/1 .*{reason}"
+                ),
+            ):
+                route(self.fixture(), plan, RoutingSettings())
+
+    def test_a_part_without_supply_vias_must_be_in_the_circuit(self) -> None:
+        from .run import route
+        from .settings import RoutingSettings
+
+        plan = RoutingPlan((Nets.POWER,), power_exclusions=("Third",))
+        with self.assertRaisesRegex(ValueError, "components from this circuit"):
+            route(self.fixture(), plan, RoutingSettings())
 
     def test_package_stubs_start_on_native_pads_on_either_board_face(self) -> None:
         import pcbnew
@@ -98,7 +158,7 @@ class RoutingPlanTest(unittest.TestCase):
         for side in Side:
             with self.subTest(side=side):
                 circuit = self.fixture(side)
-                route(circuit, RoutingPlan("First", (), (), ()), RoutingSettings())
+                route(circuit, RoutingPlan(), RoutingSettings())
                 native = render_board(circuit)
                 footprint = native.FindFootprintByReference("Second")
                 assert footprint is not None

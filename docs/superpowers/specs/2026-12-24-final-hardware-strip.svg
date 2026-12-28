@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1170 760" width="1170" height="760" font-family="Helvetica,Arial,sans-serif">
+<rect width="1170" height="760" fill="#ffffff"/>
+<text x="585.0" y="28.0" font-size="16" text-anchor="middle" fill="#1b1f24" font-weight="bold">The strip with the cover plate off, seen from above (board edge at the bottom faces away from the squares)</text>
+<text x="585.0" y="50.0" font-size="13" text-anchor="middle" fill="#57606a" font-weight="normal">Solid = on top of the board. Dashed = underneath it. Blue dashed = screen glass, above it.</text>
+<rect x="40.0" y="70.0" width="1088.0" height="272.0" rx="0" fill="#e4efe6" stroke="#3d7a4c" stroke-width="1.5"/>
+<rect x="427.6" y="107.1" width="295.8" height="197.9" rx="5" fill="#ffffff" stroke="#3d7a4c" stroke-width="1.5"/>
+<rect x="426.8" y="102.3" width="314.4" height="207.4" rx="20" fill="none" stroke="#2f6f9f" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="577.2" y="192.4" font-size="14" text-anchor="middle" fill="#1b1f24" font-weight="normal">opening for the screen</text>
+<text x="577.2" y="212.8" font-size="12" text-anchor="middle" fill="#57606a" font-weight="normal">87 × 58 mm</text>
+<rect x="823.7" y="136.3" width="289.0" height="190.4" rx="6" fill="none" stroke="#a33b2a" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="808.4" y="138.0" width="85.0" height="187.0" rx="5" fill="#ffffff" stroke="#3d7a4c" stroke-width="1.5"/>
+<text x="850.9" y="216.2" font-size="12" text-anchor="middle" fill="#1b1f24" font-weight="normal">opening for</text>
+<text x="850.9" y="231.5" font-size="12" text-anchor="middle" fill="#1b1f24" font-weight="normal">Pi sockets</text>
+<text x="850.9" y="246.8" font-size="11" text-anchor="middle" fill="#57606a" font-weight="normal">25 × 55 mm</text>
+<text x="988.6" y="182.2" font-size="14" text-anchor="middle" fill="#a33b2a" font-weight="bold">Raspberry Pi, underneath</text>
+<text x="988.6" y="200.9" font-size="12" text-anchor="middle" fill="#a33b2a" font-weight="normal">3B, 4B, 3B+, 3A+ or Zero 2</text>
+<rect x="915.8" y="306.3" width="172.7" height="17.0" rx="0" fill="none" stroke="#a33b2a" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="998.8" y="295.1" font-size="11" text-anchor="middle" fill="#a33b2a" font-weight="normal">40-pin socket</text>
+<rect x="978.4" y="218.2" width="78.2" height="35.4" rx="0" fill="#fff4d6" stroke="#b58900" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="1017.5" y="233.2" font-size="11" text-anchor="middle" fill="#7a5c00" font-weight="normal">no copper</text>
+<text x="1017.5" y="246.1" font-size="11" text-anchor="middle" fill="#7a5c00" font-weight="normal">(Zero 2 Wi-Fi)</text>
+<rect x="1070.2" y="246.8" width="57.8" height="57.8" rx="0" fill="#fff4d6" stroke="#b58900" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="1099.1" y="270.6" font-size="11" text-anchor="middle" fill="#7a5c00" font-weight="normal">no copper</text>
+<text x="1099.1" y="284.2" font-size="11" text-anchor="middle" fill="#7a5c00" font-weight="normal">(Wi-Fi)</text>
+<rect x="313.7" y="318.2" width="30.6" height="23.8" rx="2" fill="none" stroke="#3b4a5a" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="329.0" y="359.0" font-size="12" text-anchor="middle" fill="#1b1f24" font-weight="normal">USB-C</text>
+<rect x="126.0" y="247.1" width="25.2" height="19.7" rx="2" fill="none" stroke="#3b4a5a" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="138.6" y="237.6" font-size="11" text-anchor="middle" fill="#1b1f24" font-weight="normal">switch lead</text>
+<rect x="288.2" y="243.4" width="78.2" height="39.1" rx="2" fill="#cfd8e3" stroke="#3b4a5a" stroke-width="1.3"/>
+<text x="327.3" y="229.1" font-size="12" text-anchor="middle" fill="#1b1f24" font-weight="normal">input protection</text>
+<rect x="210.0" y="102.3" width="40.8" height="25.5" rx="2" fill="#cfd8e3" stroke="#3b4a5a" stroke-width="1.3"/>
+<text x="230.4" y="92.4" font-size="11" text-anchor="middle" fill="#1b1f24" font-weight="normal">LED power switch</text>
+<rect x="126.7" y="93.8" width="51.0" height="34.0" rx="2" fill="#cfd8e3" stroke="#3b4a5a" stroke-width="1.3"/>
+<text x="152.2" y="143.4" font-size="11" text-anchor="middle" fill="#1b1f24" font-weight="normal">LED signal chip</text>
+<circle cx="284.8" cy="246.8" r="14.4" fill="none" stroke="#3b4a5a" stroke-width="1.3" stroke-dasharray="4 3"/>
+<circle cx="230.4" cy="144.8" r="14.4" fill="none" stroke="#3b4a5a" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="230.4" y="175.4" font-size="11" text-anchor="middle" fill="#1b1f24" font-weight="normal">capacitor, underneath</text>
+<text x="228.7" y="268.9" font-size="11" text-anchor="middle" fill="#1b1f24" font-weight="normal">capacitor,</text>
+<text x="228.7" y="280.8" font-size="11" text-anchor="middle" fill="#1b1f24" font-weight="normal">underneath</text>
+<line x1="254.2" y1="267.2" x2="270.5" y2="253.6" stroke="#57606a" stroke-width="1"/>
+<rect x="760.8" y="187.5" width="17.0" height="37.1" rx="2" fill="none" stroke="#3b4a5a" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="769.3" y="161.8" font-size="11" text-anchor="middle" fill="#1b1f24" font-weight="normal">screen</text>
+<text x="769.3" y="173.7" font-size="11" text-anchor="middle" fill="#1b1f24" font-weight="normal">connector</text>
+<circle cx="94.4" cy="206.0" r="15.3" fill="#ffffff" stroke="#1b1f24" stroke-width="1.3"/>
+<circle cx="94.4" cy="206.0" r="5.4" fill="#1b1f24" stroke="#1b1f24" stroke-width="1"/>
+<circle cx="373.2" cy="192.4" r="15.3" fill="#ffffff" stroke="#1b1f24" stroke-width="1.3"/>
+<circle cx="373.2" cy="192.4" r="5.4" fill="#1b1f24" stroke="#1b1f24" stroke-width="1"/>
+<circle cx="781.2" cy="257.0" r="15.3" fill="#ffffff" stroke="#1b1f24" stroke-width="1.3"/>
+<circle cx="781.2" cy="257.0" r="5.4" fill="#1b1f24" stroke="#1b1f24" stroke-width="1"/>
+<circle cx="958.0" cy="104.0" r="15.3" fill="#ffffff" stroke="#1b1f24" stroke-width="1.3"/>
+<circle cx="958.0" cy="104.0" r="5.4" fill="#1b1f24" stroke="#1b1f24" stroke-width="1"/>
+<text x="72.3" y="209.4" font-size="11" text-anchor="end" fill="#1b1f24" font-weight="normal">screw</text>
+<text x="585.0" y="392.0" font-size="16" text-anchor="middle" fill="#1b1f24" font-weight="bold">Cut through the strip at the middle of the screen (heights drawn 2.5 times larger than widths)</text>
+<rect x="40.0" y="674.2" width="1088.0" height="25.8" rx="0" fill="#cfd3d8" stroke="#8c959f" stroke-width="1"/>
+<rect x="40.0" y="442.0" width="384.8" height="25.8" rx="0" fill="#e9dcc9" stroke="#8c959f" stroke-width="1"/>
+<rect x="743.2" y="442.0" width="63.2" height="25.8" rx="0" fill="#e9dcc9" stroke="#8c959f" stroke-width="1"/>
+<rect x="896.5" y="442.0" width="231.5" height="25.8" rx="0" fill="#e9dcc9" stroke="#8c959f" stroke-width="1"/>
+<rect x="806.4" y="442.0" width="90.1" height="17.2" rx="0" fill="#e9dcc9" stroke="#8c959f" stroke-width="1"/>
+<rect x="40.0" y="502.2" width="387.6" height="13.8" rx="0" fill="#8fc39c" stroke="#3d7a4c" stroke-width="1"/>
+<rect x="723.4" y="502.2" width="85.0" height="13.8" rx="0" fill="#8fc39c" stroke="#3d7a4c" stroke-width="1"/>
+<rect x="893.4" y="502.2" width="234.6" height="13.8" rx="0" fill="#8fc39c" stroke="#3d7a4c" stroke-width="1"/>
+<rect x="426.8" y="442.9" width="314.4" height="17.6" rx="0" fill="#1b1f24" stroke="#000" stroke-width="1"/>
+<rect x="433.0" y="460.5" width="283.7" height="36.5" rx="0" fill="#9dbfd9" stroke="#2f6f9f" stroke-width="1"/>
+<rect x="434.9" y="540.0" width="28.9" height="134.2" rx="0" fill="#cfd3d8" stroke="#8c959f" stroke-width="1"/>
+<rect x="440.0" y="497.0" width="18.7" height="43.0" rx="0" fill="#9dbfd9" stroke="#2f6f9f" stroke-width="1"/>
+<rect x="685.8" y="540.0" width="28.9" height="134.2" rx="0" fill="#cfd3d8" stroke="#8c959f" stroke-width="1"/>
+<rect x="690.9" y="497.0" width="18.7" height="43.0" rx="0" fill="#9dbfd9" stroke="#2f6f9f" stroke-width="1"/>
+<rect x="823.7" y="610.9" width="289.0" height="12.0" rx="0" fill="#e2a79d" stroke="#a33b2a" stroke-width="1"/>
+<rect x="816.2" y="473.3" width="73.4" height="137.6" rx="0" fill="#f3dcd8" stroke="#a33b2a" stroke-width="1"/>
+<rect x="915.8" y="516.0" width="172.7" height="94.9" rx="0" fill="none" stroke="#a33b2a" stroke-width="1.2" stroke-dasharray="4 3"/>
+<rect x="895.1" y="516.0" width="17.0" height="94.9" rx="0" fill="#dfe3e8" stroke="#8c959f" stroke-width="1"/>
+<rect x="1092.3" y="516.0" width="17.0" height="94.9" rx="0" fill="#dfe3e8" stroke="#8c959f" stroke-width="1"/>
+<text x="584.0" y="596.8" font-size="12" text-anchor="middle" fill="#1b1f24" font-weight="normal">screen stands on four posts</text>
+<text x="584.0" y="622.6" font-size="12" text-anchor="middle" fill="#1b1f24" font-weight="normal">from the case floor</text>
+<text x="227.0" y="512.5" font-size="12" text-anchor="middle" fill="#1b1f24" font-weight="normal">circuit board</text>
+<text x="227.0" y="458.3" font-size="12" text-anchor="middle" fill="#1b1f24" font-weight="normal">cover plate, 3 mm, all one level</text>
+<text x="227.0" y="691.4" font-size="12" text-anchor="middle" fill="#1b1f24" font-weight="normal">case floor</text>
+<text x="584.0" y="455.8" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">glass, 0.1 mm below the plate</text>
+<text x="852.6" y="553.8" font-size="12" text-anchor="middle" fill="#1b1f24" font-weight="normal">Pi</text>
+<text x="852.6" y="575.3" font-size="12" text-anchor="middle" fill="#1b1f24" font-weight="normal">sockets</text>
+<text x="1002.2" y="562.4" font-size="11" text-anchor="middle" fill="#a33b2a" font-weight="normal">plug-in socket</text>
+<text x="1002.2" y="639.8" font-size="12" text-anchor="middle" fill="#a33b2a" font-weight="normal">Raspberry Pi</text>
+<line x1="1138.0" y1="700.0" x2="1138.0" y2="442.0" stroke="#57606a" stroke-width="1"/>
+<line x1="1134.0" y1="700.0" x2="1142.0" y2="700.0" stroke="#57606a" stroke-width="1"/>
+<line x1="1134.0" y1="442.0" x2="1142.0" y2="442.0" stroke="#57606a" stroke-width="1"/>
+<text x="1152.0" y="571.0" font-size="12" text-anchor="middle" fill="#1b1f24" font-weight="normal" transform="rotate(90 1152.0 571.0)">30 mm</text>
+<text x="585.0" y="735.0" font-size="12" text-anchor="middle" fill="#57606a" font-weight="normal">Pi sockets stop 1.6 mm below the thinned part of the plate. The case walls are left out of this cut.</text>
+</svg>

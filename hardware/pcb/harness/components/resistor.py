@@ -1,4 +1,4 @@
-"""The first concrete, file-per-kind component built on the harness contracts."""
+"""A generic resistor described without PCB or SPICE syntax."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ class ResistorPin(StrEnum):
     """The two physical terminals of a nonpolarized resistor.
 
     Neither terminal is an input or output. Numbering still matters because a
-    future footprint check must match each logical terminal to its copper pad.
+    land pattern must have a copper pad for each terminal.
     """
 
     TERMINAL_A = "1"

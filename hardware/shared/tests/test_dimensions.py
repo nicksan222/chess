@@ -1,274 +1,364 @@
-"""Cross-domain mechanical positions have one shared authority.
+"""The final hardware's sizes, written out once more as the data sheet states them.
 
-Role: tests of `shared/dimensions` that the PCB and CAD domains rely on: the table of
-hand-placed PCB parts (`PCB_STRIP_PLACEMENTS`), the case fit numbers, the Pi header
-transform, and the list of unverified dimensions. The expected values are written out on
-purpose: moving a part is a cross-domain interface change (PCB routing, CAD clearance and
-these tests all read the same table), so it must be done knowingly, not by accident.
+Role: the PCB and CAD domains read these values from `shared/dimensions`. The expected
+numbers are literals on purpose: a change here is a change to a part that is ordered or
+printed, so it must be made knowingly in both places. How the parts fit each other is
+tested in `test_layout_model.py` and `test_validation.py`.
 """
 
 import unittest
-from types import MappingProxyType
 
-from shared import dimensions
+from shared import dimensions as d
+from shared.components.display_cable import DISPLAY_CABLE_WIDTH_MM
+from shared.components.pcb_screw import PCB_SCREW_THREAD_DIAMETER_MM
+from shared.components.pi_spacer import PI_SPACER_LENGTH_MM
+from shared.components.plate_screw import PLATE_SCREW_HEAD_DIAMETER_MM
 
 
-class DisplayDrawingTest(unittest.TestCase):
-    def test_mc242gw_matches_supplier_dimension_drawing(self):
-        self.assertEqual(dimensions.PANEL_OLED_SCREEN_OFFSET_MM, (0.005, 2.685))
+class BoardTest(unittest.TestCase):
+    """The approved circuit board."""
+
+    def test_outline_and_openings(self) -> None:
+        self.assertEqual(d.PCB_SIZE_MM, (320.0, 400.0, 1.6))
+        self.assertEqual(d.PCB_OUTLINE_MM, d.Rect(-160.0, 160.0, -240.0, 160.0))
+        self.assertEqual(d.PCB_SCREEN_OPENING_MM, d.Rect(-46.0, 41.0, -229.1, -170.9))
+        self.assertEqual(d.PCB_PI_OPENING_MM, d.Rect(66.0, 91.0, -235.0, -180.0))
+        self.assertEqual(d.PCB_OPENING_CORNER_RADIUS_MM, 1.5)
+        self.assertEqual(d.PCB_COPPER_EDGE_CLEARANCE_MM, 0.5)
+        self.assertEqual(d.PCB_PART_EDGE_CLEARANCE_MM, 2.5)
+        self.assertEqual(d.PCB_BOTTOM_EDGE_KEEPOUT_MM, 3.2)
         self.assertEqual(
-            dimensions.PANEL_OLED_MOUNT_HOLES_MM,
-            ((-34.0, 19.5), (34.0, 19.5), (-34.0, -19.1), (34.0, -19.1)),
-        )
-        self.assertEqual(
-            dimensions.PANEL_OLED_PAD_POSITIONS_MM,
+            d.ANTENNA_KEEPOUTS_MM,
             (
-                (-33.5, -3.81),
-                (-33.5, -1.27),
-                (-33.5, 1.27),
-                (-33.5, 3.81),
-                (-33.5, 6.35),
+                d.Rect(143.0, 160.0, -229.0, -212.0),
+                d.Rect(116.0, 139.0, -214.0, -203.0),
             ),
         )
-        self.assertEqual(dimensions.PANEL_OLED_FRAME_MM, (62.1, 38.8, 2.85))
-        self.assertEqual(dimensions.PANEL_OLED_PCB_THICKNESS_MM, 1.2)
-        self.assertEqual(dimensions.PANEL_OLED_UNDERSIDE_HEIGHT_MM, 2.2)
 
-
-class SharedPlacementTest(unittest.TestCase):
-    def test_every_one_off_pcb_position_is_inside_the_board(self):
-        half_width = dimensions.PCB_SIZE_MM[0] / 2.0
-        y_max = dimensions.PLAYING_SPAN_MM / 2.0
-        y_min = y_max - dimensions.PCB_SIZE_MM[1]
-        for reference, placement in dimensions.PCB_STRIP_PLACEMENTS.items():
-            with self.subTest(reference=reference):
-                x, y = placement.centre_mm
-                self.assertGreaterEqual(x, -half_width)
-                self.assertLessEqual(x, half_width)
-                self.assertGreaterEqual(y, y_min)
-                self.assertLessEqual(y, y_max)
-
-    def test_oled_window_matches_the_selected_module_viewing_area(self):
-        self.assertEqual(dimensions.PANEL_OLED_SCREEN_SIZE_MM, (55.01, 27.49))
-        self.assertLess(
-            dimensions.PANEL_OLED_SCREEN_SIZE_MM[0], dimensions.PANEL_OLED_MODULE_MM[0]
-        )
-        self.assertLess(
-            dimensions.PANEL_OLED_SCREEN_SIZE_MM[1], dimensions.PANEL_OLED_MODULE_MM[1]
-        )
-        self.assertEqual(dimensions.PANEL_OLED_BEZEL_CLEARANCE_XY_MM, 0.5)
-        self.assertEqual(dimensions.PANEL_OLED_BEZEL_INNER_MM, (73.0, 44.0))
-
-    def test_every_strip_placement_is_stable(self):
-        # Golden table of (reference, centre, rotation, bottom side). A change here must be
-        # agreed with the PCB engineer, since decoupling, selective-solder and silkscreen
-        # tests are tuned to these positions.
-        expected = (
-            ("J4", (-105.0, 132.45), 180.0, True),
-            ("F1", (-108.0, 121.0), 0.0, False),
-            ("U74", (-92.0, 132.5), 0.0, False),
-            ("D1", (-106.5, 135.4), 180.0, False),
-            ("C141", (-94.4, 136.9), 90.0, False),
-            ("R4", (-97.4, 133.0), 180.0, False),
-            ("C142", (-89.3, 130.1), 0.0, False),
-            ("R3", (-88.9, 132.5), 270.0, False),
-            ("C143", (-88.4, 135.0), 0.0, False),
-            ("C144", (-85.9, 130.6), 180.0, False),
-            ("R5", (-83.0, 130.6), 0.0, False),
-            ("R6", (-83.0, 133.2), 0.0, False),
-            ("R7", (-75.5, 133.2), 0.0, False),
-            ("R8", (-83.0, 135.8), 0.0, False),
-            ("C2", (-87.6, 139.0), 0.0, False),
-            ("C1", (-66.0, 132.0), 0.0, True),
-            ("C140", (-56.0, 132.0), 0.0, True),
-            ("J2", (-110.0, -158.5), 0.0, False),
-            ("U5", (-70.0, -180.0), 0.0, False),
-            ("C7", (-66.5, -174.2), 0.0, False),
-            ("R9", (-79.0, -178.73), 0.0, False),
-            ("Q1", (-55.0, -188.0), 0.0, False),
-            ("C145", (-55.0, -192.8), 0.0, False),
-            ("R16", (-60.0, -192.8), 0.0, False),
-            ("Q2", (-55.0, -179.5), 0.0, False),
-            ("R13", (-50.0, -183.0), 180.0, False),
-            ("R14", (-50.0, -179.0), 0.0, False),
-            ("R15", (-59.5, -176.0), 0.0, False),
-            ("U75", (-70.0, -190.0), 180.0, False),
-            ("C146", (-70.0, -193.0), 0.0, False),
-            ("TP1", (-47.0, -165.0), 0.0, False),
-            ("TP2", (-40.0, -165.0), 0.0, False),
-            ("TP3", (-87.5, -178.73), 0.0, False),
-            ("TP4", (-83.0, -182.5), 0.0, False),
-            ("R17", (-87.5, -182.5), 0.0, False),
-            ("R18", (-83.0, -185.5), 0.0, False),
-            ("TP5", (-19.0, -165.0), 0.0, False),
-            ("TP6", (-12.0, -165.0), 0.0, False),
-            ("TP7", (-47.0, -196.0), 0.0, False),
-        )
-        actual = tuple(
-            (
-                reference,
-                placement.centre_mm,
-                placement.rotation_degrees,
-                placement.bottom,
-            )
-            for reference, placement in dimensions.PCB_STRIP_PLACEMENTS.items()
+    def test_holes(self) -> None:
+        self.assertEqual(d.PCB_MOUNTING_HOLE_DIAMETER_MM, 4.2)
+        self.assertEqual(d.PCB_SCREW_COPPER_KEEPOUT_RADIUS_MM, 5.5)
+        grid = {(x, y) for x in (-120, -40, 40, 120) for y in (-120, -40, 40, 120)}
+        strip = {(-144, -200), (-62, -196), (58, -215), (110, -170)}
+        self.assertEqual(set(d.PCB_SUPPORT_POSITIONS_MM), grid | strip)
+        self.assertEqual(len(d.PCB_SUPPORT_POSITIONS_MM), 20)
+        self.assertEqual(d.PI_SPACER_HOLE_DIAMETER_MM, 2.7)
+        self.assertEqual(
+            set(d.PI_SPACER_POSITIONS_MM),
+            {(x, y) for x in (94, 152) for y in (-232, -209, -183)},
         )
 
-        self.assertEqual(actual, expected)
+    def test_a_washer_at_the_edge_of_its_hole_stays_in_the_copper_keepout(self) -> None:
+        self.assertAlmostEqual(d.PCB_WASHER_REACH_MM, 5.2)
+        self.assertLess(d.PCB_WASHER_REACH_MM, d.PCB_SCREW_COPPER_KEEPOUT_RADIUS_MM)
 
-    def test_rear_apertures_hold_the_wired_jack_and_power_switch(self):
-        self.assertEqual(dimensions.CASE_JACK_APERTURE_CENTER_X_MM, -141.0)
-        self.assertEqual(dimensions.CASE_ROCKER_APERTURE_CENTER_X_MM, -20.0)
+    def test_each_sensor_lies_flat_in_the_centre_of_its_square(self) -> None:
+        self.assertEqual(d.HALL_SENSOR_POSITION_MM, (0.0, 0.0))
+        self.assertEqual(d.HALL_SENSOR_STANDOFF_MM, 0.0)
+        self.assertEqual(d.HALL_BYPASS_OFFSET_MM, (0.0, -2.4))
 
-    def test_retired_power_references_are_not_reused(self):
-        # J3 and SW13 (board-mounted jack and rocker) left the board; reusing the names
-        # would make old documents and harness notes silently point at new parts.
-        for retired in ("J3", "SW13"):
-            self.assertNotIn(retired, dimensions.PCB_STRIP_PLACEMENTS)
-
-    def test_strip_placement_mapping_is_immutable(self):
-        # Consumers import the table; an accidental in-place edit would change every domain.
-        self.assertIs(type(dimensions.PCB_STRIP_PLACEMENTS), MappingProxyType)
+    def test_the_expanders_lie_with_their_long_side_along_y(self) -> None:
+        self.assertEqual(d.EXPANDER_BODY_MM, (4.4, 5.0, 1.2))
+        self.assertEqual(d.EXPANDER_POSITIONS_BY_BANK_MM["H1-G4"], (-80.0, -118.0))
 
 
-class CaseFitTest(unittest.TestCase):
-    """The PCB drops into the case and the plate closes it, by measurement."""
+class StackTest(unittest.TestCase):
+    """Heights from the outside of the case floor."""
 
-    def test_the_board_outline_and_clearance_fit_the_pocket_at_the_pcb_band(self):
-        d = dimensions
-        for axis in (0, 1):
-            with self.subTest(axis=axis):
-                gap = (d.PCB_POCKET_SIZE_MM[axis] - d.PCB_SIZE_MM[axis]) / 2.0
-                self.assertGreaterEqual(gap, d.FDM_MIN_FIT_CLEARANCE_MM)
-                self.assertLessEqual(gap, d.FDM_MAX_FIT_CLEARANCE_MM)
-        # The pocket runs from the ledge top to the plate rim above the board.
-        plate_rim_z = d.CASE_HEIGHT_MM - d.TILE_PLATE_REBATE_DEPTH_MM
-        self.assertLessEqual(d.PCB_UNDERSIDE_Z_MM + d.PCB_THICKNESS_MM, plate_rim_z)
+    def test_heights(self) -> None:
+        self.assertEqual((d.CASE_HEIGHT_MM, d.CASE_FLOOR_MM), (30.0, 3.0))
+        self.assertAlmostEqual(d.PCB_UNDERSIDE_Z_MM, 21.4)
+        self.assertAlmostEqual(d.PCB_TOP_Z_MM, 23.0)
+        self.assertAlmostEqual(d.TILE_PLATE_UNDERSIDE_Z_MM, 27.0)
+        self.assertAlmostEqual(d.CASE_CAVITY_HEIGHT_MM, 18.4)
+        self.assertAlmostEqual(d.SCREEN_GLASS_FRONT_Z_MM, 29.9)
 
-    def test_the_ledge_carries_every_edge_with_the_board_pushed_anywhere(self):
-        d = dimensions
-        float_mm = d.PCB_POCKET_CLEARANCE_MM
-        for axis in (0, 1):
-            for side in (-1.0, 1.0):
-                with self.subTest(axis=axis, side=side):
-                    edge = side * d.PCB_SIZE_MM[axis] / 2.0
-                    cavity = side * d.CASE_CAVITY_SIZE_MM[axis] / 2.0
-                    bearing = side * (edge - cavity) - float_mm
-                    length = d.CASE_CAVITY_SIZE_MM[1 - axis]
-                    self.assertGreater(bearing * length, 0.0)
-                    self.assertGreaterEqual(bearing, d.FDM_MIN_FEATURE_MM)
-        self.assertGreaterEqual(
-            d.PCB_BOTTOM_EDGE_KEEPOUT_MM, d.CASE_PCB_LEDGE_OVERLAP_MM + float_mm
-        )
 
-    def test_the_plate_rests_on_a_rim_outboard_of_the_board(self):
-        d = dimensions
-        for axis in (0, 1):
-            with self.subTest(axis=axis):
-                self.assertGreater(
-                    d.TILE_PLATE_SIZE_MM[axis], d.PCB_POCKET_SIZE_MM[axis]
-                )
-                self.assertLess(
-                    d.CASE_PLATE_REBATE_MM[axis], d.CASE_OUTER_SIZE_MM[axis]
-                )
-
-    def test_button_stems_stand_proud_of_the_bezel_within_bounds(self):
-        d = dimensions
-        protrusion = d.PCB_TOP_Z_MM + d.PANEL_BUTTON_HEIGHT_MM - d.CASE_HEIGHT_MM
-        self.assertGreaterEqual(protrusion, d.PANEL_BUTTON_MIN_PROTRUSION_MM)
-        self.assertLessEqual(protrusion, d.PANEL_BUTTON_MAX_PROTRUSION_MM)
-        self.assertLess(
-            d.PANEL_BUTTON_BODY_MM[2],
-            d.PCB_TO_PLATE_GAP_MM + d.PANEL_BUTTON_RELIEF_DEPTH_MM,
-        )
-        self.assertEqual(d.PANEL_BUTTON_HOLE_DIAMETER_MM, 5.0)
-
-    def test_rocker_aperture_is_the_panel_cutout_plus_print_allowance(self):
-        d = dimensions
-        for aperture, cutout in zip(
-            d.CASE_ROCKER_APERTURE_MM, d.CASE_ROCKER_CUTOUT_MM, strict=True
+class ScreenTest(unittest.TestCase):
+    def test_glass_and_plate_opening_share_their_centre(self) -> None:
+        self.assertEqual(d.SCREEN_CENTER_MM, (0.0, -200.0))
+        width, depth = d.SCREEN_GLASS_MM.size_mm
+        self.assertAlmostEqual(width, 92.45)
+        self.assertAlmostEqual(depth, 61.01)
+        for value, expected in zip(
+            d.SCREEN_GLASS_MM.centre_mm, d.SCREEN_CENTER_MM, strict=True
         ):
-            self.assertAlmostEqual(
-                aperture - cutout, 2.0 * d.CASE_ROCKER_PRINT_ALLOWANCE_MM
+            self.assertAlmostEqual(value, expected)
+
+    def test_posts_stand_under_the_standoffs(self) -> None:
+        # The data sheet rounds the rear pair by 0.01 mm; the drawing decides.
+        expected = [(x, y) for x in (-39.615, 34.225) for y in (-222.785, -177.215)]
+        for actual, wanted in zip(
+            sorted(d.SCREEN_POST_POSITIONS_MM), expected, strict=True
+        ):
+            self.assertAlmostEqual(actual[0], wanted[0], delta=0.015)
+            self.assertAlmostEqual(actual[1], wanted[1], delta=0.015)
+        self.assertEqual(d.SCREEN_POST_DIAMETER_MM, 8.5)
+        self.assertAlmostEqual(d.SCREEN_POST_TOP_Z_MM, 18.6)
+        self.assertEqual(d.SCREEN_SHIM_STACK_MM, 1.0)
+        self.assertEqual(d.SCREEN_POST_HOLE_DIAMETER_MM, 3.4)
+        self.assertEqual(d.SCREEN_POST_COUNTERBORE_DIAMETER_MM, 6.6)
+        self.assertEqual(d.SCREEN_POST_COUNTERBORE_DEPTH_MM, 3.2)
+        self.assertAlmostEqual(d.SCREEN_SCREW_ENGAGEMENT_MM, 3.1)
+
+    def test_the_cable_slack_has_its_own_space(self) -> None:
+        self.assertEqual(d.SCREEN_CABLE_RESERVE_MM, d.Rect(32.0, 52.0, -204.8, -195.2))
+        self.assertEqual(d.SCREEN_CABLE_RESERVE_Z_MM, (7.0, 21.0))
+
+    def test_the_slot_of_the_module_faces_the_board_connector(self) -> None:
+        """Mirroring the module by mistake would put its slot at -X."""
+        slot = d.screen_on_board_xy((76.59, 27.58))
+        self.assertAlmostEqual(slot[0], 32.175)
+        self.assertAlmostEqual(slot[1], -200.005)
+        # A point at the low end of the module's own Y lies at the high end of the board's.
+        self.assertGreater(d.screen_on_board_xy((0.0, 0.0))[1], -200.0)
+
+
+class PlateTest(unittest.TestCase):
+    """The approved plate."""
+
+    def test_outline_and_strip(self) -> None:
+        self.assertEqual(d.TILE_PLATE_SIZE_MM, (339.6, 419.6, 3.0))
+        self.assertEqual(d.TILE_PLATE_GAP_PER_SIDE_MM, 0.9)
+        width, depth = d.TILE_PLATE_SCREEN_OPENING_MM.size_mm
+        self.assertAlmostEqual(width, 93.64)
+        self.assertAlmostEqual(depth, 62.20)
+        self.assertEqual(d.TILE_PLATE_SCREEN_OPENING_MM.centre_mm, (0.0, -200.0))
+        self.assertEqual(d.TILE_PLATE_SCREEN_OPENING_RADIUS_MM, 6.6)
+        self.assertEqual(d.TILE_PLATE_PI_RELIEF_MM, d.Rect(65.4, 91.9, -235.5, -179.1))
+        self.assertEqual(d.TILE_PLATE_PI_RELIEF_DEPTH_MM, 1.0)
+
+    def test_playing_area(self) -> None:
+        self.assertEqual(d.TILE_PLATE_LED_POCKET_MM, (6.2, 6.2, 1.0))
+        self.assertEqual(
+            (d.TILE_PLATE_GROOVE_WIDTH_MM, d.TILE_PLATE_GROOVE_DEPTH_MM), (1.0, 1.0)
+        )
+        self.assertEqual(d.TILE_PLATE_LED_WINDOW_MM, (4.6, 4.6))
+        self.assertEqual(d.LED_EMITTER_WINDOW_MM, (4.0, 4.0))
+        self.assertEqual(d.LED_PACKAGE_CLEARANCE_PER_SIDE_MM, 0.2)
+        self.assertEqual(d.TILE_PLATE_LIGHT_SKIN_MM, 0.4)
+        self.assertEqual(d.TILE_PLATE_DARK_SQUARE_DEPTH_MM, 0.4)
+        self.assertEqual(d.TILE_PLATE_THINNEST_SKIN_MM, 1.6)
+
+    def test_the_ring_foot_of_a_piece_fits_its_channel(self) -> None:
+        self.assertEqual(
+            (
+                d.TILE_PLATE_PIECE_SEAT_SIDE_MM,
+                d.TILE_PLATE_PIECE_SEAT_INNER_SIDE_MM,
+                d.TILE_PLATE_PIECE_SEAT_DEPTH_MM,
+            ),
+            (18.0, 14.0, 1.0),
+        )
+        self.assertEqual(
+            (
+                d.PIECE_LOCATING_FOOT_SIDE_MM,
+                d.PIECE_LOCATING_FOOT_INNER_SIDE_MM,
+                d.PIECE_LOCATING_FOOT_HEIGHT_MM,
+            ),
+            (17.5, 14.5, 0.6),
+        )
+
+    def test_screws(self) -> None:
+        corners = {(x, y) for x in (-164.4, 0, 164.4) for y in (-244.4, -40, 164.4)}
+        sides = {(x, y) for x in (-164.4, 164.4) for y in (-142, 62)}
+        self.assertEqual(
+            set(d.TILE_PLATE_SCREW_POSITIONS_MM), (corners - {(0, -40)}) | sides
+        )
+        self.assertEqual(len(d.TILE_PLATE_SCREW_POSITIONS_MM), 12)
+        self.assertEqual(d.TILE_PLATE_SCREW_SLOT_MM, (3.4, 5.0))
+        self.assertEqual(d.TILE_PLATE_SCREW_RECESS_MM, (6.2, 7.8, 1.7))
+        self.assertAlmostEqual(d.TILE_PLATE_SCREW_SEAT_MM, 1.3)
+        self.assertAlmostEqual(d.TILE_PLATE_SCREW_HEAD_TOP_BELOW_SURFACE_MM, 0.05)
+
+
+class CaseTest(unittest.TestCase):
+    """The approved case."""
+
+    def test_outline_and_supports(self) -> None:
+        self.assertEqual(d.CASE_OUTER_SIZE_MM, (346.0, 426.0, 30.0))
+        self.assertEqual((d.CASE_OUTER_RADIUS_MM, d.PCB_POCKET_RADIUS_MM), (2.2, 0.0))
+        self.assertEqual(d.PCB_POCKET_CLEARANCE_MM, 0.7)
+        self.assertEqual(d.CASE_PCB_LEDGE_OVERLAP_MM, 2.5)
+        self.assertAlmostEqual(d.CASE_RIM_WALL_MM, 2.3)
+        self.assertEqual(d.PCB_SUPPORT_BOSS_DIAMETER_MM, 7.6)
+        self.assertEqual(
+            (d.CASE_INSERT_HOLE_DIAMETER_MM, d.CASE_INSERT_HOLE_DEPTH_MM), (4.0, 8.0)
+        )
+
+    def test_front_wall(self) -> None:
+        self.assertEqual(d.CASE_USB_OPENING_X_MM, (-82.5, -67.5))
+        self.assertEqual(d.CASE_USB_OPENING_Z_MM, (14.95, 24.45))
+        self.assertEqual(d.CASE_ROCKER_APERTURE_CENTER_X_MM, -110.0)
+        self.assertEqual(d.CASE_ROCKER_APERTURE_CENTER_Z_MM, 11.0)
+        self.assertAlmostEqual(d.CASE_ROCKER_APERTURE_MM[0], 19.6)
+        self.assertAlmostEqual(d.CASE_ROCKER_APERTURE_MM[1], 13.2)
+        self.assertEqual(d.CASE_ROCKER_PANEL_THICKNESS_MM, 1.6)
+        self.assertAlmostEqual(d.CASE_ROCKER_POCKET_WIDTH_MM, 122.3 - 97.7)
+        self.assertEqual(d.CASE_ROCKER_POCKET_Z_MM[0], 3.0)
+        self.assertAlmostEqual(d.CASE_ROCKER_POCKET_Z_MM[1], 18.9)
+        self.assertEqual(d.CASE_OUTLET_SLOTS_X_MM, ((48.0, 66.0), (150.0, 157.0)))
+        self.assertEqual(d.CASE_OUTLET_SLOT_Z_MM, (6.0, 18.0))
+
+    def test_card_hatch(self) -> None:
+        self.assertEqual(d.CASE_HATCH_OPENING_MM, d.Rect(141.0, 171.0, -229.5, -200.5))
+        self.assertEqual(d.CASE_HATCH_COVER_MM, d.Rect(138.0, 172.0, -237.0, -193.0))
+        self.assertEqual(d.CASE_HATCH_COVER_THICKNESS_MM, 2.0)
+        self.assertEqual(d.CASE_HATCH_SCREW_HOLE_DIAMETER_MM, 3.4)
+        self.assertEqual(
+            d.CASE_HATCH_SCREW_POSITIONS_MM, ((165.2, -234.0), (165.2, -196.0))
+        )
+        self.assertEqual(d.CASE_CARD_POCKET_Z_MM, (3.0, 13.5))
+        self.assertEqual(d.CASE_CARD_LEDGE_CUT_MM, d.Rect(157.5, 160.7, -230.0, -200.0))
+        self.assertAlmostEqual(d.CASE_CARD_LEDGE_CUT_Z_MM[0], 13.5)
+        self.assertAlmostEqual(d.CASE_CARD_LEDGE_CUT_Z_MM[1], 21.4)
+
+    def test_vents_feet_and_finger_notches(self) -> None:
+        self.assertEqual(len(d.CASE_VENTS_MM), 6)
+        for index, vent in enumerate(d.CASE_VENTS_MM):
+            self.assertEqual(
+                vent, d.Rect(96.0, 136.0, -230.0 + 8 * index, -227.0 + 8 * index)
             )
-        rear_wall = (d.CASE_DEPTH_MM - d.CASE_CAVITY_SIZE_MM[1]) / 2.0
-        self.assertLess(d.CASE_ROCKER_PANEL_THICKNESS_MM, rear_wall)
+        edge = {(x, y) for x in (-161, 0, 161) for y in (-244, -40, 164)} - {(0, -40)}
+        middle = {(x, y) for x in (-40, 40) for y in (-40, 40)}
+        self.assertEqual(
+            set(d.CASE_FOOT_POSITIONS_MM), edge | middle | {(-20, -200), (20, -200)}
+        )
+        self.assertEqual(len(d.CASE_FOOT_POSITIONS_MM), 14)
+        self.assertEqual(
+            d.CASE_FINGER_NOTCHES_MM,
+            (
+                d.Rect(-47.5, -32.5, -253.0, -248.0),
+                d.Rect(32.5, 47.5, -253.0, -248.0),
+            ),
+        )
+        self.assertEqual(d.CASE_FINGER_NOTCH_BOTTOM_Z_MM, 25.0)
+
+
+class PartsInTheirPlacesTest(unittest.TestCase):
+    """A part of another size needs another recess, reserve or standing height."""
+
+    def test_a_plate_screw_head_fits_its_recess_and_not_its_slot(self) -> None:
+        width, length, _ = d.TILE_PLATE_SCREW_RECESS_MM
+        slot_width, slot_length = d.TILE_PLATE_SCREW_SLOT_MM
+        self.assertGreaterEqual(width - PLATE_SCREW_HEAD_DIAMETER_MM, 0.4)
+        self.assertGreater(PLATE_SCREW_HEAD_DIAMETER_MM, slot_length)
+        self.assertGreater(slot_width, PCB_SCREW_THREAD_DIAMETER_MM)
+        # Screw and plate move together, so the recess is as much longer as the slot.
+        self.assertAlmostEqual(length - width, slot_length - slot_width)
+
+    def test_the_spacers_are_as_long_as_the_socket_stands_high(self) -> None:
+        """Longer ones would keep the Pi's pins from reaching the end of the socket."""
+        slack = d.PI_BOARD_TO_BOARD_MM - PI_SPACER_LENGTH_MM
+        self.assertGreaterEqual(slack, 0.0)
+        self.assertLessEqual(slack, 0.1)
+
+    def test_the_display_cable_fits_its_reserve(self) -> None:
+        self.assertGreaterEqual(
+            d.SCREEN_CABLE_RESERVE_MM.size_mm[1], DISPLAY_CABLE_WIDTH_MM
+        )
+
+    def test_the_glass_corners_clear_the_plate_opening(self) -> None:
+        """The opening is 0.6 mm larger on every side, so its corners are as much rounder."""
+        self.assertEqual(d.SCREEN_GLASS_CORNER_RADIUS_MM, 6.0)
+        self.assertAlmostEqual(
+            d.TILE_PLATE_SCREEN_OPENING_RADIUS_MM - d.SCREEN_GLASS_CORNER_RADIUS_MM, 0.6
+        )
+
+
+class PrintingTest(unittest.TestCase):
+    def test_the_service_volume_takes_every_part_and_the_desktop_bed_does_not(
+        self,
+    ) -> None:
+        self.assertEqual(d.REFERENCE_SERVICE_BUILD_VOLUME_MM, (600.0, 500.0, 500.0))
+        self.assertEqual(len(d.PRINTED_PART_SIZES_MM), 3)
+        for part in d.PRINTED_PART_SIZES_MM:
+            self.assertTrue(
+                d.fits_build_volume(part, d.REFERENCE_SERVICE_BUILD_VOLUME_MM)
+            )
+        self.assertFalse(
+            d.fits_build_volume(
+                d.CASE_OUTER_SIZE_MM, d.REFERENCE_DESKTOP_BUILD_VOLUME_MM
+            )
+        )
+
+    def test_a_part_fits_when_turned_but_not_into_the_bed_margin(self) -> None:
+        volume = (600.0, 500.0, 400.0)
+        self.assertEqual(d.usable_build_volume(volume), (590.0, 490.0, 390.0))
+        self.assertTrue(d.fits_build_volume((390.0, 590.0, 490.0), volume))
+        self.assertFalse(d.fits_build_volume((390.5, 590.0, 490.0), volume))
+
+    def test_small_parts_keep_their_own_fit_clearance(self) -> None:
+        self.assertEqual(d.FDM_MAX_FIT_CLEARANCE_MM, 0.5)
+        self.assertGreater(d.PCB_POCKET_CLEARANCE_MM, d.FDM_MAX_FIT_CLEARANCE_MM)
 
 
 class PiTransformTest(unittest.TestCase):
-    """J1 is placed from these points, so they are pinned to the RP drawing.
+    """J1 is placed from these points, so they are pinned to the drawings.
 
-    Negative-ish by design: pin 1 at the microSD end and the odd row nearer the Pi centre
-    fail if the transform were mirrored in X or Y, the mistake that would put 5 V on a
-    3.3 V pin.
+    Pin 1 at the microSD end and the odd row nearer the Pi centre fail if the transform
+    were mirrored in X or Y, the mistake that would put 5 V on a 3.3 V pin.
     """
 
-    def test_header_pins_follow_the_agreed_transform(self):
-        expected = {
-            1: (147.13, -73.73),
-            2: (147.13, -76.27),
-            39: (98.87, -73.73),
-            40: (98.87, -76.27),
-        }
-        for pin, (x, y) in expected.items():
+    def test_header_pins_follow_the_data_sheet_formula(self) -> None:
+        for pin in range(1, 41):
             with self.subTest(pin=pin):
-                actual = dimensions.pi_header_pin_xy(pin)
-                self.assertAlmostEqual(actual[0], x)
-                self.assertAlmostEqual(actual[1], y)
+                x, y = d.pi_header_pin_xy(pin)
+                self.assertAlmostEqual(x, 147.13 - 2.54 * ((pin - 1) // 2))
+                self.assertAlmostEqual(y, -230.73 if pin % 2 else -233.27)
 
-    def test_pin_numbering_is_the_unmirrored_drawing_view(self):
-        """From the PCB top, odd pins form the row nearer the Pi centre."""
-        centre_y = dimensions.PI_CENTER_MM[1]
-        pitch = dimensions.PI_HEADER_PITCH_MM
-        for column in range(20):
-            odd = dimensions.pi_header_pin_xy(2 * column + 1)
-            even = dimensions.pi_header_pin_xy(2 * column + 2)
-            with self.subTest(column=column):
-                self.assertAlmostEqual(odd[0], even[0])
-                self.assertAlmostEqual(abs(odd[1] - even[1]), pitch)
-                self.assertLess(abs(odd[1] - centre_y), abs(even[1] - centre_y))
-        # Pin 1 is at the microSD end, which faces the right-wall slot.
-        sd_x = dimensions.pi_on_board_xy(dimensions.PI_SD_SOCKET_ON_PI_MM)[0]
-        far_x = dimensions.pi_header_pin_xy(39)[0]
-        pin1_x = dimensions.pi_header_pin_xy(1)[0]
-        self.assertLess(abs(pin1_x - sd_x), abs(far_x - sd_x))
+    def test_the_card_end_faces_the_right_hand_wall_on_every_model(self) -> None:
+        for model in d.PI_MODELS:
+            with self.subTest(model=model.name):
+                card = d.pi_on_board_rect(model.card, model)
+                self.assertGreater(card.x1, d.pi_header_pin_xy(1)[0])
+                self.assertGreater(d.pi_header_pin_xy(1)[0], d.pi_header_pin_xy(39)[0])
 
-    def test_board_to_board_stack_is_socket_plus_male_header(self):
-        # 8.5 mm socket plus 2.54 mm male-header insulator, and the Pi centre derived from
-        # the one header anchor.
-        self.assertAlmostEqual(dimensions.PI_BOARD_TO_BOARD_MM, 11.04)
-        self.assertEqual(dimensions.PI_CENTER_MM, (123.0, -63.5))
+    def test_the_five_models_and_their_spacers(self) -> None:
+        self.assertEqual(
+            [(model.name, model.board_mm) for model in d.PI_MODELS],
+            [
+                ("Raspberry Pi 3 Model B", (85.0, 56.0)),
+                ("Raspberry Pi 3 Model B+", (85.0, 56.0)),
+                ("Raspberry Pi 4 Model B", (85.0, 56.0)),
+                ("Raspberry Pi 3 Model A+", (65.0, 56.0)),
+                ("Raspberry Pi Zero 2 W", (65.0, 30.0)),
+            ],
+        )
+        self.assertIs(d.PI_REFERENCE_MODEL, d.PI_3B)
+        for model in d.PI_MODELS:
+            rear = -209.0 if model is d.PI_ZERO_2W else -183.0
+            self.assertEqual(
+                set(d.pi_spacer_positions(model)),
+                {(x, y) for x in (94.0, 152.0) for y in (-232.0, rear)},
+            )
 
-    def test_pins_outside_one_to_forty_are_rejected(self):
+    def test_the_tall_sockets_reach_the_height_in_the_data_sheet(self) -> None:
+        self.assertAlmostEqual(d.PI_BOARD_TO_BOARD_MM, 11.04)
+        self.assertAlmostEqual(d.PI_TOP_FACE_Z_MM, 10.36)
+        sockets = next(box for box in d.PI_3B.parts if "Ethernet" in box.name)
+        self.assertAlmostEqual(d.pi_on_board_z(sockets)[1], 26.36)
+
+    def test_pins_outside_one_to_forty_are_rejected(self) -> None:
         for pin in (0, 41):
             with self.subTest(pin=pin), self.assertRaises(ValueError):
-                dimensions.pi_header_pin_xy(pin)
+                d.pi_header_pin_xy(pin)
 
 
 class UnverifiedDimensionsTest(unittest.TestCase):
     """The unverified list feeds the PCB release gate, so it must stay truthful."""
 
-    def test_every_flagged_name_is_a_real_shared_dimension(self):
-        for name, reason in dimensions.UNVERIFIED_DIMENSIONS.items():
+    def test_every_flagged_name_is_a_real_shared_dimension(self) -> None:
+        for name, reason in d.UNVERIFIED_DIMENSIONS.items():
             with self.subTest(name=name):
-                self.assertTrue(hasattr(dimensions, name))
+                self.assertTrue(hasattr(d, name))
                 self.assertTrue(reason)
 
-    def test_the_cited_rocker_and_jack_panels_are_no_longer_flagged(self):
-        for cleared in (
-            "CASE_ROCKER_PANEL_THICKNESS_MM",
-            "CASE_ROCKER_CUTOUT_MM",
-            "CASE_JACK_NUT_AND_WASHER_MM",
-        ):
-            with self.subTest(name=cleared):
-                self.assertNotIn(cleared, dimensions.UNVERIFIED_DIMENSIONS)
-        low, high = dimensions.CASE_ROCKER_PANEL_RANGE_MM
-        self.assertLessEqual(low, dimensions.CASE_ROCKER_PANEL_THICKNESS_MM)
-        self.assertLessEqual(dimensions.CASE_ROCKER_PANEL_THICKNESS_MM, high)
-        self.assertEqual(dimensions.CASE_ROCKER_CUTOUT_MM, (19.4, 13.0))
-        self.assertLessEqual(
-            dimensions.CASE_JACK_PANEL_THICKNESS_MM, dimensions.CASE_JACK_MAX_PANEL_MM
-        )
+
+class RemovedPartsTest(unittest.TestCase):
+    def test_no_dimension_of_a_removed_part_is_left(self) -> None:
+        gone = {"BUTTON", "BUTTONS", "OLED", "JACK", "FUSE", "HARNESS", "REAR"}
+        for name in dir(d):
+            self.assertFalse(gone & set(name.split("_")), name)
 
 
 if __name__ == "__main__":

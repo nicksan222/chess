@@ -1,16 +1,25 @@
-# Project documentation
+# Documentation
 
-This directory contains design and development documentation that spans multiple
-code or hardware areas. Component-local instructions stay with their component.
+Documents that span more than one part of the project. Each app, crate and hardware folder
+also has its own README.
 
-- [`architecture.md`](architecture.md) — how the parts relate, and why the board
-  carries no microcontroller
-- [`hardware.md`](hardware.md) — the board: sensing, LEDs, bus assignment
-- [`fabrication.md`](fabrication.md) — how Gerbers are generated, and what the
-  toolchain does and does not verify
-- [`power.md`](power.md) — the 5 V rail and where the current goes
-- [`cad.md`](cad.md) — printed parts and mechanical conventions
-- [`host.md`](host.md) — the software on the Raspberry Pi, including WiFi setup
-- [`assembly.md`](assembly.md) — what to order and the order to solder it in
-- [`bring-up.md`](bring-up.md) — the ordered first-article checklist for the board
-- [`development.md`](development.md) — the supported repository workflow
+**To understand the product**, read these in order:
+
+| Document | What it answers |
+|---|---|
+| [Architecture](architecture.md) | What is the product, and how do its parts fit together? |
+| [Hardware design](hardware.md) | What is on the circuit board, and what is checked? |
+| [Power](power.md) | How does it get its power, and what protects it? |
+| [Host](host.md) | Which Raspberry Pi, pins, devices and boot settings does it use? |
+| [CAD](cad.md) | How are the case and the plate made? |
+
+**To build one:**
+
+| Document | What it answers |
+|---|---|
+| [Engineering assumptions](pcb-assumptions.md) | What does the design rest on that nobody has shown yet? |
+| [Fabrication](fabrication.md) | What do I order, and with which settings? |
+| [Assembly](assembly.md) | In which order do the parts go together? |
+| [Bring-up](bring-up.md) | How do I switch the first board on safely, and what do I measure? |
+
+**To change it:** [Development](development.md) explains the tools, the checks and the CI.

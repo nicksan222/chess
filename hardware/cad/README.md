@@ -1,140 +1,111 @@
 # Mechanical design
 
-CAD follows the PCB domain: concrete components, one composed board, a reusable
-harness and generated output. Shared dimensions remain in `hardware/shared`.
+The enclosure of the board: three printed parts, the circuit board from KiCad and the
+bought parts around it. Sizes and places live in `hardware/shared/dimensions`; this package
+turns them into closed solids, checks them and publishes models, print files and pictures.
+Coordinates are millimetres. The origin is the middle of the playing area at the underside
+of the case.
 
 ```
-components/  one physical component per file; printable parts and electronics
-board/       Board definition, the single generate.py entry point, specific tests
-harness/     registry, Blender geometry/rendering, validation and automatic checks
-generated/   owning .blend models, assembly, PNGs and verification manifest
+components/printable/    one owner per printed part, with its cuts by subject
+components/electronics/  the bought parts, drawn as the largest box their maker allows
+board/                   the composed board, its assembly order, pictures and tests
+harness/                 Blender geometry, fit and print-file checks, publication
+generated/               published output; never edit it by hand
 ```
 
-`board/board.py` owns the case, plate, imported PCB assembly, off-board host and
-OLED, rear jack, rocker, mating plug envelopes and all eight harness conductors. Repeated PCB parts remain individually selectable by square or control name:
-`board.sensors["A1"]`, `board.leds["H8"]`, `board.buttons["OK"]`.
-The PCB generator attaches package-local STEP models and exports `chess-board.glb`.
-Blender imports that file's substrate, holes, copper, artwork and component meshes;
-it does not rebuild PCB electronics. Component references survive as `PCB_SW1`,
-`PCB_SW1_Body`, etc. Package geometry and model fidelity belong to PCB definitions.
-Most models are explicitly dimension-based envelopes; the switch has its declared
-housing and actuator. Detailed supplier CAD and physical validation remain pending.
+## The three printed parts
 
-Shared supplier dimensions, mounting interfaces and layout measurements remain
-readable source definitions. CAD uses them for enclosure fits and off-board
-parts; it does not infer these values from imported Blender mesh bounds.
+| Part | Source | What it does |
+| --- | --- | --- |
+| `board-case` | `board_case.py`, `case_*.py` | Floor and walls in one piece. Bosses carry the circuit board, four posts carry the screen. Openings for the rocker, the USB-C plug, the vents and the card hatch |
+| `tile-plate` | `tile_plate.py`, `plate_features/` | Closes the case flush with its rim: 64 squares with a ring groove for the pieces, a light window per square, and the frame of the screen |
+| `hatch-cover` | `hatch_cover.py` | Closes the hatch under the memory card |
 
-There are fourteen printed parts: twelve button caps plus the case and plate. `components/printable/board_case.py` owns the
-344 × 404 × 30 mm open case; `tile_plate.py` owns the 335 × 395 mm checkerboard
-and control bezel, including its raised screen and underside mounting ledges. Their cuts, supports, screw positions and assembly coordinates
-retain their positions. Each square has an 18 × 18 mm square ring channel,
-0.8 mm deep, surrounding a 14 × 14 mm island at the square's original surface
-height. A solid 19.6 × 19.6 mm underside support covers the Hall sensor and
-reinforces the channel floor. Future pieces use a matching square ring foot:
-17.5 mm outside, 14.5 mm inside, projecting 0.6 mm below the base. Both interfaces
-come from `shared/dimensions/tile_plate.py` and include clearance on both sides.
+The plate shows two colours with one change of filament. It is printed lying on its flat
+underside, dark at first; the dark squares are cut down to the height of the change. Case and
+plate are too large for common desktop printers and are meant for a print service. The build
+volume that is checked is a reference and no promise of a certain service.
 
-Each LED has a 4.6 mm square through-window above its actual emitter position.
-Controls use a left D-pad, separate OK, a right function group (F1-F5 and PASS),
-and an isolated Reset. Positions and render legends read the same shared button
-identities used by the PCB and GPIO mapping; moving switches requires regenerating
-both PCB and CAD; CAD generation automatically refreshes a stale PCB export.
+`board/board.py` puts everything into one list. Parts under a square are found by its name:
+`board.sensors["A1"]`, `board.leds["H8"]`. `Board(model=...)` fits another supported Pi.
 
-The 60 mm control strip is recessed 1 mm. A 2.42-inch MC242GW monochrome OLED
-uses the same four-wire I²C interface and 128 × 64 graphics API. The module's
-supplied pin header is omitted: solder the harness directly, leaving RES open
-for the module's onboard reset circuit. Its screen sits above the panel in a
-bezel, with four carrier mounting ledges and blind screw pilots and four top access holes. Carrier, glass,
-mounting holes and underside envelopes follow the supplier drawing. Screw size,
-print tolerances and retention still require a physical prototype.
+The circuit board is imported from `hardware/pcb/generated/chess-board.glb` and never rebuilt
+here. Its parts keep their references as `PCB_<reference>`. Bought parts are named in
+`components/electronics/references.py`. Joints on purpose, such as a plug in its socket, are
+declared there as mates; every other overlap is an error. A space that must stay empty, such
+as the bay of the rocker's lead, is a body for the checks and invisible in pictures.
 
-Twelve separate printable caps fit the existing TL1105 switch stems. Their
-labels are recessed into the actual panel mesh. D-pad, OK, function buttons,
-PASS and RESET share their coordinates with the PCB and GPIO definitions.
-The four OLED conductors remain 180 mm long with dressing/service slack.
-Square faces and locating channels use charcoal and ivory presentation materials.
-The assembly imports those exact meshes rather than rebuilding
-them. Coordinates are centered on the playing area; PCB coordinates are translated
-once on the imported KiCad assembly, converting glTF metres to our millimetre scene.
-
-## Generate and check
+## Commands
 
 ```sh
-just --justfile hardware/cad/justfile check-fast  # lint, types and Python tests
-just --justfile hardware/cad/justfile generate    # complete models and renders
-just --justfile hardware/cad/justfile check      # both
+just --justfile hardware/cad/justfile check-fast   # lint, types, tests without Blender
+just --justfile hardware/cad/justfile test-native  # tests in Blender on a stand-in board
+just --justfile hardware/cad/justfile test-native assembly hatch  # only some of them
+just --justfile hardware/cad/justfile generate     # everything that is published
+just --justfile hardware/cad/justfile check        # check-fast, then generate
 ```
 
-`board/generate.py` checks PCB/shared source fingerprints, actual exporter versions,
-and hashes of the saved PCB, GLB and PCB-owned `pcb-components.json`. CAD source
-provenance includes its `justfile` and the shared `hardware/build_support.py` publisher.
-The selected Blender executable is queried directly and publication verifies that the
-worker recorded the same runtime version. Missing, altered or stale output triggers the full checked PCB pipeline.
-All expected component references must have meshes in the GLB. The current export,
-its `3d-models.json` fidelity/provenance report, and its validated metadata snapshot
-cross the host Python / Blender Python 3.11 boundary. Run inside the devcontainer,
-which supplies KiCad, CadQuery 2.6.1 for STEP generation, and Blender 4.5.
+`test-native` needs no export of the circuit board. `board/tests/stand_in_board.py` makes one
+from the shared contract: outline, openings, holes and every part whose place the contract
+knows. The stand-in never reaches `generated/`. The assembly is built once, then each test
+file runs in its own Blender, a few at a time.
 
-`just generate` and CI run PCB review before CAD, using the same checked export.
-The standalone CAD command refreshes that dependency only when needed. CI runs
-one sequential hardware job and retains separate successful PCB and CAD outputs.
+Run everything inside the development container, or set `BLENDER_BIN`. Blender brings its own
+Python 3.11, so all sources here must parse with it.
 
-The generator builds the case, builds the plate, assembles their saved models,
-checks fit, renders the finished/open views and writes `manifest.json`. It publishes
-one complete artifact set atomically; a failed model, render, check or missing output
-leaves previous output untouched. Do not hand-edit generated files.
+## What is checked
 
-Board-specific dimension/instance tests live in `board/tests`. Generic registry,
-publication and clearance checks live in `harness`, including negative regressions.
-Every build checks actual PCB body heights, connector mating envelopes, case/bay
-clearance, positive/manifold printable meshes, build volume and seated assembly fit.
-The fit manifest records measured mesh dimensions, volumes and intersection results.
-`board/tests/blender` runs inside the generation worker on the actual seated meshes,
-checking all 64 square seats and LED windows, the lowered strip, button protrusion,
-display sight line and render visibility. Electronics tests check actual positions,
-rotations, mounting sides and body dimensions of every PCB instance, plus the
-shared host/display dimensions, plus native PCB mounting holes and artwork.
-The importer welds coincident shading vertices without moving the surface and
-requires closed positive-volume solids before intersection checks. The worker saves
-the finished inspection view, reopens that exact `.blend`, and only then runs the
-native tests. Host pytest skips these native tests; every generation must run them
-without skips before it publishes.
+- **Clearance** (`harness/checks/clearance.py`): the places that the exported circuit board
+  really has, against case, plate, screen, cable, rocker and every supported Pi. It uses the
+  collision model of `hardware/shared`, which also states the least distances.
+- **Seated fit** (`harness/base/blender/fit.py`): every body of the assembly against every
+  other one, with the exact meshes that are printed.
+- **Seats and screws** (`board/tests/blender/seat_test.py`, `off_board_test.py`): from the case
+  a chain of touching parts leads to every other part, so none hangs beside its seat. Every
+  screw bears on what it holds and has at least its own diameter of thread.
+- **Way to the seat** (`harness/base/blender/motion.py`): `board/assembly_order.py` lists the
+  steps of assembly. Each part moves to its seat in steps of half a millimetre and must meet
+  nothing. Backwards this is the order for service, with the memory card out first. Parts are
+  rigid and never tilt.
+- **Print files** (`harness/base/stl.py`): every STL file is read back without Blender. It
+  must be closed, in one piece, have volume and the size of the contract, and the plate must
+  keep its thinnest skin over the whole playing area. The tests compare each file with the
+  seated part.
+- **Shapes** (`board/tests/blender`): sections through the real meshes, compared with the
+  contract. The tests are also shown damaged parts, which they must refuse.
 
-## Blender harness
+Every part is rigid and exact in these checks. What they cannot see is listed in
+[the case](../../docs/cad.md#known-limits), which also explains the design.
+[Bring-up](../../docs/bring-up.md) has the measurements that settle it.
 
-`harness/base/blender` owns mesh operations, materials, studio setup, saving and
-rendering. Boolean batches require disjoint cutters, and bevel radii must stay
-below half the thinnest dimension: these prevent silent invalid geometry.
-Materials are presentation choices rather than manufacturing specifications.
+## What is published
 
-The pinned Blender toolchain uses a private Xvfb display when available. Use the development container, or set `BLENDER_BIN` to an existing executable.
-Tool downloads and version pins belong to the container. Ruff and strict
-Basedpyright use Blender stubs; normal declarations and checks run without Blender.
+`board/generate.py` starts Blender once and replaces `generated/` only when every check,
+native test and picture has succeeded. A stale export of the circuit board is made again
+first.
 
-Both printed parts exceed desktop printer beds and are intended for an FDM service.
-Mesh checks do not prove shrinkage, supports, layer adhesion or physical operation.
-Calibrated prints and physical clearance review remain pending; generated models
-are review artifacts and do not constitute manufacturing approval.
+| Files | Content |
+| --- | --- |
+| `board-case.stl`, `tile-plate.stl`, `hatch-cover.stl` | Print files in millimetres, lying on the bed at height 0 |
+| `tile-plate-dark.stl`, `tile-plate-light.stl` | The same plate split at its change of colour, for a service that wants one file per colour |
+| `board-case.blend`, `tile-plate.blend`, `hatch-cover.blend` | The models behind the print files |
+| `board-assembly.blend` | All parts seated, opens with the finished view |
+| `board-assembly-*.png` and one or two pictures per printed part | The views listed in `board/views.py` |
+| `chess-board.glb`, `pcb-components.json`, `3d-models.json` | The circuit board that was assembled |
+| `manifest.json` | Sizes, volumes, height of the colour change, fit results, tool versions and a hash of every file |
 
-The PCB generator owns the metadata snapshot as well as the meshes. CAD only
-copies and reads the checked bundle; it validates the copied files and retries
-once if concurrent PCB publication interrupts the copy. The frozen input GLB is
-retained with the CAD outputs so the assembly can be reviewed independently.
-`manifest.json` fingerprints CAD/shared source inputs and hashes every output,
-including the snapshot. Atomic publication rejects missing or altered artifacts.
+STL files carry no unit; tell the print service millimetres.
 
-Rear power components and mating plugs use simplified dimension envelopes.
-Every harness conductor retains its connector cavity, net, cut length and
-proposed route length. Mesh checks cover enclosure, PCB and off-board collisions,
-except same-reference solids and declared mating interfaces. An AABB broadphase
-selects possible collision pairs before mesh booleans; remaining checks use a
-0.01 mm³ numerical-noise tolerance, with connector endpoint allowances applied only
-at their declared mating interfaces.
-Unmodeled service slack, actual solder-pad locations on the OLED, cable bend radii,
-connector latches and final wire dressing remain physical assembly checks.
+## Adding or changing a part
 
-The OLED mount uses four [M2.5 × 3 DIN 912 socket screws](https://www.newstarfastenings.com/en-gb/products/m25-x-3-socket-cap-screw-din-912-steel-129-self-finish),
-with 4.5 mm heads and a 2 mm hex driver. The bezel's 5 mm access holes allow
-installation from above. Calibrate/drill and tap the printed 2 mm pilots to M2.5
-before installing the carrier; verify thread holding and screw-tip clearance on
-a prototype. Screw models are not included in the electronics envelope render.
+1. Put its sizes and place into `hardware/shared` first.
+2. Give it one module below `components/`. `build` returns closed solids at their places, and
+   `object_names` lists them.
+3. Add bought parts to `components/electronics/off_board.py`, and every new part to a step in
+   `board/assembly_order.py`. A part without a step fails the tests.
+
+Two traps in Blender's booleans: cutters of one batch must not overlap each other, and a
+cutter must reach past the face it opens. In `harness/base/blender/modeling.py`, `cut_prisms`
+and `add_prisms` refuse the first; `cut_batch` leaves it to its caller. The overlap lengths of
+the contract take care of the second.

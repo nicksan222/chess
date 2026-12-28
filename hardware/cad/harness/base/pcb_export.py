@@ -58,12 +58,17 @@ def export_current(directory: Path, snapshot: PcbSnapshot | None = None) -> bool
         return False
 
 
+def regenerate_pcb() -> None:
+    """Build and check the circuit board again from its current definitions."""
+    from pcb.board.generate import generate
+
+    print("CAD: regenerating the PCB export from current definitions", flush=True)
+    generate()
+
+
 def prepare_export(stage: Path, snapshot: PcbSnapshot | None = None) -> None:
     if not export_current(SOURCE, snapshot):
-        from pcb.board.generate import generate
-
-        print("CAD: regenerating the PCB export from current definitions", flush=True)
-        generate()
+        regenerate_pcb()
     # Publication may swap SOURCE during the copy. Validate the copy itself;
     # retry once rather than accepting files from different generations.
     for _ in range(2):

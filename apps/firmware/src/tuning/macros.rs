@@ -11,7 +11,9 @@
 ///
 /// with the default and range in the unit the variable is written in. The
 /// unit also picks the field's type: `ms` is a [`Duration`](std::time::Duration),
-/// `scans` a `u8` count. A default outside its range fails to compile.
+/// `scans` a `u8` count and `order` a
+/// [`ColourOrder`](crate::hardware::leds::ColourOrder). A default outside its
+/// range fails to compile.
 macro_rules! tuning {
     ($(
         $(#[doc = $group_doc:literal])+
@@ -69,7 +71,7 @@ macro_rules! tuning {
                     default: $default,
                     min: $min,
                     max: $max,
-                    unit: stringify!($unit),
+                    unit: tuning!(@unit $unit),
                 },
             )+)+];
 
@@ -78,13 +80,13 @@ macro_rules! tuning {
             fn set(&mut self, name: &str, value: &str) -> Result<bool, TuningError> {
                 match name {
                     $($($name => {
-                        let number = parse($name, value, $min..=$max, stringify!($unit))?;
+                        let number = parse($name, value, $min..=$max, tuning!(@unit $unit))?;
                         self.$group.$field = tuning!(@convert $unit number).ok_or_else(|| {
                             TuningError::OutOfRange {
                                 name: $name,
                                 value: value.to_owned(),
                                 range: $min..=$max,
-                                unit: stringify!($unit),
+                                unit: tuning!(@unit $unit),
                             }
                         })?;
                         Ok(true)
@@ -95,10 +97,21 @@ macro_rules! tuning {
         }
     };
 
+    (@unit ms) => { "ms" };
+    (@unit scans) => { "scans" };
+    (@unit order) => { "(a colour order)" };
     (@type ms) => { ::std::time::Duration };
     (@type scans) => { u8 };
+    (@type order) => { $crate::hardware::leds::ColourOrder };
     (@value ms $value:literal) => { ::std::time::Duration::from_millis($value) };
     (@value scans $value:literal) => { $value };
+    (@value order $value:literal) => {
+        match $crate::hardware::leds::ColourOrder::from_setting($value) {
+            Some(order) => order,
+            None => unreachable!(),
+        }
+    };
     (@convert ms $number:ident) => { Some(::std::time::Duration::from_millis($number)) };
     (@convert scans $number:ident) => { u8::try_from($number).ok() };
+    (@convert order $number:ident) => { $crate::hardware::leds::ColourOrder::from_setting($number) };
 }

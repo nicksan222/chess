@@ -1,7 +1,8 @@
 //! The TCA9554 registers the Hall scan uses; see `docs/host.md#reading-the-board`.
 //!
-//! The device has one 8-bit port. The Output Port register (0x01) is never
-//! written: the Hall sensors are open-drain and every pin stays an input.
+//! The device has one 8-bit port. The Hall sensors drive their outputs both high
+//! and low, so an expander pin set as an output would fight its sensor: every
+//! pin stays an input and the Output Port register (0x01) is never written.
 
 mod error;
 

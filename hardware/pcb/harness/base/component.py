@@ -17,16 +17,19 @@ from typing import TYPE_CHECKING, Protocol, cast
 
 from .connections import Endpoint, NetConnection, NoConnect, PinConnection
 from .geometry import Courtyard, Placement, Side
-from .model import MatedZone, Model3D
+from .model import Model3D
 from .net import Net
 from .pcbnew.escape import PackageRouting
 from .pcbnew.land_pattern import LandPattern
+from .pcbnew.markings import PackageMarkings
 from .pcbnew.point import Point
+from .pin_role import PinRole
 from .product import Product
 from .spice.measurement import SpiceRequirement
 from .spice.model import SpiceModel
 
 if TYPE_CHECKING:
+    from .pcbnew.outline import BoardOutline
     from .registry import BoardRegistry
 
 
@@ -44,6 +47,14 @@ class ComponentDefinition[Pin: StrEnum]:
     the package drawing. No field contains a native footprint or raw SPICE
     program. ``model_3d`` optionally supplies package-local geometry for KiCad;
     otherwise the STEP adapter uses the product’s declared body envelope.
+    ``edge_overhang_mm`` is how far the courtyard may reach past the board edge,
+    for a connector that a plug enters from outside. ``markings`` places the
+    silkscreen marks an assembler needs.
+    ``pin_roles`` states what every terminal does electrically; a part without
+    roles is drawn with unspecified pins, which KiCad's rule check cannot judge.
+    ``bare_copper`` marks pads that belong to the board itself, such as test pads:
+    they have nets and a place, but nobody buys or mounts them. Such pads take no
+    solder paste, so a real part cannot carry the mark by mistake.
     """
 
     product: Product
@@ -53,8 +64,17 @@ class ComponentDefinition[Pin: StrEnum]:
     land_pattern: LandPattern[Pin] | None = None
     routing: PackageRouting = field(default_factory=PackageRouting)
     model_3d: Model3D | None = None
-    panel_passage: str | None = None
-    mated_zones: tuple[MatedZone, ...] = ()
+    edge_overhang_mm: float = 0.0
+    markings: PackageMarkings = field(default_factory=PackageMarkings)
+    pin_roles: Mapping[Pin, PinRole] = field(
+        default_factory=dict[Pin, PinRole], hash=False
+    )
+    bare_copper: bool = False
+
+    @property
+    def drawn_model(self) -> Model3D:
+        """The 3D model of the package, or a box of its size when none is declared."""
+        return self.model_3d or Model3D.envelope(self.product.body_mm)
 
     def __post_init__(self) -> None:
         """Reject empty pinouts and simulation terminals from another kind."""
@@ -74,11 +94,7 @@ class ComponentDefinition[Pin: StrEnum]:
             for path in (*self.routing.paths, *self.routing.vias)
         ):
             raise ValueError("package paths must use component pins")
-        if self.panel_passage is not None and (
-            self.model_3d is None
-            or self.panel_passage not in {solid.name for solid in self.model_3d.solids}
-        ):
-            raise ValueError("Panel passage must name a declared model solid")
+        self._validate_pin_roles()
         if self.spice_model is not None and any(
             not isinstance(pin, self.pin_type) for pin in self.spice_model.terminals
         ):
@@ -105,6 +121,27 @@ class ComponentDefinition[Pin: StrEnum]:
             for point in pad.polygon
         ):
             raise ValueError("custom pad copper must fit inside the courtyard")
+        if not math.isfinite(self.edge_overhang_mm) or self.edge_overhang_mm < 0:
+            raise ValueError("edge overhang must be finite and nonnegative")
+        if self.land_pattern is not None:
+            self.markings.require_clear_of(self.land_pattern.pads)
+        self._validate_bare_copper()
+
+    def _validate_bare_copper(self) -> None:
+        """Paste is printed for a part, and that part has to be bought."""
+        if self.bare_copper and (
+            self.land_pattern is None
+            or any(pad.paste for pad in self.land_pattern.pads)
+        ):
+            raise ValueError("bare copper needs pads without solder paste")
+
+    def _validate_pin_roles(self) -> None:
+        """Accept roles for every pin or for none, so no pin is silently unjudged."""
+        if any(not isinstance(pin, self.pin_type) for pin in self.pin_roles):
+            raise ValueError("pin roles must use this component's pins")
+        missing = set(self.pin_type) - set(self.pin_roles)
+        if self.pin_roles and missing:
+            raise ValueError(f"pin roles missing for {sorted(map(str, missing))}")
 
 
 @dataclass(frozen=True, slots=True)
@@ -180,6 +217,30 @@ class BoardComponent[Pin: StrEnum]:
             placement.y_mm + x_mm * sine + y_mm * cosine,
         )
 
+    def drawing_point(self, point: Point) -> Point:
+        """Where a point of the package drawing lies on the board, seen from above.
+
+        A mating header fixes its holes in the board-top view, so its drawing is
+        not mirrored when the body is mounted underneath.
+        """
+        pattern = self.definition.land_pattern
+        placement = self.placement
+        if (
+            pattern is None
+            or not pattern.board_top_view
+            or placement.side is not Side.BOTTOM
+        ):
+            return self.local_point(point.x_mm, point.y_mm)
+        angle = math.radians(placement.rotation_degrees)
+        return Point(
+            placement.x_mm
+            + point.x_mm * math.cos(angle)
+            - point.y_mm * math.sin(angle),
+            placement.y_mm
+            + point.x_mm * math.sin(angle)
+            + point.y_mm * math.cos(angle),
+        )
+
     def pin_position(self, pin: Pin) -> Point:
         """Position of a logical pin's primary physical pad in board coordinates."""
         self.endpoint(pin)
@@ -187,21 +248,16 @@ class BoardComponent[Pin: StrEnum]:
         if pattern is None:
             raise ValueError("pin position requires a land pattern")
         pads = sorted(
-            (pad for pad in pattern.pads if pad.pin == pin),
+            (pad for pad in pattern.contacts if pad.pin == pin),
             key=lambda pad: (pad.physical_number != str(pin), pad.physical_number),
         )
-        point = pads[0].center
-        if pattern.board_top_view and self.placement.side is Side.BOTTOM:
-            angle = math.radians(self.placement.rotation_degrees)
-            return Point(
-                self.placement.x_mm
-                + point.x_mm * math.cos(angle)
-                - point.y_mm * math.sin(angle),
-                self.placement.y_mm
-                + point.x_mm * math.sin(angle)
-                + point.y_mm * math.cos(angle),
-            )
-        return self.local_point(point.x_mm, point.y_mm)
+        return self.drawing_point(pads[0].center)
+
+    def fits(self, outline: BoardOutline) -> bool:
+        """Whether the board carries the whole part, less its declared overhang."""
+        return outline.contains(
+            self.placement, self.definition.courtyard, self.definition.edge_overhang_mm
+        )
 
     def port(self, name: str) -> Point:
         """A package-defined routing junction transformed with its placement."""
@@ -252,7 +308,7 @@ class BoardComponent[Pin: StrEnum]:
         Concrete generic kinds override this for nominal electrical ratings.
         The registry compares these values across placements that name the
         same manufacturer and part number. Temporary operating state, such as
-        whether a button is pressed in a static test, does not belong here.
+        whether the rocker is on in a simulation, does not belong here.
         The shared definition itself is also compared by the registry.
         """
         return ()

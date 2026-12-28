@@ -16,6 +16,16 @@ test:
     cd "{{ root }}" && python3 -m pytest hardware/cad/board/tests
     cd "{{ root }}" && PYTHONPATH=hardware python3 -m unittest discover -s hardware/cad/harness -t hardware -p '*_test.py'
 
+# Run the tests that need Blender on a stand-in circuit board, without pictures.
+test-native *names:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    cd "{{ root }}"
+    blender="${BLENDER_BIN:-/opt/blender/blender}"
+    [[ -x "$blender" ]] || { echo 'error: use the development container or set BLENDER_BIN to an executable' >&2; exit 1; }
+    PYTHONPATH=hardware python3 -m cad.board.native_tests "$blender" {{ names }}
+    echo 'CAD: native tests passed on the stand-in board'
+
 # Regenerate printable components and assemble their exact saved meshes.
 generate:
     #!/usr/bin/env bash

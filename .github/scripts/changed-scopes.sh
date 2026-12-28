@@ -7,7 +7,7 @@
 #
 # Files are diffed from the merge base (`base...head`), so commits that landed
 # on the base branch after the pull request branched never count as its
-# changes. Unknown paths enable every scope, so a new top-level directory can
+# changes. A renamed file counts at its old and at its new path. Unknown paths enable every scope, so a new top-level directory can
 # never silently skip a check. Only paths known to be inert (documentation and
 # repository metadata) skip everything.
 set -euo pipefail
@@ -22,13 +22,23 @@ quality=false
 # Check diff success before classification; process substitution hides its status.
 changes=$(mktemp)
 trap 'rm -f "$changes"' EXIT
-git diff --name-only -z "$base...$head" > "$changes"
+git diff --name-only --no-renames -z "$base...$head" > "$changes"
 
 while IFS= read -r -d '' file; do
     case "$file" in
-    # Inert: prose and repository metadata that no job reads.
+    # The track plan of the board: tests of the PCB and of the shared code read it.
+    docs/superpowers/specs/*.csv)
+        pcb=true
+        cad=true
+        ;;
+    # Inert: prose and repository metadata that decide no result.
     *.md | docs/* | LICENSE | .github/CODEOWNERS | .github/ISSUE_TEMPLATE/* | \
         .agents/* | .claude/* | .codex/*) ;;
+    # The firmware's picture of the menu, which the CAD pictures show on the glass.
+    apps/firmware/tests/display/screenshots/main-menu.png)
+        rust=true
+        cad=true
+        ;;
     # Rust workspace and its lint and dependency policy only.
     apps/* | crates/* | Cargo.toml | Cargo.lock | rust-toolchain.toml | \
         clippy.toml | deny.toml)
@@ -38,6 +48,12 @@ while IFS= read -r -d '' file; do
     # whether its regenerated export changed enough to need CAD as well.
     hardware/pcb/*)
         pcb=true
+        ;;
+    # The release command of the PCB judges the print files with these CAD modules.
+    hardware/cad/harness/base/provenance.py | hardware/cad/harness/base/pcb_export.py | \
+        hardware/cad/harness/base/pcb.py)
+        pcb=true
+        cad=true
         ;;
     # CAD only: it reuses the checked-in PCB export.
     hardware/cad/*)

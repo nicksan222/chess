@@ -1,14 +1,11 @@
-"""Shared TI TCA9554 pin semantics and GPIO behavior.
+"""Shared TI TCA9554 pin semantics.
 
 Role: pin names for the Hall-bank expander (16-pin package). The P0-P7 order is the
-channel order that `shared/hall_banks.py` assigns squares to. Pinout checked by
-`tests/board/test_land_patterns.py` against TI SCPS233E.
+channel order that `shared/hall_banks.py` assigns squares to. Pinout from TI SCPS233E,
+written out once more in `tests/test_electronics.py`.
 """
 
 from enum import StrEnum
-
-from shared.components import TCA9554
-from shared.electronics.base import ElectronicComponent
 
 
 class Tca9554Pin(StrEnum):
@@ -30,13 +27,3 @@ class Tca9554Pin(StrEnum):
     I2C_CLOCK = "14"
     I2C_DATA = "15"
     SUPPLY = "16"
-
-
-class Tca9554Component(ElectronicComponent[Tca9554Pin]):
-    pin_type = Tca9554Pin
-    specs = (TCA9554,)
-
-    @staticmethod
-    def input_pins() -> tuple[Tca9554Pin, ...]:
-        """P0-P7 in channel order (used to wire one bank's eight Hall outputs)."""
-        return tuple(Tca9554Pin[f"P{index}"] for index in range(8))

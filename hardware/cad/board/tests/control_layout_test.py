@@ -1,79 +1,65 @@
-"""Control groups share their positions with the real PCB switches."""
+"""The board is controlled by its screen and one power switch; both must be in reach."""
 
 import unittest
 
-from shared import dimensions
-from shared.panel_buttons import PANEL_BUTTONS
+from shared import dimensions as d
+from shared.components.power_supply import USB_C_PLUG_BODY_MM
+from shared.components.power_switch import ROCKER_FACE_MM
+from shared.electronics.references import ComponentReference
+
+# Room for a fingertip between the switch and the plug beside it.
+_FINGER_MM = 15.0
 
 
-class ControlLayoutTest(unittest.TestCase):
-    def test_directions_form_a_cross(self) -> None:
-        up, down, left, right = (
-            PANEL_BUTTONS.by_name(name) for name in ("UP", "DOWN", "LEFT", "RIGHT")
+class ScreenPlaceTest(unittest.TestCase):
+    def test_the_screen_lies_in_the_middle_of_the_strip_beside_the_squares(
+        self,
+    ) -> None:
+        """Both players see and reach it equally well."""
+        opening = d.TILE_PLATE_SCREEN_OPENING_MM
+        self.assertAlmostEqual(opening.centre_mm[0], 0.0)
+        self.assertAlmostEqual(
+            opening.centre_mm[1], -(d.PLAYING_SPAN_MM + d.PANEL_STRIP_DEPTH_MM) / 2.0
         )
-        self.assertEqual(up.x_mm, down.x_mm)
-        self.assertEqual(left.y_mm, right.y_mm)
-        self.assertLess(left.x_mm, up.x_mm)
-        self.assertGreater(right.x_mm, up.x_mm)
-        self.assertGreater(up.y_mm, left.y_mm)
-        self.assertLess(down.y_mm, left.y_mm)
+        line_around_the_squares = d.TILE_PLATE_GROOVE_WIDTH_MM / 2.0
+        self.assertLess(opening.y1, -d.PLAYING_SPAN_MM / 2.0 - line_around_the_squares)
+        self.assertGreater(opening.y0, d.TILE_PLATE_OUTLINE_MM.y0)
 
-    def test_functions_and_reset_are_separate_from_navigation(self) -> None:
-        directions = [
-            PANEL_BUTTONS.by_name(name) for name in ("UP", "DOWN", "LEFT", "RIGHT")
-        ]
-        functions = [PANEL_BUTTONS.by_name(f"F{index}") for index in range(1, 6)]
+    def test_the_plate_covers_nothing_of_the_glass(self) -> None:
+        opening, glass = d.TILE_PLATE_SCREEN_OPENING_MM, d.SCREEN_GLASS_MM
+        self.assertGreater(glass.x0, opening.x0)
+        self.assertLess(glass.x1, opening.x1)
+        self.assertGreater(glass.y0, opening.y0)
+        self.assertLess(glass.y1, opening.y1)
+
+
+class FrontWallTest(unittest.TestCase):
+    """Switch and power socket share the wall beside the strip."""
+
+    def test_a_finger_reaches_the_switch_beside_the_plug(self) -> None:
+        socket = d.STRIP_PLACEMENTS[ComponentReference.POWER_INPUT].centre_mm[0]
+        switch = d.CASE_ROCKER_APERTURE_CENTER_X_MM
+        between = abs(socket - switch) - (USB_C_PLUG_BODY_MM[0] + ROCKER_FACE_MM[0]) / 2
+        self.assertGreater(between, _FINGER_MM)
+
+    def test_both_open_through_the_wall_inside_its_length_and_height(self) -> None:
+        x0, x1 = d.CASE_OUTLINE_MM.x0, d.CASE_OUTLINE_MM.x1
+        half = ROCKER_FACE_MM[0] / 2.0
+        for low, high in (
+            d.CASE_USB_OPENING_X_MM,
+            (
+                d.CASE_ROCKER_APERTURE_CENTER_X_MM - half,
+                d.CASE_ROCKER_APERTURE_CENTER_X_MM + half,
+            ),
+        ):
+            self.assertGreater(low, x0 + d.CASE_OUTER_RADIUS_MM)
+            self.assertLess(high, x1 - d.CASE_OUTER_RADIUS_MM)
+        reach = ROCKER_FACE_MM[2] / 2.0
+        self.assertGreater(d.CASE_ROCKER_APERTURE_CENTER_Z_MM - reach, 0.0)
         self.assertLess(
-            max(button.x_mm for button in directions),
-            min(button.x_mm for button in functions),
-        )
-        self.assertGreater(
-            PANEL_BUTTONS.by_name("RESET").x_mm,
-            max(button.x_mm for button in functions),
-        )
-        self.assertLess(
-            PANEL_BUTTONS.by_name("OK").x_mm, dimensions.PANEL_OLED_CENTER_MM[0]
+            d.CASE_ROCKER_APERTURE_CENTER_Z_MM + reach, d.TILE_PLATE_UNDERSIDE_Z_MM
         )
 
-    def test_display_harness_reaches_the_centered_module_with_slack(self) -> None:
-        from math import dist
 
-        from shared.components.harness import OLED_WIRE_LENGTH_MM
-
-        connector = dimensions.PCB_STRIP_PLACEMENTS["J2"].centre_mm
-        self.assertGreaterEqual(
-            OLED_WIRE_LENGTH_MM, dist(connector, dimensions.PANEL_OLED_CENTER_MM) + 30
-        )
-
-    def test_oled_routes_end_on_the_supplier_solder_pads(self) -> None:
-        from cad.board.board import Board
-        from cad.board.wiring import wire_route
-        from shared.electronics.harness import OLED_HARNESS
-
-        board = Board()
-        expected = (
-            (-33.5, -193.81, 26.5),
-            (-33.5, -191.27, 26.5),
-            (-33.5, -188.73, 26.5),
-            (-33.5, -186.19, 26.5),
-        )
-        for wire, endpoint in zip(OLED_HARNESS, expected, strict=True):
-            with self.subTest(cavity=wire.cavity):
-                for actual, wanted in zip(
-                    wire_route(wire, board.pcb_definition)[-1],
-                    endpoint,
-                    strict=True,
-                ):
-                    self.assertAlmostEqual(actual, wanted)
-
-    def test_switches_clear_the_mounting_supports(self) -> None:
-        from math import dist
-
-        clearance = (
-            dimensions.PCB_SUPPORT_BOSS_DIAMETER_MM / 2
-            + max(dimensions.PANEL_BUTTON_BODY_MM[:2]) / 2
-        )
-        for button in PANEL_BUTTONS:
-            for support in dimensions.PCB_SUPPORT_POSITIONS_MM:
-                with self.subTest(button=button.name, support=support):
-                    self.assertGreater(dist(button.position_mm, support), clearance)
+if __name__ == "__main__":
+    unittest.main()

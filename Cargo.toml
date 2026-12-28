@@ -17,6 +17,10 @@ publish = false
 rust-version = "1.85"
 version = "0.0.0"
 
+# The same as in apps/firmware/yocto/Cargo.toml, which builds the released firmware.
+[profile.release]
+panic = "abort"
+
 # One lint policy for every member; see docs/development.md "Quality checks".
 # Thresholds and disallowed APIs are in clippy.toml. A scoped `#[allow]` or
 # `#[expect]` needs a `reason`. The Yocto manifest in apps/firmware/yocto is a

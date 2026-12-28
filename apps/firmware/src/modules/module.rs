@@ -141,7 +141,6 @@ impl<'a, S: Clone> Context<'a, S> {
 
     /// Reports this module's status from work started outside any request,
     /// such as background work started while building.
-    #[allow(dead_code, reason = "no module reports from startup work yet")]
     pub(crate) fn reporter(&self) -> Reporter<S> {
         self.reporter.clone()
     }

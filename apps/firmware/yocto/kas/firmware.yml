@@ -2,7 +2,7 @@
 header:
   version: 21
 
-machine: raspberrypi0-2w-64
+machine: raspberrypi-armv8
 distro: poky
 target: firmware-image
 
@@ -52,7 +52,7 @@ repos:
     url: https://github.com/agherzan/meta-raspberrypi.git
     path: layers/meta-raspberrypi
     branch: wrynose
-    commit: f62c67921474370829d24a4fa01ef88543f3906b
+    commit: dff320e4dd435d2a578c0796325c44f4f0a9391a
 
 local_conf_header:
   firmware: |
@@ -63,10 +63,78 @@ local_conf_header:
     SSTATE_DIR = "${TOPDIR}/../sstate-cache"
     INHERIT += "rm_work"
 
-    # Buses used by the board's peripherals.
+    # Take source archives from the Yocto Project mirror before their own sites.
+    # The recipe checksum still decides. BitBake's own fallback order does not
+    # survive a site that answers with an error page: it resumes the mirror
+    # download on top of that page and reports a changed checksum.
+    PREMIRRORS:prepend = "https?://.*/.* https://downloads.yoctoproject.org/mirror/sources/ "
+
+    # One image for the Pi 3B, 3B+, 3A+, 4B and Zero 2 W. None of their processors
+    # has the optional crypto instructions.
+    DEFAULTTUNE = "cortexa53-nocrypto"
+
+    # Kernel messages on the board's UART pads.
+    ENABLE_UART = "1"
+
+    # Sensors on I2C 1, screen on SPI 0.
     ENABLE_I2C = "1"
     ENABLE_SPI_BUS = "1"
-    KERNEL_MODULE_AUTOLOAD:rpi += "i2c-dev"
+
+    # The current display driver; the machine still defaults to the old one.
+    VC4DTBO = "vc4-kms-v3d"
+
+    # Every overlay config.txt names, and no others. The boot firmware skips one it
+    # does not find; the kernel build stops on one it cannot make. "overlay_map"
+    # sends the 4B to its own display driver.
+    RPI_KERNEL_DEVICETREE_OVERLAYS = " \
+        overlays/overlay_map.dtb \
+        overlays/i2c-gpio.dtbo \
+        overlays/pwm.dtbo \
+        overlays/spi0-1cs.dtbo \
+        overlays/spi1-1cs.dtbo \
+        overlays/vc4-kms-v3d.dtbo \
+        overlays/vc4-kms-v3d-pi4.dtbo \
+    "
+
+    # End of config.txt, in the order the boot firmware reads it. An empty
+    # "dtoverlay=" ends the parameters of the overlay before it, so that the next
+    # dtparam reaches the Pi's own device tree.
+    RPI_EXTRA_CONFIG = "dtoverlay=\n"
+    # Lines the firmware releases fall back to inputs, so the LEDs go off with it.
+    RPI_EXTRA_CONFIG .= "dtparam=strict_gpiod\n"
+    # The board has no HAT memory on GPIO 0 and 1 to look for.
+    RPI_EXTRA_CONFIG .= "force_eeprom_read=0\n"
+    # /dev/spidev0.0 is the screen, /dev/spidev1.0 the LEDs.
+    RPI_EXTRA_CONFIG .= "dtoverlay=spi0-1cs\n"
+    RPI_EXTRA_CONFIG .= "dtoverlay=spi1-1cs\n"
+    # The screen's backlight.
+    RPI_EXTRA_CONFIG .= "dtoverlay=pwm,pin=13,func=4\n"
+    # /dev/i2c-7 is touch. The 4B already names its own buses 3 to 6.
+    RPI_EXTRA_CONFIG .= "dtoverlay=i2c-gpio,bus=7,i2c_gpio_sda=23,i2c_gpio_scl=24\n"
+    RPI_EXTRA_CONFIG .= "dtoverlay=\n"
+    # Analogue audio would drive the backlight's PWM.
+    RPI_EXTRA_CONFIG .= "dtparam=audio=off\n"
+    # Keep the touch bus high until its driver loads.
+    RPI_EXTRA_CONFIG .= "gpio=23,24=pu\n"
+    # The kernel is 64-bit only; the 3B, 3B+, 3A+ and Zero 2 W default to 32-bit.
+    RPI_EXTRA_CONFIG .= "arm_64bit=1\n"
+    # With a supply at its low limit, a processor at full speed pulls the Pi below
+    # its 4.63 V warning. Starting values, to be confirmed on the prototype.
+    RPI_EXTRA_CONFIG .= "[pi3]\narm_freq=800\n"
+    RPI_EXTRA_CONFIG .= "[pi4]\narm_freq=1000\n"
+    RPI_EXTRA_CONFIG .= "[all]\n"
+
+    # Load the board's drivers before any service starts, so that their devices
+    # exist when the firmware opens them.
+    KERNEL_MODULE_AUTOLOAD:rpi += " \
+        i2c-dev \
+        i2c-gpio \
+        pwm-bcm2835 \
+        raspberrypi-hwmon \
+        spi-bcm2835 \
+        spi-bcm2835aux \
+        spidev \
+    "
 
     # systemd as the only init system, plus Wi-Fi.
     DISTRO_FEATURES:append = " systemd usrmerge wifi"

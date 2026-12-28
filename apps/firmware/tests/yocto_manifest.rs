@@ -1,7 +1,8 @@
 //! The Yocto recipe builds these sources from `yocto/Cargo.toml`, a separate offline
 //! workspace. It must declare the same package identity and dependencies as
-//! `Cargo.toml`; after changing both, refresh `yocto/Cargo.lock` and the crate
-//! metadata with `just firmware-update-crates`.
+//! `Cargo.toml` and the same release profile as the workspace. After changing the
+//! dependencies of both, refresh `yocto/Cargo.lock` and the crate metadata with
+//! `just firmware-update-crates`.
 
 #![allow(clippy::panic, reason = "a test helper panics to report a failure")]
 
@@ -12,16 +13,24 @@ use std::{
 
 const PACKAGE: &str = env!("CARGO_MANIFEST_DIR");
 
-/// `name -> spec` for the `[dependencies]` table, one dependency per line,
-/// with each `path` resolved against the manifest's directory.
-fn dependencies(manifest: &str, directory: &Path) -> BTreeMap<String, String> {
+/// `key -> value` for the table under `header`, one key per line.
+fn table<'a>(manifest: &'a str, header: &str) -> BTreeMap<&'a str, &'a str> {
     manifest
         .lines()
-        .skip_while(|line| line.trim() != "[dependencies]")
+        .skip_while(|line| line.trim() != header)
         .skip(1)
         .take_while(|line| !line.trim_start().starts_with('['))
         .filter_map(|line| line.split_once('='))
-        .map(|(name, spec)| (name.trim().to_owned(), resolve_path(spec.trim(), directory)))
+        .map(|(key, value)| (key.trim(), value.trim()))
+        .collect()
+}
+
+/// The `[dependencies]` table with each `path` resolved against the manifest's
+/// directory.
+fn dependencies<'a>(manifest: &'a str, directory: &Path) -> BTreeMap<&'a str, String> {
+    table(manifest, "[dependencies]")
+        .into_iter()
+        .map(|(name, spec)| (name, resolve_path(spec, directory)))
         .collect()
 }
 
@@ -82,6 +91,16 @@ fn yocto_manifest_declares_the_same_package() {
             "package.{key}"
         );
     }
+}
+
+#[test]
+fn a_panic_ends_the_released_firmware() {
+    let package = Path::new(PACKAGE);
+    let image = read(&package.join("yocto/Cargo.toml"));
+    let workspace = read(&package.join("../../Cargo.toml"));
+    let released = table(&image, "[profile.release]");
+    assert_eq!(released.get("panic"), Some(&"\"abort\""));
+    assert_eq!(released, table(&workspace, "[profile.release]"));
 }
 
 #[test]

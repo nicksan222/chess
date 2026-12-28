@@ -1,80 +1,96 @@
 # Architecture
 
-## Purpose
+Chess is a physical chessboard with its own computer. It feels where the pieces stand,
+lights up its squares and shows a menu on a small touchscreen. This page explains the
+parts of the project and where the lines between them run.
 
-Describe how the parts of the system relate, and why the boundaries fall where
-they do.
+**The hardware has not been built, and the board cannot play a game yet.** The rules of
+chess and the board's own software exist, but nothing joins them so far.
 
 ## One processor
 
 ```text
-        Physical Board
-  64 Hall sensors, 64 LEDs, 12 buttons, OLED
-              |
-      I2C, SPI, GPIO  (no protocol)
-              |
-              v
-      Raspberry Pi Zero 2 W
-          chess -> bridge core
-              |
-              v
-         Local Adapter
+      64 Hall sensors     touchscreen     64 LEDs
+             |                 |             |
+            I²C           SPI and I²C       SPI
+             |                 |             |
+             +--------- Raspberry Pi --------+
+                       one Rust program
 ```
 
-The board carries no microcontroller. A Raspberry Pi Zero 2 W reads the sensors
-and drives the LEDs directly, so there is no second processor, no microcontroller
-firmware, and no wire protocol between the sensing hardware and the game logic. The
-Pi plugs into a socket on the underside of the single PCB and hangs beneath it.
-(`apps/firmware` is the software that runs on the Pi, not a second target.)
+A Raspberry Pi reads the sensors, draws the screen and drives the LEDs directly. It plugs
+into a socket under the circuit board. Five models fit.
 
-That absence is the point. A microcontroller — even one with deliberately frozen,
-fixed-function firmware — would mean a second toolchain, a cross-compilation
-target, a flashing procedure and a register map that two codebases have to keep
-agreeing on. Removing it removes all four. See [`hardware.md`](hardware.md) for
-the two component choices that make it possible.
+There is no microcontroller. A second processor would need its own tools, its own way of
+being programmed and a protocol that both sides have to agree on. Without it, there is one
+program to write, test and update.
 
-## Layers
+## The parts of the project
 
-- **`crates/chess`** is the game: board state, move generation, history. It has
-  no idea a physical board exists.
-- **`crates/core`** holds small integration-neutral building blocks.
-- **`crates/menu`** owns the board's headless menu definition and the reusable
-  cursor and navigation model behind it. Input mapping and presentation remain
-  adapters in the applications.
-- **`apps/firmware`** owns everything shipped to the Pi: the Rust process,
-  Yocto configuration, character devices, display, buttons, network provisioning,
-  and systemd units.
+| Part | What it does | What it must not do |
+|---|---|---|
+| [`crates/chess`](../crates/chess/README.md) | Rules, legal moves, history of a game | Know that a physical board exists |
+| [`crates/menu`](../crates/menu/README.md) | Moves through a menu, by touch or by cursor | Know about screens or about this product |
+| [`crates/persistence`](../crates/persistence/README.md), [`logger`](../crates/logger/README.md), [`core`](../crates/core/README.md) | Small shared building blocks | Depend on the firmware |
+| [`apps/firmware`](../apps/firmware/README.md) | The program on the Pi, and the image of its memory card | Contain chess rules |
+| [`hardware/shared`](../hardware/shared/README.md) | Sizes, parts, signals and pins: the contracts | Import KiCad or Blender |
+| [`hardware/pcb`](../hardware/pcb/README.md) | The circuit board | Repeat a number that the contracts hold |
+| [`hardware/cad`](../hardware/cad/README.md) | The printed case, plate and hatch cover | Repeat a number that the contracts hold |
 
-Offline chess behavior is the initial focus. Integration-specific code stays in
-adapter directories, so additional adapters can be introduced without changing
-bridge core or the shared crates.
+`cargo deny` enforces the lines between the crates, and `ast-grep` rules those inside the
+firmware. [Development](development.md#quality-checks) lists the checks.
 
-## Domain values and communication
+## How the parts stay in agreement
 
-Domain modules own their vocabulary and behavior. Firmware uses `chess::Square`
-and `chess::SquareSet` for board coordinates and square collections; it does not
-maintain a parallel chess-coordinate model. Physical acquisition and the mapping
-from expander channels to squares remain in the firmware Hall adapter. A physical
-placement observation does not identify a chess piece or assert a legal move.
+```mermaid
+flowchart LR
+    S["hardware/shared<br>contracts"] --> P["hardware/pcb<br>board and order files"]
+    S --> C["hardware/cad<br>printed parts"]
+    P -->|3D model of the board| C
+    S -.->|compared by tests| F["apps/firmware<br>pins, sensor table, LED limits"]
+```
 
-Communication infrastructure owns generic delivery mechanisms. Event envelopes
-refer to domain types rather than defining their validation, notation, geometry,
-or game rules. Product UI policy belongs to the application menu and runtime.
+- **Board and case** read the same contracts. A size that changes there changes in both.
+- **The case** is built around the 3D model that the board export writes.
+- **The release command** is part of `hardware/pcb` and judges the output of both.
+- **The firmware** keeps its own list of pins and sensors, because it is written in Rust.
+  The bus numbers and the LED limits stand there too. Tests compare them all with the
+  contracts and fail when one side moves alone.
 
-## Mechanical shape
+Everything in `hardware/pcb/generated` and `hardware/cad/generated` is output. Change the
+source and generate again.
 
-One PCB carries the sensors, LEDs, buttons and display connector; two printed parts
-enclose it: an open-tub case that holds the board and the Pi, and a tile plate over the
-whole board that also forms the control bezel. Twelve printed caps sit on the PCB switches. The 5 V supply enters through a panel
-jack and rocker in the case's rear wall, wired to the board. See [`cad.md`](cad.md) and
-[`power.md`](power.md).
+## Inside the firmware
 
-## Where the contracts are
+One loop handles everything that happens:
 
-- **The physical stack.** `hardware/shared/dimensions/case.py` decides the heights
-  that let the plate sit flush over the board, and validates that they sum
-  correctly on import.
+1. **Adapters** watch the hardware and report facts: "a magnet arrived on E4", "a finger
+   touches here", "the supply is weak".
+2. **The loop** passes each fact to the modules and to the menu. They update the state of
+   the product.
+3. **Outputs** follow the state and draw the screen and the LEDs.
 
-## TODO
+Tests run the same loop and inject the facts, so they need no hardware.
 
-Design the bridge-to-adapter message set. None of it is selected yet.
+A fact stays a fact. The sensors say that *something* magnetic stands on E4. Which piece it
+is, and whether the move is legal, is for the chess rules to decide. Squares have the type
+`chess::Square` everywhere; the table that says which sensor belongs to which square is
+part of the sensor adapter.
+
+## The physical product
+
+One circuit board carries the sensors, the LEDs and the electronics. Printed parts enclose
+it: a case that holds the board, the screen and the Pi, a plate over everything, and a
+small cover over the memory card. Power comes in through USB-C. A rocker switches it.
+
+- [Hardware design](hardware.md): the circuit board.
+- [Power](power.md): the way from the plug to the LEDs.
+- [CAD](cad.md): the printed parts.
+- [Host](host.md): the Pi, its pins and its settings.
+
+## What is missing
+
+- Playing: starting a game, following moves, clocks and promotion.
+- Setting up Wi-Fi from a phone, and pairing.
+- Installing an update from the menu.
+- Every measurement on a real board.
