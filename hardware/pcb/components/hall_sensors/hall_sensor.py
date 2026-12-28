@@ -43,7 +43,7 @@ HALL_SENSOR_DEFINITION = ComponentDefinition(
     routing=PackageRouting(signal_mm=3.0),
     # TI SLVSDC7H section 6.5: at 1 mA the output is at most 0.3 V above ground or
     # 0.35 V below the supply. The piece is an ideal on/off stimulus: whether its magnet
-    # is strong enough is not modelled here.
+    # is strong enough is calculated in `board/piece_field.py`.
     spice_model=SpiceModel(
         "push_pull_sensor",
         (HallSensorPin.ACTIVE_LOW_OUTPUT, HallSensorPin.SUPPLY, HallSensorPin.GROUND),

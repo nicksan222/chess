@@ -17,6 +17,7 @@ class ComponentReference(StrEnum):
     INPUT_EFUSE = "U74"
     INPUT_CAPACITOR = "C141"
     INPUT_BYPASS = "C153"
+    INPUT_DAMPING = "R33"
     CC1_PULL_DOWN = "R20"
     CC2_PULL_DOWN = "R21"
     EFUSE_CURRENT_LIMIT = "R3"
@@ -63,6 +64,8 @@ class ComponentReference(StrEnum):
     TOUCH_SDA_PULL_UP = "R31"
     TOUCH_SCL_PULL_UP = "R32"
     TOUCH_ESD = "U77"
+    # Serial console
+    CONSOLE_RECEIVE_SERIES = "R34"
 
 
 # References that no part may use, so an old drawing or repair note never points at a

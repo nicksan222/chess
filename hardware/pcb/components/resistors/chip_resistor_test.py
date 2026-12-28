@@ -20,6 +20,7 @@ from pcb.components.resistors.precision_resistor_47_kilohm import (
 from pcb.components.resistors.resistor_1_3_kilohm import Resistor1Point3Kilohm
 from pcb.components.resistors.resistor_1_kilohm import Resistor1Kilohm
 from pcb.components.resistors.resistor_1_kilohm_1206 import Resistor1Kilohm1206
+from pcb.components.resistors.resistor_1_ohm_1206 import Resistor1Ohm1206
 from pcb.components.resistors.resistor_5_1_kilohm import Resistor5Point1Kilohm
 from pcb.components.resistors.resistor_10_kilohm import Resistor10Kilohm
 from pcb.components.resistors.resistor_24_kilohm import Resistor24Kilohm
@@ -31,7 +32,7 @@ from pcb.components.resistors.resistor_100_kilohm import Resistor100Kilohm
 from pcb.components.resistors.resistor_220_ohm import Resistor220Ohm
 from pcb.harness import BoardOutline, Circuit, Net, PadShape, PinRole, Placement
 from pcb.harness.components.resistor import ResistorPin
-from shared.components import RES_1K
+from shared.components import COMPONENTS, RES_1K
 
 
 class Nets(Net):
@@ -43,13 +44,17 @@ class Nets(Net):
 # tolerance is given.
 YAGEO_0603 = DrawnLand((0.8, 0.8), (0.9, 0.9), (0.8, 0.8), (2.6, 2.6))
 YAGEO_1206 = DrawnLand((2.2, 2.2), (1.0, 1.0), (1.5, 1.5), (4.2, 4.2))
+# Vishay 20043 (2021-09-08), p9 "Solder pad dimensions", reflow soldering, sizes G, Y, X
+# and Z.
+VISHAY_1206 = DrawnLand((1.5, 1.5), (1.05, 1.05), (1.8, 1.8), (3.6, 3.6))
 
 RESISTORS: tuple[tuple[type[ChipResistor], str, float, float, DrawnLand], ...] = (
+    (Resistor1Ohm1206, "CRCW12061R00FKEAHP", 1, 1, VISHAY_1206),
     (Resistor33Ohm, "RC0603FR-0733RL", 33, 1, YAGEO_0603),
     (Resistor56Ohm, "RC0603FR-0756RL", 56, 1, YAGEO_0603),
     (Resistor220Ohm, "RC1206FR-07220RL", 220, 1, YAGEO_1206),
     (Resistor1Kilohm, "RC0603FR-071KL", 1_000, 1, YAGEO_0603),
-    (Resistor1Kilohm1206, "RC1206FR-071KL", 1_000, 1, YAGEO_1206),
+    (Resistor1Kilohm1206, "RC1206FR-7W1KL", 1_000, 1, YAGEO_1206),
     (Resistor1Point3Kilohm, "RC0603FR-071K3L", 1_300, 1, YAGEO_0603),
     (Resistor5Point1Kilohm, "RC0603FR-075K1L", 5_100, 1, YAGEO_0603),
     (Resistor10Kilohm, "RC0603FR-0710KL", 10_000, 1, YAGEO_0603),
@@ -60,6 +65,18 @@ RESISTORS: tuple[tuple[type[ChipResistor], str, float, float, DrawnLand], ...] =
     (PrecisionResistor47Kilohm, "RT0603BRD0747KL", 47_000, 0.1, YAGEO_0603),
     (Resistor100Kilohm, "RC0603FR-07100KL", 100_000, 1, YAGEO_0603),
 )
+
+# What the parts of 1206 size may carry up to 70 C. Yageo RC_L V.12 (2022-08-02), p5 and p6
+# Table 2, where 7W in the order code stands for twice the standard power (p2). Vishay
+# 20043 (2021-09-08), p1.
+RATED_WATTS = {
+    "CRCW12061R00FKEAHP": 0.75,
+    "RC1206FR-07220RL": 0.25,
+    "RC1206FR-7W1KL": 0.5,
+}
+# The same for their named substitutes. ROHM's sheet of the ESR series; W4 in the order code of
+# UNI-ROYAL stands for a quarter of a watt.
+SUBSTITUTE_WATTS = {"ESR18EZPF1001": 0.5, "1206W4F2200T5E": 0.25}
 
 
 def place(kind: type[ChipResistor]) -> tuple[Circuit[Nets], ChipResistor]:
@@ -74,15 +91,38 @@ def place(kind: type[ChipResistor]) -> tuple[Circuit[Nets], ChipResistor]:
     )
 
 
-def ohms_in_part_number(part_number: str) -> float:
-    """The value that the maker writes into the order code.
+# Where each maker writes the tolerance and the value into the order code.
+ORDER_CODES = (
+    # Yageo RC_L V.12, p2. In front of the value stands 07 for the reel, or 7W for twice the
+    # usual power.
+    r"(?:AC|RC|RT)(?:0603|1206)(?P<tolerance>[BF])R[-D](?:07|7W)(?P<value>\d+[RK]\d*)L",
+    r"CRCW1206(?P<value>\d+[RK]\d*)(?P<tolerance>F)KEAHP",  # Vishay.
+    r"(?:0603WA|1206W4)(?P<tolerance>F)(?P<value>\d{3}[\dJ])T5E",  # UNI-ROYAL.
+    r"ERJ-3EK(?P<tolerance>F)(?P<value>\d{4})V",  # Panasonic.
+    r"ESR18EZP(?P<tolerance>F)(?P<value>\d{4})",  # ROHM.
+)
+PERCENT = {"B": 0.1, "F": 1}
 
-    The letter takes the place of the decimal point: 33R is 33 ohm and 1K3 is 1.3 kohm.
+
+def read_part_number(part_number: str) -> tuple[float, float]:
+    """The ohms and the tolerance in per cent. A code that is not known here fails."""
+    codes = (re.fullmatch(pattern, part_number) for pattern in ORDER_CODES)
+    code = next(filter(None, codes), None)
+    assert code is not None, f"{part_number} cannot be read"
+    return ohms_in(code["value"]), PERCENT[code["tolerance"]]
+
+
+def ohms_in(value: str) -> float:
+    """A letter takes the place of the decimal point: 33R is 33 ohm and 1K3 is 1.3 kohm.
+
+    Without one, the last of four digits is a power of ten: 1301 is 1.3 kohm. UNI-ROYAL
+    writes a J for a tenth: 330J is 33 ohm.
     """
-    code = re.fullmatch(r"R[CT](?:0603|1206)[BF]R[-D]07(\d+)([RK])(\d*)L", part_number)
-    assert code is not None, part_number
-    unit = {"R": 1, "K": 1000}[code[2]]
-    return round(float(f"{code[1]}.{code[3] or 0}") * unit, 6)
+    if "R" in value:
+        return float(value.replace("R", "."))
+    if "K" in value:
+        return float(value.replace("K", ".") + "e3")
+    return float(f"{value[:3]}e{value[3].replace('J', '-1')}")
 
 
 class ChipResistorTest(unittest.TestCase):
@@ -102,12 +142,33 @@ class ChipResistorTest(unittest.TestCase):
                 _, resistor = place(kind)
                 self.assertEqual(resistor.definition.product.part_number, part_number)
                 self.assertEqual(resistor.resistance_ohms, ohms)
-                self.assertEqual(ohms_in_part_number(part_number), ohms)
                 self.assertEqual(resistor.tolerance_percent, tolerance)
+                self.assertEqual(read_part_number(part_number), (ohms, tolerance))
                 self.assertEqual(
                     resistor.definition.pin_roles,
                     dict.fromkeys(ResistorPin, PinRole.PASSIVE),
                 )
+
+    def test_every_named_substitute_can_replace_the_ordered_part(self) -> None:
+        for kind, ordered, ohms, tolerance, _ in RESISTORS:
+            for text in COMPONENTS[kind.DEFINITION.product.key].sourcing.substitutes:
+                maker, part_number, *_ = text.split()
+                if maker not in ("any", "never"):
+                    with self.subTest(substitute=text):
+                        value = read_part_number(part_number)
+                        self.assertEqual(value, (ohms, tolerance))
+                        if least := RATED_WATTS.get(ordered):
+                            self.assertGreaterEqual(
+                                SUBSTITUTE_WATTS[part_number], least
+                            )
+
+    def test_the_contract_states_the_power_of_each_large_resistor(self) -> None:
+        stated = {
+            product.part_number: float(rating[1])
+            for product in (kind.DEFINITION.product for kind, *_ in RESISTORS)
+            if (rating := re.search(r" ([\d.]+) W ", product.description))
+        }
+        self.assertEqual(stated, RATED_WATTS)
 
     def test_the_value_drives_the_simulation(self) -> None:
         for kind, part_number, ohms, *_ in RESISTORS:

@@ -13,12 +13,12 @@ from pathlib import Path
 
 import pytest
 
-from pcb.board.clock_edges import (
+from pcb.board.nets import BoardNet
+from pcb.board.signals.clock_edges import (
     DISPLAY_TRACK_MM,
     LED_BUFFER_TRACK_MM,
     TRACK_WIDTH_MM,
 )
-from pcb.board.nets import BoardNet
 from pcb.board.tests.planned_copper import with_a_via_on_another_net
 from pcb.board.wiring.copper import STRIP_COPPER
 from pcb.board.wiring.strip import strip_copper
@@ -83,9 +83,9 @@ def declared(stage: RouteStage) -> Counter[Copper]:
 
 def test_the_plan_covers_the_whole_strip() -> None:
     plan = planned()
-    assert len({net for net, *_ in plan}) == 23
-    assert sum(count for (_, kind, *_), count in plan.items() if kind == "via") == 44
-    assert plan.total() == 105 + 44
+    assert len({net for net, *_ in plan}) == 24
+    assert sum(count for (_, kind, *_), count in plan.items() if kind == "via") == 45
+    assert plan.total() == 106 + 45
 
 
 def test_every_planned_track_and_via_is_declared() -> None:

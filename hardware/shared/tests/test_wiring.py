@@ -88,7 +88,9 @@ class HeaderTest(unittest.TestCase):
         self.assertEqual(
             wiring.behind_series_resistor(HostSignal.LCD_SCLK), "LCD_SCLK_R"
         )
-        with self.assertRaisesRegex(ValueError, "LCD_DC has no series resistor"):
+        with self.assertRaisesRegex(
+            ValueError, "LCD_DC has no net behind a series resistor"
+        ):
             wiring.behind_series_resistor(HostSignal.LCD_DC)
 
 

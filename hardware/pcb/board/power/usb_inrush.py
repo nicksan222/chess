@@ -2,10 +2,10 @@
 
 The model does not know:
 
-- The real cable. Its inductance is an assumption, about 0.7 uH per metre of wire pair,
-  and it has no loss at high frequency, so the real ringing dies down sooner.
-- The loss of capacitance of the ceramics under voltage, and their series resistance.
-- The surge clamp, which only conducts above 20 V.
+- The real cable. Its inductance is an assumption, and it has no loss at high frequency,
+  so the real ringing dies down sooner.
+- The series resistance of the ceramics, and how their loss under voltage varies between
+  parts. The curves of the maker are typical ones.
 - The input capacitors of the Pi, which Raspberry Pi does not publish. They add to the
   start-up current in proportion.
 """
@@ -22,53 +22,42 @@ from .efuse import ON_RESISTANCE_OHMS_MAX, current_limit_amps, output_slew
 from .led_startup import BULK_SERIES_OHMS
 from .spread import Spread, total
 from .supply import CABLE_15W_OHMS, INPUT_COPPER_OHMS, SOCKET_OHMS, SupplyCase
+from .usb_input import InputCorner
 
+# Assumed: 0.7 uH per metre of wire pair. The longest cable of an approved supply has 1.5 m.
 CABLE_HENRY = 1e-6
+APPROVED_CABLES_HENRY = (0.2e-6, 0.5e-6, CABLE_HENRY)
+# About 3 m. On a cable shorter than about 20 cm a source of 20 V lets VBUS rise and fall
+# faster than the eFuse allows.
+LONG_CABLE_HENRY = 2e-6
+CABLES_HENRY = (*APPROVED_CABLES_HENRY, LONG_CABLE_HENRY)
 
 
-@dataclass(frozen=True)
-class UsbInput:
-    """The parts that see VBUS before the eFuse is on."""
-
-    input_farads: Spread
-    overvoltage_top: Spread
-    overvoltage_bottom: Spread
-    overvoltage_filter: Spread
-
-    @classmethod
-    def approved(cls) -> UsbInput:
-        """The parts that the shared contract places."""
-        return cls(
-            input_farads=total(
-                capacitance(Ref.INPUT_CAPACITOR), capacitance(Ref.INPUT_BYPASS)
-            ),
-            overvoltage_top=resistance(Ref.EFUSE_OVERVOLTAGE_TOP),
-            overvoltage_bottom=resistance(Ref.EFUSE_OVERVOLTAGE_BOTTOM),
-            overvoltage_filter=capacitance(Ref.EFUSE_OVERVOLTAGE_FILTER),
-        )
-
-
-def plug_program(usb: UsbInput, supply_volts: float) -> SpiceProgram:
+def plug_program(
+    usb: InputCorner, supply_volts: float, cable_henry: float = CABLE_HENRY
+) -> SpiceProgram:
     """Touch a live cable to the socket: the hardest case, a USB-A to C cable or adapter.
 
     A USB-C supply waits for the board's 5.1 kohm resistors and raises VBUS slowly.
-    Results in volts: the peaks ``vbus`` and ``overvoltage_pin``.
+    Results in volts: the peaks ``vbus`` and ``overvoltage_pin``. ``rise`` and ``fall`` are
+    the steepest changes of VBUS, in volts per microsecond.
     """
     return SpiceProgram(
         "Hot plug of the USB cable",
         rows=[
             f"Vsupply supply 0 PWL(0 0 1u 0 1.01u {supply_volts})",
             f"Rcable supply wire {CABLE_15W_OHMS + SOCKET_OHMS}",
-            f"Lcable wire vbus {CABLE_HENRY}",
-            f"Cinput vbus 0 {usb.input_farads.typical}",
-            f"Rtop vbus ovlo {usb.overvoltage_top.typical}",
-            f"Rbottom ovlo 0 {usb.overvoltage_bottom.typical}",
-            f"Cfilter ovlo 0 {usb.overvoltage_filter.typical}",
+            f"Lcable wire vbus {cable_henry}",
+            *usb.rows(),
             ".tran 20n 1m 0 20n",
         ],
         controls=[
             "meas tran result_vbus max v(vbus)",
             "meas tran result_overvoltage_pin max v(ovlo)",
+            "let rise = deriv(v(vbus))*1e-6",
+            "meas tran result_rise max rise",
+            "let fall = -rise",
+            "meas tran result_fall max fall",
         ],
     )
 
@@ -114,7 +103,8 @@ def start_program(rail: FiveVoltRail, case: SupplyCase) -> SpiceProgram:
         rows=[
             f"Vsupply supply 0 {case.volts}",
             f"Rcable supply in {case.cable_ohms + SOCKET_OHMS + INPUT_COPPER_OHMS}",
-            f"Cinput in 0 {capacitance(Ref.INPUT_CAPACITOR).typical}",
+            f"Cinput in damping {capacitance(Ref.INPUT_CAPACITOR).typical}",
+            f"Rdamping damping 0 {resistance(Ref.INPUT_DAMPING).typical}",
             f"Vramp ramp 0 PWL(0 0 {ramp_seconds} {1.2 * case.volts})",
             f"Befuse in five I=max(0, min({limit}, (min(v(ramp), v(in))-v(five))/{ohms}))",
             f"Rbulk five bulk {BULK_SERIES_OHMS}",

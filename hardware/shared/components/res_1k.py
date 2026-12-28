@@ -1,6 +1,7 @@
-"""Approved product: 1 kohm 0603 resistor, LED enable series resistor and backlight pull-down.
+"""Approved product: 1 kohm 0603 resistor, in the LED enable, backlight and console lines.
 
-The pull-down holds the backlight off until the firmware drives it.
+As a pull-down it holds the backlight off until the firmware drives it. In the receive
+line of the console it limits what a serial adapter can push into a Pi without a supply.
 """
 
 from datetime import date

@@ -36,6 +36,7 @@ pub use bank::{FIRST_ADDRESS, HallBank};
 
 /// A running Hall poller. Dropping it stops publication and further scans.
 /// An in-flight kernel transfer finishes before its bus can be released.
+#[must_use = "dropping it stops the readings"]
 #[derive(Debug)]
 pub struct HallSensors {
     worker: JoinHandle<()>,

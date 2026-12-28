@@ -2,48 +2,65 @@
 
 These checks run ngspice with the board's actual Hall sensors, expanders and bypass
 capacitors. A sensor drives its line to both levels, and nothing else holds that line. The
-models are ideal: magnetic margins, the pauses between two samples of a sensor and the I2C
-transfer are not tested here.
+models are ideal: the pauses between two samples of a sensor and the I2C transfer are not
+tested here. Whether a magnet is strong enough is calculated in `piece_field_test.py`.
 """
 
 import unittest
+from itertools import batched
 
 from pcb.board.board import Board
 from pcb.board.nets import BoardNet
 from pcb.board.tests.reading import rewire
 from pcb.harness import StateChange
 
-LOGIC_LOW = (0.0, 0.3 * 3.3)
-LOGIC_HIGH = (0.7 * 3.3, 3.3)
+# TI SCPS233E, 6.3: with a supply above 3 V the sensor inputs read 0.2 and 0.8 of it.
+LOGIC_LOW = (0.0, 0.2 * 3.3)
+LOGIC_HIGH = (0.8 * 3.3, 3.3)
 
 
 class PieceDetectionTest(unittest.TestCase):
     def test_each_square_pulls_only_its_own_bank_input_low(self) -> None:
+        # Eight squares in each run: the time that ngspice needs grows with the square of the
+        # number of measurements in a run.
         board = Board()
-        for occupied_square in board.sensors:
-            name = f"piece_on_{occupied_square}"
-            with self.subTest(piece_on=occupied_square):
-                with board.check(
-                    name,
-                    ground=BoardNet.GROUND,
-                    components=board.sensing_components,
-                    purpose=f"A piece on {occupied_square} changes only its own bank input",
-                ) as check:
-                    check.dc_supply(
-                        "Vlogic", BoardNet.THREE_VOLTS_THREE, BoardNet.GROUND, volts=3.3
+        for visited in batched(board.sensors, 8):
+            self._visit(board, visited)
+
+    def _visit(self, board: Board, visited: tuple[str, ...]) -> None:
+        name = f"visit_{visited[0]}_to_{visited[-1]}"
+        stay_seconds = 0.001
+        with board.check(
+            name,
+            ground=BoardNet.GROUND,
+            components=board.sensing_components,
+            purpose=f"A piece visits {', '.join(visited)}",
+        ) as check:
+            check.dc_supply(
+                "Vlogic", BoardNet.THREE_VOLTS_THREE, BoardNet.GROUND, volts=3.3
+            )
+            check.transient(
+                duration_seconds=(len(visited) + 2) * stay_seconds,
+                step_seconds=0.0001,
+            )
+            for visit, occupied_square in enumerate(visited, start=1):
+                arrives = visit * stay_seconds
+                leaves = arrives + stay_seconds
+                check.drive_state(
+                    board.sensors[occupied_square],
+                    initial=False,
+                    changes=(StateChange(arrives, True), StateChange(leaves, False)),
+                )
+                for square in board.sensors:
+                    bank, pin = board.sense_input(square)
+                    check.voltage_at(
+                        bank,
+                        pin,
+                        at_seconds=(arrives + leaves) / 2,
+                        between=LOGIC_LOW if square == occupied_square else LOGIC_HIGH,
+                        because=f"The piece is on {occupied_square}, this is {square}",
                     )
-                    check.drive_state(board.sensors[occupied_square], initial=True)
-                    for square in board.sensors:
-                        bank, pin = board.sense_input(square)
-                        check.voltage_at(
-                            bank,
-                            pin,
-                            between=LOGIC_LOW
-                            if square == occupied_square
-                            else LOGIC_HIGH,
-                            because=f"{square} is {'occupied' if square == occupied_square else 'empty'}",
-                        )
-                board.run(name)
+        board.run(name)
 
     def test_placing_then_lifting_a_piece_changes_only_that_square(self) -> None:
         board = Board()
@@ -150,21 +167,5 @@ class PieceDetectionTest(unittest.TestCase):
         _, neighbour_pin = board.sense_input("B1")
         a1, b1 = bank.net(expected_pin), bank.net(neighbour_pin)
         rewire(bank, {expected_pin: b1, neighbour_pin: a1})
-        with board.check(
-            "miswired_A1",
-            ground=BoardNet.GROUND,
-            components=board.sensing_components,
-            purpose="Negative control: crossed A1/B1 inputs must fail piece detection",
-        ) as check:
-            check.dc_supply(
-                "Vlogic", BoardNet.THREE_VOLTS_THREE, BoardNet.GROUND, volts=3.3
-            )
-            check.drive_state(board.sensors["A1"], initial=True)
-            check.voltage_at(
-                bank,
-                expected_pin,
-                between=LOGIC_LOW,
-                because="A1's intended input must go low when its piece is present",
-            )
         with self.assertRaisesRegex(ValueError, "ASSERTION FAILED"):
-            board.run("miswired_A1")
+            self._visit(board, ("A1", "B1"))

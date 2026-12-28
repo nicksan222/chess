@@ -9,6 +9,7 @@ from shared.sourcing import Distributor, LibraryTurn, Lifecycle, Source, Sourcin
 
 _DAY = date(2026, 12, 24)
 _SECOND_DAY = date(2026, 12, 27)
+_THIRD_DAY = date(2026, 12, 28)
 _NO_PAGE_SAYS_ACTIVE = {
     "SK9822",
     "DISPLAY_CONNECTOR",
@@ -18,6 +19,8 @@ _NO_PAGE_SAYS_ACTIVE = {
     "THREADED_INSERT",
     "PIECE_MAGNET",
 }
+# The magnet, the damping resistor R33 and the rocker load R8 have a date of their own.
+_CHOSEN_LAST = {"PIECE_MAGNET", "RES_1K_1206", "RES_1R_1206"}
 # The design asks for ten boards' worth of stock. No board part is used more often than
 # the 100 nF capacitor, about 138 times.
 _BOARDS = 10
@@ -61,7 +64,8 @@ class CatalogueSourcingTest(unittest.TestCase):
             "RES_47K_PRECISION": ("C326725", 30_488),
             "RES_13K_PRECISION": ("C861121", 20_920),
             "RES_220_1206": ("C137353", 282_000),
-            "RES_1K_1206": ("C131398", 2_617_000),
+            "RES_1K_1206": ("C859155", 30_950),
+            "RES_1R_1206": ("C844653", 55_940),
             "RES_47K": ("C105579", 9_995_200),
             "RES_24K": ("C137760", 844_100),
             "USB_C_RECEPTACLE": ("C165948", 153_415),
@@ -114,7 +118,8 @@ class CatalogueSourcingTest(unittest.TestCase):
             ("RES_43K", "DigiKey"): ("311-43.0KHRCT-ND", 85_938),
             ("RES_56", "DigiKey"): ("311-56.0HRCT-ND", 96_013),
             ("RES_5K1", "DigiKey"): ("311-5.10KHRCT-ND", 1_104_801),
-            ("RES_1K_1206", "DigiKey"): ("311-1.00KFRCT-ND", 442_748),
+            ("RES_1K_1206", "DigiKey"): ("13-RC1206FR-7W1KLCT-ND", 24_634),
+            ("RES_1R_1206", "DigiKey"): ("541-1.00UCT-ND", 90_235),
             ("RES_220_1206", "DigiKey"): ("311-220FRCT-ND", 140_865),
             ("TOUCH_ESD_ARRAY", "HQonline"): ("PD0000348", 45_480),
             ("RASPBERRY_PI", "DigiKey"): ("2648-SC0022-ND", 9_004),
@@ -133,7 +138,7 @@ class CatalogueSourcingTest(unittest.TestCase):
             ("THREADED_INSERT", "ruthex"): ("GE-M3x57-001", None),
             ("PI_SPACER", "DigiKey"): ("R25-1001102-ND", 4_249),
             ("RUBBER_FOOT", "DigiKey"): ("SJ5003-0-ND", 139_440),
-            ("PIECE_MAGNET", "supermagnete"): ("S-10-02-N", 506_750),
+            ("PIECE_MAGNET", "supermagnete"): ("S-06-01-N", 115_060),
         }
         actual = {
             (spec.key, source.distributor.value): (source.order_code, source.stock)
@@ -151,7 +156,6 @@ class CatalogueSourcingTest(unittest.TestCase):
             "RES_1K3",
             "RES_13K_PRECISION",
             "RES_220_1206",
-            "RES_1K_1206",
             "RES_47K",
             "RES_24K",
             "RES_5K1",
@@ -171,12 +175,14 @@ class CatalogueSourcingTest(unittest.TestCase):
             "POWER_SUPPLY",
             "ROCKER_LEAD",
         }
-        for spec in APPROVED_COMPONENTS:
-            with self.subTest(part=spec.key):
-                self.assertEqual(
-                    spec.sourcing.checked,
-                    _SECOND_DAY if spec.key in read_again else _DAY,
-                )
+        days = (
+            dict.fromkeys(COMPONENTS, _DAY)
+            | dict.fromkeys(read_again, _SECOND_DAY)
+            | dict.fromkeys(_CHOSEN_LAST, _THIRD_DAY)
+        )
+        self.assertEqual(
+            {spec.key: spec.sourcing.checked for spec in APPROVED_COMPONENTS}, days
+        )
 
     def test_every_board_part_was_compared_with_the_drawing_at_jlcpcb(self) -> None:
         """A turn of 0 is a reading like any other, so it is written down as well."""
@@ -198,7 +204,10 @@ class CatalogueSourcingTest(unittest.TestCase):
         self.assertEqual(
             read,
             {
-                spec.key: LibraryTurn(turned.get(spec.key, 0), _SECOND_DAY)
+                spec.key: LibraryTurn(
+                    turned.get(spec.key, 0),
+                    _THIRD_DAY if spec.key in _CHOSEN_LAST else _SECOND_DAY,
+                )
                 for spec in BOARD_COMPONENTS
             },
         )
@@ -225,6 +234,9 @@ class CatalogueSourcingTest(unittest.TestCase):
             "EFUSE": "stays off after an overload",
             "USB_C_RECEPTACLE": "not the -060 version",
             "HALL_SENSOR": "only after a magnet test",
+            "PIECE_MAGNET": "never F306DM",
+            "RES_1K_1206": "it may carry only 0.25 W",
+            "RES_1R_1206": "never an ordinary 1206",
             "TOUCHSCREEN": "do not buy it yet",
         }.items():
             with self.subTest(part=key):

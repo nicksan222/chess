@@ -1,4 +1,4 @@
-"""Yageo RC0603FR-071KL: 1 kohm 1 % in 0603, LED enable and backlight."""
+"""Yageo RC0603FR-071KL: 1 kohm 1 % in 0603, LED enable, backlight and console."""
 
 from pcb.components.resistors.chip_resistor import (
     ChipResistor,

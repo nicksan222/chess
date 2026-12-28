@@ -1,7 +1,8 @@
 """Values of the approved resistors and capacitors, read from the shared contract.
 
 The contract places one approved part at every reference of the strip, and the part's
-description carries its value. Reading it there leaves one place to change a value.
+description carries its value. Reading it there leaves one place to change a value. The
+1206 resistors are there for their power, so their descriptions carry that too.
 """
 
 from __future__ import annotations
@@ -15,13 +16,14 @@ from .spread import Spread
 
 OHMS = {"ohm": 1.0, "kohm": 1e3}
 FARADS = {"nF": 1e-9, "uF": 1e-6}
-# The over-voltage window of the data sheet lets the resistors be 10 K away from 25 C.
+# Assumed: the resistors of the over-voltage window are at most 10 K away from 25 C.
 TEMPERATURE_CHANGE_K = 10.0
 # Tolerance letters in the approved part numbers: K for all ceramics, M for the bulk can.
 CERAMIC_TOLERANCE = 0.10
 ELECTROLYTIC_TOLERANCE = 0.20
 
 _RESISTOR = re.compile(r"([\d.]+) (k?ohm) ([\d.]+) %(?: (\d+) ppm)? .*resistor")
+_RATED_RESISTOR = re.compile(r".* ([\d.]+) W .*resistor")
 _CAPACITOR = re.compile(r"([\d.]+) ([nu]F) \d+ V .*(MLCC|electrolytic)")
 
 
@@ -30,6 +32,12 @@ def resistance(reference: ComponentReference) -> Spread:
     value, unit, percent, drift_ppm = _read(_RESISTOR, reference)
     drift = float(drift_ppm or 0) * 1e-6 * TEMPERATURE_CHANGE_K
     return Spread.within(float(value) * OHMS[unit], float(percent) / 100 + drift)
+
+
+def rated_watts(reference: ComponentReference) -> float:
+    """What a 1206 resistor may turn into heat all the time, up to 70 C."""
+    (watts,) = _read(_RATED_RESISTOR, reference)
+    return float(watts)
 
 
 def capacitance(reference: ComponentReference) -> Spread:

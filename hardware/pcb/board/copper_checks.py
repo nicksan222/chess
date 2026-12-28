@@ -2,6 +2,7 @@
 
 - Supplies: the voltage they lose, at 60 C and with the copper of `stackup.py`. The limits
   are the resistances that `power/supply.py` counts with, so its voltages hold.
+- Supplies: how warm their current makes each via and plated pin, see `supply_holes.py`.
 - I2C: how fast the released lines rise.
 - Clocks: ground beside every part of them, and beside every layer change.
 - All other signals: no slot in the ground across them.
@@ -35,6 +36,7 @@ from pcb.board.power.supply import (
     SHARED_COPPER_OHMS,
 )
 from pcb.board.stackup import COPPER_MM, OUTER_DIELECTRIC
+from pcb.board.supply_holes import hole_limits
 from pcb.components.connectors.display_connector_18_pin import ESCAPE_GAP_MM
 from pcb.harness import Endpoint
 from pcb.harness.checks.pcbnew.ampacity import RailModel
@@ -65,7 +67,7 @@ SUPPLIES = (
 # Limits that six layers have to meet, see `docs/hardware.md`. The first covers +5V alone, without its ground.
 FIVE_VOLT_DROP_MV = 50.0
 SENSOR_BUS_RISE_NS = 500.0
-# The touch bus is software I2C (`i2c-gpio`) at that driver's default speed, about 100 kHz.
+# The touch bus is software I2C (`i2c-gpio`). The image sets its delay to 6 us: at most 83 kHz.
 # The I2C specification (NXP UM10204, table 10) allows 1000 ns at this speed.
 TOUCH_BUS_RISE_NS = 1000.0
 # A third of a percent of the supply, which no part on it can notice.
@@ -193,6 +195,7 @@ def _judge(text: str, *, holds: bool) -> str:
 def copper_limits(board: Board) -> tuple[CopperLimit, ...]:
     return (
         *_supply_limits(board),
+        *hole_limits(board),
         *(
             RiseLimit(net, PI_PULL_UP, SENSOR_BUS_RISE_NS)
             for net in (BoardNet.I2C_SDA, BoardNet.I2C_SCL)

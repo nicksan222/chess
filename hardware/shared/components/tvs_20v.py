@@ -1,7 +1,8 @@
 """Approved product: SMBJ20A one-way surge clamp on the USB-C input.
 
 The cathode connects to VBUS. Its 20 V stand-off voltage keeps it from conducting, and
-overheating, even if a faulty charger puts the highest fixed USB voltage on the plug.
+overheating, even if a faulty charger puts the highest fixed USB voltage on the plug. It limits
+a spike to 32.4 V at 18.6 A, so on its own it does not keep the eFuse below its 28 V.
 SMB over the leads: 5.60 x 3.95 x 2.45 mm at most (MDD SMBJ sheet).
 """
 

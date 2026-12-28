@@ -64,9 +64,9 @@ def values_that_differ(circuit: Circuit[BoardNet]) -> list[Ref]:
 
 
 def test_every_value_is_the_one_that_the_electrical_tests_use() -> None:
-    # The strip holds 25 resistors and 16 capacitors.
+    # The strip holds 27 resistors and 16 capacitors.
     kinds = [kind for _, kind, _ in simulated_values(BOARD)]
-    assert (kinds.count("resistance"), kinds.count("capacitance")) == (25, 16)
+    assert (kinds.count("resistance"), kinds.count("capacitance")) == (27, 16)
     assert not values_that_differ(BOARD)
 
 

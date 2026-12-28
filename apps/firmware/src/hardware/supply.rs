@@ -58,6 +58,7 @@ impl Watch {
 }
 
 /// A running supply monitor. Dropping it stops the readings.
+#[must_use = "dropping it stops the readings"]
 #[derive(Debug)]
 pub struct SupplyMonitor {
     worker: JoinHandle<()>,

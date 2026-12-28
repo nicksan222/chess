@@ -1,67 +1,73 @@
-kicad-cli sch export netlist --format kicadxml -o /home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/netlist.xml /home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/chess-board.kicad_sch
-kicad-cli sch erc --format json --severity-all -o /home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/erc.json /home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/chess-board.kicad_sch
-Found 338 violations
-Saved ERC Report to /home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/erc.json
-kicad-cli pcb drc --format json --severity-all --schematic-parity -o /home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/drc.json /home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/chess-board.kicad_pcb
+kicad-cli sch export netlist --format kicadxml -o /home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/netlist.xml /home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/chess-board.kicad_sch
+kicad-cli sch erc --format json --severity-all -o /home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/erc.json /home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/chess-board.kicad_sch
+Found 340 violations
+Saved ERC Report to /home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/erc.json
+kicad-cli pcb drc --format json --severity-all --schematic-parity -o /home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/drc.json /home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/chess-board.kicad_pcb
 Found 0 violations
 Found 0 unconnected items
 Found 0 schematic parity issues
-Saved DRC Report to /home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/drc.json
-calculated from chess-board.kicad_pcb: VBUS from the socket to the eFuse loses 9.6 mV of 10.2 mV allowed
+Saved DRC Report to /home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/drc.json
+calculated from chess-board.kicad_pcb: VBUS from the socket to the eFuse loses 9.7 mV of 10.2 mV allowed
 calculated from chess-board.kicad_pcb: +5V from the eFuse to the Pi loses 32.6 mV of 33.8 mV allowed
 calculated from chess-board.kicad_pcb: ground from the Pi to the socket loses 11.8 mV of 12.4 mV allowed
 calculated from chess-board.kicad_pcb: the way from the eFuse to the farthest LED and back loses 5.0 mV of 5.2 mV allowed
 calculated from chess-board.kicad_pcb: the way that the Pi shares with the LEDs loses 16.8 mV of 17.5 mV allowed
 calculated from chess-board.kicad_pcb: +3V3 from the Pi to the farthest part loses 1.5 mV of 10.0 mV allowed
+calculated from chess-board.kicad_pcb: VBUS from the socket to the eFuse warms the hole at (-77.50, -185.00) with 0.50 A by 3.1 K of 25.0 K allowed
+calculated from chess-board.kicad_pcb: +5V from the eFuse to the Pi warms the hole at (-73.00, -178.05) with 0.92 A by 20.2 K of 25.0 K allowed
+calculated from chess-board.kicad_pcb: +5V from the eFuse to the LED switch warms the hole at (-106.90, -130.80) with 0.46 A by 4.2 K of 25.0 K allowed
+calculated from chess-board.kicad_pcb: LED_5V from the switch to the LEDs warms the hole at (-103.60, -104.00) with 0.10 A by 0.1 K of 25.0 K allowed
+calculated from chess-board.kicad_pcb: +3V3 from the Pi to the screen and the sensors warms the hole at (57.60, -164.25) with 0.10 A by 0.1 K of 25.0 K allowed
+calculated from chess-board.kicad_pcb: ground from the Pi to the socket warms the hole at (-70.67, -193.52) with 1.41 A by 16.1 K of 25.0 K allowed
 calculated from chess-board.kicad_pcb: I2C_SDA rises in 285 ns of 500 ns allowed
 calculated from chess-board.kicad_pcb: I2C_SCL rises in 287 ns of 500 ns allowed
 calculated from chess-board.kicad_pcb: TOUCH_SDA rises in 469 ns of 1000 ns allowed
 calculated from chess-board.kicad_pcb: TOUCH_SCL rises in 465 ns of 1000 ns allowed
 calculated from chess-board.kicad_pcb: 69 clock nets have ground beside all of their copper
-calculated from chess-board.kicad_pcb: no slot in the ground crosses the other 163 signals
+calculated from chess-board.kicad_pcb: no slot in the ground crosses the other 165 signals
 calculated from chess-board.kicad_pcb: every plane and pour is one piece of copper
 calculated from chess-board.kicad_pcb: no plane has a gap under 0.15 mm in its own copper
-kicad-cli sch export pdf -o /home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/schematic.pdf /home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/chess-board.kicad_sch
-Plotted to '/home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/schematic.pdf'.
+kicad-cli sch export pdf -o /home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/schematic.pdf /home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/chess-board.kicad_sch
+Plotted to '/home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/schematic.pdf'.
 Done.
-kicad-cli sch export svg -o /home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/schematic /home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/chess-board.kicad_sch
-Plotted to '/home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/schematic/chess-board.svg'.
-Plotted to '/home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/schematic/chess-board-USB-C input, eFuse and rocker switch.svg'.
-Plotted to '/home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/schematic/chess-board-Raspberry Pi and its serial console.svg'.
-Plotted to '/home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/schematic/chess-board-Screen and touch.svg'.
-Plotted to '/home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/schematic/chess-board-LED supply switch and LED data buffer.svg'.
-Plotted to '/home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/schematic/chess-board-LEDs H1 to H8.svg'.
-Plotted to '/home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/schematic/chess-board-LEDs G8 to G1.svg'.
-Plotted to '/home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/schematic/chess-board-LEDs F1 to F8.svg'.
-Plotted to '/home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/schematic/chess-board-LEDs E8 to E1.svg'.
-Plotted to '/home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/schematic/chess-board-LEDs D1 to D8.svg'.
-Plotted to '/home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/schematic/chess-board-LEDs C8 to C1.svg'.
-Plotted to '/home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/schematic/chess-board-LEDs B1 to B8.svg'.
-Plotted to '/home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/schematic/chess-board-LEDs A8 to A1.svg'.
-Plotted to '/home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/schematic/chess-board-Hall sensors H1 to G4, expander at 0x20.svg'.
-Plotted to '/home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/schematic/chess-board-Hall sensors H5 to G8, expander at 0x21.svg'.
-Plotted to '/home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/schematic/chess-board-Hall sensors F1 to E4, expander at 0x22.svg'.
-Plotted to '/home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/schematic/chess-board-Hall sensors F5 to E8, expander at 0x23.svg'.
-Plotted to '/home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/schematic/chess-board-Hall sensors D1 to C4, expander at 0x24.svg'.
-Plotted to '/home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/schematic/chess-board-Hall sensors D5 to C8, expander at 0x25.svg'.
-Plotted to '/home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/schematic/chess-board-Hall sensors B1 to A4, expander at 0x26.svg'.
-Plotted to '/home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/schematic/chess-board-Hall sensors B5 to A8, expander at 0x27.svg'.
-Plotted to '/home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/schematic/chess-board-Test pads.svg'.
-Plotted to '/home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/schematic/chess-board-Rails driven through a connector or a passive part.svg'.
+kicad-cli sch export svg -o /home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/schematic /home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/chess-board.kicad_sch
+Plotted to '/home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/schematic/chess-board.svg'.
+Plotted to '/home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/schematic/chess-board-USB-C input, eFuse and rocker switch.svg'.
+Plotted to '/home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/schematic/chess-board-Raspberry Pi and its serial console.svg'.
+Plotted to '/home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/schematic/chess-board-Screen and touch.svg'.
+Plotted to '/home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/schematic/chess-board-LED supply switch and LED data buffer.svg'.
+Plotted to '/home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/schematic/chess-board-LEDs H1 to H8.svg'.
+Plotted to '/home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/schematic/chess-board-LEDs G8 to G1.svg'.
+Plotted to '/home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/schematic/chess-board-LEDs F1 to F8.svg'.
+Plotted to '/home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/schematic/chess-board-LEDs E8 to E1.svg'.
+Plotted to '/home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/schematic/chess-board-LEDs D1 to D8.svg'.
+Plotted to '/home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/schematic/chess-board-LEDs C8 to C1.svg'.
+Plotted to '/home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/schematic/chess-board-LEDs B1 to B8.svg'.
+Plotted to '/home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/schematic/chess-board-LEDs A8 to A1.svg'.
+Plotted to '/home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/schematic/chess-board-Hall sensors H1 to G4, expander at 0x20.svg'.
+Plotted to '/home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/schematic/chess-board-Hall sensors H5 to G8, expander at 0x21.svg'.
+Plotted to '/home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/schematic/chess-board-Hall sensors F1 to E4, expander at 0x22.svg'.
+Plotted to '/home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/schematic/chess-board-Hall sensors F5 to E8, expander at 0x23.svg'.
+Plotted to '/home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/schematic/chess-board-Hall sensors D1 to C4, expander at 0x24.svg'.
+Plotted to '/home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/schematic/chess-board-Hall sensors D5 to C8, expander at 0x25.svg'.
+Plotted to '/home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/schematic/chess-board-Hall sensors B1 to A4, expander at 0x26.svg'.
+Plotted to '/home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/schematic/chess-board-Hall sensors B5 to A8, expander at 0x27.svg'.
+Plotted to '/home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/schematic/chess-board-Test pads.svg'.
+Plotted to '/home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/schematic/chess-board-Rails driven through a connector or a passive part.svg'.
 Done.
-kicad-cli pcb export svg --mode-single --page-size-mode 2 --fit-page-to-board --exclude-drawing-sheet --layers F.Cu,F.SilkS,F.Fab,Edge.Cuts -o /home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/board-top.svg /home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/chess-board.kicad_pcb
-Plotted to '/home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/board-top.svg'.
+kicad-cli pcb export svg --mode-single --page-size-mode 2 --fit-page-to-board --exclude-drawing-sheet --layers F.Cu,F.SilkS,F.Fab,Edge.Cuts -o /home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/board-top.svg /home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/chess-board.kicad_pcb
+Plotted to '/home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/board-top.svg'.
 Done.
-kicad-cli pcb export svg --mode-single --page-size-mode 2 --fit-page-to-board --exclude-drawing-sheet --mirror --layers B.Cu,B.SilkS,B.Fab,Edge.Cuts -o /home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/board-bottom.svg /home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/chess-board.kicad_pcb
-Plotted to '/home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/board-bottom.svg'.
+kicad-cli pcb export svg --mode-single --page-size-mode 2 --fit-page-to-board --exclude-drawing-sheet --mirror --layers B.Cu,B.SilkS,B.Fab,Edge.Cuts -o /home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/board-bottom.svg /home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/chess-board.kicad_pcb
+Plotted to '/home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/board-bottom.svg'.
 Done.
-kicad-cli pcb export svg --mode-single --page-size-mode 2 --fit-page-to-board --exclude-drawing-sheet --layers F.Cu,B.Cu,F.SilkS,Edge.Cuts -o /home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/board-routing.svg /home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/chess-board.kicad_pcb
-Plotted to '/home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/board-routing.svg'.
+kicad-cli pcb export svg --mode-single --page-size-mode 2 --fit-page-to-board --exclude-drawing-sheet --layers F.Cu,B.Cu,F.SilkS,Edge.Cuts -o /home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/board-routing.svg /home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/chess-board.kicad_pcb
+Plotted to '/home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/board-routing.svg'.
 Done.
-rsvg-convert --width 1600 -o /home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/board-top.png /home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/board-top.svg
-rsvg-convert --width 1600 -o /home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/board-bottom.png /home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/board-bottom.svg
-rsvg-convert --width 1600 -o /home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/board-routing.png /home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/board-routing.svg
-kicad-cli pcb export glb --user-origin 160.0x200.0mm --include-tracks --include-pads --include-zones --include-silkscreen --include-soldermask -o /home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/chess-board.glb /home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/chess-board.kicad_pcb
+rsvg-convert --width 1600 -o /home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/board-top.png /home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/board-top.svg
+rsvg-convert --width 1600 -o /home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/board-bottom.png /home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/board-bottom.svg
+rsvg-convert --width 1600 -o /home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/board-routing.png /home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/board-routing.svg
+kicad-cli pcb export glb --user-origin 160.0x200.0mm --include-tracks --include-pads --include-zones --include-silkscreen --include-soldermask -o /home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/chess-board.glb /home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/chess-board.kicad_pcb
 Determining PCB data.
 Build Binary GLTF data.
 Adding component HS18.
@@ -213,6 +219,7 @@ Adding component R13.
 Adding component HS26.
 Adding component C107.
 Adding component HS23.
+Adding component R34.
 Adding component R18.
 Adding component C139.
 Adding component C152.
@@ -310,6 +317,7 @@ Adding component C73.
 Adding component R23.
 Adding component U52.
 Adding component HS32.
+Adding component R33.
 Adding component R3.
 Adding component U43.
 Adding component C60.
@@ -405,17 +413,17 @@ Adding component C140.
 Create PCB solid model.
 Board outline: found 100 initial points.
 Build board outlines (1 outlines) with 100 points.
-Build board cutouts and holes (1004 hole(s)).
+Build board cutouts and holes (1006 hole(s)).
 Subtracting holes for shapes
 Subtracting holes for pads
 Subtracting holes for vias
 Generate board full shape.
 Writing Binary GLTF file.
 Meshing model
-Binary GLTF file '/home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/chess-board.glb' created.
+Binary GLTF file '/home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/chess-board.glb' created.
 
-Export time 15.247 s
-kicad-cli pcb render --side top --rotate -35,0,25 --zoom 0.8 --width 2400 --height 1800 -o /home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/board-3d-top.png /home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/chess-board.kicad_pcb
+Export time 19.499 s
+kicad-cli pcb render --side top --rotate -35,0,25 --zoom 0.8 --width 2400 --height 1800 -o /home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/board-3d-top.png /home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/chess-board.kicad_pcb
 Loading…
 Build board outline
 
@@ -487,12 +495,13 @@ Build BVH for holes and vias
 Load Raytracing: board
 Load Raytracing: layers
 Loading 3D models...
-Reload time 0.942 s
-Rendering: 64 %
+Reload time 1.177 s
+Rendering: 44 %
+Rendering: 66 %
 Rendering: 100 %
-Rendering time 1.273 s
+Rendering time 2.194 s
 Successfully created 3D render image
-kicad-cli pcb render --side bottom --rotate 35,0,25 --zoom 0.8 --width 2400 --height 1800 -o /home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/board-3d-bottom.png /home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/chess-board.kicad_pcb
+kicad-cli pcb render --side bottom --rotate 35,0,25 --zoom 0.8 --width 2400 --height 1800 -o /home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/board-3d-bottom.png /home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/chess-board.kicad_pcb
 Loading…
 Build board outline
 
@@ -564,28 +573,30 @@ Build BVH for holes and vias
 Load Raytracing: board
 Load Raytracing: layers
 Loading 3D models...
-Reload time 0.675 s
-Rendering: 59 %
+Reload time 0.801 s
+Rendering: 46 %
+Rendering: 71 %
 Rendering: 100 %
-Rendering time 1.343 s
+Rendering time 1.941 s
 Successfully created 3D render image
-kicad-cli pcb export pos --format csv --units mm -o /home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/positions.csv /home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/chess-board.kicad_pcb
-Wrote position data to '/home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/positions.csv'.
-kicad-cli pcb export gerbers --layers F.Cu,In1.Cu,In2.Cu,In3.Cu,In4.Cu,B.Cu,F.Mask,B.Mask,F.SilkS,B.SilkS,Edge.Cuts,F.Paste,B.Paste --no-x2 --no-protel-ext --subtract-soldermask -o /home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/fabrication/ /home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/chess-board.kicad_pcb
-Plotted to '/home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/fabrication/chess-board-F_Cu.gbr'.
-Plotted to '/home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/fabrication/chess-board-In1_Cu.gbr'.
-Plotted to '/home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/fabrication/chess-board-In2_Cu.gbr'.
-Plotted to '/home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/fabrication/chess-board-In3_Cu.gbr'.
-Plotted to '/home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/fabrication/chess-board-In4_Cu.gbr'.
-Plotted to '/home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/fabrication/chess-board-B_Cu.gbr'.
-Plotted to '/home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/fabrication/chess-board-F_Paste.gbr'.
-Plotted to '/home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/fabrication/chess-board-B_Paste.gbr'.
-Plotted to '/home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/fabrication/chess-board-F_Silkscreen.gbr'.
-Plotted to '/home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/fabrication/chess-board-B_Silkscreen.gbr'.
-Plotted to '/home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/fabrication/chess-board-F_Mask.gbr'.
-Plotted to '/home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/fabrication/chess-board-B_Mask.gbr'.
-Plotted to '/home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/fabrication/chess-board-Edge_Cuts.gbr'.
-kicad-cli pcb export drill --format excellon --excellon-units mm --excellon-separate-th --excellon-oval-format alternate --generate-report --report-path /home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/fabrication/drill-report.txt -o /home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/fabrication/ /home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/chess-board.kicad_pcb
-Created file '/home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/fabrication/chess-board-PTH.drl'
-Created file '/home/user/chess/hardware/pcb/.hardware-build-6bib7mdi/generated/fabrication/chess-board-NPTH.drl'
+kicad-cli pcb export pos --format csv --units mm -o /home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/positions.csv /home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/chess-board.kicad_pcb
+Wrote position data to '/home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/positions.csv'.
+kicad-cli pcb export gerbers --layers F.Cu,In1.Cu,In2.Cu,In3.Cu,In4.Cu,B.Cu,F.Mask,B.Mask,F.SilkS,B.SilkS,Edge.Cuts,F.Paste,B.Paste --no-x2 --no-protel-ext --subtract-soldermask -o /home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/fabrication/ /home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/chess-board.kicad_pcb
+Plotted to '/home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/fabrication/chess-board-F_Cu.gbr'.
+Plotted to '/home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/fabrication/chess-board-In1_Cu.gbr'.
+Plotted to '/home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/fabrication/chess-board-In2_Cu.gbr'.
+Plotted to '/home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/fabrication/chess-board-In3_Cu.gbr'.
+Plotted to '/home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/fabrication/chess-board-In4_Cu.gbr'.
+Plotted to '/home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/fabrication/chess-board-B_Cu.gbr'.
+Plotted to '/home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/fabrication/chess-board-F_Paste.gbr'.
+Plotted to '/home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/fabrication/chess-board-B_Paste.gbr'.
+Plotted to '/home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/fabrication/chess-board-F_Silkscreen.gbr'.
+Plotted to '/home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/fabrication/chess-board-B_Silkscreen.gbr'.
+Plotted to '/home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/fabrication/chess-board-F_Mask.gbr'.
+Plotted to '/home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/fabrication/chess-board-B_Mask.gbr'.
+Plotted to '/home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/fabrication/chess-board-Edge_Cuts.gbr'.
+kicad-cli pcb export drill --format excellon --excellon-units mm --excellon-separate-th --excellon-oval-format alternate --generate-report --report-path /home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/fabrication/drill-report.txt -o /home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/fabrication/ /home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/chess-board.kicad_pcb
+Created file '/home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/fabrication/chess-board-PTH.drl'
+Created file '/home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/fabrication/chess-board-NPTH.drl'
 Done.
+read from the order files: 1203 pads on 272 pieces of copper for 272 nets and open pins; finest gap 0.165 mm between EFUSE_EN and VBUS at (84.100, 379.300) mm in chess-board-F_Cu.gbr

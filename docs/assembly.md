@@ -158,8 +158,19 @@ bar and the main menu.
 
 ## Pieces
 
-Each piece takes one magnet in the middle of its foot. Either pole may face down. Try one piece on a
-finished board before you glue all 32. The foot's measurements are in [cad.md](cad.md#pieces).
+Each piece takes one magnet in the middle of its foot, level with the underside. The foot's
+measurements are in [cad.md](cad.md#pieces). Try one piece on a finished board before you glue
+all 32.
+
+**Put the same pole down in all 32 pieces.** The sensors accept either pole, and the calculation
+allows any mix. But the field of a magnet turns round beside it. When a piece is lifted between
+others with the same pole down, its field and theirs are opposite at the sensor. They cancel on
+the way up, which helps the sensor to let go. Between pieces with the other pole down they add up.
+
+1. Leave the magnets in one stack: all of them then point the same way.
+2. Mark the upper face of the top magnet with a pen, take it off, and go on with the next.
+3. Glue each one in with its mark towards the piece. Use cold glue: heat above about 60 °C can
+   weaken the magnet for good.
 
 ## Taking it apart
 

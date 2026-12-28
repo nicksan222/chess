@@ -49,8 +49,9 @@ places. Change them first.
 ## Limits
 
 Resistors and capacitors have ideal simulation models. The model of a Hall sensor drives
-its output high and low, and that of an expander has inputs with pull-ups. Magnetic margin
-and the I2C protocol are not modelled, and parts without a model refuse simulation.
+its output high and low, and that of an expander has inputs with pull-ups. The I2C
+protocol is not modelled, and parts without a model refuse simulation. The field of the magnets
+is calculated in [`piece_field.py`](../board/piece_field.py).
 
 The tests compare footprints with drawings. They do not show that a delivered part
 matches its drawing, that it solders well or that a cable mates: check those on the

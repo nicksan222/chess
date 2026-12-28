@@ -1,7 +1,6 @@
-"""Approved product: Yageo 10 nF 0603 MLCC (eFuse slew rate and over-voltage filter).
+"""Approved product: Yageo 10 nF 0603 MLCC (eFuse slew rate).
 
-10 nF on dVdt limits the start-up current into `+5V` to 0.12 A typical (TI SLVSFC9C).
-10 nF on the over-voltage divider ignores the microsecond spikes of a hot plug.
+10 nF on dVdt limits the start-up current into `+5V` to 0.10 A typical (TI SLVSFC9C).
 """
 
 from datetime import date

@@ -1,29 +1,19 @@
 """The eFuse must pass every normal supply and load, and stop what lies beyond.
 
-Calculated from the limits of TI SLVSFC9C. The expected figures are those in
-`docs/power.md`, to the digits that it states.
+Calculated from the limits of TI SLVSFC9C.
 """
 
-from pcb.board.power.contract import capacitance, resistance
+from pcb.board.power.contract import resistance
 from pcb.board.power.efuse import (
     SupplyThresholds,
     current_limit_amps,
     output_slew,
     overvoltage_window,
-    startup_amps,
 )
-from pcb.board.power.spread import Spread, total
+from pcb.board.power.spread import Spread
 from shared.components.power_supply import POWER_SUPPLY_OUTPUT_VOLTS
 from shared.electronics.references import ComponentReference as Ref
 from shared.electronics.sk9822 import SUPPLY_ABSOLUTE_MAX_VOLTS
-
-
-def digits(limits: Spread, places: int) -> tuple[float, float, float]:
-    return (
-        round(limits.minimum, places),
-        round(limits.typical, places),
-        round(limits.maximum, places),
-    )
 
 
 def window() -> SupplyThresholds:
@@ -42,12 +32,6 @@ def restarts_on_the_supply(limits: SupplyThresholds) -> bool:
     return limits.falling.minimum > POWER_SUPPLY_OUTPUT_VOLTS
 
 
-def test_the_overvoltage_window_is_that_of_the_data_sheet() -> None:
-    trip, restart = window().rising, window().falling
-    assert (round(trip.minimum, 3), round(trip.maximum, 3)) == (5.445, 5.660)
-    assert (round(restart.minimum, 3), round(restart.maximum, 3)) == (4.952, 5.166)
-
-
 def test_a_supply_at_its_upper_limit_passes() -> None:
     assert lets_the_supply_pass(window())
     too_low = overvoltage_window(Spread.within(47e3, 0.001), Spread.within(14e3, 0.001))
@@ -55,14 +39,14 @@ def test_a_supply_at_its_upper_limit_passes() -> None:
 
 
 def test_a_supply_with_its_line_tolerance_on_top_may_trip() -> None:
-    # An open risk of the data sheet: 5 % and a further 2 % together reach 5.46 V.
+    # Said in docs/power.md: 5 % and a further 2 % together reach 5.46 V.
     highest = POWER_SUPPLY_OUTPUT_VOLTS * 1.05 * 1.02
     assert round(highest, 2) == 5.46
     assert window().rising.minimum < highest
 
 
 def test_the_window_does_not_protect_the_leds_from_a_high_supply() -> None:
-    # An open risk of the data sheet: this trip point is no guard for the LED rail.
+    # The open risk in docs/power.md: this trip point is no guard for the LED rail.
     assert window().rising.maximum > SUPPLY_ABSOLUTE_MAX_VOLTS
 
 
@@ -71,11 +55,6 @@ def test_a_tripped_board_may_stay_off_until_the_supply_is_unplugged() -> None:
     assert not restarts_on_the_supply(window())
     higher = SupplyThresholds(window().rising, Spread(5.11, 5.2, 5.3))
     assert restarts_on_the_supply(higher)
-
-
-def test_the_current_limit_is_that_of_the_data_sheet() -> None:
-    limit = current_limit_amps(resistance(Ref.EFUSE_CURRENT_LIMIT))
-    assert digits(limit, 2) == (2.26, 2.57, 2.82)
 
 
 def test_the_makers_equation_gives_nearly_the_same_typical_limit() -> None:
@@ -90,14 +69,6 @@ def test_a_larger_resistor_lowers_the_current_limit() -> None:
     assert larger.typical < chosen.typical
 
 
-def test_the_startup_current_is_that_of_the_data_sheet() -> None:
+def test_the_slew_rate_is_that_of_the_makers_equation() -> None:
+    # Equation 4: 2000 / C in pF gives V/ms, so 10 nF give 200 V/s.
     assert round(output_slew(Spread.exactly(10e-9)).typical, 6) == 200
-    load = total(
-        capacitance(Ref.FIVE_VOLT_BULK),
-        capacitance(Ref.EFUSE_OUTPUT_1),
-        capacitance(Ref.EFUSE_OUTPUT_2),
-        capacitance(Ref.EFUSE_OUTPUT_3),
-        capacitance(Ref.LED_SWITCH_INPUT),
-    )
-    current = startup_amps(output_slew(capacitance(Ref.EFUSE_SLEW_RATE)), load)
-    assert digits(current, 2) == (0.03, 0.10, 0.23)

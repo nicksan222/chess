@@ -14,14 +14,14 @@ from shared.electronics.sk9822 import (
     LED_ENABLE_BLANKING_S,
     LED_FAULT_MASK_S,
     LED_FRAME_AMPS_MAX,
+    PLAYER_BRIGHTNESS_MAX,
     STATIC_AMPS,
+    WEAK_SUPPLY_FRAME_AMPS_MAX,
 )
 
-# While the supply is weak, all LEDs at the lowest white.
-WEAK_SUPPLY_FRAME_AMPS_MAX = 0.175
-
-ROOT = Path(__file__).resolve().parents[3]
-LEDS = ROOT / "apps/firmware/src/hardware/leds"
+FIRMWARE = Path(__file__).resolve().parents[3] / "apps/firmware/src"
+LEDS = FIRMWARE / "hardware/leds"
+PLAYER_BRIGHTNESS = FIRMWARE / "modules/device/brightness.rs"
 
 
 def firmware_constant(source: str, name: str) -> int:
@@ -34,6 +34,19 @@ def firmware_constant(source: str, name: str) -> int:
     if match is None:
         raise ValueError(f"{name} is missing")
     return int(match[1])
+
+
+def player_levels(source: str) -> list[int]:
+    """The level of the LEDs behind each brightness that the menu offers."""
+    chosen = source.partition("fn leds(self)")[2].partition("\n    }\n")[0]
+    arms = [match[1] for match in re.finditer(r"\w+ => (.+),\n", chosen)]
+    levels = [
+        re.fullmatch(r"leds::Brightness::from_level\((\d+)\)", arm) for arm in arms
+    ]
+    numbers = [int(level[1]) for level in levels if level]
+    if not arms or len(numbers) != len(arms):
+        raise ValueError(f"not every LED level is a plain number: {arms}")
+    return numbers
 
 
 class FirmwareLedsTest(unittest.TestCase):
@@ -54,6 +67,18 @@ class FirmwareLedsTest(unittest.TestCase):
     def test_the_clock_is_not_faster_than_the_board_allows(self) -> None:
         chain = (LEDS / "chain.rs").read_text()
         self.assertLessEqual(firmware_constant(chain, "SPI_HERTZ"), CLOCK_HZ_MAX)
+
+    def test_the_highest_brightness_is_the_one_that_the_board_is_built_for(
+        self,
+    ) -> None:
+        levels = player_levels(PLAYER_BRIGHTNESS.read_text())
+        self.assertEqual(max(levels), PLAYER_BRIGHTNESS_MAX)
+
+    def test_a_level_that_is_not_a_plain_number_is_refused(self) -> None:
+        source = PLAYER_BRIGHTNESS.read_text()
+        for changed in ("", source.replace("leds::Brightness::from_level(3)", "MAX")):
+            with self.assertRaisesRegex(ValueError, "not every LED level"):
+                player_levels(changed)
 
     def test_parser_reads_numbers_and_times(self) -> None:
         source = (

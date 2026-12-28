@@ -2,13 +2,14 @@
 
 Both sides are written by hand. Each firmware pin names its net in the line above the
 declaration, so the comparison goes by net: moving a pin on one side alone fails here.
+The declared direction must be that of the header map, which the level tables of the board use.
 """
 
 import re
 import unittest
 from pathlib import Path
 
-from shared.wiring import HOST_GPIO, SENSOR_BUS, TOUCH_BUS
+from shared.wiring import HOST_DIRECTIONS, HOST_GPIO, SENSOR_BUS, TOUCH_BUS
 
 ROOT = Path(__file__).resolve().parents[3]
 SOURCE = ROOT / "apps/firmware/src/hardware/pins.rs"
@@ -18,13 +19,18 @@ DEVICES = ROOT / "apps/firmware/src/board.rs"
 _FIELD = re.compile(
     r"^\s*/// Net `(?P<net>\w+)`.*\n"
     r"(?:\s*///.*\n)*"
-    r"\s*pub \w+: Pin<(?P<gpio>\d+), \w+>,",
+    r"\s*pub \w+: Pin<(?P<gpio>\d+), (?P<direction>\w+)>,",
     re.MULTILINE,
 )
 _DECLARATION = re.compile(r"^\s*pub \w+: Pin<", re.MULTILINE)
 _BUS = re.compile(
     r'^pub const (?P<name>\w+): &str = "/dev/i2c-(?P<number>\d+)";$', re.MULTILINE
 )
+
+
+def firmware_directions(source: str) -> dict[str, str]:
+    """What the firmware may do with the line of every net it declares."""
+    return {match["net"]: match["direction"] for match in _FIELD.finditer(source)}
 
 
 def firmware_pins(source: str) -> dict[str, int]:
@@ -62,6 +68,12 @@ pub struct LedPins {
 class FirmwarePinsTest(unittest.TestCase):
     def test_firmware_uses_the_shared_gpio_for_every_net(self) -> None:
         self.assertEqual(firmware_pins(SOURCE.read_text()), expected_pins())
+
+    def test_the_pi_drives_only_the_lines_that_no_other_part_drives(self) -> None:
+        source = SOURCE.read_text()
+        self.assertEqual(firmware_directions(source), HOST_DIRECTIONS)
+        shorted = source.replace("Pin<9, Input>", "Pin<9, Output>")
+        self.assertNotEqual(firmware_directions(shorted), HOST_DIRECTIONS)
 
     def test_firmware_opens_the_shared_buses(self) -> None:
         source = DEVICES.read_text()

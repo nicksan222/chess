@@ -17,15 +17,16 @@ const LED_MARK: u8 = 0b1110_0000;
 
 const FRAME_BYTES: usize = START.len() + LED_COUNT * 4 + END.len();
 
-/// Which colour each LED takes first, second and third. The maker's own data
-/// sheets for this LED name three different orders, so every order can be chosen
-/// without a new build and the first lit board decides.
+/// Which colour each LED takes first, second and third. The default is the order
+/// in the data sheet of the ordered LED, SK9822-A-000 Rev B/0. An older sheet of
+/// the same maker names another one, so every order can be chosen without a new
+/// build and the first lit board decides.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum ColourOrder {
-    #[default]
     GreenRedBlue,
     BlueGreenRed,
     RedGreenBlue,
+    #[default]
     RedBlueGreen,
     GreenBlueRed,
     BlueRedGreen,
@@ -117,7 +118,7 @@ mod tests {
     }
 
     /// The current the bytes on the wire ask for, worked out without the driver:
-    /// 1 mA for each LED plus 18 mA for each channel at full level and value.
+    /// 1 mA for each LED plus 21 mA for each channel at full level and value.
     fn milliamps_on_the_wire(bytes: &[u8]) -> f64 {
         let leds = &bytes[4..4 + 64 * 4];
         leds.chunks(4)
@@ -125,7 +126,7 @@ mod tests {
                 assert_eq!(led[0] >> 5, 0b111, "every LED starts with its mark");
                 let level = f64::from(led[0] & 0x1F) / 31.0;
                 let channels: f64 = led[1..].iter().map(|&value| f64::from(value) / 255.0).sum();
-                1.0 + 18.0 * level * channels
+                1.0 + 21.0 * level * channels
             })
             .sum()
     }

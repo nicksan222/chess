@@ -7,7 +7,7 @@ Role: the naming authority for electrical nets and the Pi GPIO assignments, plus
 square -> (Hall bank, expander channel) mapping. The PCB assemblies, schematic
 generator and tests import these names; the firmware's hand-maintained pin
 declarations (`apps/firmware/src/hardware/pins.rs`) must be kept in step with the GPIO
-numbers here (`tests/test_firmware_pins.py` compares them net by net).
+numbers and directions here (`tests/test_firmware_pins.py` compares them net by net).
 """
 
 from __future__ import annotations
@@ -36,7 +36,8 @@ class HostSignal(StrEnum):
     """Every signal between the Pi and the board; the value is the net at the Pi's pin.
 
     The two SPI outputs of the screen and of the LEDs pass a series resistor next to the
-    Pi: `behind_series_resistor` names the net on its far side.
+    Pi, and the console input passes one at its pad: `behind_series_resistor` names the
+    net on the far side.
     """
 
     I2C_SDA = "I2C_SDA"  # Sensors only.
@@ -86,6 +87,44 @@ HOST_GPIO: Mapping[HostSignal, int] = MappingProxyType(
         HostSignal.UART_RX: 15,
     }
 )
+
+
+class Direction(StrEnum):
+    """What the Pi does with a line. The values are the names in the firmware's `pins.rs`."""
+
+    INPUT = "Input"
+    OUTPUT = "Output"
+    OPEN_DRAIN = "InputOutput"
+
+
+# Both ends pull an I2C line low. The touch chip, the screen's data output, the LED switch and
+# the console adapter drive the four inputs of the Pi.
+HOST_DIRECTIONS: Mapping[HostSignal, Direction] = MappingProxyType(
+    {
+        HostSignal.I2C_SDA: Direction.OPEN_DRAIN,
+        HostSignal.I2C_SCL: Direction.OPEN_DRAIN,
+        HostSignal.TOUCH_SDA: Direction.OPEN_DRAIN,
+        HostSignal.TOUCH_SCL: Direction.OPEN_DRAIN,
+        HostSignal.TOUCH_INT_N: Direction.INPUT,
+        HostSignal.TOUCH_RST_N: Direction.OUTPUT,
+        HostSignal.LCD_MOSI: Direction.OUTPUT,
+        HostSignal.LCD_MISO: Direction.INPUT,
+        HostSignal.LCD_SCLK: Direction.OUTPUT,
+        HostSignal.LCD_CS_N: Direction.OUTPUT,
+        HostSignal.LCD_DC: Direction.OUTPUT,
+        HostSignal.LCD_RST_N: Direction.OUTPUT,
+        HostSignal.LCD_BL_PWM: Direction.OUTPUT,
+        HostSignal.LED_DATA: Direction.OUTPUT,
+        HostSignal.LED_CLK: Direction.OUTPUT,
+        HostSignal.LED_EN: Direction.OUTPUT,
+        HostSignal.LED_FAULT_N: Direction.INPUT,
+        HostSignal.UART_TX: Direction.OUTPUT,
+        HostSignal.UART_RX: Direction.INPUT,
+    }
+)
+# The Pi starts these two with a pull-down. The boot settings of the image pull them up, so
+# that the bus rests high until its driver loads.
+PULLED_UP_AT_BOOT = (HostSignal.TOUCH_SDA, HostSignal.TOUCH_SCL)
 # The SPI1 driver claims these two as chip select and MISO, so nothing else may use them.
 SPI1_CLAIMED_GPIO = (18, 19)
 # The Pi reads an add-on board's EEPROM on these at boot; the board never connects them.
@@ -125,19 +164,23 @@ LED_CLOCK_BUFFER_NET = "LED_CLK_BUF"
 LED_DATA_NET = "LED_DATA_5V"
 LED_CLOCK_NET = "LED_CLK_5V"
 
-# Signals with a series resistor at the Pi: 56 ohm for the screen, 33 ohm for the LEDs.
-SERIES_TERMINATED_SIGNALS = (
+# Signals with a series resistor. The fast ones have it at the Pi: 56 ohm for the screen,
+# 33 ohm for the LEDs. The console input has 1 kohm at its pad, because a serial adapter
+# keeps its output high while the Pi has no supply. LED_EN has one as well, but its far side
+# is the board's own net LED_SWITCH_EN.
+SIGNALS_WITH_SERIES_RESISTOR = (
     HostSignal.LCD_SCLK,
     HostSignal.LCD_MOSI,
     HostSignal.LED_CLK,
     HostSignal.LED_DATA,
+    HostSignal.UART_RX,
 )
 
 
 def behind_series_resistor(signal: HostSignal) -> str:
-    """Net on the far side of a signal's series resistor at the Pi."""
-    if signal not in SERIES_TERMINATED_SIGNALS:
-        raise ValueError(f"{signal} has no series resistor")
+    """Net on the far side of a signal's series resistor, seen from the Pi."""
+    if signal not in SIGNALS_WITH_SERIES_RESISTOR:
+        raise ValueError(f"{signal} has no net behind a series resistor")
     return f"{signal}_R"
 
 

@@ -18,9 +18,9 @@ What the model leaves out:
 """
 
 import math
-from collections.abc import Collection, Iterable, Mapping
-from dataclasses import dataclass
-from itertools import pairwise
+from collections.abc import Collection, Mapping
+from dataclasses import dataclass, replace
+from itertools import chain
 
 import numpy as np
 import pcbnew
@@ -29,25 +29,14 @@ from pcb.harness import CopperLayer, Endpoint, Net
 from pcb.harness.base.pcbnew.render.route import LAYER_IDS
 
 from .copper_grid import CopperGrid
-from .net_copper import (
-    ARC_ERROR_NM,
-    copper_stack,
-    layer_copper,
-    net_pads,
-    net_tracks,
-    plated_holes,
-    pour_zones,
-)
-from .sheet_network import Array, Barrels, Indices, SheetNetwork
+from .hole_walls import barrels, conducting_layers, face
+from .net_copper import ARC_ERROR_NM, layer_copper, net_pads, plated_holes
+from .sheet_network import Array, Indices, SheetNetwork
 
 # Annealed copper at 20 degrees Celsius (IEC 60028), in ohm millimetres, and its
 # rise per kelvin.
 _RESISTIVITY = 1.7241e-5
 _RISE_PER_KELVIN = 3.93e-3
-# The least average plating that IPC-6012 class 2 accepts for a hole wall.
-_PLATING_MM = 0.018
-# A hole joins the layers at this many points round its wall.
-_WALL_POINTS = 8
 
 type _Copper = dict[int, pcbnew.SHAPE_POLY_SET]
 
@@ -85,7 +74,7 @@ class RailModel:
         if not loads or not all(0 < amperes < math.inf for amperes in loads.values()):
             raise ValueError("a rail needs at least one load, each with a real current")
         ends = {each: _pads(board, net, each) for each in (source, *loads, *at)}
-        layers = _conducting_layers(board, net, ends.values())
+        layers = conducting_layers(board, net, chain.from_iterable(ends.values()))
         siemens = self._sheet_siemens(layers)
         shapes = {layer: layer_copper(board, net.label, layer) for layer in layers}
         _require_path(board, net, shapes, ends, source)
@@ -93,10 +82,11 @@ class RailModel:
         for shape in shapes.values():
             everything.Append(shape)
         grid = CopperGrid.over(everything.BBox(), self.pitch_mm)
+        walls = barrels(board, tuple(plated_holes(board, net.label)), layers, grid)
         network = SheetNetwork(
             np.stack([siemens[layer] * grid.across(shapes[layer]) for layer in layers]),
             np.stack([siemens[layer] * grid.down(shapes[layer]) for layer in layers]),
-            _barrels(board, net, layers, grid, self._resistivity),
+            replace(walls, siemens=walls.siemens / self._resistivity),
         )
         contacts = {end: _contact(pads, layers, grid) for end, pads in ends.items()}
         currents = np.zeros(math.prod(network.shape))
@@ -156,30 +146,6 @@ def _pads(board: pcbnew.BOARD, net: Net, end: Endpoint) -> list[pcbnew.PAD]:
     return pads
 
 
-def _face(pad: pcbnew.PAD) -> int:
-    """The copper layer on which a part's pin meets its land."""
-    return pcbnew.B_Cu if pad.GetParentFootprint().IsFlipped() else pcbnew.F_Cu
-
-
-def _conducting_layers(
-    board: pcbnew.BOARD, net: Net, ends: Iterable[list[pcbnew.PAD]]
-) -> list[int]:
-    """The layers, top to bottom, on which current can enter or go sideways.
-
-    On all others the net has only rings round its holes.
-    """
-    used = {_face(pad) for pads in ends for pad in pads}
-    used.update(
-        zone.GetLayer() for zone in pour_zones(board) if zone.GetNetname() == net.label
-    )
-    used.update(
-        track.GetLayer()
-        for track in net_tracks(board, net.label)
-        if not isinstance(track, pcbnew.PCB_VIA)
-    )
-    return [layer for layer in copper_stack(board) if layer in used]
-
-
 def _require_path(
     board: pcbnew.BOARD,
     net: Net,
@@ -196,7 +162,7 @@ def _require_path(
         end: {
             piece
             for pad in pads
-            for piece in _pieces_at({_face(pad): shapes[_face(pad)]}, pad.GetPosition())
+            for piece in _pieces_at({face(pad): shapes[face(pad)]}, pad.GetPosition())
         }
         for end, pads in ends.items()
     }
@@ -221,49 +187,15 @@ def _pieces_at(shapes: _Copper, at: pcbnew.VECTOR2I) -> set[tuple[int, int]]:
     }
 
 
-def _barrels(
-    board: pcbnew.BOARD,
-    net: Net,
-    layers: list[int],
-    grid: CopperGrid,
-    resistivity: float,
-) -> Barrels:
-    """The walls of all plated holes, each from one conducting layer to the next."""
-    stack = copper_stack(board)
-    thickness_mm = pcbnew.ToMM(board.GetDesignSettings().GetBoardThickness())
-    spacing_mm = thickness_mm / (len(stack) - 1)
-    cells: list[tuple[int, int, int]] = []
-    siemens: list[float] = []
-    for hole in plated_holes(board, net.label):
-        if isinstance(hole, pcbnew.PCB_VIA):
-            drill = hole.GetDrillValue()
-        else:
-            drill = min(hole.GetDrillSize().x, hole.GetDrillSize().y)
-        # The plating is taken to grow inwards from the drilled wall.
-        wall_mm2 = math.pi * _PLATING_MM * (pcbnew.ToMM(drill) - _PLATING_MM)
-        at = hole.GetPosition()
-        for point in range(_WALL_POINTS):
-            angle = 2 * math.pi * point / _WALL_POINTS
-            row, column = grid.cell(
-                at.x + drill / 2 * math.cos(angle), at.y + drill / 2 * math.sin(angle)
-            )
-            for upper, (above, below) in enumerate(pairwise(layers)):
-                length_mm = spacing_mm * (stack.index(below) - stack.index(above))
-                cells.append((upper, row, column))
-                siemens.append(wall_mm2 / length_mm / resistivity / _WALL_POINTS)
-    upper, row, column = np.array(cells, dtype=np.intp).reshape(-1, 3).T
-    return Barrels(upper, upper + 1, row, column, np.array(siemens))
-
-
 def _contact(pads: list[pcbnew.PAD], layers: list[int], grid: CopperGrid) -> _Contact:
     """Spread a pin's current evenly over the area of its lands."""
     covered = np.zeros((len(layers), grid.rows, grid.columns))
     for pad in pads:
         land = pcbnew.SHAPE_POLY_SET()
         pad.TransformShapeToPolygon(
-            land, _face(pad), 0, ARC_ERROR_NM, pcbnew.ERROR_INSIDE
+            land, face(pad), 0, ARC_ERROR_NM, pcbnew.ERROR_INSIDE
         )
-        covered[layers.index(_face(pad))] += grid.area(land)
+        covered[layers.index(face(pad))] += grid.area(land)
     cells = np.flatnonzero(covered)
     shares = covered.ravel()[cells]
     return _Contact(cells, shares / float(np.sum(shares)))

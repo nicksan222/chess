@@ -70,6 +70,27 @@ Some sources are manufacturer-authored PDFs hosted by distributors because
 the manufacturer's site blocks automated access. Availability does not verify
 part identity or document revision; those still require engineering review.
 
+## The order files, read back
+
+`fabrication/` reads the finished Gerber and drill files and both lists for the assembler
+without KiCad, as a factory does. `fabrication.comparison.compare` joins their copper through
+the plated holes, and compares every net, pad, hole, track, plane, opening and edge with the
+declared circuit. In the print it looks for the dot at pin 1 and the plus sign of every part.
+The generation, the Order files gate of the release command and
+`release/committed_files_test.py` all call it.
+
+- What a board expects beyond its declaration, it writes down by hand. For this board that is
+  [`order_file_checks.py`](../../board/order_file_checks.py).
+- `fabrication/gerber.py` and `fabrication/excellon.py` stop at every command that they do not
+  know. After a change of KiCad's version, a new command ends the generation until somebody
+  has looked at it.
+- The names, texts and outlines in the print files are not compared.
+- A neck inside a filled area is not looked for. KiCad fills no place that is narrower than the
+  least width of the plane.
+
+`base/pcbnew/ignored_checks.py` lists the few checks of KiCad that stay switched off, each with
+its reason. A project that leaves out another one stops the generation.
+
 ## Measurements on the routed board
 
 These read the copper of the finished board file, after routing and filling. They
@@ -85,6 +106,11 @@ calls them with its own nets, limits and reasons.
 | `pcbnew.clock_ground.check_ground_beside` | Requires ground beside every other signal, whole within reach | Geometry only; does not ask for ground vias |
 | `pcbnew.bus_timing.rise_time_ns` | Estimates the 30 % to 70 % rise time of an open-drain bus from routed length, vias and pins | Microstrip and stripline formulas for thin copper; nothing plugged into the board is included |
 | `pcbnew.ampacity.RailModel` | Solves the voltage in fills, tracks, pads and hole walls of a rail under its loads | Resistive sheet of square cells, one temperature, evenly spaced layers; no contacts, solder, fuses or switches |
+| `pcbnew.hole_currents.hole_currents` | Finds the current in every via and plated pin of a supply, and how much warmer than the board it gets | The sheet of `ampacity`; IPC-2221 formula for inner tracks, 0.018 mm of plating |
+| `pcbnew.net_routes.net_routes` | Reads the tracks from pin to pin of a signal net | Refuses planes, loops and gaps |
+| `pcbnew.parallel_tracks.parallel_tracks` | Finds where two nets run side by side on one layer | Straight stretches within one degree; tracks on other layers do not count |
+| `pcbnew.coupled_tracks.coupled_tracks` | Capacitance and inductance of parallel tracks on an outer face | Thin bare tracks over one plane, no solder mask |
+| `pcbnew.coupled_lines.noise` | Simulates the noise that a switching line puts on a quiet one | No losses; resistors and pins at the ends only |
 
 ## Commands
 

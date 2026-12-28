@@ -5,7 +5,7 @@ Seen from above, with the board's front edge at the bottom:
     ROCKER_ON  -------------------- enable divider and filter    fault pull-up -- pad
     overvoltage divider, filter  | timer | current limit | slew rate
     input capacitors             |     eFuse     |        output capacitors
-                              surge clamp
+    damping resistor          surge clamp
     CC2 resistor ----------- USB-C socket ------------ CC1 resistor
 
 Supply copper is in `planes.py`: VBUS on both sides below the clamp, +5V on top beside the
@@ -56,7 +56,6 @@ OUTPUT_SETTING_PARTS = (
     Ref.EFUSE_SLEW_RATE,
 )
 POWER_CAPACITORS = (
-    Ref.INPUT_CAPACITOR,
     Ref.INPUT_BYPASS,
     Ref.EFUSE_OUTPUT_1,
     Ref.EFUSE_OUTPUT_2,
@@ -65,12 +64,19 @@ POWER_CAPACITORS = (
 # The supply pads of these parts get their copper here instead of an automatic via.
 HAND_WIRED_PARTS = (
     Ref.INPUT_TVS,
+    Ref.INPUT_CAPACITOR,
+    Ref.INPUT_DAMPING,
     *POWER_CAPACITORS,
     *OVERVOLTAGE_PARTS,
     *OUTPUT_SETTING_PARTS,
 )
 # How far a ground via stands from the middle of the pad of such a capacitor.
 CAPACITOR_VIA_MM = 1.25
+# The resistor of the input capacitor carries up to 25 A when a cable is plugged in live.
+# That takes only some microseconds and warms even a thin track by less than 1 C, so this
+# width is a reserve. The ground vias stand in front of the resistor's pad.
+DAMPING_COPPER_MM = 1.2
+DAMPING_VIAS_X_MM, DAMPING_VIA_DOWN_MM = (-82.5, -81.3), 1.3
 
 # --- USB-C -------------------------------------------------------------------
 # The CC lines change sides here, in front of the clamp and clear of the VBUS copper. The
@@ -110,6 +116,7 @@ def power_entry_copper(board: Board) -> RouteStage:
             _usb_contacts(pads),
             _supply_input(pads),
             _capacitor_grounds(pads),
+            _input_damping(pads),
             _input_settings(pads),
             _output_settings(pads),
             _rocker(pads),
@@ -179,6 +186,25 @@ def _capacitor_grounds(pads: StripPads) -> RouteStage:
     )
 
 
+def _input_damping(pads: StripPads) -> RouteStage:
+    """From the input capacitor straight into its resistor, and from there to ground."""
+    middle, ground = BoardNet.INPUT_DAMPING, pads.on(Ref.INPUT_DAMPING, GROUND)
+    vias = [(x, ground.y - DAMPING_VIA_DOWN_MM) for x in DAMPING_VIAS_X_MM]
+    return RouteStage(
+        paths=(
+            track(
+                middle,
+                TOP,
+                pads.on(Ref.INPUT_CAPACITOR, middle),
+                pads.on(Ref.INPUT_DAMPING, middle),
+                width_mm=DAMPING_COPPER_MM,
+            ),
+            track(GROUND, TOP, ground, *vias, size=POWER_COPPER),
+        ),
+        vias=tuple(via(GROUND, at, POWER_COPPER) for at in vias),
+    )
+
+
 def _input_settings(pads: StripPads) -> RouteStage:
     """Over-voltage divider, enable divider and fault output."""
     overvoltage, enable = BoardNet.EFUSE_OVLO, BoardNet.EFUSE_EN
@@ -195,7 +221,7 @@ def _input_settings(pads: StripPads) -> RouteStage:
     fault_rise = (TIMER_X_MM, pull_up.y)
     before_test_pad = (test_pad.x - (test_pad.y - pull_up.y), pull_up.y)
     supply, source = (
-        pads.on(part, VBUS) for part in (OVERVOLTAGE_PARTS[0], Ref.INPUT_BYPASS)
+        pads.on(part, VBUS) for part in (OVERVOLTAGE_PARTS[0], Ref.INPUT_CAPACITOR)
     )
     ground, ground_right = (pads.on(part, GROUND) for part in OVERVOLTAGE_PARTS[1:])
     ground_via = (OVERVOLTAGE_X_MM, ground.y)
@@ -298,7 +324,7 @@ def _rocker(pads: StripPads) -> RouteStage:
     lead, lead_back = pads.on(Ref.ROCKER_HEADER, supply), pads.on(Ref.ROCKER_HEADER, on)
     series, load = pads.on(Ref.ROCKER_SERIES, supply), pads.on(Ref.ROCKER_LOAD, on)
     series_input, source = (
-        pads.on(part, VBUS) for part in (Ref.ROCKER_SERIES, Ref.INPUT_BYPASS)
+        pads.on(part, VBUS) for part in (Ref.ROCKER_SERIES, Ref.INPUT_CAPACITOR)
     )
     divider = pads.on(Ref.EFUSE_ENABLE_TOP, on)
     probe_on, probe_supply = pads.probe(on), pads.probe(supply)

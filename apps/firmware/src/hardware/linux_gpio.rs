@@ -10,44 +10,44 @@ use embedded_hal::digital::{self, ErrorKind, ErrorType, InputPin, OutputPin, Pin
 use gpiocdev::{
     Request,
     line::{Bias, Value},
+    request::Builder,
 };
 
 use super::pins::{Pin, Readable, Writable};
 use crate::board::GPIO_CONSUMER;
 
-/// What holds an input at its idle level.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum Pull {
-    /// The Pi's own pull-up resistor.
-    Up,
-    /// A resistor on the board.
-    Board,
-}
-
-/// A line this process reads.
+/// A line this process reads. Every one of them idles high.
 #[derive(Debug)]
 pub struct InputLine(Request);
 
 impl InputLine {
-    /// Requests `pin` from the GPIO `chip` as an input.
+    /// The request before it is sent, so that a test can read it.
+    fn builder<const BCM: u8, C: Readable>(chip: &Path, pin: &Pin<BCM, C>) -> Builder {
+        let mut builder = Request::builder();
+        builder
+            .on_chip(chip)
+            .with_consumer(GPIO_CONSUMER)
+            .with_line(u32::from(pin.gpio().bcm_number()))
+            .as_input()
+            .with_bias(Bias::PullUp);
+        builder
+    }
+
+    /// Requests `pin` from the GPIO `chip` as an input with the Pi's own pull-up.
+    ///
+    /// The Pi starts most pins with a pull-down, which would work against a pull-up
+    /// resistor on the board.
     ///
     /// # Errors
     /// Returns the kernel's error when the chip is missing or the line is taken.
     pub fn open<const BCM: u8, C: Readable>(
         chip: impl AsRef<Path>,
         pin: &Pin<BCM, C>,
-        pull: Pull,
     ) -> Result<Self, LinuxGpioError> {
-        let mut request = Request::builder();
-        request
-            .on_chip(chip.as_ref())
-            .with_consumer(GPIO_CONSUMER)
-            .with_line(u32::from(pin.gpio().bcm_number()))
-            .as_input();
-        if pull == Pull::Up {
-            request.with_bias(Bias::PullUp);
-        }
-        request.request().map(Self).map_err(LinuxGpioError)
+        Self::builder(chip.as_ref(), pin)
+            .request()
+            .map(Self)
+            .map_err(LinuxGpioError)
     }
 }
 
@@ -70,6 +70,21 @@ impl InputPin for InputLine {
 pub struct OutputLine(Request);
 
 impl OutputLine {
+    /// The request before it is sent, so that a test can read it.
+    fn builder<const BCM: u8, C: Writable>(
+        chip: &Path,
+        pin: &Pin<BCM, C>,
+        initial: PinState,
+    ) -> Builder {
+        let mut builder = Request::builder();
+        builder
+            .on_chip(chip)
+            .with_consumer(GPIO_CONSUMER)
+            .with_line(u32::from(pin.gpio().bcm_number()))
+            .as_output(value(initial));
+        builder
+    }
+
     /// Requests `pin` from the GPIO `chip` as an output that starts at
     /// `initial`, so the line never shows another level in between.
     ///
@@ -80,11 +95,7 @@ impl OutputLine {
         pin: &Pin<BCM, C>,
         initial: PinState,
     ) -> Result<Self, LinuxGpioError> {
-        Request::builder()
-            .on_chip(chip.as_ref())
-            .with_consumer(GPIO_CONSUMER)
-            .with_line(u32::from(pin.gpio().bcm_number()))
-            .as_output(value(initial))
+        Self::builder(chip.as_ref(), pin, initial)
             .request()
             .map(Self)
             .map_err(LinuxGpioError)
@@ -144,8 +155,10 @@ impl std::error::Error for LinuxGpioError {
 
 #[cfg(test)]
 mod tests {
+    use gpiocdev::line::{Config, Direction};
+
     use super::*;
-    use crate::hardware::pins::BoardPins;
+    use crate::hardware::pins::{BoardPins, GPIO};
 
     const NO_CHIP: &str = "/dev/gpiochip-does-not-exist";
 
@@ -155,13 +168,52 @@ mod tests {
         assert_eq!(value(PinState::High), Value::Active);
     }
 
+    /// The one line that a request takes, and every setting of it.
+    #[track_caller]
+    fn assert_asks_for(request: &Builder, pin: GPIO, settings: &Config) {
+        let line = u32::from(pin.bcm_number());
+        let request = request.config();
+        assert_eq!(request.lines(), &[line]);
+        assert_eq!(request.line_config(line), Some(settings));
+    }
+
+    /// The board counts on the pull-up: `signals/levels/raspberry_pi.py` in `hardware/pcb`.
+    #[test]
+    fn an_input_is_its_own_pin_active_high_and_pulled_up() {
+        let fault = BoardPins::get().leds.fault;
+        let settings = Config {
+            direction: Some(Direction::Input),
+            bias: Some(Bias::PullUp),
+            ..Config::default()
+        };
+        let request = InputLine::builder(Path::new(NO_CHIP), &fault);
+        assert_asks_for(&request, fault.gpio(), &settings);
+    }
+
+    /// Without a drive setting the kernel drives a line both ways. An open drain could not
+    /// switch the LEDs on: the board only pulls `LED_EN` down.
+    #[test]
+    fn an_output_is_its_own_pin_active_high_and_starts_as_asked() {
+        let enable = BoardPins::get().leds.enable;
+        for (initial, value) in [
+            (PinState::Low, Value::Inactive),
+            (PinState::High, Value::Active),
+        ] {
+            let settings = Config {
+                direction: Some(Direction::Output),
+                value: Some(value),
+                ..Config::default()
+            };
+            let request = OutputLine::builder(Path::new(NO_CHIP), &enable, initial);
+            assert_asks_for(&request, enable.gpio(), &settings);
+        }
+    }
+
     #[test]
     fn a_missing_chip_fails_to_open_and_names_the_cause() {
         let pins = BoardPins::get();
-        for pull in [Pull::Up, Pull::Board] {
-            let input = InputLine::open(NO_CHIP, &pins.leds.fault, pull);
-            assert!(!input.unwrap_err().to_string().is_empty());
-        }
+        let input = InputLine::open(NO_CHIP, &pins.leds.fault);
+        assert!(!input.unwrap_err().to_string().is_empty());
         let output = OutputLine::open(NO_CHIP, &pins.leds.enable, PinState::Low);
         assert!(!output.unwrap_err().to_string().is_empty());
     }

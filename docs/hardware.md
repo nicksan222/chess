@@ -101,17 +101,18 @@ at the expanders. The widths and gaps are in
 
 | Line | Clock | How it is kept clean |
 |---|---|---|
-| Screen | 15 MHz | 56 Ω in series at the Pi, ground beside the whole track |
-| LEDs, Pi to buffer | 2 MHz, designed for up to 10 MHz | 33 Ω in series at the Pi |
+| Screen | 13.9 MHz | 56 Ω in series at the Pi, ground beside the whole track |
+| LEDs, Pi to buffer | 2 MHz; up to the first LED, 10 MHz would do | 33 Ω in series at the Pi |
 | LEDs, buffer to first LED | As above | 56 Ω in series at the buffer |
-| LEDs, at three turns of the chain | As above | 56 Ω in the data line, which takes a longer way there |
+| LEDs, at three turns of the chain | 2 MHz; the chain cannot run at 10 MHz | 56 Ω in the data line, which takes a longer way there |
 
-A simulation checks the first three lines from the driver to the far end. Some of its
-inputs are estimates. The file lists them:
-[`clock_edges.py`](../hardware/pcb/board/clock_edges.py).
+Simulations check the clock, data and select lines from the driver to the far end, every link
+between two LEDs, and the noise that lines put on their neighbours. Some of the inputs are
+estimates. The files in [`signals`](../hardware/pcb/board/signals) list them.
 
 The two I²C buses are slow. The sensor bus uses the pull-ups of the Pi, and the touch bus
-has its own on the board. Their rise times are calculated from the routed copper.
+has its own on the board. Their rise times are calculated from the routed copper, and their
+falling edges are simulated on it.
 
 ## What is checked
 
@@ -120,9 +121,10 @@ has its own on the board. Their rise times are calculated from the routed copper
 | Collisions and fits | On every import of the shared dimensions | Parts, openings, case and all five Pi models |
 | KiCad rule check | Every generation | Gaps, widths, holes, open connections |
 | KiCad electrical check | Every generation | Pins that must not share a net |
-| Copper checks | Every generation | Voltage loss, I²C rise time, ground beside the clocks, whole planes |
-| Circuit tests | `check` and every generation | Sensors, power entry, LED supply, header pins, start-up |
-| Firmware agreement | Shared tests | Pin and expander tables of the firmware |
+| Copper checks | Every generation | Voltage loss, warm vias, I²C rise time, ground beside the clocks, whole planes |
+| Circuit tests | `check` and every generation | Sensors and magnets, supplies and their faults, ratings of the parts, the level of every signal in every power state, edges and noise |
+| Order files | Every generation | The copper in the Gerber and drill files joins the same pins as the circuit, and the print shows every dot at pin 1 and every plus sign |
+| Firmware agreement | Shared tests | Pin and expander tables of the firmware, boot settings of the image, bus speeds |
 
 Run them with:
 

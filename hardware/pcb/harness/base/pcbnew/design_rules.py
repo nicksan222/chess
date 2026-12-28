@@ -17,6 +17,7 @@ from ..circuit import Circuit
 from ..component import BoardComponent
 from ..geometry import Side
 from ..net import Net
+from .ignored_checks import switch_on_checks
 from .outline import BoardOutline
 from .routing.settings import RoutingSettings
 
@@ -248,10 +249,12 @@ def write_rules[BoardNet: Net](
         {
             "min_clearance": minimum_clearance,
             "min_track_width": minimum_width,
+            # A joint between two pieces of copper must be as wide as a track.
+            "min_connection": minimum_width,
             "min_copper_edge_clearance": rules.routing.edge_clearance_mm,
             "min_hole_clearance": rules.hole_clearance_mm,
             "min_hole_to_hole": rules.hole_to_hole_mm,
-            "min_through_hole_diameter": rules.minimum_drill_mm,
+            "min_through_hole_diameter": min(rule.via_drill_mm for rule in vias),
             "min_via_annular_width": round(
                 min(rule.via_diameter_mm - rule.via_drill_mm for rule in vias) / 2, 4
             ),
@@ -259,6 +262,7 @@ def write_rules[BoardNet: Net](
         }
     )
     settings["drc_exclusions"] = []
+    switch_on_checks(settings)
     net_settings = cast(dict[str, object], project["net_settings"])
     for netclass in cast(list[dict[str, object]], net_settings["classes"]):
         netclass.update(

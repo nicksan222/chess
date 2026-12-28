@@ -1,3 +1,5 @@
+#![warn(let_underscore_drop, reason = "a worker bound to `_` stops at once")]
+
 use std::{env, io};
 
 use firmware::{

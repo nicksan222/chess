@@ -3,7 +3,7 @@ chess-board: order note
 Choose these settings on the order form. The note approves nothing: compare
 the maker's preview and answers with it before you pay.
 
-Identity: CHESS BOARD REV A 2026-12-27
+Identity: CHESS BOARD REV A 2026-12-28
 Size: 320 x 400 x 1.6 mm
 Layers: 6, top to bottom F.Cu, In1.Cu, In2.Cu, In3.Cu, In4.Cu, B.Cu
 Layer stack: JLC06161H-7628

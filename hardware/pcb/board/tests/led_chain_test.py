@@ -139,3 +139,5 @@ def test_every_led_has_its_capacitor_beside_its_supply_pin() -> None:
         gap_mm = dist((supply.x_mm, supply.y_mm), (terminal.x_mm, terminal.y_mm))
         assert gap_mm < 3.5, f"{capacitor.reference} is too far from {led.reference}"
         assert nets_of(BOARD, capacitor.reference) == {"1": "LED_5V", "2": "GND"}
+        # Chosen: the sheet of the LED asks for a capacitor at each one but gives no value.
+        assert capacitor.capacitance_farads >= 100e-9

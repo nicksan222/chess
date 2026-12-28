@@ -1,4 +1,4 @@
-"""Yageo RC1206FR-071KL: 1 kohm 1 % in 1206, load of the rocker contacts."""
+"""Yageo RC1206FR-7W1KL: 1 kohm 1 % 0.5 W in 1206, load of the rocker contacts."""
 
 from pcb.components.resistors.chip_resistor import (
     ChipResistor,

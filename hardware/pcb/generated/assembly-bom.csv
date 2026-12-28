@@ -1,9 +1,9 @@
 Comment,Designator,Footprint,JLCPCB Part #,Quantity,Manufacturer,Manufacturer Part Number,Type
 Quad 3.3 V to 5 V logic buffer,U5,SOIC-14 1.27 mm,C155176,1,Texas Instruments,SN74AHCT125DR,SMD
 100 nF 50 V X7R MLCC,"C3, C4, C5, C6, C7, C8, C9, C10, C11, C12, C13, C14, C15, C16, C17, C18, C19, C20, C21, C22, C23, C24, C25, C26, C27, C28, C29, C30, C31, C32, C33, C34, C35, C36, C37, C38, C39, C40, C41, C42, C43, C44, C45, C46, C47, C48, C49, C50, C51, C52, C53, C54, C55, C56, C57, C58, C59, C60, C61, C62, C63, C64, C65, C66, C67, C68, C69, C70, C71, C72, C73, C74, C75, C76, C77, C78, C79, C80, C81, C82, C83, C84, C85, C86, C87, C88, C89, C90, C91, C92, C93, C94, C95, C96, C97, C98, C99, C100, C101, C102, C103, C104, C105, C106, C107, C108, C109, C110, C111, C112, C113, C114, C115, C116, C117, C118, C119, C120, C121, C122, C123, C124, C125, C126, C127, C128, C129, C130, C131, C132, C133, C134, C135, C136, C137, C138, C139, C152, C153, C154",0603 (1608 metric),C14663,140,Yageo,CC0603KRX7R9BB104,SMD
-10 nF 50 V X7R MLCC,"C142, C144",0603 (1608 metric),C100042,2,Yageo,CC0603KRX7R9BB103,SMD
+10 nF 50 V X7R MLCC,C142,0603 (1608 metric),C100042,1,Yageo,CC0603KRX7R9BB103,SMD
 10 uF 25 V X5R MLCC,"C2, C147, C148, C149, C150, C151",0805 (2012 metric),C15850,6,Samsung Electro-Mechanics,CL21A106KAYNNNE,SMD
-1 nF 50 V X7R MLCC,C143,0603 (1608 metric),C100040,1,Yageo,CC0603KRX7R9BB102,SMD
+1 nF 50 V X7R MLCC,"C143, C144",0603 (1608 metric),C100040,2,Yageo,CC0603KRX7R9BB102,SMD
 470 uF 16 V low-impedance aluminium electrolytic,"C1, C140",radial 8 x 11.5 mm P3.5,C109066,2,Rubycon,16ZLH470MEFC8X11.5,Through-hole
 4.7 uF 25 V X5R MLCC,C141,0805 (2012 metric),C1779,1,Samsung Electro-Mechanics,CL21A475KAQNNNE,SMD
 "18-pin 0.5 mm FPC connector, contacts both sides, flip lock",J5,FPC 18P 0.5 mm FH34 land,C5213754,1,HCTL,HC-FPC-05-09-18RLTAG,SMD
@@ -14,10 +14,11 @@ Quad 3.3 V to 5 V logic buffer,U5,SOIC-14 1.27 mm,C155176,1,Texas Instruments,SN
 100 kohm 1 % thick-film resistor,R24,0603 (1608 metric),C14675,1,Yageo,RC0603FR-07100KL,SMD
 10 kohm 1 % thick-film resistor,"R17, R18, R23, R31, R32",0603 (1608 metric),C98220,5,Yageo,RC0603FR-0710KL,SMD
 13 kohm 0.1 % 25 ppm thin-film resistor,R5,0603 (1608 metric),C861121,1,Yageo,RT0603BRD0713KL,SMD
-1 kohm 1 % thick-film resistor,"R13, R30",0603 (1608 metric),C22548,2,Yageo,RC0603FR-071KL,SMD
+1 kohm 1 % thick-film resistor,"R13, R30, R34",0603 (1608 metric),C22548,3,Yageo,RC0603FR-071KL,SMD
 1.30 kohm 1 % thick-film resistor,R3,0603 (1608 metric),C125319,1,Yageo,RC0603FR-071K3L,SMD
-1 kohm 1 % thick-film resistor,R8,1206 (3216 metric),C131398,1,Yageo,RC1206FR-071KL,SMD
-220 ohm 1 % thick-film resistor,R19,1206 (3216 metric),C137353,1,Yageo,RC1206FR-07220RL,SMD
+1 kohm 1 % 0.5 W thick-film resistor,R8,1206 (3216 metric),C859155,1,Yageo,RC1206FR-7W1KL,SMD
+1 ohm 1 % 0.75 W pulse-proof thick-film resistor,R33,1206 (3216 metric),C844653,1,Vishay,CRCW12061R00FKEAHP,SMD
+220 ohm 1 % 0.25 W thick-film resistor,R19,1206 (3216 metric),C137353,1,Yageo,RC1206FR-07220RL,SMD
 24 kohm 1 % thick-film resistor,R7,0603 (1608 metric),C137760,1,Yageo,RC0603FR-0724KL,SMD
 33 ohm 1 % thick-film resistor,"R28, R29",0603 (1608 metric),C108661,2,Yageo,RC0603FR-0733RL,SMD
 43 kohm 1 % thick-film resistor,R22,0603 (1608 metric),C137719,1,Yageo,RC0603FR-0743KL,SMD

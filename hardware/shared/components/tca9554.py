@@ -28,7 +28,7 @@ TCA9554 = part(
             Source(Distributor.DIGIKEY, "296-30135-1-ND", 10_051),
         ),
         (
-            "NXP PCA9554PW,118 (C17230)",
+            "NXP PCA9554PW,118 (C17230), with library turn 270 because JLCPCB draws it a quarter turn away",
             'never an "A" version: it answers at 0x38 to 0x3F, not 0x20 to 0x27',
         ),
     ),

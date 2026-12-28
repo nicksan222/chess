@@ -54,8 +54,8 @@ def test_every_host_signal_has_a_net_of_its_own_name(signal: HostSignal) -> None
     assert signal.value in LABELS
 
 
-@pytest.mark.parametrize("signal", wiring.SERIES_TERMINATED_SIGNALS)
-def test_a_terminated_signal_continues_behind_its_resistor(signal: HostSignal) -> None:
+@pytest.mark.parametrize("signal", wiring.SIGNALS_WITH_SERIES_RESISTOR)
+def test_a_signal_continues_behind_its_series_resistor(signal: HostSignal) -> None:
     assert wiring.behind_series_resistor(signal) in LABELS
 
 
@@ -68,7 +68,7 @@ def test_the_board_adds_only_the_nodes_that_no_other_domain_names() -> None:
         *(wiring.THREE_VOLT_NET, wiring.FIVE_VOLT_NET, wiring.LED_SUPPLY_NET),
         wiring.GROUND_NET,
         *(signal.value for signal in HostSignal),
-        *map(wiring.behind_series_resistor, wiring.SERIES_TERMINATED_SIGNALS),
+        *map(wiring.behind_series_resistor, wiring.SIGNALS_WITH_SERIES_RESISTOR),
         *(wiring.LED_DATA_BUFFER_NET, wiring.LED_CLOCK_BUFFER_NET),
         *(wiring.LED_DATA_NET, wiring.LED_CLOCK_NET),
     }
@@ -78,6 +78,7 @@ def test_the_board_adds_only_the_nodes_that_no_other_domain_names() -> None:
     assert LABELS - shared - generated == {
         "VBUS",
         *("USB_CC1", "USB_CC2"),
+        "INPUT_DAMPING",
         *("ROCKER_SUPPLY", "ROCKER_ON"),
         *("EFUSE_EN", "EFUSE_OVLO", "EFUSE_FAULT_N"),
         *("EFUSE_DVDT", "EFUSE_ILM", "EFUSE_ITIMER"),

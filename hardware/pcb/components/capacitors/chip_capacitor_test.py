@@ -21,7 +21,7 @@ from pcb.components.drawn_land import DrawnLand
 from pcb.components.native_part import native_pads
 from pcb.harness import BoardOutline, Circuit, Net, PadShape, PinRole, Placement
 from pcb.harness.components.capacitor import CapacitorPin
-from shared.components import CAP_100N
+from shared.components import CAP_100N, COMPONENTS
 
 
 class Nets(Net):
@@ -58,11 +58,27 @@ def place(kind: type[ChipCapacitor]) -> tuple[Circuit[Nets], ChipCapacitor]:
     )
 
 
-def farads_in_part_number(part_number: str) -> float:
-    """The value in the order code: two digits and a power of ten, in picofarads."""
-    code = re.fullmatch(r"(?:CC0603KRX7R9BB|CL21A)(\d\d)(\d)(?:K.*)?", part_number)
-    assert code is not None, part_number
-    return int(code[1]) * 10.0 ** (int(code[2]) - 12)
+# Where each maker writes the value and the voltage into the order code. The K after the
+# value or the size stands for 10 %.
+ORDER_CODES = (
+    r"CC0603KRX7R(?P<volts>9)BB(?P<value>\d{3})",  # Yageo.
+    r"CL(?:10B|21A)(?P<value>\d{3})K(?P<volts>[AB])\w{5}",  # Samsung.
+    r"C2012X5R(?P<volts>1E)(?P<value>\d{3})K125AB",  # TDK.
+    r"0603B(?P<value>\d{3})K(?P<volts>500)[CN]T",  # Walsin and Fenghua.
+)
+VOLTS = {"9": 50, "A": 25, "B": 50, "1E": 25, "500": 50}
+
+
+def read_part_number(part_number: str) -> tuple[float, float]:
+    """The farads and the volts. A code that is not known here fails.
+
+    The value is two digits and a power of ten, in picofarads: 475 is 4.7 uF.
+    """
+    codes = (re.fullmatch(pattern, part_number) for pattern in ORDER_CODES)
+    code = next(filter(None, codes), None)
+    assert code is not None, f"{part_number} cannot be read"
+    digits, power = code["value"][:2], int(code["value"][2])
+    return float(f"{digits}e{power - 12}"), VOLTS[code["volts"]]
 
 
 class ChipCapacitorTest(unittest.TestCase):
@@ -82,12 +98,20 @@ class ChipCapacitorTest(unittest.TestCase):
                 _, capacitor = place(kind)
                 self.assertEqual(capacitor.definition.product.part_number, part_number)
                 self.assertEqual(capacitor.capacitance_farads, farads)
-                self.assertAlmostEqual(farads_in_part_number(part_number) / farads, 1)
                 self.assertEqual(capacitor.rated_volts, volts)
+                self.assertEqual(read_part_number(part_number), (farads, volts))
                 self.assertEqual(
                     capacitor.definition.pin_roles,
                     dict.fromkeys(CapacitorPin, PinRole.PASSIVE),
                 )
+
+    def test_every_named_substitute_has_the_same_value(self) -> None:
+        for kind, _, farads, volts, _ in CAPACITORS:
+            for text in COMPONENTS[kind.DEFINITION.product.key].sourcing.substitutes:
+                maker, part_number, *_ = text.split()
+                if maker != "any":
+                    with self.subTest(substitute=text):
+                        self.assertEqual(read_part_number(part_number), (farads, volts))
 
     def test_the_value_drives_the_simulation(self) -> None:
         """An ideal capacitor passes 2 x pi x f x C amperes for each volt."""

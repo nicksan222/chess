@@ -16,7 +16,7 @@ use crate::{
         backlight::PwmBacklight,
         display::{Display, DisplayError, Panel, WRITE_HERTZ},
         leds::{Chain, LedChain, LedError, SPI_HERTZ},
-        linux_gpio::{InputLine, OutputLine, Pull},
+        linux_gpio::{InputLine, OutputLine},
         linux_i2c::LinuxI2c,
         linux_spi::LinuxSpi,
         pins::BoardPins,
@@ -54,7 +54,7 @@ pub fn touch() -> Result<impl TouchReader + Send, TouchError> {
     let pins = BoardPins::get().touch;
     Ok(Ft6336::new(
         LinuxI2c::open(TOUCH_BUS).map_err(TouchError::bus)?,
-        InputLine::open(GPIO_CHIP, &pins.interrupt, Pull::Up).map_err(TouchError::line)?,
+        InputLine::open(GPIO_CHIP, &pins.interrupt).map_err(TouchError::line)?,
         OutputLine::open(GPIO_CHIP, &pins.reset, PinState::High).map_err(TouchError::line)?,
         Delay,
     ))
@@ -70,7 +70,7 @@ pub fn leds() -> Result<impl Chain + Send, LedError> {
     // The enable line comes first: from then on the chain is known to be dark.
     let enable =
         OutputLine::open(GPIO_CHIP, &pins.enable, PinState::Low).map_err(LedError::line)?;
-    let fault = InputLine::open(GPIO_CHIP, &pins.fault, Pull::Board).map_err(LedError::line)?;
+    let fault = InputLine::open(GPIO_CHIP, &pins.fault).map_err(LedError::line)?;
     let spi = LinuxSpi::open(LED_SPI, SPI_HERTZ).map_err(LedError::bus)?;
     Ok(LedChain::new(spi, enable, fault, Delay))
 }

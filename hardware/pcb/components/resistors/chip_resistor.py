@@ -18,10 +18,13 @@ from shared.components.chips import RESISTOR_0603, RESISTOR_1206
 # Yageo "Chip resistors mounting" V.10 (2018-02-13), p4 Table 1, reflow soldering: pad
 # length C, pad width D and gap B. 0603: C 0.9, D 0.8, B 0.8 and overall length A 2.6.
 # 1206: C 1.0, D 1.5, B 2.2 and A 4.2.
+# Vishay 20043 (2021-09-08), p9, reflow soldering, 1206: pad length Y 1.05, pad width X 1.8,
+# gap G 1.50 and overall length Z 3.60.
 _LANDS: Mapping[tuple[str, str], ChipLand] = MappingProxyType(
     {
         ("Yageo", RESISTOR_0603.package): ChipLand(0.9, 0.8, 0.8),
         ("Yageo", RESISTOR_1206.package): ChipLand(1.0, 1.5, 2.2),
+        ("Vishay", RESISTOR_1206.package): ChipLand(1.05, 1.8, 1.5),
     }
 )
 

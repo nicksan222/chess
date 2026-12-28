@@ -1,6 +1,8 @@
-"""Approved product: Yageo 1 nF 0603 MLCC (eFuse overload timer).
+"""Approved product: Yageo 1 nF 0603 MLCC (eFuse overload timer and over-voltage filter).
 
 1 nF on ITIMER lets a short overload pass before the eFuse trips (TI SLVSFC9C).
+1 nF on the over-voltage divider ignores the spikes of a hot plug, which last some
+microseconds. A larger one would let a runaway supply lift `+5V` above the limit of the Pi.
 """
 
 from datetime import date

@@ -133,6 +133,7 @@ Docker and no network.
 | `tests/runtime/` | The whole program, with facts injected instead of hardware |
 | `tests/display/` | Every kind of screen, compared with a stored picture; the bytes sent to the panel |
 | `tests/cli.rs`, `tests/termination.rs` | The program itself: `--version`, stopping |
+| `tests/led_frame.rs` | The bytes of an LED frame, from a file that a board test clocks through the circuit |
 | `tests/yocto_manifest.rs`, `tests/yocto_manifest_image.rs` | The image: same dependencies, same settings as the code expects |
 
 `FirmwareHarness` starts the real loop without devices. Its calls wait until the loop has

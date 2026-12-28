@@ -14,7 +14,8 @@ from shared.electronics.sk9822 import (
 
 from .spread import Spread
 
-# Section 6.5, over -40 to 125 C.
+# Section 6.5: on-resistance at 25 C, and at most up to 125 C.
+ON_RESISTANCE_OHMS_TYPICAL = 0.085
 ON_RESISTANCE_OHMS_MAX = 0.135
 ENABLE_OFF_VOLTS_MAX = 0.66
 ENABLE_ON_VOLTS_MIN = 1.1

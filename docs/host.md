@@ -37,9 +37,9 @@ The shapes are in
 ## Header pins
 
 [`hardware/shared/wiring.py`](../hardware/shared/wiring.py) decides which signal is on
-which GPIO. The board takes its nets from there. The firmware lists its pins by hand in
-[`pins.rs`](../apps/firmware/src/hardware/pins.rs), and a test compares the two. To move
-a pin, change both.
+which GPIO, and in which direction. The board takes its nets from there. The firmware lists
+its pins by hand in [`pins.rs`](../apps/firmware/src/hardware/pins.rs). Tests compare that
+file and the table below with it. To move a pin, change all three.
 
 | Pin | GPIO | Signal | Use |
 |---|---|---|---|
@@ -69,9 +69,10 @@ A name that ends in `_N` is active when it is low.
 | `TOUCH_SDA`, `TOUCH_SCL` | 10 kΩ each to `+3V3` |
 | `LCD_MOSI`, `LCD_SCLK` | 56 Ω in series, at the Pi |
 | `LCD_BL_PWM` | 1 kΩ to `GND` |
-| `LED_FAULT_N` | 10 kΩ to `+3V3` |
+| `LED_FAULT_N` | 10 kΩ to `+3V3`. The firmware adds the Pi's internal pull-up |
 | `LED_EN` | 1 kΩ in series, 47 kΩ to `GND` |
 | `LED_DATA`, `LED_CLK` | 33 Ω in series, at the Pi |
+| `UART_RX` | 1 kΩ in series, at the console holes |
 
 `I2C_SDA` and `I2C_SCL` have 1.8 kΩ on the Pi itself, and `TOUCH_INT_N` uses the Pi's internal
 pull-up. The screen module holds both reset lines high with 4.7 kΩ. Do not add pull-downs
@@ -82,8 +83,8 @@ there: they would leave 2.24 V, which is not a reset.
 | Device | Carries | Speed |
 |---|---|---|
 | `/dev/i2c-1` | Eight sensor expanders, nothing else | 100 kHz |
-| `/dev/i2c-7` | The touch controller, nothing else | Software bus |
-| `/dev/spidev0.0` | The screen | 15 MHz write, 4 MHz read |
+| `/dev/i2c-7` | The touch controller, nothing else | At most 83 kHz, software bus |
+| `/dev/spidev0.0` | The screen | 13.9 MHz write (15 MHz asked for), 4 MHz read |
 | `/dev/spidev1.0` | The LED chain, through the 5 V buffer | 2 MHz |
 | `/dev/gpiochip0` | Reset, interrupt, enable and fault lines | |
 | PWM channel 1 under `/sys/class/pwm` | The backlight | 1 kHz |
@@ -95,12 +96,21 @@ The names are in [`board.rs`](../apps/firmware/src/board.rs).
 Sensors and touch have separate buses, so a touch chip that hangs cannot stop the
 sensors. The touch bus has number 7 because the 4 Model B already uses 3 to 6.
 
+**The screen depends on the serial console.** The Pi divides the SPI clocks from its core
+clock, which stands still at 250 MHz only while the console is on (`ENABLE_UART`). The screen
+then gets 13.9 MHz instead of the 15 MHz asked for. Without the console the core clock moves,
+and the clock of the screen could rise to 22 MHz, on a 4 Model B to 36 MHz. The screen allows
+15.15 MHz. A [test](../hardware/shared/tests/test_spi_clocks.py) calculates this for every
+model.
+
 ## Boot settings
 
 The image writes them into `config.txt`. Their source, with a reason for each line, is
 [`kas/firmware.yml`](../apps/firmware/yocto/kas/firmware.yml). A
 [test](../apps/firmware/tests/yocto_manifest_image.rs) checks that every line is there
-and in order, and that the lines and the devices above fit the pins of the firmware.
+and in order, and that the lines and the devices above fit the pins of the firmware. Another
+[test](../hardware/shared/tests/test_image_pins.py) checks that each model gives every header
+pin the function that the board wires.
 
 | Setting | Effect |
 |---|---|
@@ -108,11 +118,11 @@ and in order, and that the lines and the devices above fit the pins of the firmw
 | `force_eeprom_read=0` | The Pi does not look for an add-on memory chip |
 | `dtoverlay=spi0-1cs`, `dtoverlay=spi1-1cs` | The buses of the screen and the LEDs |
 | `dtoverlay=pwm,pin=13,func=4` | The backlight |
-| `dtoverlay=i2c-gpio,bus=7,…` | The touch bus |
+| `dtoverlay=i2c-gpio,bus=7,…` | The touch bus. Its delay of 6 µs keeps the start and stop times of the touch chip |
 | `dtparam=audio=off` | Analogue sound would use the same PWM as the backlight |
 | `gpio=23,24=pu` | Holds the touch bus high until its driver runs |
 | `arm_64bit=1` | The kernel is 64-bit |
-| `arm_freq` under `[pi3]` and `[pi4]` | Limits the processor, so that a weak supply holds. The values are starting points until a prototype confirms them |
+| `arm_freq` under `[pi3]`, `[pi02]` and `[pi4]` | Limits the processor, so that a weak supply holds. The Zero 2 W has the processor of the 3 Model B but reads only its own section. The values are starting points until a prototype confirms them |
 
 An empty `dtoverlay=` before a `dtparam` line is needed. Without it the line would belong
 to the overlay above it.
@@ -190,16 +200,17 @@ above the limit:
 
 | Supply | Limit of one frame |
 |---|---|
-| Good | 370 mA, a fully white board a tenth below brightness 3 of 31 |
-| The Pi reports low voltage | 175 mA, a fully white board at brightness 1 of 31 |
+| Good | 370 mA, a fully white board a fifth below brightness 3 of 31 |
+| The Pi reports low voltage | 175 mA, a fully white board a tenth below brightness 1 of 31 |
 
 The limits are in [`current.rs`](../apps/firmware/src/hardware/leds/current.rs). They
 rest on the largest values of the LED data sheet. The full limit returns after the
 warning has stayed away for a while.
 
-**Colour order.** Makers of this LED disagree about the order of the three colours. The
-order is therefore a setting, `FIRMWARE_LED_COLOUR_ORDER`. The first lit LED shows whether
-it is right.
+**Colour order.** Each LED takes red first, then blue, then green, as the data sheet of the
+ordered LED says (SK9822-A-000 Rev B/0, page 7). An older sheet of the same maker says green,
+red, blue. The order is therefore a setting, `FIRMWARE_LED_COLOUR_ORDER`. The first lit LED
+shows whether it is right.
 
 **Power.** The chain has power only while something is lit. The order of switching is in
 [power](power.md#led-rail-switch).
@@ -210,8 +221,10 @@ Three plated holes beside the opening of the Pi sockets carry the console of the
 TX, RX. TX is what the Pi sends. The kernel writes its messages there at 115200 baud, and
 the firmware its log. The image has no login, so this is the only place to read them.
 
-**The pads carry 3.3 V and lead straight to the Pi.** Use a 3.3 V serial adapter. A 5 V
-adapter can destroy the Pi. Do not connect the supply wire of the adapter.
+**The pads carry 3.3 V.** Use a 3.3 V serial adapter: a 5 V adapter exceeds what the Pi allows
+while it runs. Do not connect the supply wire of the adapter. To read the messages, connect only
+GND and TX. A resistor in the RX line limits what an adapter pushes into a board that is
+switched off to a few milliamperes.
 
 ## When something fails
 

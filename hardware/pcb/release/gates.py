@@ -47,6 +47,8 @@ class ReleaseCase:
     erc_allowances: tuple[ErcAllowance, ...] | None  # None: nobody judged the report.
     accepted_parts: Mapping[str, Acceptance]
     assumptions: Mapping[str, str]
+    # Reads the order files in a folder back and compares them with the circuit.
+    circuit_findings: Callable[[Path], Iterable[str]] | None = None
 
 
 def gates(stage: Stage, case: ReleaseCase) -> tuple[Gate, ...]:
@@ -107,8 +109,9 @@ def _prototype_gates(case: ReleaseCase) -> tuple[Gate, ...]:
         ),
         judge(
             "Order files",
-            lambda: order_file_findings(generated, case.name),
-            met="complete, and all of them describe the same board",
+            lambda: _order_findings(case),
+            met="complete, all of them describe the same board, and their copper joins "
+            "exactly the pins that the circuit joins",
             remedy=_GENERATE,
         ),
         judge(
@@ -133,6 +136,14 @@ def _part_findings(case: ReleaseCase) -> Iterator[str]:
     soldered = board_demands(placed_products(case.generated).values())
     yield from sourcing_findings(soldered, case.today, case.accepted_parts)
     yield from acceptance_findings(case.accepted_parts, loose + soldered)
+
+
+def _order_findings(case: ReleaseCase) -> Iterator[str]:
+    yield from order_file_findings(case.generated, case.name)
+    if case.circuit_findings is None:
+        yield "nobody compared the copper and the holes with the circuit"
+    else:
+        yield from case.circuit_findings(case.generated)
 
 
 def _bench_gates(case: ReleaseCase) -> tuple[Gate, ...]:

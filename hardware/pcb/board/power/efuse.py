@@ -19,13 +19,18 @@ PIN_LEAKAGE_AMPS = Spread(-0.1e-6, 0.0, 0.1e-6)
 # the resistor (equation 5), so its spread carries over.
 LIMIT_AT_REFERENCE_AMPS = Spread(1.800, 2.028, 2.200)
 REFERENCE_LIMIT_OHMS = 1650.0
-# RON at 125 C.
+# RON at 25 C, and at most up to 125 C.
+ON_RESISTANCE_OHMS_TYPICAL = 0.0282
 ON_RESISTANCE_OHMS_MAX = 0.045
 # IdVdt. Equation 4, slew [V/ms] = 2000 / C [pF], holds for its typical value.
 SLEW_CURRENT_AMPS = Spread(0.81e-6, 2.21e-6, 3.82e-6)
 SLEW_VOLT_FARADS_PER_SECOND = 2e-6
-# VIN, recommended (section 6.3), and the two threshold pins, absolute (section 6.1).
+# VIN, recommended (section 6.3) and absolute (section 6.1), how fast it may rise and fall
+# there, and the two threshold pins (section 6.1).
 INPUT_VOLTS_MAX = 23.0
+INPUT_VOLTS_ABSOLUTE_MAX = 28.0
+INPUT_RISE_VOLTS_PER_US_MAX = 100.0
+INPUT_FALL_VOLTS_PER_US_MAX = 10.0
 PIN_VOLTS_ABSOLUTE_MAX = 6.5
 
 

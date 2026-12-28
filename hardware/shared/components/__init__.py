@@ -28,6 +28,7 @@ from .raspberry_pi import RASPBERRY_PI
 from .res_1k import RES_1K
 from .res_1k3 import RES_1K3
 from .res_1k_1206 import RES_1K_1206
+from .res_1r_1206 import RES_1R_1206
 from .res_5k1 import RES_5K1
 from .res_10k import RES_10K
 from .res_13k_precision import RES_13K_PRECISION
@@ -76,6 +77,7 @@ BOARD_COMPONENTS = (
     CAP_470U,
     RES_33,
     RES_56,
+    RES_1R_1206,
     RES_220_1206,
     RES_1K,
     RES_1K_1206,
@@ -151,6 +153,7 @@ __all__ = (
     "RES_1K",
     "RES_1K3",
     "RES_1K_1206",
+    "RES_1R_1206",
     "RES_5K1",
     "RES_10K",
     "RES_13K_PRECISION",

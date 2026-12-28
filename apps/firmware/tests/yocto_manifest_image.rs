@@ -8,7 +8,8 @@ use std::path::Path;
 
 use firmware::{
     board::{
-        BACKLIGHT_PWM_CHANNEL, BACKLIGHT_PWM_DEVICE, DISPLAY_SPI, LED_SPI, SENSOR_BUS, TOUCH_BUS,
+        BACKLIGHT_PWM_CHANNEL, BACKLIGHT_PWM_DEVICE, DISPLAY_SPI, GPIO_CHIP, HWMON_CLASS, LED_SPI,
+        PWM_CLASS, SENSOR_BUS, TOUCH_BUS,
     },
     hardware::pins::{BoardPins, GPIO},
 };
@@ -73,19 +74,21 @@ const OVERLAYS: [&str; 7] = [
 
 /// The end of `config.txt`. Each line acts on the ones before it, so the order
 /// counts.
-const BOOT_LINES: [&str; 16] = [
+const BOOT_LINES: [&str; 18] = [
     "dtoverlay=",
     "dtparam=strict_gpiod",
     "force_eeprom_read=0",
     "dtoverlay=spi0-1cs",
     "dtoverlay=spi1-1cs",
     "dtoverlay=pwm,pin=13,func=4",
-    "dtoverlay=i2c-gpio,bus=7,i2c_gpio_sda=23,i2c_gpio_scl=24",
+    "dtoverlay=i2c-gpio,bus=7,i2c_gpio_sda=23,i2c_gpio_scl=24,i2c_gpio_delay_us=6",
     "dtoverlay=",
     "dtparam=audio=off",
     "gpio=23,24=pu",
     "arm_64bit=1",
     "[pi3]",
+    "arm_freq=800",
+    "[pi02]",
     "arm_freq=800",
     "[pi4]",
     "arm_freq=1000",
@@ -129,7 +132,10 @@ fn device_lines([backlight, data, clock]: [u8; 3], touch_bus: &str) -> [String; 
     let number = touch_bus.trim_start_matches("/dev/i2c-");
     [
         format!("dtoverlay=pwm,pin={backlight},func=4"),
-        format!("dtoverlay=i2c-gpio,bus={number},i2c_gpio_sda={data},i2c_gpio_scl={clock}"),
+        format!(
+            "dtoverlay=i2c-gpio,bus={number},i2c_gpio_sda={data},i2c_gpio_scl={clock},\
+             i2c_gpio_delay_us=6"
+        ),
         format!("gpio={data},{clock}=pu"),
     ]
 }
@@ -262,6 +268,16 @@ fn every_device_is_the_one_behind_its_pins() {
         PROCESSOR_DEVICES
     );
     assert_eq!(BACKLIGHT_PWM_CHANNEL, 1, "GPIO 13 is the second PWM output");
+}
+
+/// The kernel gives these paths. With another one no line opens, the backlight stays dark, and
+/// a weak supply counts as a good one.
+#[test]
+fn the_lines_the_backlight_and_the_supply_monitor_are_where_the_kernel_puts_them() {
+    assert_eq!(
+        [GPIO_CHIP, PWM_CLASS, HWMON_CLASS],
+        ["/dev/gpiochip0", "/sys/class/pwm", "/sys/class/hwmon"]
+    );
 }
 
 #[test]

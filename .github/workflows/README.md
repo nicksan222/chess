@@ -18,10 +18,13 @@ This directory owns GitHub Actions workflow definitions:
 `.github/scripts/changed-scopes.sh` on the files the pull request changes since
 it branched (a three-dot diff from the merge base, so commits that later land on
 the base branch never count). Documentation-only changes skip every job
-including the container prebuild, except for the track plan of the board, a CSV file
-in `docs/superpowers/specs/`: tests read it, so it counts like `hardware/shared`. `apps/`, `crates/`, Cargo files, `clippy.toml`
-and `deny.toml` run Quality and Firmware checks without Hardware. Only the picture of the
-main menu also runs CAD, which shows it on the glass. In Hardware,
+including the container prebuild, with two exceptions. The track plan of the board, a CSV file
+in `docs/superpowers/specs/`, counts like `hardware/shared`, because tests read it. `power.md`,
+`bring-up.md` and `host.md` run the PCB review, whose tests compare them with the calculations
+and the circuit. `apps/`, `crates/`, Cargo files, `clippy.toml`
+and `deny.toml` run Quality and Firmware checks without Hardware. The picture of the
+main menu also runs CAD, which shows it on the glass, and the files that say how the
+firmware uses the pins and buses of the Pi also run the PCB review. In Hardware,
 `hardware/pcb` runs the PCB review and `hardware/cad` runs CAD against the
 checked-in PCB export; `hardware/shared` runs both, and so does
 `provenance.py`, `pcb_export.py` and `pcb.py` in `hardware/cad/harness/base`, which the

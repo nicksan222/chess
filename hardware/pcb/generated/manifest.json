@@ -2,8 +2,8 @@
   "revision": "A",
   "electrical_checks": {
     "status": "passed",
-    "planned": 453,
-    "passed": 453,
+    "planned": 891,
+    "passed": 891,
     "blocked": 0,
     "failed": 0,
     "complete": true,
@@ -33,6 +33,9 @@
         "status": "passed"
       },
       "hardware.pcb.board.tests.approved_parts_test.test_the_approved_part_stands_at_its_place[C153]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.approved_parts_test.test_the_approved_part_stands_at_its_place[R33]": {
         "status": "passed"
       },
       "hardware.pcb.board.tests.approved_parts_test.test_the_approved_part_stands_at_its_place[R20]": {
@@ -161,6 +164,9 @@
       "hardware.pcb.board.tests.approved_parts_test.test_the_approved_part_stands_at_its_place[U77]": {
         "status": "passed"
       },
+      "hardware.pcb.board.tests.approved_parts_test.test_the_approved_part_stands_at_its_place[R34]": {
+        "status": "passed"
+      },
       "hardware.pcb.board.tests.approved_parts_test.test_every_value_is_the_one_that_the_electrical_tests_use": {
         "status": "passed"
       },
@@ -191,13 +197,61 @@
       "hardware.pcb.board.tests.assembly_test.PcbSnapshotTest.test_the_drawn_space_follows_the_side_and_the_rotation": {
         "status": "passed"
       },
-      "hardware.pcb.board.tests.clock_edges_test.test_every_edge_is_seen_once_in_every_corner[screen]": {
+      "hardware.pcb.board.tests.bus_edges_test.test_a_line_is_low_for_good_before_a_chip_counts_a_spike[I2C_SDA]": {
         "status": "passed"
       },
-      "hardware.pcb.board.tests.clock_edges_test.test_every_edge_is_seen_once_in_every_corner[LED buffer]": {
+      "hardware.pcb.board.tests.bus_edges_test.test_a_line_is_low_for_good_before_a_chip_counts_a_spike[I2C_SCL]": {
         "status": "passed"
       },
-      "hardware.pcb.board.tests.clock_edges_test.test_every_edge_is_seen_once_in_every_corner[first LED]": {
+      "hardware.pcb.board.tests.bus_edges_test.test_a_line_is_low_for_good_before_a_chip_counts_a_spike[TOUCH_SDA]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.bus_edges_test.test_a_line_is_low_for_good_before_a_chip_counts_a_spike[TOUCH_SCL]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.bus_edges_test.test_every_chip_can_carry_the_bus[I2C_SDA]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.bus_edges_test.test_every_chip_can_carry_the_bus[I2C_SCL]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.bus_edges_test.test_every_chip_can_carry_the_bus[TOUCH_SDA]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.bus_edges_test.test_every_chip_can_carry_the_bus[TOUCH_SCL]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.bus_edges_test.test_a_long_branch_rings_too_long": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.ceramic_bias_test.test_the_formula_follows_the_curve_of_the_maker[4.7 uF]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.ceramic_bias_test.test_the_formula_follows_the_curve_of_the_maker[10 uF]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.ceramic_bias_test.test_a_curve_of_the_other_capacitor_is_noticed": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.ceramic_bias_test.test_the_simulated_capacitor_loses_the_same_share": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.clock_edges_test.test_every_edge_is_seen_once_within_the_rating_of_the_input[screen clock]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.clock_edges_test.test_every_edge_is_seen_once_within_the_rating_of_the_input[screen data]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.clock_edges_test.test_every_edge_is_seen_once_within_the_rating_of_the_input[LED buffer clock]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.clock_edges_test.test_every_edge_is_seen_once_within_the_rating_of_the_input[LED buffer data]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.clock_edges_test.test_every_edge_is_seen_once_within_the_rating_of_the_input[first LED clock]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.clock_edges_test.test_every_edge_is_seen_once_within_the_rating_of_the_input[first LED data]": {
         "status": "passed"
       },
       "hardware.pcb.board.tests.clock_edges_test.test_an_edge_that_rings_back_is_noticed": {
@@ -206,13 +260,16 @@
       "hardware.pcb.board.tests.clock_edges_test.test_a_clock_that_is_too_fast_is_noticed": {
         "status": "passed"
       },
-      "hardware.pcb.board.tests.clock_edges_test.test_every_line_stays_within_the_rating_of_its_input[screen]": {
+      "hardware.pcb.board.tests.clock_edges_test.test_a_kilohm_in_a_line_of_the_pi_is_noticed[screen clock]": {
         "status": "passed"
       },
-      "hardware.pcb.board.tests.clock_edges_test.test_every_line_stays_within_the_rating_of_its_input[LED buffer]": {
+      "hardware.pcb.board.tests.clock_edges_test.test_a_kilohm_in_a_line_of_the_pi_is_noticed[screen data]": {
         "status": "passed"
       },
-      "hardware.pcb.board.tests.clock_edges_test.test_every_line_stays_within_the_rating_of_its_input[first LED]": {
+      "hardware.pcb.board.tests.clock_edges_test.test_a_kilohm_in_a_line_of_the_pi_is_noticed[LED buffer clock]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.clock_edges_test.test_a_kilohm_in_a_line_of_the_pi_is_noticed[LED buffer data]": {
         "status": "passed"
       },
       "hardware.pcb.board.tests.clock_edges_test.test_the_screen_and_the_first_led_need_the_larger_resistor[screen]": {
@@ -221,19 +278,43 @@
       "hardware.pcb.board.tests.clock_edges_test.test_the_screen_and_the_first_led_need_the_larger_resistor[first LED]": {
         "status": "passed"
       },
-      "hardware.pcb.board.tests.clock_edges_test.test_display_data_arrives_before_its_clock": {
+      "hardware.pcb.board.tests.clock_edges_test.test_display_data_arrives_before_its_clock_and_stays_long_enough": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.clock_edges_test.test_the_screen_needs_the_clock_that_the_pi_makes_of_15_megahertz": {
         "status": "passed"
       },
       "hardware.pcb.board.tests.clock_edges_test.test_led_data_arrives_before_its_clock": {
         "status": "passed"
       },
+      "hardware.pcb.board.tests.clock_edges_test.test_the_select_lines_of_the_screen_are_quiet_before_the_first_clock": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.clock_edges_test.test_a_select_line_without_an_end_to_its_ringing_is_noticed": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.clock_edges_test.test_a_select_line_needs_the_level_shifter_of_the_module": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.clock_edges_test.test_the_answer_of_the_screen_is_there_before_the_pi_reads_it": {
+        "status": "passed"
+      },
       "hardware.pcb.board.tests.clock_edges_test.test_the_track_impedance_is_that_of_the_usual_estimate": {
         "status": "passed"
       },
-      "hardware.pcb.board.tests.copper_checks_test.test_the_routed_board_holds_every_limit": {
+      "hardware.pcb.board.tests.contact_current_test.test_every_supply_net_at_a_connector_has_a_rating": {
         "status": "passed"
       },
-      "hardware.pcb.board.tests.copper_checks_test.test_every_supply_beyond_its_limit_is_reported": {
+      "hardware.pcb.board.tests.contact_current_test.test_no_contact_carries_more_than_its_rating": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.contact_current_test.test_contacts_that_are_not_joined_are_found[J1-pins0-BoardNet.FIVE_VOLTS]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.contact_current_test.test_contacts_that_are_not_joined_are_found[J6-pins1-BoardNet.VBUS]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.copper_checks_test.test_the_routed_board_holds_every_limit": {
         "status": "passed"
       },
       "hardware.pcb.board.tests.copper_checks_test.test_no_supply_loses_much_less_than_the_voltages_count_with": {
@@ -267,6 +348,21 @@
         "status": "passed"
       },
       "hardware.pcb.board.tests.copper_checks_test.test_planes_that_leave_out_the_webs_of_the_header_are_found": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.crosstalk_test.test_every_net_is_a_supply_a_setting_or_a_signal_with_levels": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.crosstalk_test.test_no_line_is_pushed_into_the_other_state": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.crosstalk_test.test_no_signal_runs_beside_a_setting": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.crosstalk_test.test_noise_on_the_screen_lines_is_over_before_the_next_clock_edge": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.crosstalk_test.test_lanes_of_the_screen_with_the_least_gap_are_too_close": {
         "status": "passed"
       },
       "hardware.pcb.board.tests.design_rules_test.test_the_strip_has_the_rules_of_the_data_sheet": {
@@ -312,6 +408,21 @@
         "status": "passed"
       },
       "hardware.pcb.board.tests.design_rules_test.test_no_part_of_the_strip_stands_outside_its_rules": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.display_cable_test.test_every_contact_of_the_screen_gets_its_net": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.display_cable_test.test_a_slot_that_counts_from_the_other_end_is_found": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.display_cable_test.test_two_exchanged_lines_are_found": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.display_cable_test.test_a_screen_that_counts_the_other_way_gets_no_supply_and_no_ground": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.display_cable_test.test_a_grounded_spare_contact_is_found": {
         "status": "passed"
       },
       "hardware.pcb.board.tests.display_test.test_every_cable_contact_has_its_net": {
@@ -374,9 +485,6 @@
       "hardware.pcb.board.tests.display_test.test_the_touch_lines_are_clamped_between_ground_and_their_supply": {
         "status": "passed"
       },
-      "hardware.pcb.board.tests.efuse_window_test.test_the_overvoltage_window_is_that_of_the_data_sheet": {
-        "status": "passed"
-      },
       "hardware.pcb.board.tests.efuse_window_test.test_a_supply_at_its_upper_limit_passes": {
         "status": "passed"
       },
@@ -389,16 +497,13 @@
       "hardware.pcb.board.tests.efuse_window_test.test_a_tripped_board_may_stay_off_until_the_supply_is_unplugged": {
         "status": "passed"
       },
-      "hardware.pcb.board.tests.efuse_window_test.test_the_current_limit_is_that_of_the_data_sheet": {
-        "status": "passed"
-      },
       "hardware.pcb.board.tests.efuse_window_test.test_the_makers_equation_gives_nearly_the_same_typical_limit": {
         "status": "passed"
       },
       "hardware.pcb.board.tests.efuse_window_test.test_a_larger_resistor_lowers_the_current_limit": {
         "status": "passed"
       },
-      "hardware.pcb.board.tests.efuse_window_test.test_the_startup_current_is_that_of_the_data_sheet": {
+      "hardware.pcb.board.tests.efuse_window_test.test_the_slew_rate_is_that_of_the_makers_equation": {
         "status": "passed"
       },
       "hardware.pcb.board.tests.electrical_rules_test.test_the_board_has_no_unexplained_finding": {
@@ -417,6 +522,18 @@
         "status": "passed"
       },
       "hardware.pcb.board.tests.electrical_rules_test.test_two_sensors_on_one_line_are_found": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.firmware_lines_test.test_every_opened_line_starts_at_its_safe_level": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.firmware_lines_test.test_the_firmware_pulls_its_own_inputs_up": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.firmware_lines_test.test_a_wrong_start_is_noticed[&pins.enable, PinState::Low-&pins.enable, PinState::High]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.firmware_lines_test.test_a_wrong_start_is_noticed[&pins.reset, PinState::High-&pins.reset, PinState::Low]": {
         "status": "passed"
       },
       "hardware.pcb.board.tests.floating_inputs_test.test_no_input_of_the_board_floats": {
@@ -494,7 +611,43 @@
       "hardware.pcb.board.tests.host_test.test_the_console_pads_are_ground_transmit_and_receive": {
         "status": "passed"
       },
+      "hardware.pcb.board.tests.host_test.test_the_console_reaches_the_pi_only_through_its_resistor": {
+        "status": "passed"
+      },
       "hardware.pcb.board.tests.host_test.test_the_sensor_bus_has_no_resistor_of_its_own": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.input_damping_test.test_a_live_plug_stays_within_the_pulse_curve[2e-07]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.input_damping_test.test_a_live_plug_stays_within_the_pulse_curve[5e-07]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.input_damping_test.test_a_live_plug_stays_within_the_pulse_curve[1e-06]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.input_damping_test.test_a_live_plug_stays_within_the_pulse_curve[2e-06]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.input_damping_test.test_normal_use_does_not_wear_the_resistor_out[2e-07]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.input_damping_test.test_normal_use_does_not_wear_the_resistor_out[5e-07]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.input_damping_test.test_normal_use_does_not_wear_the_resistor_out[1e-06]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.input_damping_test.test_normal_use_does_not_wear_the_resistor_out[2e-06]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.input_damping_test.test_a_wrong_supply_may_not_be_plugged_in_every_day": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.input_damping_test.test_a_shorted_input_capacitor_overheats_the_resistor": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.input_damping_test.test_the_curve_is_read_as_it_is_drawn": {
         "status": "passed"
       },
       "hardware.pcb.board.tests.layout_test.test_size_of_the_board": {
@@ -545,28 +698,70 @@
       "hardware.pcb.board.tests.led_chain_test.test_every_led_has_its_capacitor_beside_its_supply_pin": {
         "status": "passed"
       },
-      "hardware.pcb.board.tests.led_rail_test.test_the_frame_currents_are_those_of_the_data_sheet[0-0.064-3]": {
+      "hardware.pcb.board.tests.led_current_test.test_a_frame_draws_no_more_than_the_firmware_counts": {
         "status": "passed"
       },
-      "hardware.pcb.board.tests.led_rail_test.test_the_frame_currents_are_those_of_the_data_sheet[1-0.175-3]": {
+      "hardware.pcb.board.tests.led_current_test.test_the_brightest_frame_leaves_the_farthest_led_its_voltage[case0]": {
         "status": "passed"
       },
-      "hardware.pcb.board.tests.led_rail_test.test_the_frame_currents_are_those_of_the_data_sheet[2-0.287-3]": {
+      "hardware.pcb.board.tests.led_current_test.test_the_brightest_frame_leaves_the_farthest_led_its_voltage[case1]": {
         "status": "passed"
       },
-      "hardware.pcb.board.tests.led_rail_test.test_the_frame_currents_are_those_of_the_data_sheet[3-0.398-3]": {
+      "hardware.pcb.board.tests.led_current_test.test_the_brightest_frame_leaves_the_farthest_led_its_voltage[case2]": {
         "status": "passed"
       },
-      "hardware.pcb.board.tests.led_rail_test.test_the_frame_currents_are_those_of_the_data_sheet[31-3.52-2]": {
+      "hardware.pcb.board.tests.led_current_test.test_the_brightest_frame_leaves_the_farthest_led_its_voltage[case3]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.led_current_test.test_the_brightest_frame_leaves_the_farthest_led_its_voltage[case4]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.led_current_test.test_counting_too_little_for_a_colour_is_noticed": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.led_current_test.test_pulses_that_fall_together_stay_below_the_switch_limit": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.led_frame_test.test_every_square_shows_the_colours_that_name_it": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.led_frame_test.test_a_wrong_wire_is_noticed[swap_the_inputs_of_an_led-29]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.led_frame_test.test_a_wrong_wire_is_noticed[swap_the_outputs_of_the_buffer-64]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.led_frame_test.test_a_wrong_wire_is_noticed[switch_the_buffer_off-64]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.led_frame_test.test_a_wrong_frame_is_noticed[no start frame]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.led_frame_test.test_a_wrong_frame_is_noticed[every row backwards]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.led_frame_test.test_a_wrong_frame_is_noticed[one end word]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.led_links_test.test_the_clock_of_the_firmware_survives_every_link": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.led_links_test.test_data_reaches_every_led_before_its_clock": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.led_links_test.test_a_wrong_resistor_at_a_turn_is_noticed": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.led_links_test.test_a_link_of_100_millimetres_rings_back": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.led_rail_test.test_dark_leds_take_one_milliampere_each": {
         "status": "passed"
       },
       "hardware.pcb.board.tests.led_rail_test.test_a_brightness_that_the_leds_do_not_have_is_rejected[-1]": {
         "status": "passed"
       },
       "hardware.pcb.board.tests.led_rail_test.test_a_brightness_that_the_leds_do_not_have_is_rejected[32]": {
-        "status": "passed"
-      },
-      "hardware.pcb.board.tests.led_rail_test.test_the_switch_limit_is_that_of_the_data_sheet": {
         "status": "passed"
       },
       "hardware.pcb.board.tests.led_rail_test.test_a_resistor_outside_the_equations_is_rejected[14000.0]": {
@@ -707,6 +902,9 @@
       "hardware.pcb.board.tests.markings_test.test_the_board_names_itself_and_every_square_once": {
         "status": "passed"
       },
+      "hardware.pcb.board.tests.markings_test.test_every_square_name_stands_on_its_own_square": {
+        "status": "passed"
+      },
       "hardware.pcb.board.tests.markings_test.test_a_legend_stands_beside_its_part[USB-C 5 V-bottom-J6]": {
         "status": "passed"
       },
@@ -741,6 +939,9 @@
         "status": "passed"
       },
       "hardware.pcb.board.tests.mask_and_print_test.test_the_mask_is_ordered_in_the_colour_of_that_limit": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.mask_and_print_test.test_the_finish_is_flat_enough_for_the_finest_contacts": {
         "status": "passed"
       },
       "hardware.pcb.board.tests.mask_and_print_test.test_solder_mask_and_print_can_be_made": {
@@ -827,16 +1028,19 @@
       "hardware.pcb.board.tests.nets_test.test_every_host_signal_has_a_net_of_its_own_name[UART_RX]": {
         "status": "passed"
       },
-      "hardware.pcb.board.tests.nets_test.test_a_terminated_signal_continues_behind_its_resistor[LCD_SCLK]": {
+      "hardware.pcb.board.tests.nets_test.test_a_signal_continues_behind_its_series_resistor[LCD_SCLK]": {
         "status": "passed"
       },
-      "hardware.pcb.board.tests.nets_test.test_a_terminated_signal_continues_behind_its_resistor[LCD_MOSI]": {
+      "hardware.pcb.board.tests.nets_test.test_a_signal_continues_behind_its_series_resistor[LCD_MOSI]": {
         "status": "passed"
       },
-      "hardware.pcb.board.tests.nets_test.test_a_terminated_signal_continues_behind_its_resistor[LED_CLK]": {
+      "hardware.pcb.board.tests.nets_test.test_a_signal_continues_behind_its_series_resistor[LED_CLK]": {
         "status": "passed"
       },
-      "hardware.pcb.board.tests.nets_test.test_a_terminated_signal_continues_behind_its_resistor[LED_DATA]": {
+      "hardware.pcb.board.tests.nets_test.test_a_signal_continues_behind_its_series_resistor[LED_DATA]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.nets_test.test_a_signal_continues_behind_its_series_resistor[UART_RX]": {
         "status": "passed"
       },
       "hardware.pcb.board.tests.nets_test.test_every_net_of_the_pi_header_exists": {
@@ -851,7 +1055,178 @@
       "hardware.pcb.board.tests.nets_test.test_every_declared_net_reaches_a_pin": {
         "status": "passed"
       },
+      "hardware.pcb.board.tests.order_turns_test.test_every_polar_part_lands_on_its_own_copper": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.order_turns_test.test_a_substitute_with_the_turn_of_the_approved_part_is_found[TCA9554-C17230-references0]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.order_turns_test.test_a_substitute_with_the_turn_of_the_approved_part_is_found[TOUCH_ESD_ARRAY-C7420376-references1]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.order_turns_test.test_a_part_whose_drawing_nobody_read_is_found": {
+        "status": "passed"
+      },
       "hardware.pcb.board.tests.part_counts_test.test_the_board_takes_these_quantities": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.part_ratings_test.test_every_resistor_and_capacitor_stays_inside_its_rating": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.part_ratings_test.test_the_load_of_the_rocker_needs_more_than_the_standard_power": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.part_ratings_test.test_a_part_on_a_net_that_is_too_much_for_it_is_found[C1-BoardNet.VBUS]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.part_ratings_test.test_a_part_on_a_net_that_is_too_much_for_it_is_found[R30-BoardNet.ROCKER_ON]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.part_ratings_test.test_a_part_without_a_rating_is_found": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_functions_test.test_each_function_ends_at_its_chip_pin[3]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_functions_test.test_each_function_ends_at_its_chip_pin[5]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_functions_test.test_each_function_ends_at_its_chip_pin[7]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_functions_test.test_each_function_ends_at_its_chip_pin[8]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_functions_test.test_each_function_ends_at_its_chip_pin[10]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_functions_test.test_each_function_ends_at_its_chip_pin[11]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_functions_test.test_each_function_ends_at_its_chip_pin[13]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_functions_test.test_each_function_ends_at_its_chip_pin[16]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_functions_test.test_each_function_ends_at_its_chip_pin[18]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_functions_test.test_each_function_ends_at_its_chip_pin[19]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_functions_test.test_each_function_ends_at_its_chip_pin[21]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_functions_test.test_each_function_ends_at_its_chip_pin[22]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_functions_test.test_each_function_ends_at_its_chip_pin[23]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_functions_test.test_each_function_ends_at_its_chip_pin[24]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_functions_test.test_each_function_ends_at_its_chip_pin[33]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_functions_test.test_each_function_ends_at_its_chip_pin[36]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_functions_test.test_each_function_ends_at_its_chip_pin[37]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_functions_test.test_each_function_ends_at_its_chip_pin[38]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_functions_test.test_each_function_ends_at_its_chip_pin[40]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_functions_test.test_the_table_has_every_line_of_the_pi": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_functions_test.test_a_line_that_ends_elsewhere_is_noticed[{'U1.14': 'I2C_SDA', 'U1.15': 'I2C_SCL'}-3-{'expander.SCL', 'expander.SDA'}]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_functions_test.test_a_line_that_ends_elsewhere_is_noticed[{'J5.13': 'TOUCH_SDA', 'J5.14': 'TOUCH_SCL'}-16-{'touch.SCL'}]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_functions_test.test_a_line_that_ends_elsewhere_is_noticed[{'J5.14': 'TOUCH_INT_N', 'J5.15': 'TOUCH_SDA'}-7-{'touch.SDA'}]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_functions_test.test_a_line_that_ends_elsewhere_is_noticed[{'J5.8': 'TOUCH_RST_N', 'J5.12': 'LCD_RST_N'}-13-{'touch.RST'}]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_functions_test.test_a_line_that_ends_elsewhere_is_noticed[{'J5.4': 'LCD_MOSI_R', 'J5.5': 'LCD_SCLK_R'}-23-{'panel.SDA'}]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_functions_test.test_a_line_that_ends_elsewhere_is_noticed[{'U5.3': 'LED_CLK_BUF', 'U5.6': 'LED_DATA_BUF'}-38-{'U6.2'}]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_functions_test.test_a_line_that_ends_elsewhere_is_noticed[{'J1.38': 'LED_CLK', 'J1.40': 'LED_DATA'}-40-{'U6.1'}]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_functions_test.test_a_line_that_ends_elsewhere_is_noticed[{'J8.2': 'UART_RX', 'J8.3': 'UART_TX'}-8-{'console.RX'}]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_functions_test.test_a_line_that_ends_elsewhere_is_noticed[{'R27.2': 'open'}-19-set()]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_functions_test.test_a_line_that_ends_elsewhere_is_noticed[{'R13.2': 'LED_FAULT_N'}-37-{'led_switch.FAULT'}]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_functions_test.test_a_line_that_ends_elsewhere_is_noticed[{'HS1.2': 'LCD_DC'}-22-{'HS1.2', 'panel.RS'}]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_header_fit_test.test_every_supported_model_has_its_drawing_here": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_header_fit_test.test_every_pin_enters_its_own_contact[Raspberry Pi 3 Model B]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_header_fit_test.test_every_pin_enters_its_own_contact[Raspberry Pi 3 Model B+]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_header_fit_test.test_every_pin_enters_its_own_contact[Raspberry Pi 4 Model B]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_header_fit_test.test_every_pin_enters_its_own_contact[Raspberry Pi 3 Model A+]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_header_fit_test.test_every_pin_enters_its_own_contact[Raspberry Pi Zero 2 W]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_header_fit_test.test_a_pi_seen_from_its_solder_side_does_not_fit[Raspberry Pi 3 Model B]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_header_fit_test.test_a_pi_seen_from_its_solder_side_does_not_fit[Raspberry Pi 3 Model B+]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_header_fit_test.test_a_pi_seen_from_its_solder_side_does_not_fit[Raspberry Pi 4 Model B]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_header_fit_test.test_a_pi_seen_from_its_solder_side_does_not_fit[Raspberry Pi 3 Model A+]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_header_fit_test.test_a_pi_seen_from_its_solder_side_does_not_fit[Raspberry Pi Zero 2 W]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_header_fit_test.test_a_wrong_socket_is_found[Raspberry Pi 3 Model B]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_header_fit_test.test_a_wrong_socket_is_found[Raspberry Pi 3 Model B+]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_header_fit_test.test_a_wrong_socket_is_found[Raspberry Pi 4 Model B]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_header_fit_test.test_a_wrong_socket_is_found[Raspberry Pi 3 Model A+]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_header_fit_test.test_a_wrong_socket_is_found[Raspberry Pi Zero 2 W]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pi_header_fit_test.test_a_supply_on_a_wrong_pin_is_found": {
         "status": "passed"
       },
       "hardware.pcb.board.tests.piece_detection_test.PieceDetectionTest.test_each_square_pulls_only_its_own_bank_input_low": {
@@ -867,6 +1242,108 @@
         "status": "passed"
       },
       "hardware.pcb.board.tests.piece_detection_test.PieceDetectionTest.test_swapped_bank_inputs_are_caught_by_the_simulation": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.piece_field_test.test_every_piece_switches_the_sensor_of_its_own_square": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.piece_field_test.test_every_square_is_free_once_its_piece_is_lifted": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.piece_field_test.test_a_piece_on_the_line_between_two_squares_switches_neither": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.piece_field_test.test_a_larger_magnet_would_hold_the_squares_around_it[10 x 2 mm N42]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.piece_field_test.test_a_larger_magnet_would_hold_the_squares_around_it[8 x 1 mm N35]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.piece_field_test.test_a_larger_magnet_would_hold_the_squares_around_it[5 x 2 mm N40]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.piece_field_test.test_a_weaker_magnet_would_be_missed_on_every_square[5 x 1 mm]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.piece_field_test.test_a_weaker_magnet_would_be_missed_on_every_square[6 x 1 mm N35]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.piece_field_test.test_a_magnet_that_is_held_higher_would_be_missed[magnet higher in the foot]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.piece_field_test.test_a_magnet_that_is_held_higher_would_be_missed[piece beside its groove]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.piece_field_test.test_a_less_sensitive_sensor_would_miss_the_pieces": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.piece_field_test.test_a_sensor_beside_the_middle_of_its_square_would_miss_its_piece": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.piece_field_test.test_the_heights_and_gaps_are_those_worked_out_by_hand": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.piece_field_test.test_below_the_magnet_the_model_is_the_equation_of_the_sensor_maker[magnet0]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.piece_field_test.test_below_the_magnet_the_model_is_the_equation_of_the_sensor_maker[magnet1]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.piece_field_test.test_below_the_magnet_the_model_is_the_equation_of_the_sensor_maker[magnet2]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.piece_field_test.test_beside_the_magnet_the_model_is_the_field_of_two_charged_faces[magnet0]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.piece_field_test.test_beside_the_magnet_the_model_is_the_field_of_two_charged_faces[magnet1]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.piece_field_test.test_beside_the_magnet_the_model_is_the_field_of_two_charged_faces[magnet2]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.piece_field_test.test_a_crowd_adds_up_like_31_small_magnets[exact]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.piece_field_test.test_a_crowd_adds_up_like_31_small_magnets[pieces 2 mm nearer]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.piece_field_test.test_a_crowd_adds_up_like_31_small_magnets[plate 2 % too small]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.piece_field_test.test_a_crowd_adds_up_like_31_small_magnets[light squares higher]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.piece_field_test.test_a_plate_can_shift_the_whole_crowd_towards_a_corner[A1]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.piece_field_test.test_a_plate_can_shift_the_whole_crowd_towards_a_corner[A8]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.piece_field_test.test_a_plate_can_shift_the_whole_crowd_towards_a_corner[H1]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.piece_field_test.test_a_plate_can_shift_the_whole_crowd_towards_a_corner[H8]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pin_maximum_test.test_every_joined_pin_of_every_chip_has_a_limit": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pin_maximum_test.test_only_the_supply_of_the_leds_can_pass_its_absolute_maximum": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pin_maximum_test.test_with_an_approved_supply_only_the_leds_leave_the_recommended_range": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pin_maximum_test.test_a_wrong_supply_takes_only_two_pins_out_of_the_recommended_range": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pin_maximum_test.test_the_fault_pull_up_on_the_input_is_found": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pin_maximum_test.test_a_sensor_on_the_five_volt_rail_is_found": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.pin_maximum_test.test_an_enable_pin_without_its_lower_resistor_is_found": {
         "status": "passed"
       },
       "hardware.pcb.board.tests.planes_test.test_the_inner_layers_carry_the_nets_of_the_data_sheet": {
@@ -900,66 +1377,6 @@
         "status": "passed"
       },
       "hardware.pcb.board.tests.playing_area_copper_test.test_the_led_links_bend_round_the_screws": {
-        "status": "passed"
-      },
-      "hardware.pcb.board.tests.power_corners_test.test_the_voltages_are_those_of_the_data_sheet[case0-0.75-expected0]": {
-        "status": "passed"
-      },
-      "hardware.pcb.board.tests.power_corners_test.test_the_voltages_are_those_of_the_data_sheet[case1-0.4-expected1]": {
-        "status": "passed"
-      },
-      "hardware.pcb.board.tests.power_corners_test.test_the_voltages_are_those_of_the_data_sheet[case2-1.34-expected2]": {
-        "status": "passed"
-      },
-      "hardware.pcb.board.tests.power_corners_test.test_the_voltages_are_those_of_the_data_sheet[case3-1.25-expected3]": {
-        "status": "passed"
-      },
-      "hardware.pcb.board.tests.power_corners_test.test_the_voltages_are_those_of_the_data_sheet[case4-0.75-expected4]": {
-        "status": "passed"
-      },
-      "hardware.pcb.board.tests.power_corners_test.test_the_voltages_are_those_of_the_data_sheet[case5-0.4-expected5]": {
-        "status": "passed"
-      },
-      "hardware.pcb.board.tests.power_corners_test.test_the_voltages_are_those_of_the_data_sheet[case6-1.34-expected6]": {
-        "status": "passed"
-      },
-      "hardware.pcb.board.tests.power_corners_test.test_the_voltages_are_those_of_the_data_sheet[case7-1.25-expected7]": {
-        "status": "passed"
-      },
-      "hardware.pcb.board.tests.power_corners_test.test_the_voltages_are_those_of_the_data_sheet[case8-0.75-expected8]": {
-        "status": "passed"
-      },
-      "hardware.pcb.board.tests.power_corners_test.test_the_voltages_are_those_of_the_data_sheet[case9-0.4-expected9]": {
-        "status": "passed"
-      },
-      "hardware.pcb.board.tests.power_corners_test.test_the_voltages_are_those_of_the_data_sheet[case10-1.34-expected10]": {
-        "status": "passed"
-      },
-      "hardware.pcb.board.tests.power_corners_test.test_the_voltages_are_those_of_the_data_sheet[case11-1.25-expected11]": {
-        "status": "passed"
-      },
-      "hardware.pcb.board.tests.power_corners_test.test_the_voltages_are_those_of_the_data_sheet[case12-0.75-expected12]": {
-        "status": "passed"
-      },
-      "hardware.pcb.board.tests.power_corners_test.test_the_voltages_are_those_of_the_data_sheet[case13-0.4-expected13]": {
-        "status": "passed"
-      },
-      "hardware.pcb.board.tests.power_corners_test.test_the_voltages_are_those_of_the_data_sheet[case14-1.34-expected14]": {
-        "status": "passed"
-      },
-      "hardware.pcb.board.tests.power_corners_test.test_the_voltages_are_those_of_the_data_sheet[case15-1.25-expected15]": {
-        "status": "passed"
-      },
-      "hardware.pcb.board.tests.power_corners_test.test_the_voltages_are_those_of_the_data_sheet[case16-0.75-expected16]": {
-        "status": "passed"
-      },
-      "hardware.pcb.board.tests.power_corners_test.test_the_voltages_are_those_of_the_data_sheet[case17-0.4-expected17]": {
-        "status": "passed"
-      },
-      "hardware.pcb.board.tests.power_corners_test.test_the_voltages_are_those_of_the_data_sheet[case18-1.34-expected18]": {
-        "status": "passed"
-      },
-      "hardware.pcb.board.tests.power_corners_test.test_the_voltages_are_those_of_the_data_sheet[case19-1.25-expected19]": {
         "status": "passed"
       },
       "hardware.pcb.board.tests.power_corners_test.test_the_limited_pi_and_the_leds_work_at_the_lowest_supply": {
@@ -1034,7 +1451,37 @@
       "hardware.pcb.board.tests.power_corners_test.test_a_detector_at_its_lower_limit_warns_too_late": {
         "status": "passed"
       },
+      "hardware.pcb.board.tests.power_document_test.test_every_figure_on_the_page_is_the_calculated_one": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.power_document_test.test_a_wrong_figure_is_named[changed]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.power_document_test.test_a_wrong_figure_is_named[unit]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.power_document_test.test_a_wrong_figure_is_named[swapped]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.power_document_test.test_a_wrong_figure_is_named[gone]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.power_document_test.test_a_wrong_figure_is_named[without a unit]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.power_document_test.test_a_wrong_figure_is_named[in the text]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.power_document_test.test_a_row_that_is_gone_or_new_is_named": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.power_document_test.test_a_table_that_is_gone_or_ambiguous_is_refused": {
+        "status": "passed"
+      },
       "hardware.pcb.board.tests.power_entry_test.test_each_node_joins_exactly_these_pins[BoardNet.VBUS]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.power_entry_test.test_each_node_joins_exactly_these_pins[BoardNet.INPUT_DAMPING]": {
         "status": "passed"
       },
       "hardware.pcb.board.tests.power_entry_test.test_each_node_joins_exactly_these_pins[BoardNet.FIVE_VOLTS]": {
@@ -1071,6 +1518,9 @@
         "status": "passed"
       },
       "hardware.pcb.board.tests.power_entry_test.test_every_other_end_goes_to_ground": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.power_entry_test.test_the_small_input_capacitor_stands_nearer_to_the_efuse": {
         "status": "passed"
       },
       "hardware.pcb.board.tests.power_entry_test.test_the_fault_pin_is_pulled_up_to_the_supply_of_the_pi": {
@@ -1136,6 +1586,24 @@
       "hardware.pcb.board.tests.power_spread_test.test_a_part_of_another_kind_has_no_such_value": {
         "status": "passed"
       },
+      "hardware.pcb.board.tests.printed_names_test.test_every_name_stands_at_its_net": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.printed_names_test.test_every_pad_for_a_probe_or_a_plug_has_one_name": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.printed_names_test.test_every_other_text_is_a_title_or_a_square": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.printed_names_test.test_exchanged_names_are_found": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.printed_names_test.test_a_name_that_moved_is_found": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.printed_names_test.test_a_pad_on_another_net_than_its_name_is_found": {
+        "status": "passed"
+      },
       "hardware.pcb.board.tests.probe_pads_test.test_every_pad_lies_where_its_net_is_at_hand": {
         "status": "passed"
       },
@@ -1151,13 +1619,13 @@
       "hardware.pcb.board.tests.probe_pads_test.test_three_alignment_marks_lie_on_each_side": {
         "status": "passed"
       },
-      "hardware.pcb.board.tests.rocker_threshold_test.test_the_thresholds_are_those_of_the_data_sheet": {
-        "status": "passed"
-      },
       "hardware.pcb.board.tests.rocker_threshold_test.test_the_weakest_supply_starts_the_board_and_keeps_it_running": {
         "status": "passed"
       },
       "hardware.pcb.board.tests.rocker_threshold_test.test_twenty_volts_on_the_plug_do_not_destroy_the_enable_pin": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.rocker_threshold_test.test_twenty_volts_on_the_plug_do_not_overload_the_rocker_resistors": {
         "status": "passed"
       },
       "hardware.pcb.board.tests.rocker_threshold_test.test_a_grounded_rocker_lead_does_not_overload_the_series_resistor": {
@@ -1178,7 +1646,43 @@
       "hardware.pcb.board.tests.rocker_threshold_test.test_opening_the_rocker_turns_the_board_off_for_good": {
         "status": "passed"
       },
+      "hardware.pcb.board.tests.routed_lengths_test.test_every_simulated_track_is_as_long_and_wide_as_the_routed_one": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.routed_lengths_test.test_no_simulated_track_is_much_longer_than_the_longest_routed_one": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.routed_lengths_test.test_a_detour_to_the_first_led_is_noticed": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.routed_lengths_test.test_a_narrower_track_is_noticed": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.routed_lengths_test.test_a_long_neck_is_noticed": {
+        "status": "passed"
+      },
       "hardware.pcb.board.tests.routing_rules_test.test_the_router_gets_every_limit_of_the_design_rules": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.runaway_supply_test.test_the_efuse_opens_before_five_volts_gets_too_high_for_the_pi[2e-07]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.runaway_supply_test.test_the_efuse_opens_before_five_volts_gets_too_high_for_the_pi[5e-07]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.runaway_supply_test.test_the_efuse_opens_before_five_volts_gets_too_high_for_the_pi[1e-06]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.runaway_supply_test.test_the_efuse_opens_before_five_volts_gets_too_high_for_the_pi[2e-06]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.runaway_supply_test.test_a_slower_filter_on_the_overvoltage_pin_is_noticed": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.runaway_supply_test.test_a_supply_that_jumps_is_too_fast_for_the_pi_but_not_for_the_chips": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.runaway_supply_test.test_lit_leds_are_not_protected_from_a_runaway_supply": {
         "status": "passed"
       },
       "hardware.pcb.board.tests.schematic_sheets_test.test_every_part_is_on_one_page": {
@@ -1245,6 +1749,519 @@
         "status": "passed"
       },
       "hardware.pcb.board.tests.shop_limits_test.test_crowded_holes_are_found": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_at_the_leds_takes_the_voltage_from_the_pi_only_for_a_moment[3B at its peak-new C1-2e-07]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_at_the_leds_takes_the_voltage_from_the_pi_only_for_a_moment[3B at its peak-new C1-5e-07]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_at_the_leds_takes_the_voltage_from_the_pi_only_for_a_moment[3B at its peak-new C1-1e-06]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_at_the_leds_takes_the_voltage_from_the_pi_only_for_a_moment[3B at its peak-cold C1-2e-07]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_at_the_leds_takes_the_voltage_from_the_pi_only_for_a_moment[3B at its peak-cold C1-5e-07]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_at_the_leds_takes_the_voltage_from_the_pi_only_for_a_moment[3B at its peak-cold C1-1e-06]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_at_the_leds_takes_the_voltage_from_the_pi_only_for_a_moment[3B at its peak-worn C1-2e-07]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_at_the_leds_takes_the_voltage_from_the_pi_only_for_a_moment[3B at its peak-worn C1-5e-07]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_at_the_leds_takes_the_voltage_from_the_pi_only_for_a_moment[3B at its peak-worn C1-1e-06]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_at_the_leds_takes_the_voltage_from_the_pi_only_for_a_moment[the same with ripple-new C1-2e-07]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_at_the_leds_takes_the_voltage_from_the_pi_only_for_a_moment[the same with ripple-new C1-5e-07]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_at_the_leds_takes_the_voltage_from_the_pi_only_for_a_moment[the same with ripple-new C1-1e-06]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_at_the_leds_takes_the_voltage_from_the_pi_only_for_a_moment[the same with ripple-cold C1-2e-07]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_at_the_leds_takes_the_voltage_from_the_pi_only_for_a_moment[the same with ripple-cold C1-5e-07]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_at_the_leds_takes_the_voltage_from_the_pi_only_for_a_moment[the same with ripple-cold C1-1e-06]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_at_the_leds_takes_the_voltage_from_the_pi_only_for_a_moment[the same with ripple-worn C1-2e-07]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_at_the_leds_takes_the_voltage_from_the_pi_only_for_a_moment[the same with ripple-worn C1-5e-07]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_at_the_leds_takes_the_voltage_from_the_pi_only_for_a_moment[the same with ripple-worn C1-1e-06]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_at_the_leds_takes_the_voltage_from_the_pi_only_for_a_moment[lowest supply-new C1-2e-07]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_at_the_leds_takes_the_voltage_from_the_pi_only_for_a_moment[lowest supply-new C1-5e-07]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_at_the_leds_takes_the_voltage_from_the_pi_only_for_a_moment[lowest supply-new C1-1e-06]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_at_the_leds_takes_the_voltage_from_the_pi_only_for_a_moment[lowest supply-cold C1-2e-07]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_at_the_leds_takes_the_voltage_from_the_pi_only_for_a_moment[lowest supply-cold C1-5e-07]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_at_the_leds_takes_the_voltage_from_the_pi_only_for_a_moment[lowest supply-cold C1-1e-06]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_at_the_leds_takes_the_voltage_from_the_pi_only_for_a_moment[lowest supply-worn C1-2e-07]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_at_the_leds_takes_the_voltage_from_the_pi_only_for_a_moment[lowest supply-worn C1-5e-07]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_at_the_leds_takes_the_voltage_from_the_pi_only_for_a_moment[lowest supply-worn C1-1e-06]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_without_a_large_c1_the_pi_would_lose_its_voltage": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_faster_filter_would_take_the_short_for_an_overvoltage": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_at_the_leds_can_switch_the_whole_board_off[high supply]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_at_the_leds_can_switch_the_whole_board_off[long cable]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_on_five_volts_harms_neither_the_supply_nor_the_efuse[nominal-2e-07-0.005]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_on_five_volts_harms_neither_the_supply_nor_the_efuse[nominal-2e-07-0.1]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_on_five_volts_harms_neither_the_supply_nor_the_efuse[nominal-2e-07-0.3]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_on_five_volts_harms_neither_the_supply_nor_the_efuse[nominal-5e-07-0.005]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_on_five_volts_harms_neither_the_supply_nor_the_efuse[nominal-5e-07-0.1]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_on_five_volts_harms_neither_the_supply_nor_the_efuse[nominal-5e-07-0.3]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_on_five_volts_harms_neither_the_supply_nor_the_efuse[nominal-1e-06-0.005]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_on_five_volts_harms_neither_the_supply_nor_the_efuse[nominal-1e-06-0.1]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_on_five_volts_harms_neither_the_supply_nor_the_efuse[nominal-1e-06-0.3]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_on_five_volts_harms_neither_the_supply_nor_the_efuse[nominal-2e-06-0.005]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_on_five_volts_harms_neither_the_supply_nor_the_efuse[nominal-2e-06-0.1]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_on_five_volts_harms_neither_the_supply_nor_the_efuse[nominal-2e-06-0.3]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_on_five_volts_harms_neither_the_supply_nor_the_efuse[highest, no cable loss-2e-07-0.005]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_on_five_volts_harms_neither_the_supply_nor_the_efuse[highest, no cable loss-2e-07-0.1]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_on_five_volts_harms_neither_the_supply_nor_the_efuse[highest, no cable loss-2e-07-0.3]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_on_five_volts_harms_neither_the_supply_nor_the_efuse[highest, no cable loss-5e-07-0.005]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_on_five_volts_harms_neither_the_supply_nor_the_efuse[highest, no cable loss-5e-07-0.1]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_on_five_volts_harms_neither_the_supply_nor_the_efuse[highest, no cable loss-5e-07-0.3]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_on_five_volts_harms_neither_the_supply_nor_the_efuse[highest, no cable loss-1e-06-0.005]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_on_five_volts_harms_neither_the_supply_nor_the_efuse[highest, no cable loss-1e-06-0.1]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_on_five_volts_harms_neither_the_supply_nor_the_efuse[highest, no cable loss-1e-06-0.3]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_on_five_volts_harms_neither_the_supply_nor_the_efuse[highest, no cable loss-2e-06-0.005]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_on_five_volts_harms_neither_the_supply_nor_the_efuse[highest, no cable loss-2e-06-0.1]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_on_five_volts_harms_neither_the_supply_nor_the_efuse[highest, no cable loss-2e-06-0.3]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_after_a_short_on_five_volts_the_efuse_tries_again[2e-07-0.005]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_after_a_short_on_five_volts_the_efuse_tries_again[2e-07-0.1]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_after_a_short_on_five_volts_the_efuse_tries_again[2e-07-0.3]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_after_a_short_on_five_volts_the_efuse_tries_again[5e-07-0.005]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_after_a_short_on_five_volts_the_efuse_tries_again[5e-07-0.1]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_after_a_short_on_five_volts_the_efuse_tries_again[5e-07-0.3]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_after_a_short_on_five_volts_the_efuse_tries_again[1e-06-0.005]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_after_a_short_on_five_volts_the_efuse_tries_again[1e-06-0.1]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_after_a_short_on_five_volts_the_efuse_tries_again[1e-06-0.3]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_on_five_volts_can_leave_the_board_off[high supply]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_short_on_five_volts_can_leave_the_board_off[long cable]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_the_spike_of_the_cut_is_that_of_the_data_sheet_equation": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_a_limit_above_the_rating_of_the_supply_is_noticed": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.short_circuit_test.test_without_input_capacitors_the_spike_would_exceed_the_rating": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_faults_test.test_a_wrong_wire_is_noticed[{'R23.1': '+5V'}-J1.36 survives]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_faults_test.test_a_wrong_wire_is_noticed[{'R31.1': '+5V'}-J1.16 survives]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_faults_test.test_a_wrong_wire_is_noticed[{'R32.1': 'LED_5V'}-J1.18 survives]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_faults_test.test_a_wrong_wire_is_noticed[{'J5.1': 'LED_5V'}-J1.21 survives]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_faults_test.test_a_wrong_wire_is_noticed[{'J1.37': 'LCD_CS_N', 'J1.24': 'LED_EN'}-U76.3 reads low]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_faults_test.test_a_wrong_wire_is_noticed[{'R14.2': 'open'}-U76.3 reads low]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_faults_test.test_a_wrong_wire_is_noticed[{'R30.2': 'open'}-J5.2 reads low]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_faults_test.test_a_wrong_wire_is_noticed[{'U5.14': '+5V'}-U6.1 survives]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_faults_test.test_a_wrong_wire_is_noticed[{'U5.14': '+3V3'}-U6.1 reads high]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_faults_test.test_a_wrong_wire_is_noticed[{'U1.16': 'LED_5V'}-U1.4 reads high]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_faults_test.test_a_wrong_wire_is_noticed[{'U77.5': 'LED_5V'}-U77.3 survives]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_faults_test.test_a_wrong_wire_is_noticed[{'HS1.2': 'SQ_H2'}-HS1.2 and HS2.2 drive SQ_H2]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_faults_test.test_a_wrong_wire_is_noticed[{'HS2.2': 'open'}-U1.5 reads]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_faults_test.test_a_wrong_wire_is_noticed[{'U7.1': 'LED_DATA_H2_TO_H3', 'U7.6': 'LED_DATA_H1_TO_H2'}-U6.6 and U7.6]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_faults_test.test_a_wrong_wire_is_noticed[{'U5.2': 'LED_DATA_BUF', 'U5.3': 'LED_DATA_R'}-J1.38 and U5.3]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_faults_test.test_a_wrong_wire_is_noticed[{'J5.6': 'LCD_DC', 'J5.7': 'LCD_MISO'}-J1.22 and J5.6]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_faults_test.test_a_wrong_wire_is_noticed[{'J5.5': 'LCD_MISO', 'J5.6': 'LCD_MOSI_R'}-J1.19 and J5.6]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_faults_test.test_a_wrong_wire_is_noticed[{'J1.19': 'LCD_MISO', 'J1.21': 'LCD_MOSI'}-J1.19 and J5.6]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_faults_test.test_a_wrong_wire_is_noticed[{'J8.2': 'UART_RX', 'J8.3': 'UART_TX'}-J1.8 and J8.3]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_faults_test.test_a_wrong_wire_is_noticed[{'J8.3': 'UART_RX'}-J1.10 absorbs]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_faults_test.test_a_wrong_wire_is_noticed[{'U76.3': 'LED_FAULT_N', 'U76.4': 'LED_SWITCH_EN'}-J1.37 and U76.4]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_faults_test.test_a_wrong_wire_is_noticed[{'R9.2': 'LED_CLK_5V'}-U6.1 reads high]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_faults_test.test_a_wrong_wire_is_noticed[{'J1.40': 'open'}-U5.5 reads high]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_faults_test.test_a_wrong_resistor_is_noticed[R23-470-J1.36 reads low]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_faults_test.test_a_wrong_resistor_is_noticed[R31-5100.0-J1.16 reads low]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_faults_test.test_a_wrong_resistor_is_noticed[R32-1800.0-J5.13 reads low]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_faults_test.test_a_wrong_resistor_is_noticed[R13-100000.0-U76.3 reads high]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_faults_test.test_a_wrong_resistor_is_noticed[R14-100000.0-U76.3 reads low]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_faults_test.test_a_wrong_resistor_is_noticed[R14-470-U76.3 reads high]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_faults_test.test_a_wrong_resistor_is_noticed[R26-1000.0-J5.4 reads low]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_faults_test.test_a_wrong_resistor_is_noticed[R27-10000.0-J5.5 reads low]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_faults_test.test_a_wrong_resistor_is_noticed[R17-100-U6.1 reads high]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_faults_test.test_a_wrong_resistor_is_noticed[R25-10000.0-U6.2 reads high]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_faults_test.test_a_wrong_resistor_is_noticed[R30-100-J1.33 carries]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_faults_test.test_a_wrong_resistor_is_noticed[R30-100000.0-J5.2 reads low]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_faults_test.test_a_wrong_resistor_is_noticed[R34-470-J1.10 absorbs]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_faults_test.test_a_wrong_resistor_is_noticed[R34-10000.0-J1.10 reads high]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_faults_test.test_a_connection_without_a_table_is_noticed[{'U5.8': 'LED_DATA_5V'}-{'U5.8'}]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_faults_test.test_a_connection_without_a_table_is_noticed[{'J1.15': 'LED_EN', 'J1.37': 'open'}-{'J1.15'}]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_faults_test.test_a_connection_without_a_table_is_noticed[{'U76.3': 'EFUSE_EN'}-{'U76.3'}]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_faults_test.test_a_connection_without_a_table_is_noticed[{'R31.1': 'ROCKER_ON'}-{'R31'}]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_faults_test.test_a_connection_without_a_table_is_noticed[{'R23.1': 'VBUS'}-{'R23'}]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_faults_test.test_a_connection_without_a_table_is_noticed[{'J1.36': 'open', 'U76.4': 'open'}-{'LED_FAULT_N'}]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_faults_test.test_a_chip_without_a_table_is_noticed": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_levels_test.test_every_pin_reads_and_survives_its_line[off-3B]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_levels_test.test_every_pin_reads_and_survives_its_line[off-4B]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_levels_test.test_every_pin_reads_and_survives_its_line[5 V up, 3.3 V not yet-3B]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_levels_test.test_every_pin_reads_and_survives_its_line[5 V up, 3.3 V not yet-4B]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_levels_test.test_every_pin_reads_and_survives_its_line[Pi in reset-3B]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_levels_test.test_every_pin_reads_and_survives_its_line[Pi in reset-4B]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_levels_test.test_every_pin_reads_and_survives_its_line[running, LEDs off-3B]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_levels_test.test_every_pin_reads_and_survives_its_line[running, LEDs off-4B]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_levels_test.test_every_pin_reads_and_survives_its_line[running-3B]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_levels_test.test_every_pin_reads_and_survives_its_line[running-4B]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_levels_test.test_every_pin_reads_and_survives_its_line[running, screen unplugged-3B]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_levels_test.test_every_pin_reads_and_survives_its_line[running, screen unplugged-4B]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_levels_test.test_every_pin_reads_and_survives_its_line[running, serial adapter attached-3B]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_levels_test.test_every_pin_reads_and_survives_its_line[running, serial adapter attached-4B]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_levels_test.test_every_pin_reads_and_survives_its_line[off, serial adapter attached-3B]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_levels_test.test_every_pin_reads_and_survives_its_line[off, serial adapter attached-4B]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_levels_test.test_no_output_works_against_another[off-3B]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_levels_test.test_no_output_works_against_another[off-4B]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_levels_test.test_no_output_works_against_another[5 V up, 3.3 V not yet-3B]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_levels_test.test_no_output_works_against_another[5 V up, 3.3 V not yet-4B]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_levels_test.test_no_output_works_against_another[Pi in reset-3B]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_levels_test.test_no_output_works_against_another[Pi in reset-4B]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_levels_test.test_no_output_works_against_another[running, LEDs off-3B]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_levels_test.test_no_output_works_against_another[running, LEDs off-4B]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_levels_test.test_no_output_works_against_another[running-3B]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_levels_test.test_no_output_works_against_another[running-4B]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_levels_test.test_no_output_works_against_another[running, screen unplugged-3B]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_levels_test.test_no_output_works_against_another[running, screen unplugged-4B]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_levels_test.test_no_output_works_against_another[running, serial adapter attached-3B]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_levels_test.test_no_output_works_against_another[running, serial adapter attached-4B]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_levels_test.test_no_output_works_against_another[off, serial adapter attached-3B]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_levels_test.test_no_output_works_against_another[off, serial adapter attached-4B]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_levels_test.test_the_pi_can_carry_all_its_lines_at_once[3B]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_levels_test.test_the_pi_can_carry_all_its_lines_at_once[4B]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_levels_test.test_every_pin_on_a_signal_line_has_a_table": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_levels_test.test_only_the_fault_line_of_the_efuse_has_no_reader": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_levels_test.test_no_net_is_called_analogue_that_the_board_lost": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_levels_test.test_no_net_is_excused_without_need[off]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_levels_test.test_no_net_is_excused_without_need[5 V up, 3.3 V not yet]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_levels_test.test_no_net_is_excused_without_need[Pi in reset]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_levels_test.test_no_net_is_excused_without_need[running, LEDs off]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_levels_test.test_no_net_is_excused_without_need[running]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_levels_test.test_no_net_is_excused_without_need[running, screen unplugged]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_levels_test.test_no_net_is_excused_without_need[running, serial adapter attached]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_levels_test.test_no_net_is_excused_without_need[off, serial adapter attached]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_network_test.test_two_resistors_divide_a_supply": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_network_test.test_the_worst_ends_of_the_tolerances_are_found": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_network_test.test_leakage_moves_a_line_both_ways": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_network_test.test_a_series_resistor_loses_what_its_load_takes": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.signal_network_test.test_levels_and_outputs_read_as_in_a_data_sheet": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.simulated_parts_test.test_every_model_belongs_to_the_approved_part": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.simulated_parts_test.test_another_part_is_noticed": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.single_faults_test.test_the_circuit_without_a_failure_does_all_its_duties": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.single_faults_test.test_every_failed_part_has_the_outcome_of_the_table": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.single_faults_test.test_bring_up_finds_every_failure_that_nobody_sees": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.single_faults_test.test_a_step_that_is_no_longer_on_the_page_is_found[| Down from 5.1 V | Off | 3.82 to 4.11 V |-failures0]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.single_faults_test.test_a_step_that_is_no_longer_on_the_page_is_found[| TP9 `GND`, with the meter set to capacitance |-failures1]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.single_faults_test.test_a_divider_on_the_wrong_net_is_found": {
         "status": "passed"
       },
       "hardware.pcb.board.tests.stackup_test.test_six_layers_fit_the_board_thickness": {
@@ -1325,6 +2342,156 @@
       "hardware.pcb.board.tests.strip_wiring_test.test_the_fast_lines_are_no_longer_than_simulated": {
         "status": "passed"
       },
+      "hardware.pcb.board.tests.substitutes_test.test_every_substitute_is_listed": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.substitutes_test.test_the_level_tables_cover_every_approved_raspberry_pi": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.supply_holes_test.test_the_holes_of_every_supply_are_judged": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.supply_holes_test.test_one_via_cannot_do_the_work_of_three": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.supply_pins_test.test_every_chip_and_connector_has_its_supply_and_ground": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.supply_pins_test.test_the_table_has_no_product_that_the_board_lost": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.supply_pins_test.test_a_pin_on_a_wrong_rail_is_noticed[{'U69.3': 'open'}]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.supply_pins_test.test_a_pin_on_a_wrong_rail_is_noticed[{'U6.4': '+5V'}]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.supply_pins_test.test_a_pin_on_a_wrong_rail_is_noticed[{'HS64.1': '+5V'}]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.supply_pins_test.test_a_pin_on_a_wrong_rail_is_noticed[{'HS1.1': 'GND', 'HS1.3': '+3V3'}]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.supply_pins_test.test_a_pin_on_a_wrong_rail_is_noticed[{'U1.16': 'LED_5V'}]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.supply_pins_test.test_a_pin_on_a_wrong_rail_is_noticed[{'U5.14': '+5V'}]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.supply_pins_test.test_a_pin_on_a_wrong_rail_is_noticed[{'U5.10': 'GND'}]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.supply_pins_test.test_a_pin_on_a_wrong_rail_is_noticed[{'U76.1': 'LED_5V', 'U76.6': '+5V'}]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.supply_pins_test.test_a_pin_on_a_wrong_rail_is_noticed[{'U74.5': '+5V', 'U74.6': 'VBUS'}]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.supply_pins_test.test_a_pin_on_a_wrong_rail_is_noticed[{'D1.1': 'GND', 'D1.2': 'VBUS'}]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.supply_pins_test.test_a_pin_on_a_wrong_rail_is_noticed[{'U77.5': '+5V'}]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.supply_pins_test.test_a_pin_on_a_wrong_rail_is_noticed[{'J5.1': '+5V'}]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.supply_pins_test.test_a_pin_on_a_wrong_rail_is_noticed[{'J6.A8': 'GND'}]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.supply_pins_test.test_a_pin_on_a_wrong_rail_is_noticed[{'J1.17': '+5V'}]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.supply_pins_test.test_a_pin_on_a_wrong_rail_is_noticed[{'J8.2': '+3V3'}]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.supply_pins_test.test_a_pin_on_a_wrong_rail_is_noticed[{'J7.1': 'VBUS'}]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.supply_pins_test.test_a_new_product_needs_a_row": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.supply_refusal_test.test_a_wrong_supply_never_starts_the_board[5.7]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.supply_refusal_test.test_a_wrong_supply_never_starts_the_board[6.0]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.supply_refusal_test.test_a_wrong_supply_never_starts_the_board[9.0]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.supply_refusal_test.test_a_wrong_supply_never_starts_the_board[12.0]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.supply_refusal_test.test_a_wrong_supply_never_starts_the_board[15.0]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.supply_refusal_test.test_a_wrong_supply_never_starts_the_board[20.0]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.supply_refusal_test.test_a_hundred_times_the_filter_could_let_it_start[5.7]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.supply_refusal_test.test_a_hundred_times_the_filter_could_let_it_start[6.0]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.supply_refusal_test.test_a_hundred_times_the_filter_could_let_it_start[9.0]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.supply_refusal_test.test_a_hundred_times_the_filter_could_let_it_start[12.0]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.supply_refusal_test.test_a_hundred_times_the_filter_could_let_it_start[15.0]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.supply_refusal_test.test_a_hundred_times_the_filter_could_let_it_start[20.0]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.supply_refusal_test.test_the_times_at_twenty_volts_are_those_of_a_calculation_by_hand": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.supply_ripple_test.test_crest_and_trough_are_one_ripple_apart": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.supply_ripple_test.test_only_the_lowest_supplies_leave_the_leds_too_little_in_the_trough": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.supply_ripple_test.test_the_crest_of_the_ripple_does_not_switch_the_board_off": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.supply_ripple_test.test_dark_leds_stay_below_their_absolute_maximum": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.supply_ripple_test.test_dark_leds_can_see_more_than_their_recommended_maximum": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.switch_heat_test.test_the_efuse_stays_cool_at_its_highest_current_limit": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.switch_heat_test.test_the_led_switch_stays_cool_at_its_highest_current_limit": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.switch_heat_test.test_a_switch_of_higher_resistance_gets_too_hot": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.switch_heat_test.test_a_limit_resistor_of_half_the_value_lets_the_efuse_get_too_hot": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.switch_heat_test.test_the_smallest_resistor_that_the_maker_allows_heats_the_led_switch_too_much": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.three_volt_rail_test.test_the_loads_stay_below_what_the_voltage_table_counts_for_them": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.three_volt_rail_test.test_the_moment_in_which_all_sensors_sample_stays_inside_the_budget": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.three_volt_rail_test.test_a_resistor_across_the_rail_is_found": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.three_volt_rail_test.test_a_load_without_a_current_in_the_table_is_found": {
+        "status": "passed"
+      },
       "hardware.pcb.board.tests.underside_test.test_the_first_pin_lies_here[J1]": {
         "status": "passed"
       },
@@ -1346,13 +2513,67 @@
       "hardware.pcb.board.tests.underside_test.test_no_other_part_is_on_the_underside": {
         "status": "passed"
       },
+      "hardware.pcb.board.tests.usb_c_supply_test.test_every_usb_c_supply_recognises_the_board[R20-default]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.usb_c_supply_test.test_every_usb_c_supply_recognises_the_board[R20-1.5 A]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.usb_c_supply_test.test_every_usb_c_supply_recognises_the_board[R20-3.0 A]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.usb_c_supply_test.test_every_usb_c_supply_recognises_the_board[R21-default]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.usb_c_supply_test.test_every_usb_c_supply_recognises_the_board[R21-1.5 A]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.usb_c_supply_test.test_every_usb_c_supply_recognises_the_board[R21-3.0 A]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.usb_c_supply_test.test_another_resistor_would_not_be_recognised[1000.0-default]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.usb_c_supply_test.test_another_resistor_would_not_be_recognised[1000.0-1.5 A]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.usb_c_supply_test.test_another_resistor_would_not_be_recognised[1000.0-3.0 A]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.usb_c_supply_test.test_another_resistor_would_not_be_recognised[10000.0-default]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.usb_c_supply_test.test_another_resistor_would_not_be_recognised[10000.0-1.5 A]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.usb_c_supply_test.test_another_resistor_would_not_be_recognised[10000.0-3.0 A]": {
+        "status": "passed"
+      },
       "hardware.pcb.board.tests.usb_inrush_test.test_the_capacitance_on_vbus_is_within_the_usb_limit": {
         "status": "passed"
       },
-      "hardware.pcb.board.tests.usb_inrush_test.test_the_ringing_of_a_hot_plug_does_no_harm[nominal]": {
+      "hardware.pcb.board.tests.usb_inrush_test.test_the_ringing_of_a_hot_plug_stays_within_the_ratings_of_the_efuse[nominal]": {
         "status": "passed"
       },
-      "hardware.pcb.board.tests.usb_inrush_test.test_the_ringing_of_a_hot_plug_does_no_harm[5 % high]": {
+      "hardware.pcb.board.tests.usb_inrush_test.test_the_ringing_of_a_hot_plug_stays_within_the_ratings_of_the_efuse[highest]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.usb_inrush_test.test_the_ringing_of_a_hot_plug_stays_within_the_ratings_of_the_efuse[highest with ripple]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.usb_inrush_test.test_without_its_large_capacitor_the_input_would_fall_too_fast": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.usb_inrush_test.test_the_ringing_of_a_hot_plug_does_not_trip_the_efuse[2e-07]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.usb_inrush_test.test_the_ringing_of_a_hot_plug_does_not_trip_the_efuse[5e-07]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.usb_inrush_test.test_the_ringing_of_a_hot_plug_does_not_trip_the_efuse[1e-06]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.usb_inrush_test.test_the_ringing_of_a_hot_plug_does_not_trip_the_efuse[2e-06]": {
         "status": "passed"
       },
       "hardware.pcb.board.tests.usb_inrush_test.test_without_its_filter_the_overvoltage_pin_would_trip": {
@@ -1366,68 +2587,202 @@
       },
       "hardware.pcb.board.tests.usb_inrush_test.test_the_restart_after_an_overvoltage_stays_within_the_supply_rating": {
         "status": "passed"
+      },
+      "hardware.pcb.board.tests.vanishing_load_test.test_a_load_that_vanishes_does_not_trip_the_efuse[new C1-2e-07]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.vanishing_load_test.test_a_load_that_vanishes_does_not_trip_the_efuse[new C1-5e-07]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.vanishing_load_test.test_a_load_that_vanishes_does_not_trip_the_efuse[new C1-1e-06]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.vanishing_load_test.test_a_load_that_vanishes_does_not_trip_the_efuse[new C1-2e-06]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.vanishing_load_test.test_a_load_that_vanishes_does_not_trip_the_efuse[cold C1-2e-07]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.vanishing_load_test.test_a_load_that_vanishes_does_not_trip_the_efuse[cold C1-5e-07]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.vanishing_load_test.test_a_load_that_vanishes_does_not_trip_the_efuse[cold C1-1e-06]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.vanishing_load_test.test_a_load_that_vanishes_does_not_trip_the_efuse[cold C1-2e-06]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.vanishing_load_test.test_a_load_that_vanishes_does_not_trip_the_efuse[worn C1-2e-07]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.vanishing_load_test.test_a_load_that_vanishes_does_not_trip_the_efuse[worn C1-5e-07]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.vanishing_load_test.test_a_load_that_vanishes_does_not_trip_the_efuse[worn C1-1e-06]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.vanishing_load_test.test_a_load_that_vanishes_does_not_trip_the_efuse[worn C1-2e-06]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.vanishing_load_test.test_a_faster_filter_would_let_it_trip": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.vanishing_load_test.test_a_high_supply_whose_cable_takes_nothing_off_can_trip_it": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.wiring_documents_test.test_the_header_table_is_that_of_the_board": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.wiring_documents_test.test_the_gpio_column_is_that_of_the_header": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.wiring_documents_test.test_the_table_of_the_test_pads_is_that_of_the_board": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.wiring_documents_test.test_every_named_pad_on_the_page_carries_that_net": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.wiring_documents_test.test_step_2_measures_between_points_of_one_net": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.wrong_supply_ringing_test.test_the_efuse_stays_open_for_every_wrong_source": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.wrong_supply_ringing_test.test_no_wrong_source_takes_the_efuse_out_of_its_ratings[2e-07]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.wrong_supply_ringing_test.test_no_wrong_source_takes_the_efuse_out_of_its_ratings[5e-07]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.wrong_supply_ringing_test.test_no_wrong_source_takes_the_efuse_out_of_its_ratings[1e-06]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.wrong_supply_ringing_test.test_no_wrong_source_takes_the_efuse_out_of_its_ratings[2e-06]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.wrong_supply_ringing_test.test_without_the_damping_resistor_every_source_breaks_a_rating[9.0-broken0]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.wrong_supply_ringing_test.test_without_the_damping_resistor_every_source_breaks_a_rating[12.0-broken1]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.wrong_supply_ringing_test.test_without_the_damping_resistor_every_source_breaks_a_rating[15.0-broken2]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.wrong_supply_ringing_test.test_without_the_damping_resistor_every_source_breaks_a_rating[20.0-broken3]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.wrong_supply_ringing_test.test_without_the_damping_resistor_every_source_breaks_a_rating[21.0-broken4]": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.wrong_supply_ringing_test.test_a_very_short_cable_breaks_both_speed_limits_at_twenty_volts": {
+        "status": "passed"
+      },
+      "hardware.pcb.board.tests.wrong_supply_ringing_test.test_without_the_surge_clamp_the_highest_source_breaks_a_rating": {
+        "status": "passed"
       }
     },
     "tests": {
       "__init__.py": "9b22f6be18decdbb1fa62228b4442ee3fc291dd903b47ed99ff673aa7b2e7555",
-      "approved_parts_test.py": "e19022a9b8005f6fa9928e4bba9f82e02fc5954a1c7e9a81fb5c20806b2203a2",
+      "approved_parts_test.py": "a5b3f4a85f945c1d17b7a7f58b5ed4721e3ad2fd11be0d0fcb0942f15c9012a6",
       "assembly_test.py": "dbe35cd8497a914dbb8b0e8e6be7b369c3548de4183753e36671f426e103ad42",
-      "clock_edges_test.py": "6c82c4b67021d9d1142c6cedd025860972d48c1a1acbdf68e60f582bd6e8cbb1",
+      "board_states.py": "8900595cf8f8ca6c446e56a611a23afbb2807585b8e61d395ab9c71b0f39afe6",
+      "bus_edges_test.py": "5932f0a49ab8c40e85c2f3470af0bfb77ec415352dbceeb29ed2e5150444da27",
+      "ceramic_bias_test.py": "f86f2dae9909345ce3f4e038a51418498484fff6d94fa17df56f1c82cfb00ab4",
+      "clock_edges_test.py": "dc0978ea9738799035ad32243a8fdd189d3ae74ff6cf1d028a1461e035d0c4c6",
       "conftest.py": "da0bc08391aeba359db373d1dc50b28523a24600ff12c8c5b1f7afefcffc90d8",
-      "copper_checks_test.py": "90860a0e127e51cdc3bfe18d96e60b88dd86a8174d7c0530ed62bb384df03477",
+      "contact_current_test.py": "43b1a614289a444135f31f016d40470600f2327530c7e6ee335cc63de8fbc4ae",
+      "copper_checks_test.py": "11b03831067b4a2c033a963032b2bba595a482d73cc416fad0828105ec37d2f4",
+      "crosstalk_test.py": "7c7fc174e1b3099489caad2b7c586d600dba68b21f6a6df74ff6e806c317de60",
       "design_rules_test.py": "113c95f56ae838f26d2a4c60934a18c3fe89579ada7f8c408a1b0e8478a3d4a4",
+      "display_cable_test.py": "bc2d876e1fbc8d2598163acafaca1e5060142f5ce6cedaeb363175b439e29531",
       "display_test.py": "f96f671cb54b8adbd2b543151ac1092c2d8424e9e38c44e63a3c2ce3181caec3",
-      "efuse_window_test.py": "2f48d981a5646bb541acc5a3819e6774920e8ef04bf7c2671f05e1da5db2c972",
+      "document_tables.py": "0a59474a357d40e8c19753b6c7c6e45f2c20eabfaf0a66b404af6f9930f4888a",
+      "efuse_window_test.py": "99a76cf1f6184c11db3ad0396b8cfb41cccd7ddbe94a1ccc8ac0938a21590037",
       "electrical_rules_test.py": "f4f8c803493dc45a184669ee104d17e2f60bc00b23d5b774355f9e7e46c6241c",
+      "faults.py": "df06add642407de1ff090f3bc592abab5e36d437e6862ff6e87076a1072312bc",
+      "firmware_lines_test.py": "19db75471677b06c4f226848e1aabf6245b8c7f7264b765466b3a479e376537f",
       "floating_inputs_test.py": "60bcd2ec66ef0993c55eed1a885fd97b2bb4fb41d3ecea20a90d2bb2997bd273",
       "golden.py": "bdc46e8b8b743bf0435b3f04f9ad2533a9a761740506f5abdf5b05cda6a3382e",
-      "golden_board/drills.txt": "40136e45e0d15c6f9b3cf5b813625430617aad72662a86810d86a326d2d238ae",
-      "golden_board/netlist.txt": "27c0ae2b3af5e149758fafc3c5144d4f2d7bc3ec11405c5b99c3672afc9e2b96",
-      "golden_board/parts.txt": "a7e304beebdbceb70cf52774fc3fb79e8b47b344a9084b9a9b412b6de9dd799e",
-      "golden_board/placement.txt": "e7cb8dda92fb1331eaa8313542719359e7aeed75b83adb4a3e7eb76695061e43",
+      "golden_board/drills.txt": "3f619e866aa44cdcc77f13017a321608cdca60600d06bae3401ec94e0c08c3f8",
+      "golden_board/netlist.txt": "62cb4f16e345d326db2cac24067b79cfbad81f1bf6c1aca6c99316b132bd0e24",
+      "golden_board/parts.txt": "c17e843cbad2acce7365e3161b39ff80981d8327603cc5e2ef6e13032eeb9b42",
+      "golden_board/placement.txt": "cddb5c002698a0ec580bfcca75347f66394bc55c877d994a26349e975c5fc528",
       "golden_test.py": "5cbc27fae925fd018719a64350b964d6acf8c3c3bb227b276a9e361c41190d35",
-      "host_test.py": "516db08d7e12aa18f077934a15496c6f50d8e56ae15832f3a9cf23eba1dc7bfb",
+      "host_test.py": "4a4dca1069b8cb935e35ae1cc4e9f87d659e91c195c86ab2f9f438cd24b8a5f0",
+      "input_damping_test.py": "c7bb7115e313778b45f4344103d6f5cd4a0e9a5a646c07734e806a7446bd6187",
       "layout_test.py": "762cf221e29c52653012c71a92043f6fc75b9066c7158f12501a5d0d7283e19f",
-      "led_chain_test.py": "175dc959edaf8445c14d479b13d2c1506704f178c57c254e53b5150c11062132",
-      "led_rail_test.py": "0f820ded7dd933703bf748bce7ec4fb9446f6d2fb057021913b4df08547f18c7",
+      "led_chain_test.py": "1116e2546103e2069613f53001c012ef4ff83a0512aa9bf2b76ec2d893148865",
+      "led_current_test.py": "899f50557ccae15f201372532d0b50d6fe5c32d787caf9e2b1c9e6ce56a12221",
+      "led_frame_test.py": "34f68de9ec1d0267310e614fc6815a1efe89be6245b325c96da10c3ec2e8fd32",
+      "led_links_test.py": "03a3a6cbf1913871249453b640c662d7dffd9f97d92d34105e0f29347a74fab3",
+      "led_rail_test.py": "0c0cfc088f3c9c21b52258faf94b5af521935ef76977ec48aebbd33c80b5f77d",
       "led_startup_test.py": "f279252a2551b88497bbac7147d117aa8b30aca718cefa28f9d02e6b74d771d8",
       "led_supply_test.py": "ab3a6f8d983768951f3e42ddf9812e595a711d4a1ca7c42726e31a2939151f84",
-      "markings_test.py": "c98eedb5acf7ea33a445446a5337714ff397801899f1794bfe320f232dcadb0a",
-      "mask_and_print_test.py": "ca0039133cc539acf682f3bf1fc50f123e5a668c3c06f2dce1ba8a3f9d9f0abe",
-      "nets_test.py": "dd852e726193a896ec2359e60e94d54918117449c7db22ad8a90b09db709533d",
-      "part_counts_test.py": "1517357d042957bb95144b558e1720a18313bc9618ae7b923371d165e3f5ec64",
-      "piece_detection_test.py": "8b8240c5c869e5851aca8523580f227a426b1e0caa52847ca1de445b1b08f6a4",
+      "markings_test.py": "2902c91fce45abaf2338528f9b22293fec6a36db8c1c7f96e72e471a56466bfd",
+      "mask_and_print_test.py": "b2811cb062cbfea3c2b3fcef2bd5062c26d9c71cc2d0058819cc41e0f3ee1b71",
+      "nets_test.py": "6c5db39a0bd0763a2429f80ca490bc3f544017e61d529091d220293f327af930",
+      "order_turns_test.py": "164b61b8289afcfd05105387b3103e31acb80eebd6875c639b520d2dad1e66f8",
+      "part_counts_test.py": "be370e5b6e01a3e37d8fab06fafca3dda6bdf4aabbbee9dafc1bbf33649cbc6d",
+      "part_ratings_test.py": "b924effda4f73537fcbcc92284d7060e3fde24a739ea756915270da4689a82ef",
+      "pi_functions_test.py": "26265573a8a7f6ffc8eae55d2c8db64482da8afb101056247abd93d43c75264d",
+      "pi_header_fit_test.py": "e29789d55c385013b693e89ec0e7f2a01f0f6f1af6a8b408d22d743138ea086e",
+      "piece_detection_test.py": "c0e4f70ec7c6138063ea7fa15826cc80fdd9ed974f941e7916c7b8fa4c222cc7",
+      "piece_field_test.py": "ec8a7b80c25b72c86e59fc97f1c2d5cb0ad879966415a3d85c7db66fb84dfbab",
+      "pin_maximum_test.py": "0ea5bdb34ce6fede2d94d8193c368092666bd3b0e547880a92a7552c3b77fcc5",
       "planes_test.py": "0dbe01cfe0a4092f8aedb0da5c20bd7be461cf534a13bd9a924839b3b5713f77",
       "planned_copper.py": "d55f54fd50530f33e52011f9a838916ea259190b3e0b8d3aa469ca3e7f71b7b9",
       "playing_area_copper_test.py": "04883ee22c47d81d38f9c1a2678d499e5b0f47eccc36c2cd6b8438523f1fb5c0",
-      "power_corners_test.py": "ffbd44f94a21909635634c145ab0041d1fd6204f9cb90726496da644f9075a52",
-      "power_entry_test.py": "25c3a64c017c1137ee1510e04a60e821652a65b0a778d1753c97c9d9adef64ad",
+      "power_corners_test.py": "3a326121a4b70d2b48c65ae50d9a38c81a0d059f7513e71d36f7c6c47ba8fd08",
+      "power_document_test.py": "783f2e4aa70f106863bdd510d6bbbc1ca1f54ecc332a0350f0bab2e40b40ac15",
+      "power_entry_test.py": "7b837df503e9150c799debd38c99f32c0b8acbb61a934aa5aede3745a54b735b",
+      "power_figures.py": "47aa29dc7efc473b07b2b754297b895e7c85c47e13cdc91adcbd9e58b8cf9d1e",
       "power_spread_test.py": "8b2eb3b8926f58e9a4c916ff894f11a9d9c53708c05551ddb9c6e995a5b521b2",
+      "printed_names_test.py": "979d9984d281f524cab8be2c5f69652278a77dd11fe4e8bac2dfcedbd8f5dfe7",
       "probe_pads_test.py": "327f6b346eb9988522cd5d8955ee178e5055cfd5b8188ec19a5712e88d1fbe0c",
       "reading.py": "77446d2d0af06393dfbf464774ba0e822813d205d829b83992d6232fb2bdb862",
-      "rocker_threshold_test.py": "ce92b62c64da973de13d86197b3c057e48ee6984c962196a9afe72a3c23befc8",
+      "rocker_threshold_test.py": "55d0f84d26a2349d0a33c643ebf02292583b1ca1a8d0bda4ef4d2bc84683f930",
+      "routed_lengths_test.py": "19537a554eb39d3f3ec5f308ad6e6a2b67e6d3ed69db7ef62474d5c3c7593f39",
       "routing_rules_test.py": "8396b52866c638abe348e68fd3dba62a4a98f3583f52898318d59af4c884c5d8",
+      "runaway_supply_test.py": "0edacf34964257cc9f40fe45e8ed691455bb4cc104c9d1ae2b10893a29ab5411",
       "schematic_sheets_test.py": "3e373de66cebc3287b49dc469ab19fc15ddbb11a9320b992db983604e92d0b4e",
-      "sensing_test.py": "f0410e34b6ced6b487788dbcc737617ae367d108127d785bddb17e92c124f5e6",
+      "sensing_test.py": "9f15b47751dcd7f6ef07ba05b70ea8ca7556109fb8bc9fdf60508ddce00d1090",
       "shop_limits_test.py": "0a710a1735815d425d45cd16755b342aca8f8abb8d4172b5114477457691ee6a",
+      "short_circuit_test.py": "9b1c86eb6b24e13e8d129878f5126701f35848471db497047876c2ac91a6a3e1",
+      "signal_faults_test.py": "6add018b530911d16488558ce74f181425670da74af2dddc9f0eae211b8e00b9",
+      "signal_levels_test.py": "27c4f9dc6542a01be62465a34ed03460c7c524fba6091a57e9cc00327d85e624",
+      "signal_network_test.py": "7a49b932f91bd977c7d939df9f94a398e67337c6b5e06c1574f1c714bf066089",
+      "simulated_parts_test.py": "381ff20dab84e4f719a4fbe9f39485eaa01c52d030433f491068ecc6a0c95071",
+      "single_faults_test.py": "dd99b2167a4ac893d48f68f8fe5efacb97c0012e1f1f50b0cab8f238e0366aa2",
       "stackup_test.py": "7a67858c059f6a3b09a45a2fea50a918b86b9c5d48edf148dfa8e4e471aae274",
       "strip_copper_test.py": "784cfce2d003088c88755849e150a58d134e63f8f58332a8318ce5345a0f1c3d",
-      "strip_wiring_test.py": "426869d8598cfa243e4252ebe2151e09fc7cc325c7d823a0821c92039f518d4d",
+      "strip_wiring_test.py": "42ebe70dbdf92ea4f578282fe22d781ddb2cd76aa888aafa9fc886057236e563",
+      "substitutes_test.py": "fda7514455b0c6285cdc4e088ed9c66ea76e0b4471a98d4323a8a1a2115f1a4e",
+      "supply_holes_test.py": "7585b154a1cefe77a1b7033d9a38a53b0f205e4d886b941b1eea3fddd1b8a4e6",
+      "supply_pins_test.py": "5cc407acc12f3b2af7064c9f1723ce5b28ee0bf04c0f1386d9ea510f2e7af984",
+      "supply_refusal_test.py": "3802ed2b57428730273e523c46ad8f5f87afdd1e3eb06eefe6905f167f1f3a2a",
+      "supply_ripple_test.py": "94dbe73bf0368a21ba4c4f0cb949da334f84f6b4abfff9cbd43d368e037a24e6",
+      "switch_heat_test.py": "6add9cd0923231e131a8bdb94c8b2aae27f5a7fd9ffcc9e76dffaa49614ef1fd",
+      "three_volt_rail_test.py": "35ff655f2246c5cf0f1d2404ec18d3d441455e8fcf95c8d3c106ffff28064818",
       "underside_test.py": "01152cc3ffd29349e4f3f7d3362e373134c06422e8df480d9eb44539cbb5863b",
-      "usb_inrush_test.py": "e829736066bcca9108f93f5613e4b476e5c10637dac07fc48a41382b6ef082a2"
+      "usb_c_supply_test.py": "e4bac35a26346accc6c9f1c8ec8d70f349bd411c0bdc6adff893cdc50e5d3e9e",
+      "usb_inrush_test.py": "f56e0cd6a00ae9fdb32741f840be517508fc8659e17432751ef58d0b9366a8f6",
+      "vanishing_load_test.py": "cb92f206efc786a2927228b7de15c04f2cabbf41a06cdd6f60d2a644058e0a1a",
+      "wiring_documents_test.py": "d4da8304d20c4581b341eda90f3b74d405e20f88a5b468b77ffdbda00a5dfb58",
+      "wrong_supply_ringing_test.py": "01bddeae7c4911f869f5fdff580cfe8faac07a9dc2bc0d6d8da7214aba2e22b6"
     }
   },
-  "components": 338,
-  "tracks": 1538,
-  "vias": 842,
+  "components": 340,
+  "tracks": 1541,
+  "vias": 844,
   "planes": 10,
   "copper_layers": 6,
   "mounting_holes": 26,
-  "nets": 237,
+  "nets": 239,
   "unused_pins": 33,
   "schematic_pin_map_matches": true,
   "schematic_pcb_parity_matches": true,
-  "erc_findings": 338,
+  "erc_findings": 340,
   "drc_findings": 0,
   "unrouted_connections": 0,
   "remaining": [

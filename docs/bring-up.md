@@ -27,7 +27,7 @@ how the supply works.
 
 | Tool | For |
 |---|---|
-| Multimeter | Every step |
+| Multimeter that also measures capacitance | Every step |
 | Bench supply, 0 to 6 V, 3 A, with a current limit | First power |
 | USB-C plug with open wires for 5 V and ground | From the bench supply into the board |
 | Resistor 1 kΩ | Empties the `+5V` capacitor |
@@ -75,7 +75,9 @@ ones on this page, with the front edge towards you:
 | R21, R20 | Left and right of D1, behind the USB-C socket |
 | R4, R5 | First and second from the left in the row behind U74 |
 | R19, R8 | Right of the rocker header J7, the front one and the back one |
+| R33 | Left of the eFuse U74, in front of its capacitors |
 | R14 | Left of U76, the middle one of three |
+| R22 | Directly in front of U76 |
 
 ## Step 1: look
 
@@ -95,7 +97,7 @@ wait until it stands still.
 
 | From | To | Expected | If it is wrong |
 |---|---|---|---|
-| TP13 `VBUS` | TP9 `GND` | Tens of kΩ, at most 60 kΩ | Near 0: D1 is turned around, or there is a bridge at J6 |
+| TP13 `VBUS` | TP9 `GND` | Tens of kΩ, at most 60 kΩ | Near 0: D1 is turned around, or there is a bridge at J6. About 1 Ω: C141 is shorted, do not connect a supply |
 | TP10 `+5V` | TP9 `GND` | Climbs, ends above 1 kΩ | Short on the 5 V plane, or C1 is turned around |
 | TP14 `LED_5V` | TP16 `GND` | Climbs, ends above 100 Ω | Short at an LED, or C140 is turned around |
 | TP8 `+3V3` | TP9 `GND` | Climbs, ends above 100 Ω | Short at a sensor or an expander |
@@ -106,9 +108,14 @@ wait until it stands still.
 | J1 pins 2 and 4 | TP10 | Below 1 Ω | As above |
 | J1 pin 6 | TP9 | Below 1 Ω | As above |
 | J1 pin 37 | TP9 | About 48 kΩ | The LEDs would not stay off while the Pi boots |
+| One end of R33 | Its other end | About 1 Ω, after you subtract what the probes read when they touch | A source above 5 V could destroy the eFuse at the moment it is plugged in |
+| TP13 `VBUS` | TP9 `GND`, with the meter set to capacitance | About 5 µF | Near 0.1 µF: C141 or R33 has no solder joint, with the same danger |
+| J8 `RX` | J1 pin 10 | 1 kΩ | Near 0: do not connect a serial adapter while the board is off |
+| One end of R22 | Its other end | 43 kΩ | Near 0: a short at the LEDs would not be limited. Do not switch the LEDs on |
+| TP8 `+3V3` | J1 pin 36 | 10 kΩ | Near 0: the Pi would never see a fault at the LEDs. Far above: R23 has no solder joint, and only the weak pull-up inside the Pi holds the line |
 
-The 60 kΩ, 220 Ω, 1 kΩ and 48 kΩ follow from the resistors on the board. The limits of 100 Ω and
-1 kΩ are practical ones: below them, look for a short.
+The 60 kΩ, 220 Ω, 1 kΩ, 48 kΩ, 1 Ω, 5 µF, 43 kΩ and 10 kΩ follow from the resistors and capacitors
+on the board. The limits of 100 Ω and 1 kΩ are practical ones: below them, look for a short.
 
 Now plug in the power switch with its lead at J7. Between TP12 and TP11 you read below 1 Ω when it
 is on, and above 50 kΩ when it is off. Leave it off.
@@ -180,9 +187,9 @@ switch on. TP13 and TP10 read the same, between 4.85 and 5.30 V.
 - **No voltage at all:** the supply does not see the board. Check R20 and R21 beside the USB-C
   socket.
 
-With an oscilloscope on TP13, plug the cable in with the power switch on. The voltage rings for a
-moment. The simulation says that the peak stays below the rating of the eFuse, but it had to guess
-the cable. Keep the picture.
+With an oscilloscope on TP13, plug the cable in with the power switch on. The voltage may rise to
+about 6 V for a moment. More than 7 V means that R33 or C141 does not work. The simulation had to
+guess the cable, so keep the picture.
 
 Switch off, wait until TP10 is at 0 V, unplug, and take the pin strip out.
 
@@ -203,11 +210,16 @@ Switch off, wait until TP10 is at 0 V, unplug, and take the pin strip out.
 
 If TP14 rises during the boot, R14 does not hold the LEDs off. Stop and find out why.
 
+With an oscilloscope on TP8, switch on once more. All 64 sensors wake when the 3.3 V appears, and
+together they can take 0.17 A for up to a tenth of a millisecond. The voltage has to rise without
+falling back. No document says how much the Pi can give here, so keep the picture.
+
 Log in and run `vcgencmd get_throttled`. The answer has to be `throttled=0x0`. Any other value
 means that the Pi saw a low voltage or got too hot.
 
 If the Pi does not start, read its messages at the console holes: adapter ground to `GND`, adapter
-RX to `TX`, 115200 baud. **Use a 3.3 V adapter and leave its supply wire open.**
+RX to `TX`, 115200 baud. These two wires are enough to read. **Use a 3.3 V adapter and leave its
+supply wire open.** Connect the two wires, and take them off again, only while the supply is off.
 
 ## Step 6: sensors
 
@@ -229,12 +241,12 @@ LEDs, brightness level 1 to 3, red, green, blue.
 | `python3 leds.py 1 1 255 0 0` | The LED of H1 is red | |
 | `python3 leds.py 1 1 0 255 0` | It is green | |
 | `python3 leds.py 1 1 0 0 255` | It is blue | |
-| `python3 leds.py 64 1 255 255 255` | All 64 are dim white | At most 0.18 A |
-| `python3 leds.py 64 3 255 255 255` | All 64 are white | At most 0.40 A |
+| `python3 leds.py 64 1 255 255 255` | All 64 are dim white | At most 0.20 A |
+| `python3 leds.py 64 3 255 255 255` | All 64 are white | At most 0.46 A |
 
 - **Any LED lights in the first line:** stop. The LEDs do not wait for data, and the design rests
   on that.
-- **Wrong colours:** makers of this LED disagree about the order. Set `FIRMWARE_LED_COLOUR_ORDER`
+- **Wrong colours:** the data sheets of this LED disagree about the order. Set `FIRMWARE_LED_COLOUR_ORDER`
   in
   [`firmware.env`](../apps/firmware/yocto/meta-firmware/recipes-firmware/firmware/files/firmware.env),
   which explains the numbers.
@@ -294,7 +306,7 @@ The bench card has no program for the screen. Use the project's own card for thi
    picture again every 20 s, so an error goes away by itself. One that you see only for a moment
    counts too.
 
-The picture is sent at 15 MHz through a level shifter on the module. Nobody has tested whether the
+The picture is sent at 13.9 MHz through a level shifter on the module. Nobody has tested whether the
 shifter is fast enough. If the picture has errors, even short ones, lower `WRITE_HERTZ` in
 [`st7796.rs`](../apps/firmware/src/hardware/display/st7796.rs) and try again.
 
@@ -305,9 +317,9 @@ When all steps are good, take everything apart again and go on with [assembly](a
 
 ## The board does not start after an over-voltage
 
-This is not a defect. The eFuse switches off when the supply goes above its trip point. It
-switches on again only when the supply is below its restart point, and that lies between 4.952 and
-5.166 V, different on each board.
+This is not a defect. The eFuse switches off when the supply goes above its trip point, and with a
+high supply also after a short circuit. It switches on again only when the supply is below its
+restart point, and that lies between 4.952 and 5.166 V, different on each board.
 
 | Voltage of the supply | After a trip |
 |---|---|
@@ -326,9 +338,11 @@ These points have little room in the calculation. Watch them on the first board.
 |---|---|
 | Voltage at the farthest LED, with the weakest allowed supply and the loss of its cable | 4.502 V, only 2 mV above the 4.5 V that the LEDs and their buffer need. What the calculation leaves out is in the [assumptions](pcb-assumptions.md#power-on-the-board) |
 | Restart after an over-voltage | A good supply may be above the restart point, see above |
-| A supply at the top of its tolerance | Dark LEDs could see about 5.33 V. Their recommended maximum is 5.3 V |
+| A supply at the top of its tolerance | Dark LEDs could see about 5.44 V, and 5.50 V with the ripple of the supply. Their recommended maximum is 5.3 V |
 | Loss in the copper from the eFuse to the Pi | About 33 mV at 2.82 A. The voltage table counts with 33.8 mV |
-| Picture transfer at 15 MHz | The screen chip allows 15.15 MHz. The level shifter in front of it is untested |
+| Magnet of a piece, all tolerances against it | 4.91 mT at its own sensor, which needs 4.8 mT |
+| Magnets around an empty square, all 31 other pieces | 0.48 mT at its sensor, which surely lets go below 0.5 mT |
+| Picture transfer at 13.9 MHz | The screen chip allows 15.15 MHz. The level shifter in front of it is untested |
 
 ## The bench card
 
@@ -403,7 +417,7 @@ from shared.wiring import HOST_GPIO, HostSignal
 CHAIN = 64
 count, level, red, green, blue = map(int, sys.argv[1:])
 count = min(count, CHAIN)
-level = min(level, 3)  # All white then draws 0.40 A. The firmware stops at 0.37 A.
+level = min(level, 3)  # All white then draws up to 0.46 A. The firmware stops at 0.37 A.
 colours = {"red": red, "green": green, "blue": blue}
 lit = bytes([0xE0 | level, *(colours[name] for name in FRAME_COLOUR_ORDER)])
 
@@ -631,36 +645,43 @@ lists them as a reminder.
 ### sensor-magnet
 
 - **Question:** One sensor with a real magnet and the steel screw beside it.
-- **Why:** the sensing distance is calculated. A plate screw stands 24 mm from the nearest sensor,
-  a board screw with its washer 28 mm. Their steel may bend the field.
+- **Why:** the field is only calculated, in
+  [`piece_field.py`](../hardware/pcb/board/piece_field.py), and without steel. A plate screw stands
+  24 mm from the nearest sensor, a board screw with its washer 28 mm. They may bend the field.
 - **You need:** a loose DRV5032FA on an adapter, a 100 nF capacitor, a magnet, one plate screw and
   one board screw with its washer, 3.3 V, a multimeter, spacers that are not magnetic.
 
 1. Connect supply, ground and the capacitor. The output needs no resistor. Read it with the meter.
-2. Bring the magnet closer from above, flat side down. Note the height above the adapter board at
-   which the output goes low.
+2. Bring the magnet closer from above, flat side down, over the middle of the sensor. Note the
+   height of its lower face above the adapter board at which the output goes low. Lift it again and
+   note the height at which the output goes high.
 3. Turn the magnet over and repeat.
 4. Put the plate screw 24 mm beside the sensor and repeat both. Then the same with the board screw
    and its washer at 28 mm.
 5. Move the magnet 40 mm to the side, at the height of a piece. This is the next square.
 
 - **Limits:** low at 10 mm or higher, for both poles, with and without the screws. In the finished
-  board the top of the plate is 7 mm above the circuit board, so 3 mm are left for the foot of the
-  piece and the tolerances (proposed). High when the magnet is 40 mm to the side.
-- **If it fails:** take a stronger magnet of the same size first. A thinner plate or another
-  sensor changes the design.
+  board the magnet is at most 8.6 mm above the circuit board. There it can also be warm, 2.7 mm off
+  the middle and between other pieces, which together weaken it as much as the height from 8.6 to
+  10 mm (calculated). High again at 26 mm or lower: higher up, even the strongest approved magnet
+  is too weak to hold a good sensor. High when the magnet is 40 mm to the side.
+- **If it fails:** low only below 10 mm: take a stronger grade of the same size, up to N52. **Never
+  take a larger magnet.** It would also hold the sensors of the squares around it, so that a lifted
+  piece stays on the board for the program. Still low above 26 mm: the magnet is larger or stronger
+  than approved, or the sensor is outside its data sheet.
 
 ```json
 {
   "date": "2027-01-31",
   "measured_by": "EXAMPLE, not a measurement",
   "instrument": "EXAMPLE: multimeter and calipers, maker and model",
-  "specimen": "EXAMPLE: DRV5032FA, magnet S-10-02-N, lot numbers",
+  "specimen": "EXAMPLE: DRV5032FA, magnet S-06-01-N, lot numbers",
   "readings": [
-    {"quantity": "Height at which it switches, north down", "value": "18 mm", "limit": "at least 10 mm"},
-    {"quantity": "Height at which it switches, south down", "value": "18 mm", "limit": "at least 10 mm"},
-    {"quantity": "Lowest of the two with the plate screw 24 mm beside it", "value": "17 mm", "limit": "at least 10 mm"},
-    {"quantity": "Lowest of the two with the board screw 28 mm beside it", "value": "17 mm", "limit": "at least 10 mm"},
+    {"quantity": "Height at which it switches, north down", "value": "12.5 mm", "limit": "at least 10 mm"},
+    {"quantity": "Height at which it switches, south down", "value": "12.5 mm", "limit": "at least 10 mm"},
+    {"quantity": "Lowest of the two with the plate screw 24 mm beside it", "value": "12 mm", "limit": "at least 10 mm"},
+    {"quantity": "Lowest of the two with the board screw 28 mm beside it", "value": "12 mm", "limit": "at least 10 mm"},
+    {"quantity": "Greatest height at which it goes high again, of all tries", "value": "16 mm", "limit": "at most 26 mm"},
     {"quantity": "Output with the magnet 40 mm to the side", "value": "high", "limit": "high"}
   ],
   "passed": false
@@ -685,8 +706,9 @@ lists them as a reminder.
    the lead. The case has room for 50.5 mm.
 
 - **Limits:** the insert ends level with the surface and holds the screw. The colours meet in a
-  clean line at the edge of the squares. Dark squares are 0.4 mm lower. The switch holds, and the
-  plug passes without touching. Sizes are in [`case.py`](../hardware/shared/dimensions/case.py)
+  clean line at the edge of the squares. The plate is 2.8 to 3.2 mm thick on a light square: on a
+  thicker one the sensors miss pieces. Dark squares are 0.4 mm lower. The switch holds, and the plug
+  passes without touching. Sizes are in [`case.py`](../hardware/shared/dimensions/case.py)
   and [`tile_plate.py`](../hardware/shared/dimensions/tile_plate.py).
 - **If it fails:** change the dimension in `hardware/shared/dimensions`, or ask the service for
   other settings. Print the sample again before the case.
@@ -700,6 +722,7 @@ lists them as a reminder.
   "readings": [
     {"quantity": "Diameter of the insert hole", "value": "3.95 mm", "limit": "3.9 to 4.1 mm"},
     {"quantity": "Insert after tightening an M3 screw", "value": "holds", "limit": "does not turn or lift"},
+    {"quantity": "Thickness of the plate on a light square", "value": "3.0 mm", "limit": "2.8 to 3.2 mm"},
     {"quantity": "Step from a light to a dark square", "value": "0.4 mm", "limit": "0.3 to 0.5 mm"},
     {"quantity": "Power switch in its wall", "value": "holds", "limit": "both clips hold"},
     {"quantity": "Plug of the 15 W supply in its opening", "value": "passes", "limit": "does not touch the wall"}
@@ -833,7 +856,7 @@ game.
 - **You need:** the board with its plate off, the approved supply, a USB-C power meter between
   supply and board, a multimeter.
 
-1. Light all LEDs with `python3 leds.py 64 3 233 233 233`. That is as bright as the firmware lets
+1. Light all LEDs with `python3 leds.py 64 3 199 199 199`. That is as bright as the firmware lets
    a white board be.
 2. Load the processor in a second login: `stress-ng --cpu 4 --timeout 10m`.
 3. Read the current at the USB-C meter, and the voltage between TP10 and TP9.
@@ -870,21 +893,27 @@ game.
 - **Question:** All 64 squares with real pieces.
 - **Why:** one sensor on the bench says nothing about 64 of them, about pieces side by side, or
   about the last LED of the chain.
-- **You need:** the finished board, all 32 pieces with their magnets, the bench card.
+- **You need:** the finished board, all 32 pieces with their magnets, one loose magnet, the bench
+  card.
 
 1. Run `python3 squares.py`. The empty board prints `none`.
 2. Put one piece on every square in turn. Each time exactly that square appears, and it goes away
    when you lift the piece.
 3. Set up the start position. The 32 squares appear and no others.
-4. Put four pieces around an empty square, on all sides. Set a fifth piece on it and lift it
-   again. The square has to become empty. Do this in the middle and at an edge.
-5. Leave the start position for ten minutes. The output must not change.
-6. Light all LEDs in red, green, blue and white with `leds.py`. All 64 show the same colour.
+4. Put eight pieces around an empty square, on all sides and corners, **all with the same pole
+   down**. Mixed poles would cancel each other and hide the fault. Set a ninth piece on the square
+   and lift it by 10 cm, once slowly and once quickly. The square has to become empty each time.
+5. Do the same with the loose magnet instead of the ninth piece, first with its pole like the
+   others and then **turned over**. Turned over is the harder case: the fields of the neighbours
+   and of the magnet then add up all the way. Do steps 4 and 5 on one square in each quarter of the
+   board.
+6. Leave the start position for ten minutes. The output must not change.
+7. Light all LEDs in red, green, blue and white with `leds.py`. All 64 show the same colour.
 
 - **Limits:** no missed square, no wrong square, no flicker, no wrong LED.
 - **If it fails:** one square: look at its sensor and magnet. Eight squares of one block: look at
-  their expander. Squares beside a piece: compare with `sensor-magnet`. LEDs from one point
-  onwards: look at the link before it.
+  their expander. A square that stays occupied between eight pieces: check the size of the magnets,
+  then exchange its sensor. LEDs from one point onwards: look at the link before it.
 
 ```json
 {
@@ -896,7 +925,8 @@ game.
   "readings": [
     {"quantity": "Squares read correctly with one piece", "value": "64", "limit": "64"},
     {"quantity": "Wrong squares in the start position", "value": "0", "limit": "0"},
-    {"quantity": "Square between four pieces after lifting", "value": "empty", "limit": "empty"},
+    {"quantity": "Four squares between eight pieces after lifting the ninth", "value": "empty", "limit": "empty"},
+    {"quantity": "The same with a loose magnet turned over", "value": "empty", "limit": "empty"},
     {"quantity": "Changes in ten minutes without a move", "value": "0", "limit": "0"},
     {"quantity": "LEDs with a wrong colour", "value": "0", "limit": "0"}
   ],

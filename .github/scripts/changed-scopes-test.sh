@@ -33,6 +33,13 @@ cases=$((cases + 1))
 
 check_scope docs/example.md $'pcb=false\ncad=false\nhardware=false\nrust=false\nquality=false'
 check_scope docs/superpowers/specs/tracks.csv $'pcb=true\ncad=true\nhardware=true\nrust=false\nquality=false'
+for page in power bring-up host; do
+    check_scope "docs/$page.md" $'pcb=true\ncad=false\nhardware=true\nrust=false\nquality=false'
+done
+for source in src/hardware/{pins,linux_gpio,leds/chain,display/st7796}.rs src/devices.rs \
+    tests/led_frame.txt yocto/kas/firmware.yml; do
+    check_scope "apps/firmware/$source" $'pcb=true\ncad=false\nhardware=true\nrust=true\nquality=false'
+done
 check_scope .agents/roles/example.md $'pcb=false\ncad=false\nhardware=false\nrust=false\nquality=false'
 check_scope crates/chess/src/example.rs $'pcb=false\ncad=false\nhardware=false\nrust=true\nquality=false'
 check_scope apps/firmware/tests/display/screenshots/main-menu.png $'pcb=false\ncad=true\nhardware=true\nrust=true\nquality=false'

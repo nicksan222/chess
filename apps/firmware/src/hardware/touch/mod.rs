@@ -83,6 +83,7 @@ pub trait TouchReader {
 
 /// A running touch poller. Dropping it stops publication; a kernel transfer in
 /// flight finishes before its bus is released.
+#[must_use = "dropping it stops the readings"]
 #[derive(Debug)]
 pub struct TouchPanel {
     worker: JoinHandle<()>,

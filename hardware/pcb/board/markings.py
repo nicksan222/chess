@@ -15,7 +15,7 @@ from pcb.harness.base.pcbnew.stackup import BoardIdentity
 from shared import dimensions
 from shared.electronics.references import ComponentReference as Ref
 
-IDENTITY = BoardIdentity("CHESS BOARD", "A", "2026-12-27")
+IDENTITY = BoardIdentity("CHESS BOARD", "A", "2026-12-28")
 SQUARE_NAME_OFFSET_MM = 12
 
 DOT_PITCH_MM = 8
@@ -57,7 +57,8 @@ LEGENDS = (
         legend
         for side in Side
         for legend in (
-            Legend(Ref.UART_PADS, "PI CONSOLE 3.3 V", 0.0, 3.7, side),
+            # Moved left, so that it stands nearer to J8 than to the resistor beside it.
+            Legend(Ref.UART_PADS, "PI CONSOLE 3.3 V", -1.5, 3.7, side),
             Legend(Ref.UART_PADS, "GND", -2.7, -2.2, side, SMALL_MM),
             Legend(Ref.UART_PADS, "TX", 0.0, -2.2, side, SMALL_MM),
             Legend(Ref.UART_PADS, "RX", 2.54, -2.2, side, SMALL_MM),

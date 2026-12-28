@@ -50,7 +50,7 @@ which Git ignores.
 | Board checks | Did every circuit test pass, and is the result in the output? |
 | Declared work | Is the board's list of open work empty? |
 | Sourcing | Is every part marked as active or accepted by the owner, in stock, and seen on a shop page that was read recently? |
-| Order files | Are they complete, and do they all describe the same board? |
+| Order files | Are they complete, and do they all describe the same board? Does their copper, read back from the Gerber and drill files, join exactly the pins that the circuit joins? Does the print show every dot at pin 1 and every plus sign? |
 | Printed parts | Were the print files made from this source and around this board, and are they unchanged since? |
 
 **Proven: real parts were measured.** It asks the prototype questions again, and then for:
@@ -97,14 +97,17 @@ wants both outputs from the same source.
 
 For a part on the board, one more page counts: the drawing in JLCPCB's library. JLCPCB places
 that drawing, so the part's file says how far it is turned (`LibraryTurn`), and the position file
-corrects for it. [`sourcing.py`](../hardware/shared/sourcing.py) says where to read it.
+corrects for it. [`sourcing.py`](../hardware/shared/sourcing.py) says where to read it. Write two of its pads into
+[`library_drawing_test.py`](../hardware/pcb/components/library_drawing_test.py) as well, or the
+tests fail for the new order code.
 
 Read the capability page of the board maker again too, and compare it with this table. It is
 JLCPCB's page for multilayer boards with 1 oz copper outside, as read on 2026-12-27:
 
 | Feature | Finest on this board | Shop's limit |
 |---|---|---|
-| Track / gap | 0.15 / 0.15 mm, only at the display connector | 0.09 / 0.09 mm |
+| Track | 0.15 mm, only at the display connector | 0.09 mm |
+| Gap between two nets | 0.165 mm at the eFuse, 0.175 mm at the display connector; the rule is 0.15 mm | 0.09 mm |
 | Via hole / via | 0.3 / 0.5 mm, only at the display connector | 0.15 / 0.25 mm |
 | Via hole to other copper | rule 0.25 mm | 0.20 mm |
 | Ring around the hole of a part | 0.20 mm, legs of the USB-C shell | 0.15 mm, 0.20 mm advised |
@@ -178,7 +181,8 @@ should lie turned or beside its pads. Look at both sides before you pay, and com
 
 - **All parts of one kind lie turned**, for example the 64 Hall sensors. JLCPCB has changed its
   drawing since it was compared, or you chose a substitute on the form that is drawn another
-  way. Read the drawing as [above](#the-shop-pages), correct the part's file and generate again.
+  way. Read the drawing as [above](#the-shop-pages), correct the part's file and generate again. For the
+  substitutes that are drawn another way, the part's file already names the turn (`library turn 270`).
 - **All underside parts lie turned or mirrored.** JLCPCB does not document from which side it
   reads their rotation. The file follows the tool that its KiCad guide recommends. Ask JLCPCB
   before you change anything.
