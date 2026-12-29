@@ -38,8 +38,9 @@ FOLDERS = (
 # A Hall sensor and its capacitor form one cell and stand closer than other parts; see
 # `BodyKind.SENSOR_CELL` in `shared.dimensions.layout_model`.
 SENSOR_MARGIN_MM = 0.15
-# The board house needs 0.10 to 0.13 mm of mask between two openings.
-NARROWEST_MASK_MM = 0.13
+# PCBWay's narrowest strip of green mask between two openings: pcbway.com/capabilities.html,
+# read on 2026-12-29.
+NARROWEST_MASK_MM = 0.10
 # Makers let a body grow by less than this, and no part here has pins above or below it.
 LARGEST_SPREAD_MM = 0.5
 MICROMETRE = 0.001
@@ -96,9 +97,10 @@ def bare_gaps(definition: Definition) -> set[frozenset[str]]:
         pins={**pins, next(iter(definition.pin_type)): Nets.GROUND},
     )
     (footprint,) = render_board(circuit).GetFootprints()
+    pads = [pad for pad in footprint.Pads() if pad.IsOnLayer(pcbnew.F_Mask)]
     return {
         frozenset({first.GetNumber(), second.GetNumber()})
-        for first, second in combinations(footprint.Pads(), 2)
+        for first, second in combinations(pads, 2)
         if _opening(first).Collide(
             _opening(second), pcbnew.FromMM(NARROWEST_MASK_MM - MICROMETRE)
         )
@@ -167,11 +169,11 @@ class ChipPackagesTest(unittest.TestCase):
                 self.assertEqual(bare_gaps(definition), set())
 
     def test_a_wide_opening_leaves_no_mask(self) -> None:
-        """The expander's pads are 0.20 apart; 0.05 more on each side is too much."""
+        """The expander's pads are 0.20 apart, so 0.06 on each side is too much."""
         expander = cast(Definition, TCA9554_DEFINITION)
         land = expander.land_pattern
         assert land is not None
-        pads = tuple(replace(pad, solder_mask_margin_mm=0.05) for pad in land.pads)
+        pads = tuple(replace(pad, solder_mask_margin_mm=0.06) for pad in land.pads)
         wide = replace(expander, land_pattern=replace(land, pads=pads))
         self.assertEqual(
             bare_gaps(wide),

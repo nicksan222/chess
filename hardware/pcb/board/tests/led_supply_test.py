@@ -17,13 +17,15 @@ NODES = {
     BoardNet.LED_SWITCH_EN: "R13.2 R14.1 U76.3",
     BoardNet.LED_FAULT_N: "J1.36 R23.2 U76.4",
     BoardNet.LED_SWITCH_ILIM: "U76.5 R22.1",
-    # Data and clock: 33 ohm at the Pi, the buffer, 56 ohm, then the first LED.
+    # Data and clock: 33 ohm at the Pi, 1 kohm at the buffer, 56 ohm behind it, the first LED.
     BoardNet.LED_DATA: "J1.38 R29.1",
-    BoardNet.LED_DATA_R: "R29.2 U5.2",
+    BoardNet.LED_DATA_R: "R29.2 R38.1",
+    BoardNet.LED_DATA_IN: "R38.2 U5.2",
     BoardNet.LED_DATA_BUF: "U5.3 R9.1",
     BoardNet.LED_DATA_5V: "R9.2 R17.1 U6.1",
     BoardNet.LED_CLK: "J1.40 R28.1",
-    BoardNet.LED_CLK_R: "R28.2 U5.5",
+    BoardNet.LED_CLK_R: "R28.2 R37.1",
+    BoardNet.LED_CLK_IN: "R37.2 U5.5",
     BoardNet.LED_CLK_BUF: "U5.6 R25.1",
     BoardNet.LED_CLK_5V: "R25.2 R18.1 U6.2",
 }

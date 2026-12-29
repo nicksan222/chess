@@ -38,10 +38,8 @@ LOWEST_TRIP_VOLTS = overvoltage_window(
 
 # Where the farthest LED falls below its 4.5 V in the trough of the ripple, in millivolts.
 # These supplies have already used up every other tolerance of the brief. A frame limit that
-# keeps 4.5 V here too, 0.172 A, would take two thirds of the light from every board.
-TOO_LOW_IN_THE_TROUGH = {LOWEST_BEHIND_CABLE: 4442, LOWEST_27W: 4474}
-# The weaker frame that the firmware shows once the Pi has reported the low supply.
-STILL_TOO_LOW_WHEN_DIMMED = {LOWEST_BEHIND_CABLE: 4499}
+# keeps 4.5 V here too, 0.180 A, would take almost two thirds of the light from every board.
+TOO_LOW_IN_THE_TROUGH = {LOWEST_BEHIND_CABLE: 4446, LOWEST_27W: 4477}
 
 
 def test_crest_and_trough_are_one_ripple_apart() -> None:
@@ -61,8 +59,8 @@ def too_low_in_the_trough(led_amps: float) -> dict[SupplyCase, int]:
 
 def test_only_the_lowest_supplies_leave_the_leds_too_little_in_the_trough() -> None:
     assert too_low_in_the_trough(LED_FRAME_AMPS_MAX) == TOO_LOW_IN_THE_TROUGH
-    weak = too_low_in_the_trough(WEAK_SUPPLY_FRAME_AMPS_MAX)
-    assert weak == STILL_TOO_LOW_WHEN_DIMMED
+    # The weaker frame that the firmware shows once the Pi has reported the low supply.
+    assert not too_low_in_the_trough(WEAK_SUPPLY_FRAME_AMPS_MAX)
 
 
 def switches_off(case: SupplyCase) -> bool:

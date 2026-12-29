@@ -24,8 +24,10 @@ class BoardFacts:
 
     ``planes`` gives for each layer, from top to bottom, the nets of its filled areas with
     the least copper of every area in mm2. ``holes`` counts the holes of each part by size.
+    ``note_lines`` are the lines of the order note beside its size and its layer stack.
     """
 
     planes: tuple[Mapping[str, tuple[float, ...]], ...]
     holes: Mapping[str, Mapping[HoleSize, int]]
     limits: FileLimits
+    note_lines: tuple[str, ...]

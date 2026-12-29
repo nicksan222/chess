@@ -1,13 +1,13 @@
 {
-  "source_digest": "656b4f9f3be848627efbf1d3762a0f366e18d7cf135321d95b0050f08b780a25",
+  "source_digest": "2cf836ff7350de2dfee9cc55f67083d0be89be3b543062b1819582b77a49ad31",
   "toolchain": {
     "cadquery": "2.6.1",
     "cadquery-ocp": "7.8.1.1.post1",
     "kicad": "9.0.9"
   },
-  "pcb_sha256": "2b4495ad102d6e68641b8a40f7c5c10ca1d68298f427178f4124fd2e9a7f3179",
-  "glb_sha256": "5b40b70d86c15bfea46f4d5b5b6b777ce39fb541ec60f173b3ce509a2ef59c3c",
-  "snapshot_sha256": "76cd5b29866ccd0a546e2c8be8ae3d03685b77be9fd9629f85b5b78985c85773",
+  "pcb_sha256": "9e2c644202cd36c7a7531294dd9629d29832af33f8a7d5297d2f278bfdafc125",
+  "glb_sha256": "7608f318d49ba416d3e5b09ba4ff117aacda1d68bbd94b3ab9b4f1cd097a2f1f",
+  "snapshot_sha256": "d2a12439d0d9a5bd8266b4622df5ba5430cd4012c022f8f4203b3b90b28b42e8",
   "components": {
     "C1": {
       "model": "models/CAP_470U.step",
@@ -954,11 +954,11 @@
       "fidelity": "dimension-based envelope"
     },
     "R26": {
-      "model": "models/RES_56.step",
+      "model": "models/RES_33.step",
       "fidelity": "dimension-based envelope"
     },
     "R27": {
-      "model": "models/RES_56.step",
+      "model": "models/RES_33.step",
       "fidelity": "dimension-based envelope"
     },
     "R28": {
@@ -990,6 +990,22 @@
       "fidelity": "dimension-based envelope"
     },
     "R34": {
+      "model": "models/RES_1K.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "R35": {
+      "model": "models/RES_56.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "R36": {
+      "model": "models/RES_33.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "R37": {
+      "model": "models/RES_1K.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "R38": {
       "model": "models/RES_1K.step",
       "fidelity": "dimension-based envelope"
     },

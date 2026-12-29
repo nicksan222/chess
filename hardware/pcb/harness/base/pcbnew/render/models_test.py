@@ -91,7 +91,10 @@ class RecordExportTest(unittest.TestCase):
         self.assertIn({"complete": True, "tests": hash_tests(generate.TESTS)}, reported)
         ordered = cast(tuple[object, ...], steps["write_fabrication"].call_args.args)
         self.assertIn(
-            generate.FabricationPackage("chess-board", (), "JLC06161H-7628"), ordered
+            generate.FabricationPackage(
+                "chess-board", (), generate.STACK_NAME, generate.PRINT_NOTE
+            ),
+            ordered,
         )
 
     def test_finding_of_any_check_keeps_the_old_output(self) -> None:
@@ -165,6 +168,7 @@ def _without_tools() -> Generator[dict[str, MagicMock]]:
         "prepare_svg",
         "record_export",
         "write_assembly",
+        "write_assembly_drawings",
         "write_fabrication",
         "check_order_files",
         "write_report",

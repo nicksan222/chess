@@ -10,8 +10,9 @@ from enum import StrEnum
 
 from pcb.harness import Courtyard, LandPattern, Pad, Point
 
-# How far the solder mask stays back from a pad, and the free space that an assembly
-# line needs around a chip on every side.
+# How far the solder mask stays back from a pad: PCBWay asks for 2 mil or more, and the
+# drawings of the finest packages allow no more. Then the free space that an assembly line
+# needs around a chip on every side.
 SOLDER_MASK_MARGIN_MM = 0.05
 COURTYARD_MARGIN_MM = 0.25
 

@@ -8,7 +8,7 @@ closed. That is why it is the 0.5 W version: the ordinary 1206 may carry only 0.
 
 from datetime import date
 
-from shared.sourcing import Distributor, LibraryTurn, Lifecycle, Source, Sourcing
+from shared.sourcing import Distributor, Lifecycle, Source, Sourcing
 
 from .chips import RESISTOR_1206, YAGEO_RC_RESISTORS, lcsc_datasheet
 from .spec import part
@@ -26,9 +26,7 @@ RES_1K_1206 = part(
         date(2026, 12, 28),
         Lifecycle.ACTIVE,  # DigiKey says so.
         (
-            Source(
-                Distributor.LCSC, "C859155", 30_950, LibraryTurn(0, date(2026, 12, 28))
-            ),
+            Source(Distributor.LCSC, "C859155", 30_950),
             Source(Distributor.DIGIKEY, "13-RC1206FR-7W1KLCT-ND", 24_634),
         ),
         (

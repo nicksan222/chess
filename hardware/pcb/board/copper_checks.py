@@ -35,9 +35,9 @@ from pcb.board.power.supply import (
     SENSOR_AMPS,
     SHARED_COPPER_OHMS,
 )
+from pcb.board.shop_limits import OUTSIDE_GAP
 from pcb.board.stackup import COPPER_MM, OUTER_DIELECTRIC
 from pcb.board.supply_holes import hole_limits
-from pcb.components.connectors.display_connector_18_pin import ESCAPE_GAP_MM
 from pcb.harness import Endpoint
 from pcb.harness.checks.pcbnew.ampacity import RailModel
 from pcb.harness.checks.pcbnew.bus_timing import rise_time_ns
@@ -86,8 +86,8 @@ TEMPERATURE_C = 60.0
 # A signal may cross the clearance around its own plug, 2.4 mm at the pins of the rocker
 # header, but no slot.
 SIGNAL_GROUND_REACH_MM = 3.0
-# The finest gap between two nets anywhere on the board. KiCad compares no copper of one net.
-FINEST_PLANE_GAP_MM = ESCAPE_GAP_MM
+# The finest gap that the shop etches regularly. KiCad compares no copper of one net.
+FINEST_PLANE_GAP_MM = OUTSIDE_GAP.regular_mm
 WORKERS = 4
 
 
@@ -220,8 +220,10 @@ def clock_nets() -> tuple[BoardNet, ...]:
     return (
         BoardNet.LCD_SCLK,
         BoardNet.LCD_SCLK_R,
+        BoardNet.LCD_SCLK_CABLE,
         BoardNet.LED_CLK,
         BoardNet.LED_CLK_R,
+        BoardNet.LED_CLK_IN,
         BoardNet.LED_CLK_BUF,
         BoardNet.LED_CLK_5V,
         *(clock for _, clock in links),

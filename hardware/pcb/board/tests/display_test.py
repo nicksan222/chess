@@ -11,16 +11,18 @@ BOARD = Board()
 # The cable by contact, 1 to 18. Contact 10 selects the module's card slot, which pulls
 # itself up; 11 and 16 to 18 have no use in the module.
 CABLE = """
-+3V3 LCD_BL_PWM GND LCD_SCLK_R LCD_MOSI_R LCD_MISO LCD_DC LCD_RST_N LCD_CS_N
++3V3 LCD_BL_PWM GND LCD_SCLK_CABLE LCD_MOSI_CABLE LCD_MISO LCD_DC LCD_RST_N LCD_CS_N
 open open TOUCH_RST_N TOUCH_SCL TOUCH_SDA TOUCH_INT_N open open open
 """
 
 NODES = {
-    # 56 ohm at the Pi in the two lines whose edges matter.
+    # Two resistors in each of the lines whose edges matter: at the Pi and at the cable.
     BoardNet.LCD_SCLK: "J1.23 R26.1",
-    BoardNet.LCD_SCLK_R: "R26.2 J5.4",
+    BoardNet.LCD_SCLK_R: "R26.2 R35.1",
+    BoardNet.LCD_SCLK_CABLE: "R35.2 J5.4",
     BoardNet.LCD_MOSI: "J1.19 R27.1",
-    BoardNet.LCD_MOSI_R: "R27.2 J5.5",
+    BoardNet.LCD_MOSI_R: "R27.2 R36.1",
+    BoardNet.LCD_MOSI_CABLE: "R36.2 J5.5",
     BoardNet.LCD_MISO: "J1.21 J5.6",
     BoardNet.LCD_DC: "J1.22 J5.7",
     BoardNet.LCD_CS_N: "J1.24 J5.9",

@@ -218,6 +218,43 @@ class DamagedFeatureTest(unittest.TestCase):
             with self.subTest(name):
                 self.assert_rejected(f"J1.*{message}")
 
+    def test_moved_resized_missing_or_extra_paste_opening_is_rejected(self) -> None:
+        def move(opening: pcbnew.PAD) -> None:
+            at = opening.GetPosition()
+            opening.SetPosition(pcbnew.VECTOR2I(at.x + pcbnew.FromMM(0.05), at.y))
+
+        def resize(opening: pcbnew.PAD) -> None:
+            opening.SetSize(pcbnew.VECTOR2I(pcbnew.FromMM(1), pcbnew.FromMM(0.6)))
+
+        def remove(opening: pcbnew.PAD) -> None:
+            opening.SetLayerSet(layer_set(pcbnew.B_Cu))
+            opening.SetNumber("1")
+
+        def turn_over(opening: pcbnew.PAD) -> None:
+            opening.SetLayerSet(layer_set(pcbnew.F_Paste))
+
+        def repeat(opening: pcbnew.PAD) -> None:
+            opening.GetParentFootprint().Add(pcbnew.PAD(opening))
+
+        for name, damage, message in (
+            ("moved", move, "paste openings"),
+            ("resized", resize, "paste openings"),
+            ("replaced by copper", remove, "pad coverage"),
+            ("on the other face", turn_over, "paste openings"),
+            ("repeated", repeat, "paste openings"),
+        ):
+            self.setUp()
+            damage(
+                next(pad for pad in self.footprint("U1").Pads() if pad.IsAperturePad())
+            )
+            with self.subTest(name):
+                self.assert_rejected(f"U1.*{message}")
+
+    def test_paste_over_the_whole_pad_is_rejected_where_it_has_openings(self) -> None:
+        pad = next(pad for pad in self.footprint("U1").Pads() if pad.GetNumber() == "1")
+        pad.SetLayerSet(layer_set(pcbnew.B_Cu, pcbnew.B_Mask, pcbnew.B_Paste))
+        self.assert_rejected("U1/1.*copper, mask or paste")
+
     def test_shell_leg_covered_by_mask_is_rejected(self) -> None:
         shell = next(
             pad for pad in self.footprint("J1").Pads() if pad.GetNumber() == "SH1"

@@ -8,7 +8,7 @@ the pads that a track starts or ends on, so that no place of a part is written t
 from __future__ import annotations
 
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from math import dist
 from typing import TYPE_CHECKING
 
@@ -42,9 +42,9 @@ class CopperSize:
 
 
 _STRIP = strip_rules()
-STRIP_COPPER = CopperSize(
-    _STRIP.track_width_mm, _STRIP.via_diameter_mm, _STRIP.via_drill_mm
-)
+STRIP_COPPER = CopperSize(0.20, _STRIP.via_diameter_mm, _STRIP.via_drill_mm)
+# The clock and the data of the screen, from one series resistor to the other.
+SCREEN_CLOCK_COPPER = replace(STRIP_COPPER, track_mm=_STRIP.track_width_mm)
 # The larger via of the squares, for supplies.
 POWER_COPPER = CopperSize(
     BOARD_COPPER.track_width_mm, BOARD_COPPER.via_diameter_mm, BOARD_COPPER.via_drill_mm

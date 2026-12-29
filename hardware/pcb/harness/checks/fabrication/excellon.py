@@ -1,4 +1,4 @@
-"""Read a drill file as KiCad writes it for JLCPCB, and stop at everything else.
+"""Read a drill file as `fabrication.py` orders it, and stop at everything else.
 
 Every hole is one hit of a drill, and a slot is a hit from one end to the other (G85).
 """

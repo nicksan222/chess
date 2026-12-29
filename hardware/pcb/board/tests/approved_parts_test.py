@@ -14,7 +14,7 @@ from pcb.board.board import Board
 from pcb.board.nets import BoardNet
 from pcb.board.power.contract import capacitance, resistance
 from pcb.board.tests.reading import placed_parts
-from pcb.components.resistors.resistor_33_ohm import Resistor33Ohm
+from pcb.components.resistors.resistor_56_ohm import Resistor56Ohm
 from pcb.harness import Circuit, Placement, Side
 from shared.dimensions import STRIP_PLACEMENTS
 from shared.electronics.references import ComponentReference as Ref
@@ -64,19 +64,19 @@ def values_that_differ(circuit: Circuit[BoardNet]) -> list[Ref]:
 
 
 def test_every_value_is_the_one_that_the_electrical_tests_use() -> None:
-    # The strip holds 27 resistors and 16 capacitors.
+    # The strip holds 31 resistors and 16 capacitors.
     kinds = [kind for _, kind, _ in simulated_values(BOARD)]
-    assert (kinds.count("resistance"), kinds.count("capacitance")) == (27, 16)
+    assert (kinds.count("resistance"), kinds.count("capacitance")) == (31, 16)
     assert not values_that_differ(BOARD)
 
 
 def test_a_resistor_of_another_value_is_noticed() -> None:
     circuit = Circuit(BoardNet)
     circuit.place(
-        Resistor33Ohm,
+        Resistor56Ohm,
         reference=Ref.DISPLAY_CLOCK_SERIES.value,
         placement=Placement(0, 0),
-        purpose="Series resistor, too small for the screen",
+        purpose="Series resistor, too large for the screen",
         terminal_a=BoardNet.LCD_SCLK,
         terminal_b=BoardNet.LCD_SCLK_R,
     )

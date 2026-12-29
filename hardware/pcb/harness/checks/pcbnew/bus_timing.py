@@ -58,8 +58,8 @@ def rise_time_ns(
     ``pin_capacitance_pf`` is charged for every land on the net, the resistor's own
     included, so the result errs towards slow. Tracks on an inner layer are taken to
     have a plane on both sides at the dielectric's height. The formulas treat copper
-    as thin, which costs a few percent, and nothing plugged into the board is
-    included.
+    as thin and leave out the solder mask, so a narrow outer track has up to a quarter
+    more. Nothing plugged into the board is included.
     """
     if not (0 < pull_up_ohm < math.inf and 0 <= pin_capacitance_pf < math.inf):
         raise ValueError("rise time needs a pull-up and a pin capacitance")

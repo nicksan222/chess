@@ -9,9 +9,10 @@ Source: `pcb.board.board.Board()`. Regenerate with
 - `chess-board.kicad_pro` opens the project in KiCad. The schematics hold their own symbols and
   the footprints come from the parts' land patterns.
 - `schematic.pdf` begins with an index of its pages and of the parts on each.
-- `board-top.png`, `board-bottom.png` (seen from below), `board-3d-top.png` and
-  `board-3d-bottom.png` are pictures of it. `board-routing.png` shows the signal tracks,
-  and `board-connections.svg` the declared connections as straight dashed lines.
+- `board-top.png` and `board-bottom.png` (seen from below) show the copper, the print and
+  the names. `board-3d-top.png` and `board-3d-bottom.png` show what a soldered board looks
+  like. `board-routing.png` shows the signal tracks, and `board-connections.svg` the
+  declared connections as straight dashed lines.
 - `chess-board.glb` is the 3D model that the case is built around. `models/` holds the part
   bodies and `3d-models.json` says how exact each one is.
 
@@ -19,8 +20,9 @@ Source: `pcb.board.board.Board()`. Regenerate with
 
 - `chess-board-fabrication.zip` goes to the board maker. Its `order-note.txt` lists the
   settings for the order form.
-- `assembly-bom.csv` and `positions.csv` go to the assembler; `assembly.md` says how to
-  read them. `shopping-list.md` holds the parts beside the board.
+- `assembly-bom.csv`, `positions.csv`, `assembly-top.pdf` and `assembly-bottom.pdf` go to
+  the assembler; `assembly.md` says how to read them. `loose-parts.csv` holds everything
+  else that one product needs.
 - These files approve nothing. `just pcb-release prototype` lists what is still open.
 
 ## What was checked

@@ -593,7 +593,7 @@ class FastenerTest(unittest.TestCase):
                 ("Hatch_Insert_1", (0.0, 0.0, 5.0)),
                 ("Plate_Insert_2", (0.0, 0.5, 0.0)),
                 (f"{_SCREEN}_Standoff_4", (0.0, 0.0, -1.0)),
-                ("Pi_Spacer_1", (0.0, 0.0, -2.0)),
+                ("Pi_Spacer_1", (0.0, 0.0, -2.15)),
             ):
                 moved(named(objects, name), by)
             self.assertEqual(
@@ -603,7 +603,7 @@ class FastenerTest(unittest.TestCase):
                     "Plate_Screw_2: beside its thread",
                     "Hatch_Screw_1: 1.0 mm of thread",
                     "Screen_Screw_4: comes out of Proxy_Display_Module_Standoff_4",
-                    "Pi_Upper_Screw_1: 2.4 mm of thread",
+                    "Pi_Upper_Screw_1: 2.3 mm of thread",
                 ],
             )
 

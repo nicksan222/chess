@@ -12,7 +12,7 @@
     "python_version": "3.11.15"
   },
   "components": 16,
-  "pcb_components": 340,
+  "pcb_components": 344,
   "print_files": [
     {
       "name": "board-case.stl",
@@ -21,7 +21,7 @@
         426.0,
         30.0
       ],
-      "volume_mm3": 971238.11,
+      "volume_mm3": 971488.36,
       "triangles": 22480,
       "shells": 1
     },
@@ -79,7 +79,7 @@
     }
   ],
   "assembly": {
-    "fit_checks": 647,
+    "fit_checks": 651,
     "largest_overlap_mm3": 6.162411026281767e-07,
     "fit_noise_tolerance_mm3": 0.01,
     "interface_allowances": "solids of one bought product and joints that the parts declare"
@@ -108,33 +108,33 @@
   ],
   "manufacturing_approved": false,
   "remaining": "Calibrated print, material shrinkage and physical clearance verification remain pending.",
-  "source_digest": "b60c0b51c8a5f3ca14ddb3a790b123805443844a9bee914fc330b05a9af80b10",
+  "source_digest": "f557bbc4812226c4aff4d6e342cae78f851ed99ffc44fe0ae34220715d46fe43",
   "artifact_sha256": {
-    "board-case.blend": "46aaf05f9078547d75bbec7ee3432ca220cf222288a38c1cff246c03d7c9f2b1",
-    "tile-plate.blend": "9c146494fe6287f07be7831b0fc476a9048fe67cfac5f099f8ab6cbdb455bd70",
-    "hatch-cover.blend": "99c731579e65849901dfe9eac8e56ce8cc0b409cef4630f70d80a940d848b9aa",
-    "board-case.stl": "bf7c57f362f50dc132a816dd92122f3e9888c7a371a872824b13fb35535e4a20",
+    "board-case.blend": "0f6fd82ee63e536bd9b5ca4a8996053b5f1476ac3ca77b2dc9d45aa98889a45f",
+    "tile-plate.blend": "462c6c80ef9b14e3f6be3f0f658773ec36926768e5c0bcc08f880e83fcbad8c3",
+    "hatch-cover.blend": "68bccb17a731d9f508b98fa12fbc0a6411f466963274054b094e84e2798657fb",
+    "board-case.stl": "96c38110e487c2b0b5468bb7014bd3ab76e5b69404e827da71fcf1d726d6dd53",
     "tile-plate.stl": "895b2f196b729d099b978e5f8910259383e0a048a2369623f377b5c9b76e5cbb",
     "tile-plate-dark.stl": "fb42f04647441f48eaf5fca8b519e6128ec68760b252f6490322cea4ffb8dc3c",
     "tile-plate-light.stl": "7c8f0857b8fd2d92173f0e0d8b4b282904202ae644cb75973ea5d76b87da0e75",
     "hatch-cover.stl": "ba1386ef66baa80417bd9b31303fc4f6983f03ba0f3532e476eaeb9750bc2efe",
-    "board-assembly.blend": "5c1b3ad8d57b1f608555d2b1d8c199cd425ab18e05f78ddf6e6551cfbf46d874",
-    "board-assembly-finished.png": "71eaae383209a7b7cdb04cf1f005ac564d79bb6d1a9d3606b573818a82707fe2",
-    "board-assembly-open.png": "35d2174ebf90ad4999dc50456c899b3a47ccdce59dad153a7f5c79576a67dcf2",
-    "board-assembly-below.png": "5d4df344f56c6bd217a56b7a268cc25ab352a09eb1e85aa007a3286f64a8f538",
-    "board-case.png": "95da079f0d1e1165dc4b4f0de7154e9abc5a46f35c313f00a4464abb412ebdf8",
-    "tile-plate.png": "00a1ac7e015512ed25b9afbfafe1fbc4dd796bb9ce46d4760f17cf716801e754",
-    "tile-plate-underside.png": "221176e99a84d88a53070285b106b17bd4f3086423c4495c26b59beeb08e38de",
-    "hatch-cover.png": "c025aea886a804e856c40904562f882c0c4d8e65f0d7596baeafcd42972f1b03",
-    "pcb-components.json": "76cd5b29866ccd0a546e2c8be8ae3d03685b77be9fd9629f85b5b78985c85773",
-    "chess-board.glb": "5b40b70d86c15bfea46f4d5b5b6b777ce39fb541ec60f173b3ce509a2ef59c3c",
-    "3d-models.json": "3588df4281cbee595ebe9dbaa624b6373a7f554ec90c4eed27a6443f7279e66a",
+    "board-assembly.blend": "407bfa90efabc4173ae0b3117247fb8363daee12fd4c2d2b0a17c1a6e07ac5eb",
+    "board-assembly-finished.png": "cd0cf74111cc5e7599a7d874b59ef0ebef2ee95d4605c1de3af30d8e9090bf0c",
+    "board-assembly-open.png": "7e538b3da5f1b9682fd6ba0b102e427df3678d9a1ff4372bd2e2004371365ce4",
+    "board-assembly-below.png": "5a84d17aa39cff792ba03014c08d506e4015f2ebc5060f2b0edac03fe04feee2",
+    "board-case.png": "2885ae65101704dd2af292d4a65421eff1bcad81750959e77524793e7ba389d4",
+    "tile-plate.png": "755ce0136f863d5bf99ce5cc0dfb3263c66c0212d5bfb4502064fa2ec1b290f6",
+    "tile-plate-underside.png": "f698bb7d1e1770b66aea70544d0143f22decec8dae138054f0cc27601a20fc75",
+    "hatch-cover.png": "4edb715734ba1643d07f57aa7e4da64a9333bb32129660956c11f876c635dd39",
+    "pcb-components.json": "d2a12439d0d9a5bd8266b4622df5ba5430cd4012c022f8f4203b3b90b28b42e8",
+    "chess-board.glb": "7608f318d49ba416d3e5b09ba4ff117aacda1d68bbd94b3ab9b4f1cd097a2f1f",
+    "3d-models.json": "5418c284f8a9fd8149a90fb90668f628ecc3ee1844a71643e39ceb0f48e0e096",
     "README.md": "47684eafc6d460985a0ebc71854534549fc4c05d4b8497eaa3285b27f4ce09af"
   },
   "pcb_provenance": {
-    "source_digest": "656b4f9f3be848627efbf1d3762a0f366e18d7cf135321d95b0050f08b780a25",
-    "pcb_sha256": "2b4495ad102d6e68641b8a40f7c5c10ca1d68298f427178f4124fd2e9a7f3179",
-    "glb_sha256": "5b40b70d86c15bfea46f4d5b5b6b777ce39fb541ec60f173b3ce509a2ef59c3c",
-    "snapshot_sha256": "76cd5b29866ccd0a546e2c8be8ae3d03685b77be9fd9629f85b5b78985c85773"
+    "source_digest": "2cf836ff7350de2dfee9cc55f67083d0be89be3b543062b1819582b77a49ad31",
+    "pcb_sha256": "9e2c644202cd36c7a7531294dd9629d29832af33f8a7d5297d2f278bfdafc125",
+    "glb_sha256": "7608f318d49ba416d3e5b09ba4ff117aacda1d68bbd94b3ab9b4f1cd097a2f1f",
+    "snapshot_sha256": "d2a12439d0d9a5bd8266b4622df5ba5430cd4012c022f8f4203b3b90b28b42e8"
   }
 }

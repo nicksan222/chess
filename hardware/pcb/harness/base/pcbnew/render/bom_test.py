@@ -25,19 +25,30 @@ from pcb.harness import (
 )
 from shared.components import (
     BOARD_COMPONENTS,
+    CAP_10N,
     CAP_470U,
     COMPONENTS,
+    DISPLAY_CABLE,
     PI_SOCKET,
-    POWER_SUPPLY,
     RES_1K,
+    RES_10K,
     ROCKER_HEADER,
+    TOUCHSCREEN,
     USB_C_RECEPTACLE,
     ComponentSpec,
 )
 from shared.kit import ALTERNATIVES, OFF_BOARD_QUANTITIES
 from shared.sourcing import Lifecycle
 
-from .bom import NOTES, bought_parts, lcsc_code, shopping_list, write_bom
+from .bom import (
+    BOM_COLUMNS,
+    NOTES,
+    bought_parts,
+    buying_notes,
+    loose_part_rows,
+    shop_codes,
+    write_bom,
+)
 
 
 class Pin(StrEnum):
@@ -165,74 +176,74 @@ class BoughtPartsTest(unittest.TestCase):
         self.assertEqual(rows["R1"]["Part number"], RES_1K.mpn)
 
 
-class LcscCodeTest(unittest.TestCase):
-    def test_every_board_part_has_the_code_its_contract_names(self) -> None:
-        self.assertEqual(lcsc_code(RES_1K), "C22548")
+class ShopCodesTest(unittest.TestCase):
+    def test_every_board_part_names_a_shop_with_its_code(self) -> None:
+        self.assertEqual(
+            shop_codes(RES_10K), ("LCSC C98220", "DigiKey 311-10.0KHRCT-ND")
+        )
         for spec in BOARD_COMPONENTS:
             with self.subTest(part=spec.key):
-                self.assertRegex(lcsc_code(spec), r"^C\d+$")
-
-    def test_part_without_a_code_is_an_error(self) -> None:
-        with self.assertRaisesRegex(ValueError, "POWER_SUPPLY.*LCSC"):
-            lcsc_code(POWER_SUPPLY)
+                self.assertTrue(shop_codes(spec))
 
 
-class ShoppingListTest(unittest.TestCase):
+class BuyingNotesTest(unittest.TestCase):
+    def test_warning_about_a_shop_reaches_the_buyer(self) -> None:
+        """A reason behind a colon stays in the contract, but this one costs a wrong part."""
+        self.assertEqual(
+            list(buying_notes(CAP_10N))[-1],
+            "Never 0603B103K500NT from DigiKey, which is another maker's part.",
+        )
+
+
+class LoosePartsTest(unittest.TestCase):
     def setUp(self) -> None:
         rows = [
-            [cell.strip() for cell in line.strip("|").split("|")]
-            for line in shopping_list().splitlines()
-            if line.startswith("| `")
+            dict(zip(BOM_COLUMNS, map(str, row), strict=True))
+            for row in loose_part_rows()
         ]
-        self.rows = {row[0].strip("`"): row for row in rows}
+        self.rows = {row["*Designator"]: row for row in rows}
         self.assertEqual(len(self.rows), len(rows), "a part is listed twice")
 
-    def test_list_is_the_kit_and_its_alternatives(self) -> None:
-        self.assertEqual(set(self.rows), set(OFF_BOARD_QUANTITIES) | set(ALTERNATIVES))
+    def test_list_is_the_kit(self) -> None:
+        """An alternative stays off it, or both of the two would be bought."""
+        self.assertEqual(set(self.rows), set(OFF_BOARD_QUANTITIES))
+        self.assertFalse(set(ALTERNATIVES) & set(self.rows))
 
-    def test_what_is_not_bought_from_this_list_is_named_with_its_guide(self) -> None:
-        introduction = shopping_list().partition("| Name |")[0]
-        for missing in (
-            "three printed parts",
-            "glue",
-            "tools",
-            "docs/fabrication.md",
-            "docs/assembly.md",
-        ):
-            with self.subTest(missing):
-                self.assertIn(missing, introduction)
-
-    def test_every_row_says_how_many_where_and_what_instead(self) -> None:
+    def test_every_row_says_what_how_many_and_where(self) -> None:
         for key, quantity in OFF_BOARD_QUANTITIES.items():
-            spec = COMPONENTS[key]
-            _, product, per_board, sold_as, shops, substitutes, _ = self.rows[key]
+            spec, row = COMPONENTS[key], self.rows[key]
+            notes = row["Your Instructions / Notes"]
             with self.subTest(part=key):
-                self.assertIn(spec.mpn, product)
-                self.assertEqual(per_board, str(quantity))
-                self.assertEqual(sold_as, spec.purchase_unit)
+                self.assertEqual(row["*Mfg Part #"], spec.mpn)
+                self.assertEqual(row["*Qty"], str(quantity))
+                self.assertEqual(row["Type"], "Loose")
+                self.assertEqual(
+                    f"Sold as: {spec.purchase_unit}." in notes,
+                    spec.purchase_unit != "each",
+                )
                 for source in spec.sourcing.sources:
-                    self.assertIn(f"{source.distributor} {source.order_code}", shops)
-                for substitute in spec.sourcing.substitutes:
-                    self.assertIn(substitute, substitutes)
+                    self.assertIn(f"{source.distributor} {source.order_code}", notes)
 
     def test_standard_hardware_may_come_from_any_shop(self) -> None:
         for key, row in self.rows.items():
             sourcing = COMPONENTS[key].sourcing
             if sourcing.lifecycle is Lifecycle.STANDARD and not sourcing.sources:
                 with self.subTest(part=key):
-                    self.assertEqual(row[4], "any shop")
+                    self.assertIn("Any shop.", row["Your Instructions / Notes"])
 
-    def test_alternative_says_what_it_replaces(self) -> None:
-        """Both supplies on one list would otherwise be bought together."""
-        for key, replaced in ALTERNATIVES.items():
-            with self.subTest(part=key):
-                self.assertEqual(self.rows[key][2], self.rows[replaced][2])
-                self.assertIn(f"Buy instead of `{replaced}`", self.rows[key][-1])
+    def test_what_must_not_be_bought_is_no_substitute(self) -> None:
+        """The screen that needs other drivers, and the cable that only fits that one."""
+        for part, trap in ((TOUCHSCREEN, "DFR0669"), (DISPLAY_CABLE, "C5371216")):
+            notes = self.rows[part.key]["Your Instructions / Notes"]
+            allowed, _, refused = notes.partition("Never ")
+            with self.subTest(part=part.key):
+                self.assertNotIn(trap, allowed)
+                self.assertIn(trap, refused)
 
     def test_notes_belong_to_parts_of_the_kit(self) -> None:
         self.assertLessEqual(set(NOTES), set(OFF_BOARD_QUANTITIES))
         for key, note in NOTES.items():
-            self.assertIn(note, self.rows[key][-1])
+            self.assertIn(note, self.rows[key]["Your Instructions / Notes"])
 
     def test_no_part_of_the_circuit_board_is_listed(self) -> None:
         self.assertFalse({spec.key for spec in BOARD_COMPONENTS} & set(self.rows))

@@ -93,18 +93,18 @@ them:
 
 A board that cannot meet them needs eight layers.
 
-The strip uses finer tracks than the squares. The finest are at the screen connector and
-at the expanders. The widths and gaps are in
+The finest tracks are the clock and the data of the screen, then the sensor bus below the
+squares and the contacts of the screen connector. The widths and gaps are in
 [`design_rules.py`](../hardware/pcb/board/design_rules.py).
 
 ## Fast lines
 
 | Line | Clock | How it is kept clean |
 |---|---|---|
-| Screen | 13.9 MHz | 56 Ω in series at the Pi, ground beside the whole track |
-| LEDs, Pi to buffer | 2 MHz; up to the first LED, 10 MHz would do | 33 Ω in series at the Pi |
+| Screen | 12.5 MHz | 33 Ω in series at the Pi, a track of 0.127 mm with ground beside all of it, and a second resistor where the cable begins: 56 Ω for the clock, 33 Ω for the data |
+| LEDs, Pi to buffer | 2 MHz; up to the first LED, 8 MHz would do | 33 Ω in series at the Pi, 1 kΩ in front of the buffer |
 | LEDs, buffer to first LED | As above | 56 Ω in series at the buffer |
-| LEDs, at three turns of the chain | 2 MHz; the chain cannot run at 10 MHz | 56 Ω in the data line, which takes a longer way there |
+| LEDs, at three turns of the chain | 2 MHz; the chain cannot run at 8 MHz | 56 Ω in the data line, which takes a longer way there |
 
 Simulations check the clock, data and select lines from the driver to the far end, every link
 between two LEDs, and the noise that lines put on their neighbours. Some of the inputs are

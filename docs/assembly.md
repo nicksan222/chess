@@ -2,7 +2,7 @@
 
 This page builds one chess board from finished parts: the assembled circuit board, the three
 printed parts and the loose parts of the
-[shopping list](../hardware/pcb/generated/shopping-list.md). Nothing has to be soldered. The
+[parts list](../hardware/pcb/generated/loose-parts.csv). Nothing has to be soldered. The
 soldering iron in the list of tools only melts the threaded inserts into the plastic.
 
 **Is this the first board of a batch? Do [bring-up](bring-up.md) first.** It starts with the bare
@@ -74,8 +74,8 @@ cannot go back to the shop once the inserts are in.
 1. **Inserts.** Melt 34 threaded inserts into the case: 20 into the posts, 12 into the frame
    under the plate, 2 into the floor beside the hatch, from outside. An insert must end level
    with the plastic or slightly below it, and stand straight.
-   *Before the first one:* try the iron's temperature on the printed sample. An insert cannot be
-   taken out without damage.
+   *Before the first one:* try the iron's temperature on a spare piece of the same plastic, with a
+   hole of 4.0 mm. An insert cannot be taken out without damage.
 2. **Power switch.** Push it into the front wall from outside until both clips hold.
    *Before you push:* check that its frame faces the way you want to read it. The clips are not
    made to be opened often.
@@ -88,6 +88,9 @@ cannot go back to the shop once the inserts are in.
 
 1. **Display cable into the board.** Turn the board over. Lift the lock of the connector marked
    `SCREEN`, push the cable straight in, and close the lock. Leave the other end free.
+   *Before you push it in:* find out with a meter
+   [which end is pin 1](bring-up.md#which-end-of-the-display-cable-is-pin-1), with this screen and
+   this cable. Later the board covers the connector.
 2. **Spacers.** Screw four 11 mm spacers to the underside, with four M2.5 x 6 screws from above. The
    board has six holes for them:
 
@@ -126,8 +129,8 @@ height. The glass must end between level with the plate and 0.2 mm below it.
 2. **Plug the cable into the screen.** The slot on its back points to the right, towards the Pi.
    Do not twist the cable. Contact 1 (VCC) of the slot and the end marked `VCC` at the board's
    connector both point to the front.
-   *Before the first power-on, prove it with a meter:* see
-   [which end is pin 1](bring-up.md#which-end-of-the-display-cable-is-pin-1).
+   *Before you go on, measure with the meter:* the metal shell of the screen's card socket to TP9
+   reads below 1 Ω, and TP8 to TP9 is no short.
 3. Lower the screen onto the posts. The slack of the cable hangs down in a loop.
 4. **Test the height.** Lay the plate on and put a straight edge over plate and glass. Take off or
    add a 0.1 mm ring on every post until the glass is right.

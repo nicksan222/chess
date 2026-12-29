@@ -8,17 +8,20 @@ from dataclasses import replace
 from pathlib import Path
 from zipfile import ZipFile
 
-from pcb.harness import Circuit, Placement, Side
+from pcb.harness import BoardOutline, Circuit, Cutout, Placement, Side
 from pcb.harness.base.pcbnew.layout import BoardLayout, MountingHole
 from pcb.harness.base.pcbnew.point import Point
 from pcb.harness.base.pcbnew.render.bom_test import (
+    LANDS,
     USB_C_AT_THE_EDGE,
     Nets,
+    definition,
     order_board,
     place,
 )
 from pcb.harness.base.pcbnew.stackup import BoardIdentity
 from pcb.harness.base.pcbnew.stackup_test import six_layers
+from shared.components import DISPLAY_CONNECTOR
 
 from .fabrication import (
     NOT_DECLARED,
@@ -31,7 +34,8 @@ from .fabrication import (
     write_fabrication,
 )
 
-PACKAGE = FabricationPackage("sample", (), "JLC06161H-7628")
+STACK = "6 layers, 1.6 mm, number 1 (0.21 mm outside)"
+PACKAGE = FabricationPackage("sample", (), STACK)
 
 
 def _six_layer_board() -> Circuit[Nets]:
@@ -105,23 +109,66 @@ class OrderNoteTest(unittest.TestCase):
         note = order_note(_six_layer_board(), PACKAGE)
         for line in (
             "Identity: SAMPLE REV B 2026-12-24",
-            "Size: 40 x 60 x 1.6 mm",
+            "Size: 40 x 60 mm\n",
+            "Thickness: 1.6 mm on the form (this stack is 1.57 mm finished)",
             "Layers: 6, top to bottom F.Cu, In1.Cu, In2.Cu, In3.Cu, In4.Cu, B.Cu",
-            "Layer stack: JLC06161H-7628",
+            f"Layer stack: {STACK}",
             "Copper: 1 oz outside, 0.5 oz inside",
             "Surface finish: ENIG",
             "Solder mask: Green",
+            "Print: white, both sides",
+            "Order number: none on the board",
+            "Paste layers: final. Cut the stencil 1:1, 0.1 mm thick.",
             "Edge rails: on the two 60 mm sides, left and right",
-            "Have the rails removed after assembly",
+            "add the rails yourself, and remove them after assembly",
             "J2 (TYPE-C-31-M-12) reaches 0.3 mm past the lower side",
-            "Assembly: both sides, Standard service",
+            "Assembly: both sides\n",
             "underside: C1 (16ZLH470MEFC8X11.5), J1 (B2B-XH-A(LF)(SN)), J3 (2.54-2*20)",
             "underside with legs in holes: J2 (TYPE-C-31-M-12)",
         ):
             with self.subTest(line):
                 self.assertIn(line, note)
-        self.assertIn("preview", note)
         self.assertNotIn(NOT_DECLARED, note)
+
+    def test_note_names_the_openings_inside_the_board(self) -> None:
+        self.assertNotIn("Openings", order_note(_six_layer_board(), PACKAGE))
+        openings = (Cutout(Point(0, 0), 8, 8, 1), Cutout(Point(12, 0), 5, 8, 1))
+        circuit = Circuit(Nets, outline=BoardOutline(40, 60, openings))
+        place(circuit, "J2", USB_C_AT_THE_EDGE, Placement(-5, -28.8))
+        self.assertIn(
+            "\nOpenings: mill out the 2 inside the outline\n",
+            order_note(circuit, FabricationPackage("sample", ())),
+        )
+
+    def test_note_explains_marks_that_look_like_names_of_parts(self) -> None:
+        package = replace(PACKAGE, print_note="A1 to H8 are squares.")
+        note = order_note(_six_layer_board(), package)
+        self.assertIn("\nA1 to H8 are squares.\n", note)
+
+    def test_note_lists_every_sheet_of_the_stack(self) -> None:
+        """The maker compares them with its own table, where a name is easily misread."""
+        note = order_note(_six_layer_board(), PACKAGE)
+        self.assertIn(
+            "- Mask: 0.01 mm, solder mask\n"
+            "- F.Cu: 0.035 mm, copper\n"
+            "- Prepreg 7628: 0.2104 mm, 7628, Dk 4.4\n"
+            "- In1.Cu: 0.0152 mm, copper\n"
+            "- Core: 0.4 mm, FR4, Dk 4.6\n",
+            note,
+        )
+        self.assertEqual(note.count(" mm, copper"), 6)
+
+    def test_note_asks_to_keep_narrow_strips_of_solder_mask(self) -> None:
+        circuit = _six_layer_board()
+        self.assertNotIn("keep the solder mask", order_note(circuit, PACKAGE))
+        # The contacts of LANDS are 1 mm apart, so 0.45 mm on each side leaves 0.1 mm.
+        lands = tuple(replace(pad, solder_mask_margin_mm=0.45) for pad in LANDS)
+        place(circuit, "J5", definition(DISPLAY_CONNECTOR, lands), Placement(0, 0))
+        self.assertIn(
+            f"J5 ({DISPLAY_CONNECTOR.mpn}): keep the solder mask between the contacts. "
+            "The strips are 0.10 mm wide.",
+            order_note(circuit, PACKAGE),
+        )
 
     def test_undeclared_settings_are_named_instead_of_left_out(self) -> None:
         """The release check refuses a note that still says so."""
@@ -145,11 +192,22 @@ class OrderNoteTest(unittest.TestCase):
         self.assertNotIn("Do not order yet", order_note(_six_layer_board(), PACKAGE))
 
     def test_stack_name_for_another_board_is_rejected(self) -> None:
-        """The name gives the number of layers and the thickness; both must fit."""
-        for name in ("JLC08161H-2116", "JLC06121H-7628"):
+        for name in (
+            "8 layers, 1.6 mm, number 1",
+            "6 layers, 1.2 mm, number 1",
+            "16 layers",
+            "2 mm",
+        ):
             package = replace(PACKAGE, stack_name=name)
             with self.subTest(name), self.assertRaisesRegex(ValueError, name):
                 order_note(_six_layer_board(), package)
+
+    def test_stack_may_have_any_name_that_fits_the_board(self) -> None:
+        """A board of 1.55 mm is sold as one of 1.6 mm."""
+        for name in ("Regular", "6 layers, 1.55 mm, 0.43 mm cores"):
+            with self.subTest(name):
+                note = order_note(_six_layer_board(), replace(PACKAGE, stack_name=name))
+                self.assertIn(f"Layer stack: {name}\n", note)
 
     def test_rails_avoid_the_sides_that_a_part_overhangs(self) -> None:
         circuit = _six_layer_board()

@@ -3,7 +3,6 @@
 Role: `ComponentSpec.sourcing` holds one `Sourcing` per part, so the BOM can print order
 codes and a reviewer can tell a number that was read from one that was guessed. Stock and
 lifecycle are the pages' words on the day in `checked`; read them again before an order.
-A part on the board also records how JLCPCB draws it, because JLCPCB places its drawing.
 """
 
 import re
@@ -24,7 +23,7 @@ class Lifecycle(StrEnum):
 class Distributor(StrEnum):
     """The shops whose pages were read."""
 
-    LCSC = "LCSC"  # JLCPCB assembles from the same codes.
+    LCSC = "LCSC"
     DIGIKEY = "DigiKey"
     ADAFRUIT = "Adafruit"
     PISHOP_US = "PiShop.us"
@@ -49,38 +48,12 @@ _ANY_ORDER_CODE = re.compile(r"\S+")
 
 
 @dataclass(frozen=True, slots=True)
-class LibraryTurn:
-    """How far JLCPCB's own drawing of a part is turned against our land pattern.
-
-    JLCPCB places the drawing that its parts library holds under the LCSC code. To read a
-    turn, compare pad 1 and the outline of both drawings, seen from above the component.
-    The origin of JLCPCB's drawing must be the middle of its pads, because `positions.csv`
-    names that point.
-
-    The library is EasyEDA's: ``packageDetail`` in the answer of
-    https://easyeda.com/api/products/<LCSC code>/components. It counts from ``head.x`` and
-    ``head.y`` in steps of 0.254 mm, with Y downwards. Its drawings change, so a turn is
-    only as good as the day it was read.
-    """
-
-    degrees: int  # Counterclockwise, from JLCPCB's drawing to our land pattern.
-    read: date
-
-    def __post_init__(self) -> None:
-        """Refuse an angle at which no library draws a part."""
-        if self.degrees not in (0, 90, 180, 270):
-            raise ValueError("a library turn is 0, 90, 180 or 270 degrees")
-
-
-@dataclass(frozen=True, slots=True)
 class Source:
     """One shop's own code for the part and the stock its page showed."""
 
     distributor: Distributor
     order_code: str
     stock: int | None  # None: the page says "in stock" without a number.
-    # Needed for the LCSC code of a part on the board. None: nobody compared the drawings.
-    library_turn: LibraryTurn | None = None
 
     def __post_init__(self) -> None:
         """Refuse a code that the named shop could not have issued."""
@@ -101,7 +74,8 @@ class Sourcing:
     lifecycle: Lifecycle
     sources: tuple[Source, ...]
     # Accepted replacements in order of preference, each with its condition. A
-    # substitute is never fitted without the check its text asks for.
+    # substitute is never fitted without the check its text asks for. What follows a colon
+    # gives reasons and evidence, and is left out of the parts list for the assembler.
     substitutes: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:

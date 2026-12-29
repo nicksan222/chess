@@ -31,7 +31,7 @@ TOUCHSCREEN = part(
             Source(Distributor.LITTLE_BIRD, "WS-29318", 24),
         ),
         (
-            "DFRobot DFR0669 (DigiKey 1738-DFR0669-ND, 34), marked active: do not buy it yet. It needs the 120 mm cable, a printed adapter frame and ring, and its own display and touch drivers, and only the cable exists",
+            "never DFRobot DFR0669 (DigiKey 1738-DFR0669-ND) before this project supports it: marked active, 34 in stock. It needs the 120 mm cable, a printed adapter frame and ring, and its own display and touch drivers, and only the cable exists",
         ),
     ),
 )

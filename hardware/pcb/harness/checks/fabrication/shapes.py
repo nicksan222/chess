@@ -84,6 +84,9 @@ class Shape:
             self, corners=tuple((x + to[0], y + to[1]) for x, y in self.corners)
         )
 
+    def grown(self, by_mm: float) -> "Shape":
+        return replace(self, radius_mm=self.radius_mm + by_mm)
+
     def sides(self) -> tuple[tuple[Place, Place], ...]:
         """A point has one side, without length."""
         if self.filled:

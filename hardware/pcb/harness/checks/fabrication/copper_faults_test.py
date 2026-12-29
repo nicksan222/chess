@@ -106,6 +106,10 @@ COPPER_FAULTS: Faults = {
         replaced(TOP, "R,1.000000X1.000000", "R,1.000000X0.800000"),
         "F_Cu.gbr: R1.1 is 1.000 x 0.800 mm, not 1.000 x 1.000 mm",
     ),
+    "surface pads are round": (
+        replaced(TOP, "R,1.000000X1.000000", "C,1.000000"),
+        "F_Cu.gbr: R1.1 has another shape in its 1.000 x 1.000 mm",
+    ),
     "via has a thin ring on one layer": (
         replaced(GROUND, "%ADD12C,0.600000", "%ADD12C,0.400000"),
         r"In1_Cu.gbr: the via at .* is 0.400 x 0.400 mm, not 0.600 x 0.600 mm",

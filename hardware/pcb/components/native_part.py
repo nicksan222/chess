@@ -49,6 +49,25 @@ def native_pads[BoardNet: Net](circuit: Circuit[BoardNet]) -> dict[str, NativePa
             drill_mm=_millimetres(pad.GetDrillSize().x),
         )
         for pad in footprint.Pads()
+        if not pad.IsAperturePad()
+    }
+
+
+def native_paste_openings[BoardNet: Net](
+    circuit: Circuit[BoardNet],
+) -> set[tuple[float, float, float, float]]:
+    """X, Y, width and height of the paste on pads that do not take it all over."""
+    footprint = _only_footprint(circuit)
+    middle = footprint.GetPosition()
+    return {
+        (
+            _millimetres(pad.GetPosition().x - middle.x),
+            _millimetres(middle.y - pad.GetPosition().y),
+            _millimetres(pad.GetSize().x),
+            _millimetres(pad.GetSize().y),
+        )
+        for pad in footprint.Pads()
+        if pad.IsAperturePad()
     }
 
 

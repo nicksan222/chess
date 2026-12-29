@@ -6,7 +6,7 @@ SLVSFC9C).
 
 from datetime import date
 
-from shared.sourcing import Distributor, LibraryTurn, Lifecycle, Source, Sourcing
+from shared.sourcing import Distributor, Lifecycle, Source, Sourcing
 
 from .chips import RESISTOR_0603, YAGEO_RC_RESISTORS, lcsc_datasheet
 from .spec import part
@@ -24,9 +24,7 @@ RES_1K3 = part(
         date(2026, 12, 27),
         Lifecycle.ACTIVE,  # DigiKey says so.
         (
-            Source(
-                Distributor.LCSC, "C125319", 169_100, LibraryTurn(0, date(2026, 12, 27))
-            ),
+            Source(Distributor.LCSC, "C125319", 169_100),
             Source(Distributor.DIGIKEY, "311-1.30KHRCT-ND", 177_356),
         ),
         ("UNI-ROYAL 0603WAF1301T5E (C22767)",),

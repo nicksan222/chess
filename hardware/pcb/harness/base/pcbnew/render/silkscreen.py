@@ -15,6 +15,8 @@ from ...component import BoardComponent
 from ...geometry import Side
 from ..layout import Label, Line
 from ..markings import (
+    DRAWN_NAME_HEIGHT_MM,
+    DRAWN_NAME_STROKE_MM,
     PIN_ONE_DIAMETER_MM,
     POLARITY_SPAN_MM,
     STROKE_MM,
@@ -119,12 +121,14 @@ def render_markings[Pin: StrEnum](
     if marks.reference_at is None:
         # Centred on the package, the text would cross solder pads if printed.
         reference.SetLayer(pcbnew.F_Fab)
-        return
-    height = pcbnew.FromMM(TEXT_HEIGHT_MM)
-    reference.SetLayer(pcbnew.F_SilkS)
-    reference.SetPosition(at(marks.reference_at))
-    reference.SetTextSize(pcbnew.VECTOR2I(height, height))
-    reference.SetTextThickness(pcbnew.FromMM(STROKE_MM))
+        height, stroke = DRAWN_NAME_HEIGHT_MM, DRAWN_NAME_STROKE_MM
+    else:
+        reference.SetLayer(pcbnew.F_SilkS)
+        reference.SetPosition(at(marks.reference_at))
+        height, stroke = TEXT_HEIGHT_MM, STROKE_MM
+    size = pcbnew.FromMM(height)
+    reference.SetTextSize(pcbnew.VECTOR2I(size, size))
+    reference.SetTextThickness(pcbnew.FromMM(stroke))
 
 
 def _plus_sign(center: Point) -> tuple[Stroke, Stroke]:

@@ -7,7 +7,7 @@ the board edge on purpose, to reach into the case opening.
 
 from datetime import date
 
-from shared.sourcing import Distributor, LibraryTurn, Lifecycle, Source, Sourcing
+from shared.sourcing import Distributor, Lifecycle, Source, Sourcing
 
 from .chips import lcsc_datasheet
 from .spec import part
@@ -25,15 +25,12 @@ USB_C_RECEPTACLE = part(
         date(2026, 12, 27),
         Lifecycle.ACTIVE,  # HQonline says so.
         (
-            # KiBot's table of corrections says 180, so look at J6 in the preview.
-            Source(
-                Distributor.LCSC, "C165948", 153_415, LibraryTurn(0, date(2026, 12, 27))
-            ),
+            Source(Distributor.LCSC, "C165948", 153_415),
             # Listed under the maker's short name, HRO.
             Source(Distributor.HQONLINE, "CO0889048", 21_569),
         ),
         (
-            "GCT USB4105-GF-A (DigiKey 275,480) on the same land, not the -060 version: its shell legs are too short",
+            "GCT USB4105-GF-A, on the same land, not the -060 version: its shell legs are too short; 275,480 at DigiKey",
         ),
     ),
 )

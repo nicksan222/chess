@@ -7,9 +7,12 @@ writes by hand, never from the exporter.
 
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
+from enum import StrEnum
 from pathlib import Path
+from typing import cast
 
 from pcb.harness.base.circuit import Circuit
+from pcb.harness.base.component import BoardComponent
 from pcb.harness.base.connections import Endpoint
 from pcb.harness.base.geometry import Side
 from pcb.harness.base.net import Net
@@ -19,10 +22,11 @@ from .facts import BoardFacts, FileLimits
 from .gaps import is_below
 from .holes import bare_hole_findings, hole_findings
 from .legend import legend_findings
+from .note import note_findings
 from .openings import opening_findings
 from .order_files import OrderFiles, read_order_files
 from .planes import plane_findings
-from .prints import print_findings
+from .prints import drawing_findings, print_findings
 from .tracks import track_findings
 from .wanted import WantedBoard
 from .wiring import Wiring, declared_nets
@@ -62,6 +66,7 @@ def compare[BoardNet: Net](
     )
     assert circuit.outline is not None
     findings = (
+        *_list_findings(circuit, files),
         *_pin_findings(wanted, nets),
         *hole_findings(files.holes, wanted.holes, facts.holes, limits.hole_gap_mm),
         *bare_hole_findings(files.holes, files.copper, limits.hole_gap_mm),
@@ -74,8 +79,36 @@ def compare[BoardNet: Net](
         *_solder_findings(files, wanted, wiring, limits),
         *legend_findings(files.legend[Side.TOP], Side.TOP, circuit),
         *legend_findings(files.legend[Side.BOTTOM], Side.BOTTOM, circuit),
+        *note_findings(files.note, circuit, facts.note_lines),
     )
     return Comparison(findings, _summary(wiring))
+
+
+def _list_findings[BoardNet: Net](
+    circuit: Circuit[BoardNet], files: OrderFiles
+) -> Iterator[str]:
+    """What the copper cannot tell about the lists for the assembler.
+
+    Two resistors have the same pads, and the holes of a part with legs are open on both
+    faces.
+    """
+    declared = {
+        part.reference: cast(BoardComponent[StrEnum], part)
+        for part in circuit.components()
+    }
+    for placed in files.parts:
+        if part := declared.get(placed.reference):
+            number, side = part.definition.product.part_number, part.placement.side
+            if placed.part_number != number:
+                yield (
+                    f"{part.reference}: the lists order {placed.part_number}, but the "
+                    f"circuit has {number}"
+                )
+            if placed.side is not side:
+                yield (
+                    f"{part.reference}: positions.csv puts it on the {placed.side} side, "
+                    f"but the circuit on the {side} side"
+                )
 
 
 def _pin_findings(wanted: WantedBoard, nets: Mapping[Endpoint, str]) -> Iterator[str]:
@@ -107,6 +140,8 @@ def _solder_findings(
     for side in Side:
         yield from print_findings(files.mask[side], tuple(wanted.mask(side)))
         yield from print_findings(files.paste[side], tuple(wanted.paste(side)))
+        yield from drawing_findings(files.mask[side])
+        yield from drawing_findings(files.paste[side])
         yield from opening_findings(
             files.mask[side],
             side,

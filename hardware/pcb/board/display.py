@@ -11,6 +11,7 @@ from pcb.components.capacitors.capacitor_100_nanofarad import Capacitor100Nanofa
 from pcb.components.connectors.display_connector_18_pin import DisplayConnector18Pin
 from pcb.components.resistors.resistor_1_kilohm import Resistor1Kilohm
 from pcb.components.resistors.resistor_10_kilohm import Resistor10Kilohm
+from pcb.components.resistors.resistor_33_ohm import Resistor33Ohm
 from pcb.components.resistors.resistor_56_ohm import Resistor56Ohm
 from pcb.components.tvs_diodes.touch_esd_array import TouchEsdArray
 from shared.electronics.references import ComponentReference as Ref
@@ -36,8 +37,8 @@ def _add_connector(board: Board) -> None:
         three_volts_three=BoardNet.THREE_VOLTS_THREE,
         backlight=BoardNet.LCD_BL_PWM,
         ground=BoardNet.GROUND,
-        clock=BoardNet.LCD_SCLK_R,
-        data_to_display=BoardNet.LCD_MOSI_R,
+        clock=BoardNet.LCD_SCLK_CABLE,
+        data_to_display=BoardNet.LCD_MOSI_CABLE,
         data_from_display=BoardNet.LCD_MISO,
         data_or_command=BoardNet.LCD_DC,
         display_reset_n=BoardNet.LCD_RST_N,
@@ -66,23 +67,49 @@ def _add_connector(board: Board) -> None:
 
 
 def _add_series_resistors(board: Board) -> None:
-    """At the Pi, so that its fast edges stay within the ratings of the screen."""
-    place_on_strip(
-        board,
-        Resistor56Ohm,
-        Ref.DISPLAY_CLOCK_SERIES,
-        purpose="Series resistor of the screen clock",
-        terminal_a=BoardNet.LCD_SCLK,
-        terminal_b=BoardNet.LCD_SCLK_R,
-    )
-    place_on_strip(
-        board,
-        Resistor56Ohm,
-        Ref.DISPLAY_DATA_SERIES,
-        purpose="Series resistor of the screen data",
-        terminal_a=BoardNet.LCD_MOSI,
-        terminal_b=BoardNet.LCD_MOSI_R,
-    )
+    """One at the Pi and one at the cable, so that each edge arrives once.
+
+    `signals/clock_edges.py` shows what each of the two does, and why the clock has the larger
+    one at the cable.
+    """
+    for constructor, reference, purpose, near, far in (
+        (
+            Resistor33Ohm,
+            Ref.DISPLAY_CLOCK_SERIES,
+            "Series resistor of the screen clock, at the Pi",
+            BoardNet.LCD_SCLK,
+            BoardNet.LCD_SCLK_R,
+        ),
+        (
+            Resistor56Ohm,
+            Ref.DISPLAY_CLOCK_CABLE_SERIES,
+            "Series resistor of the screen clock, at the cable",
+            BoardNet.LCD_SCLK_R,
+            BoardNet.LCD_SCLK_CABLE,
+        ),
+        (
+            Resistor33Ohm,
+            Ref.DISPLAY_DATA_SERIES,
+            "Series resistor of the screen data, at the Pi",
+            BoardNet.LCD_MOSI,
+            BoardNet.LCD_MOSI_R,
+        ),
+        (
+            Resistor33Ohm,
+            Ref.DISPLAY_DATA_CABLE_SERIES,
+            "Series resistor of the screen data, at the cable",
+            BoardNet.LCD_MOSI_R,
+            BoardNet.LCD_MOSI_CABLE,
+        ),
+    ):
+        place_on_strip(
+            board,
+            constructor,
+            reference,
+            purpose=purpose,
+            terminal_a=near,
+            terminal_b=far,
+        )
 
 
 def _add_backlight_pull_down(board: Board) -> None:

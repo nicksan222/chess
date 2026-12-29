@@ -52,8 +52,8 @@ and copper clearances.
 Harness negative controls deliberately remove or duplicate footprints, corrupt pad
 numbers and nets, connect an intentional no-connect, erase pad copper, move pads
 outside the courtyard, break courtyard closure, size, side or edge order, add
-paste to a bare test pad, move or resize a peg hole, move a screw hole or an
-alignment mark, and print over a pad.
+paste to a bare test pad, move, resize or remove a paste opening, move or resize a peg
+hole, move a screw hole or an alignment mark, and print over a pad.
 `harness/base/pcbnew/render/feature_board_test.py` holds one small board that uses
 every board feature; its tests read the file back and run KiCad's own rule check.
 Local HTTP fixtures exercise redirect loops, missing redirect targets, invalid
@@ -75,7 +75,9 @@ part identity or document revision; those still require engineering review.
 `fabrication/` reads the finished Gerber and drill files and both lists for the assembler
 without KiCad, as a factory does. `fabrication.comparison.compare` joins their copper through
 the plated holes, and compares every net, pad, hole, track, plane, opening and edge with the
-declared circuit. In the print it looks for the dot at pin 1 and the plus sign of every part.
+declared circuit. In the print it looks for the dot at pin 1 and the plus sign of every part,
+and whether the file takes one away again. In `order-note.txt` it looks for the size, the layer
+stack and every other line on which the order depends.
 The generation, the Order files gate of the release command and
 `release/committed_files_test.py` all call it.
 

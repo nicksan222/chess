@@ -13,6 +13,7 @@ and for many vias, which spread the current over the bars and carry the heat awa
 from itertools import chain
 
 from pcb.components.approved_product import approved_product
+from pcb.components.chip_land import SOLDER_MASK_MARGIN_MM
 from pcb.harness import (
     BoardComponent,
     BoardRegistry,
@@ -28,6 +29,7 @@ from pcb.harness import (
     PackageVia,
     Pad,
     PadShape,
+    PasteOpening,
     PinRole,
     Placement,
     Point,
@@ -42,9 +44,33 @@ _SIDE_LENGTH_MM, _INNER_WIDTH_MM, _CORNER_WIDTH_MM = 0.6, 0.25, 0.3
 # The bars of the supply pins reach further up and down than the corner pads.
 _BAR_X_MM, _BAR_WIDTH_MM, _BAR_LENGTH_MM = 0.25, 0.3, 2.4
 _COURTYARD_MARGIN_MM = 0.25
-# The mask opens exactly over the copper: the gaps are only 0.2 mm wide, and the board
-# house needs 0.10 to 0.13 mm of mask between two openings.
-_MASK_MARGIN_MM = 0.0
+
+# --- Stencil: the same data sheet, p74, "Example stencil design" ------------
+# It is 0.1 mm thick. The four inner pads are open over their whole land.
+_BAR_PASTE_WIDTH_MM, _BAR_PASTE_LENGTH_MM, _BAR_PASTE_Y_MM = 0.28, 1.06, 0.63
+# The bar and the arm of a corner pad, each measured over the whole L.
+_CORNER_PASTE_WIDTH_MM, _CORNER_PASTE_Y_MM = 0.275, _INNER_Y_MM + 0.4625
+_ARM_PASTE_WIDTH_MM, _ARM_PASTE_LENGTH_MM = 0.225, 0.65
+_ARM_PASTE_X_MM, _ARM_PASTE_Y_MM = 1.425 / 2, 1.75 / 2
+
+
+def _corner_paste(across: int, up: int) -> tuple[PasteOpening, ...]:
+    """An L of two rectangles. The free 7 % of the land lies along its inner angle."""
+    return (
+        PasteOpening(
+            Point(0, up * (_CORNER_PASTE_Y_MM - _CORNER_Y_MM)),
+            _SIDE_LENGTH_MM,
+            _CORNER_PASTE_WIDTH_MM,
+        ),
+        PasteOpening(
+            Point(
+                across * (_ARM_PASTE_X_MM - _SIDE_X_MM),
+                up * (_ARM_PASTE_Y_MM - _CORNER_Y_MM),
+            ),
+            _ARM_PASTE_WIDTH_MM,
+            _ARM_PASTE_LENGTH_MM,
+        ),
+    )
 
 
 def _corner_pad(pin: EfusePin, across: int, up: int) -> Pad[EfusePin]:
@@ -56,36 +82,44 @@ def _corner_pad(pin: EfusePin, across: int, up: int) -> Pad[EfusePin]:
         _SIDE_LENGTH_MM,
         _CORNER_WIDTH_MM,
         shape=PadShape.CUSTOM,
-        solder_mask_margin_mm=_MASK_MARGIN_MM,
+        solder_mask_margin_mm=SOLDER_MASK_MARGIN_MM,
         polygon=(
             Point(inner, 0),
             Point(outer, 0),
             Point(outer, 0.5 * up),
             Point(inner, 0.5 * up),
         ),
-    )
-
-
-def _plain_pad(
-    pin: EfusePin, x_mm: float, y_mm: float, width_mm: float, height_mm: float
-) -> Pad[EfusePin]:
-    return Pad(
-        pin,
-        Point(x_mm, y_mm),
-        width_mm,
-        height_mm,
-        solder_mask_margin_mm=_MASK_MARGIN_MM,
+        paste_openings=_corner_paste(across, up),
     )
 
 
 def _inner_pad(pin: EfusePin, across: int, up: int) -> Pad[EfusePin]:
     """A pin beside the middle of the package, between two corner pads."""
-    return _plain_pad(
+    return Pad(
         pin,
-        across * _SIDE_X_MM,
-        up * _INNER_Y_MM,
+        Point(across * _SIDE_X_MM, up * _INNER_Y_MM),
         _SIDE_LENGTH_MM,
         _INNER_WIDTH_MM,
+        solder_mask_margin_mm=SOLDER_MASK_MARGIN_MM,
+    )
+
+
+def _supply_bar(pin: EfusePin, across: int) -> Pad[EfusePin]:
+    """One of the two long pads in the middle, with its paste in two pieces."""
+    return Pad(
+        pin,
+        Point(across * _BAR_X_MM, 0),
+        _BAR_WIDTH_MM,
+        _BAR_LENGTH_MM,
+        solder_mask_margin_mm=SOLDER_MASK_MARGIN_MM,
+        paste_openings=tuple(
+            PasteOpening(
+                Point(0, up * _BAR_PASTE_Y_MM),
+                _BAR_PASTE_WIDTH_MM,
+                _BAR_PASTE_LENGTH_MM,
+            )
+            for up in (1, -1)
+        ),
     )
 
 
@@ -96,8 +130,8 @@ _LAND = LandPattern(
         _inner_pad(EfusePin.OVERVOLTAGE_LOCKOUT, -1, 1),
         _inner_pad(EfusePin.AUXILIARY_OFF, -1, -1),
         _corner_pad(EfusePin.FAULT_N, -1, -1),
-        _plain_pad(EfusePin.INPUT, -_BAR_X_MM, 0, _BAR_WIDTH_MM, _BAR_LENGTH_MM),
-        _plain_pad(EfusePin.OUTPUT, _BAR_X_MM, 0, _BAR_WIDTH_MM, _BAR_LENGTH_MM),
+        _supply_bar(EfusePin.INPUT, -1),
+        _supply_bar(EfusePin.OUTPUT, 1),
         _corner_pad(EfusePin.SLEW_RATE, 1, -1),
         _inner_pad(EfusePin.GROUND, 1, -1),
         _inner_pad(EfusePin.CURRENT_LIMIT, 1, 1),

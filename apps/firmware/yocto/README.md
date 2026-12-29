@@ -75,7 +75,7 @@ CI stores the same directories in `ghcr.io/<owner>/<repo>/yocto-cache` using
 [GHCR storage and bandwidth are currently free](https://docs.github.com/en/billing/concepts/product-billing/github-packages)
 and do not expire like the Actions cache.
 
-`cache.sh` (GNU tar, split and ORAS 1.3.4) keeps three tags:
+`cache.sh` (GNU tar, split and ORAS) keeps three tags:
 
 - `v1-linux-amd64-toolchain`: compilers and native tools, which rarely change.
 - `v1-linux-amd64-system`: the rest of sstate.
@@ -109,6 +109,17 @@ four-hour limit, with 3,585 to 5,925 of 5,981 tasks started. The longest chain
 is `llvm-native` (over two hours), then `rust-native`, then the firmware. The
 time of a build that starts from the cache has not been measured yet.
 
+Start a build by hand with:
+
+```sh
+gh workflow run firmware.yml --ref main
+```
+
+While the cache is empty, start it again after the first run was stopped: the
+second one goes on from the tasks that the first one saved. A build of another
+branch reads the cache of `main` but saves nothing, so it most likely does not
+finish until `main` has filled the cache.
+
 With ORAS installed and authenticated, run the same operations locally:
 
 ```sh
@@ -120,9 +131,13 @@ just --justfile apps/firmware/justfile cache-save ghcr.io/<owner>/<repo>/yocto-c
 
 Source archives come from the [Yocto Project mirror](https://downloads.yoctoproject.org/mirror/sources/)
 first and from their own site second. BitBake checks both against the checksum
-in the recipe.
+in the recipe. The mirror does not have the Raspberry Pi firmware archive and
+some of the crates; these come from GitHub and crates.io.
+
+Git repositories come from their own site first. The mirror has a copy of most of
+them, but not of those for the Raspberry Pi, such as its kernel.
 
 A "checksum mismatch" is not proof that an archive changed. When a site answers
-with an error page, BitBake 2.18 keeps that page as a partial download, resumes
+with an error page, BitBake keeps that page as a partial download, resumes
 the mirror's copy on top of it and reports the checksum of the mixture. Compare
 the site, the mirror and the recipe before touching a checksum.

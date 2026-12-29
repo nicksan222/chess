@@ -7,7 +7,7 @@ stay dark while the Pi boots or when the firmware stops.
 
 from datetime import date
 
-from shared.sourcing import Distributor, LibraryTurn, Lifecycle, Source, Sourcing
+from shared.sourcing import Distributor, Lifecycle, Source, Sourcing
 
 from .chips import RESISTOR_0603, YAGEO_RC_RESISTORS, lcsc_datasheet
 from .spec import part
@@ -24,17 +24,10 @@ RES_47K = part(
     sourcing=Sourcing(
         date(2026, 12, 27),
         Lifecycle.ACTIVE,  # DigiKey says so, with none in stock.
-        (
-            Source(
-                Distributor.LCSC,
-                "C105579",
-                9_995_200,
-                LibraryTurn(0, date(2026, 12, 27)),
-            ),
-        ),
+        (Source(Distributor.LCSC, "C105579", 9_995_200),),
         (
             "UNI-ROYAL 0603WAF4702T5E (C25819): 1 % 0.1 W 0603",
-            "Panasonic ERJ-3EKF4702V (C278626, DigiKey 466,288), marked active: 1 % 0.1 W 0603",
+            "Panasonic ERJ-3EKF4702V (C278626): 1 % 0.1 W 0603, marked active, 466,288 at DigiKey",
             "any 47 kohm 1 % 0603",
         ),
     ),

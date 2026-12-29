@@ -19,7 +19,8 @@ from pcb.harness.base.geometry import Side
 from pcb.harness.base.pcbnew.copper_limits import CopperLimits
 from pcb.harness.base.pcbnew.land_pattern import LandPattern
 from pcb.harness.base.pcbnew.layout import Fiducial, MountingHole
-from pcb.harness.base.pcbnew.pad import Pad, PadKind
+from pcb.harness.base.pcbnew.pad import Pad, PadKind, PasteOpening
+from pcb.harness.base.pcbnew.point import Point
 from pcb.harness.base.pcbnew.render.units import drawing_point, native_point
 from pcb.harness.base.pcbnew.route import CopperLayer
 
@@ -73,7 +74,7 @@ def _check_fiducial(
 def _check_pads(
     part: BoardComponent[StrEnum], pattern: LandPattern[StrEnum], pads: list[pcbnew.PAD]
 ) -> None:
-    contacts = [pad for pad in pads if pad.GetAttribute() != pcbnew.PAD_ATTRIB_NPTH]
+    contacts = [pad for pad in pads if _has_copper(pad)]
     actual = {pad.GetNumber(): pad for pad in contacts}
     if len(actual) != len(contacts) or set(actual) != {
         pad.physical_number for pad in pattern.contacts
@@ -94,6 +95,11 @@ def _check_pads(
             )
 
 
+def _has_copper(pad: pcbnew.PAD) -> bool:
+    """Whether it is a contact, and neither the hole of a peg nor a paste opening."""
+    return pad.GetAttribute() != pcbnew.PAD_ATTRIB_NPTH and not pad.IsAperturePad()
+
+
 def _has_declared_layers(pad: Pad[StrEnum], side: Side, native: pcbnew.PAD) -> bool:
     """Whether a pad has its copper, mask opening and paste on the intended face."""
     copper, mask, paste, _ = _FACES[side]
@@ -102,7 +108,45 @@ def _has_declared_layers(pad: Pad[StrEnum], side: Side, native: pcbnew.PAD) -> b
     return (
         list(native.GetLayerSet().CuStack()) == [copper]
         and native.IsOnLayer(mask)
-        and native.IsOnLayer(paste) == pad.paste
+        and native.IsOnLayer(paste) == (pad.paste and not pad.paste_openings)
+    )
+
+
+def _check_paste_openings(
+    part: BoardComponent[StrEnum],
+    pattern: LandPattern[StrEnum],
+    footprint: pcbnew.FOOTPRINT,
+) -> None:
+    """KiCad gives paste openings no number, so they are matched by place and size."""
+    declared = [
+        (pad, opening) for pad in pattern.pads for opening in pad.paste_openings
+    ]
+    printed = [pad for pad in footprint.Pads() if pad.IsAperturePad()]
+    paste = _FACES[part.placement.side][2]
+    if (
+        len(printed) != len(declared)
+        or not all(opening.IsOnLayer(paste) for opening in printed)
+        or not all(
+            any(_is_opening_of(part, pad, opening, native) for native in printed)
+            for pad, opening in declared
+        )
+    ):
+        raise ValueError(f"{part.reference}: paste openings differ from declaration")
+
+
+def _is_opening_of(
+    part: BoardComponent[StrEnum],
+    pad: Pad[StrEnum],
+    opening: PasteOpening,
+    native: pcbnew.PAD,
+) -> bool:
+    centre = Point(
+        pad.center.x_mm + opening.center.x_mm, pad.center.y_mm + opening.center.y_mm
+    )
+    return (
+        _lies_at(part, centre, native)
+        and native.GetSize().x == pcbnew.FromMM(opening.width_mm)
+        and native.GetSize().y == pcbnew.FromMM(opening.height_mm)
     )
 
 
@@ -120,28 +164,32 @@ def _check_bare_holes(
         len(drilled) != len(declared)
         or any(hole.GetNetCode() for hole in drilled)
         or not all(
-            any(_is_hole_of(part, pad, hole, footprint) for hole in drilled)
-            for pad in declared
+            any(_is_hole_of(part, pad, hole) for hole in drilled) for pad in declared
         )
     ):
         raise ValueError(f"{part.reference}: unplated holes differ from declaration")
 
 
 def _is_hole_of(
-    part: BoardComponent[StrEnum],
-    pad: Pad[StrEnum],
-    hole: pcbnew.PAD,
-    footprint: pcbnew.FOOTPRINT,
+    part: BoardComponent[StrEnum], pad: Pad[StrEnum], hole: pcbnew.PAD
 ) -> bool:
     """Whether a native hole has the size and place of a declared one."""
-    centre, declared = part.placement, part.drawing_point(pad.center)
-    origin, at = footprint.GetPosition(), hole.GetPosition()
     width, height = pad.hole_mm
+    return (
+        _lies_at(part, pad.center, hole)
+        and hole.GetDrillSize().x == pcbnew.FromMM(width)
+        and hole.GetDrillSize().y == pcbnew.FromMM(height)
+    )
+
+
+def _lies_at(part: BoardComponent[StrEnum], point: Point, native: pcbnew.PAD) -> bool:
+    """Whether a pad lies on a point of the package drawing, whatever way it is turned."""
+    footprint = native.GetParentFootprint()
+    centre, declared = part.placement, part.drawing_point(point)
+    origin, at = footprint.GetPosition(), native.GetPosition()
     return (
         abs(pcbnew.ToMM(at.x - origin.x) - (declared.x_mm - centre.x_mm)) < 0.001
         and abs(pcbnew.ToMM(origin.y - at.y) - (declared.y_mm - centre.y_mm)) < 0.001
-        and hole.GetDrillSize().x == pcbnew.FromMM(width)
-        and hole.GetDrillSize().y == pcbnew.FromMM(height)
     )
 
 
@@ -203,7 +251,7 @@ def _check_copper_in_courtyard(
 ) -> None:
     copper_layer = _FACES[part.placement.side][0]
     for pad in pads:
-        if pad.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH:
+        if not _has_copper(pad):
             continue
         copper = pcbnew.SHAPE_POLY_SET()
         pad.TransformShapeToPolygon(copper, copper_layer, 0, 1000, pcbnew.ERROR_INSIDE)
@@ -227,9 +275,8 @@ def _check_land_limits(
     for footprint in board.GetFootprints():
         for pad in footprint.Pads():
             on_top, on_bottom = pad.IsOnLayer(pcbnew.F_Cu), pad.IsOnLayer(pcbnew.B_Cu)
-            if pad.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH or (
-                pad.GetProperty() == pcbnew.PAD_PROP_FIDUCIAL_GLBL
-            ):
+            is_mark = pad.GetProperty() == pcbnew.PAD_PROP_FIDUCIAL_GLBL
+            if not _has_copper(pad) or is_mark:
                 continue
             copper = pcbnew.SHAPE_POLY_SET()
             pad.TransformShapeToPolygon(
@@ -330,6 +377,7 @@ def _check_component(component: object, native: dict[str, pcbnew.FOOTPRINT]) -> 
     pads = list(footprint.Pads())
     _check_pads(part, pattern, pads)
     _check_bare_holes(part, pattern, footprint)
+    _check_paste_openings(part, pattern, footprint)
     courtyard = _check_courtyard(part, footprint)
     _check_copper_in_courtyard(part, pads, courtyard)
 

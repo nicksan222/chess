@@ -234,8 +234,8 @@ R22,RES_43K,Yageo,RC0603FR-0743KL,0603 (1608 metric),https://datasheet.lcsc.com/
 R23,RES_10K,Yageo,RC0603FR-0710KL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C98220,Pull-up of the LED switch's fault output
 R24,RES_100K,Yageo,RC0603FR-07100KL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C14675,Pull-up of the eFuse's fault output
 R25,RES_56,Yageo,RC0603FR-0756RL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C126360,Series resistor of the LED clock at the buffer
-R26,RES_56,Yageo,RC0603FR-0756RL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C126360,Series resistor of the screen clock
-R27,RES_56,Yageo,RC0603FR-0756RL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C126360,Series resistor of the screen data
+R26,RES_33,Yageo,RC0603FR-0733RL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C108661,"Series resistor of the screen clock, at the Pi"
+R27,RES_33,Yageo,RC0603FR-0733RL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C108661,"Series resistor of the screen data, at the Pi"
 R28,RES_33,Yageo,RC0603FR-0733RL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C108661,Series resistor of the LED clock at the Pi
 R29,RES_33,Yageo,RC0603FR-0733RL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C108661,Series resistor of the LED data at the Pi
 R3,RES_1K3,Yageo,RC0603FR-071K3L,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C125319,Sets the current limit of the eFuse
@@ -244,6 +244,10 @@ R31,RES_10K,Yageo,RC0603FR-0710KL,0603 (1608 metric),https://datasheet.lcsc.com/
 R32,RES_10K,Yageo,RC0603FR-0710KL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C98220,Pull-up of the touch bus
 R33,RES_1R_1206,Vishay,CRCW12061R00FKEAHP,1206 (3216 metric),https://datasheet.lcsc.com/datasheet/pdf/70e99cdc272b25c1326e86f9599283f7.pdf?productCode=C844653,Damps the ringing of a cable plugged in live
 R34,RES_1K,Yageo,RC0603FR-071KL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C22548,Limits the current from a serial adapter into the Pi
+R35,RES_56,Yageo,RC0603FR-0756RL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C126360,"Series resistor of the screen clock, at the cable"
+R36,RES_33,Yageo,RC0603FR-0733RL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C108661,"Series resistor of the screen data, at the cable"
+R37,RES_1K,Yageo,RC0603FR-071KL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C22548,Smooths the LED clock in front of the buffer
+R38,RES_1K,Yageo,RC0603FR-071KL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C22548,Smooths the LED data in front of the buffer
 R4,RES_47K_PRECISION,Yageo,RT0603BRD0747KL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/46d7760c582640714d605308a25a220a.pdf?productCode=C326725,"Over-voltage divider, upper resistor"
 R5,RES_13K_PRECISION,Yageo,RT0603BRD0713KL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/46d7760c582640714d605308a25a220a.pdf?productCode=C861121,"Over-voltage divider, lower resistor"
 R6,RES_47K,Yageo,RC0603FR-0747KL,0603 (1608 metric),https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C105579,"Enable divider, upper resistor"

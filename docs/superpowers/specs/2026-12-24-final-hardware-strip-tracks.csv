@@ -47,15 +47,18 @@ via,LCD_MISO,F.Cu-B.Cu,99.8,-219.7,,,0.6
 via,LCD_MISO,F.Cu-B.Cu,99.8,-177,,,0.6
 via,LCD_MISO,F.Cu-B.Cu,62.8,-201.75,,,0.5
 track,LCD_MOSI (Pi side),F.Cu,124.27,-230.73,124.27,-226.75,0.2
-track,LCD_MOSI (screen side),F.Cu,124.27,-225.25,124.27,-218.5,0.2
-track,LCD_MOSI (screen side),F.Cu,124.27,-218.5,101,-218.5,0.2
-track,LCD_MOSI (screen side),B.Cu,101,-218.5,101,-175.8,0.2
-track,LCD_MOSI (screen side),F.Cu,101,-175.8,61.6,-175.8,0.2
-track,LCD_MOSI (screen side),F.Cu,61.6,-175.8,61.6,-202.25,0.2
-track,LCD_MOSI (screen side),B.Cu,61.6,-202.25,56.5,-202.25,0.15
-via,LCD_MOSI (screen side),F.Cu-B.Cu,101,-218.5,,,0.6
-via,LCD_MOSI (screen side),F.Cu-B.Cu,101,-175.8,,,0.6
-via,LCD_MOSI (screen side),F.Cu-B.Cu,61.6,-202.25,,,0.5
+track,LCD_MOSI (between its resistors),F.Cu,124.27,-225.25,124.27,-218.5,0.127
+track,LCD_MOSI (between its resistors),F.Cu,124.27,-218.5,101,-218.5,0.127
+track,LCD_MOSI (between its resistors),B.Cu,101,-218.5,101,-175.8,0.127
+track,LCD_MOSI (between its resistors),F.Cu,101,-175.8,61.6,-175.8,0.127
+track,LCD_MOSI (between its resistors),F.Cu,61.6,-175.8,61.6,-201.75,0.127
+track,LCD_MOSI (between its resistors),F.Cu,61.6,-201.75,60.55,-201.75,0.15
+track,LCD_MOSI (cable side),F.Cu,59.05,-201.75,58.1,-201.75,0.15
+track,LCD_MOSI (cable side),F.Cu,58.1,-201.75,57.6,-202.25,0.15
+track,LCD_MOSI (cable side),B.Cu,57.6,-202.25,56.5,-202.25,0.15
+via,LCD_MOSI (between its resistors),F.Cu-B.Cu,101,-218.5,,,0.6
+via,LCD_MOSI (between its resistors),F.Cu-B.Cu,101,-175.8,,,0.6
+via,LCD_MOSI (cable side),F.Cu-B.Cu,57.6,-202.25,,,0.5
 track,LCD_RST_N,B.Cu,131.89,-230.73,131.89,-216.7,0.2
 track,LCD_RST_N,F.Cu,131.89,-216.7,102.8,-216.7,0.2
 track,LCD_RST_N,B.Cu,102.8,-216.7,102.8,-174,0.2
@@ -67,15 +70,18 @@ via,LCD_RST_N,F.Cu-B.Cu,102.8,-216.7,,,0.6
 via,LCD_RST_N,F.Cu-B.Cu,102.8,-174,,,0.6
 via,LCD_RST_N,F.Cu-B.Cu,59.8,-200.75,,,0.5
 track,LCD_SCLK (Pi side),F.Cu,119.19,-230.73,119.19,-226.75,0.2
-track,LCD_SCLK (screen side),F.Cu,119.19,-225.25,119.19,-220.9,0.2
-track,LCD_SCLK (screen side),F.Cu,119.19,-220.9,98.6,-220.9,0.2
-track,LCD_SCLK (screen side),B.Cu,98.6,-220.9,98.6,-178.2,0.2
-track,LCD_SCLK (screen side),F.Cu,98.6,-178.2,64,-178.2,0.2
-track,LCD_SCLK (screen side),F.Cu,64,-178.2,64,-202.75,0.2
-track,LCD_SCLK (screen side),B.Cu,64,-202.75,56.5,-202.75,0.15
-via,LCD_SCLK (screen side),F.Cu-B.Cu,98.6,-220.9,,,0.6
-via,LCD_SCLK (screen side),F.Cu-B.Cu,98.6,-178.2,,,0.6
-via,LCD_SCLK (screen side),F.Cu-B.Cu,64,-202.75,,,0.5
+track,LCD_SCLK (between its resistors),F.Cu,119.19,-225.25,119.19,-220.9,0.127
+track,LCD_SCLK (between its resistors),F.Cu,119.19,-220.9,98.6,-220.9,0.127
+track,LCD_SCLK (between its resistors),B.Cu,98.6,-220.9,98.6,-178.2,0.127
+track,LCD_SCLK (between its resistors),F.Cu,98.6,-178.2,64,-178.2,0.127
+track,LCD_SCLK (between its resistors),F.Cu,64,-178.2,64,-203.25,0.127
+track,LCD_SCLK (between its resistors),F.Cu,64,-203.25,60.55,-203.25,0.15
+track,LCD_SCLK (cable side),F.Cu,59.05,-203.25,58.6,-203.25,0.15
+track,LCD_SCLK (cable side),F.Cu,58.6,-203.25,58.1,-202.75,0.15
+track,LCD_SCLK (cable side),B.Cu,58.1,-202.75,56.5,-202.75,0.15
+via,LCD_SCLK (between its resistors),F.Cu-B.Cu,98.6,-220.9,,,0.6
+via,LCD_SCLK (between its resistors),F.Cu-B.Cu,98.6,-178.2,,,0.6
+via,LCD_SCLK (cable side),F.Cu-B.Cu,58.1,-202.75,,,0.5
 track,LED_CLK (Pi side),F.Cu,98.87,-233.27,98.87,-235.6,0.2
 track,LED_CLK (buffer side),F.Cu,98.87,-237.1,-50,-237.1,0.2
 track,LED_CLK (buffer side),F.Cu,-50,-237.1,-50,-166,0.2

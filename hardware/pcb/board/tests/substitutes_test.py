@@ -9,12 +9,7 @@ of their named substitutes from the order codes. Nothing reads the lines that be
 import re
 
 from pcb.board.signals.levels.raspberry_pi import PROCESSORS
-from shared.components import (
-    BOARD_COMPONENTS,
-    RASPBERRY_PI,
-    TOUCHSCREEN,
-    ComponentSpec,
-)
+from shared.components import BOARD_COMPONENTS, RASPBERRY_PI, ComponentSpec
 
 NOT_CHECKED = {
     "AHCT125": {"Diodes 74AHCT125S14-13"},
@@ -28,7 +23,6 @@ NOT_CHECKED = {
     "SK9822": {"APA102C-5050"},
     "TCA9554": {"NXP PCA9554PW,118"},
     "TOUCH_ESD_ARRAY": {"R+O SRV05-4"},
-    "TOUCHSCREEN": {"DFRobot DFR0669"},
     "TVS_20V": {"any SMBJ20A"},
     "USB_C_RECEPTACLE": {"GCT USB4105-GF-A"},
 }
@@ -37,7 +31,7 @@ NOT_CHECKED = {
 def substitutes(product: ComponentSpec) -> set[str]:
     """The names in the parts list, without the shop, the price and the warnings."""
     return {
-        re.split(r" \(|, ", text)[0]
+        re.split(r" \(|, |: ", text)[0]
         for text in product.sourcing.substitutes
         if not text.startswith("never ")
     }
@@ -46,7 +40,7 @@ def substitutes(product: ComponentSpec) -> set[str]:
 def test_every_substitute_is_listed() -> None:
     named = {
         product.key: substitutes(product)
-        for product in (*BOARD_COMPONENTS, TOUCHSCREEN)
+        for product in BOARD_COMPONENTS
         if not product.key.startswith(("RES_", "CAP_"))
     }
     assert {key: names for key, names in named.items() if names} == NOT_CHECKED

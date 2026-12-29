@@ -35,19 +35,19 @@ SOCKET_OHMS = 2 * USB_CONTACT_OHMS
 # From the socket over the surge clamp to the eFuse.
 INPUT_COPPER_OHMS = 0.0036
 # From the eFuse round the openings to the header, and through both ground planes back.
-FIVE_VOLT_PLANE_OHMS = 0.0120
-GROUND_PLANE_OHMS = 0.0044
+FIVE_VOLT_PLANE_OHMS = 0.0070
+GROUND_PLANE_OHMS = 0.0025
 # Header: 20 mohm per contact, two for the supply and eight for ground (assumed, from the
 # drawing of a similar header, Adafruit 1992).
 HEADER_OHMS = 0.020 / 2 + 0.020 / 8
 PI_BRANCH_OHMS = FIVE_VOLT_PLANE_OHMS + GROUND_PLANE_OHMS + HEADER_OHMS
 # From the eFuse to the LED switch, on to the farthest LED, and through ground back, with
 # the current spread over all LEDs.
-LED_COPPER_OHMS = 0.0140
+LED_COPPER_OHMS = 0.0100
 LED_BRANCH_OHMS = LED_COPPER_OHMS + LED_SWITCH_OHMS
 # The part of both ways that the Pi and the LEDs share, in +5V behind the eFuse and in
 # ground. Each loses here what the other draws, on top of its own current.
-SHARED_COPPER_OHMS = 0.0062
+SHARED_COPPER_OHMS = 0.0044
 
 # Loads on +3V3, which the Pi's regulator takes from its header pins. Both are estimates.
 DISPLAY_AMPS = 0.10

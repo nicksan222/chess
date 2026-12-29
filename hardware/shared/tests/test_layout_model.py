@@ -56,25 +56,25 @@ board in front of the Pi                                               | 5.0    
 +5V path beside the screw (110, -170)                                  | 25.2   | 20.0
 signals between the Pi opening and UART pad 1 on top                   | 11.1   | 6.0
 J1 PI_SOCKET to the case ledge                                         | 2.95   | 0.7
-C1 CAP_470U above the floor                                            | 5.4    | 0.8
+C1 CAP_470U above the floor                                            | 5.45   | 0.8
 Raspberry Pi 3 Model B board and underside to the case ledge           | 2.0    | 1.0
-Raspberry Pi 3 Model B board and underside above the floor             | 3.96   | 0.8
+Raspberry Pi 3 Model B board and underside above the floor             | 4.01   | 0.8
 display cable to the case ledge                                        | 32.7   | 1.0
 rocker lead above the floor                                            | 1.4    | 0.8
 screen screw (34.225, -222.785) to the hole in its post                | 0.45   | 0.4
 board screw (-120, -120) under the plate                               | 0.2    | 0.15
 screen glass inside the plate opening                                  | 0.595  | 0.55
 D1 TVS_20V under the plate                                             | 1.55   | 0.15
-Raspberry Pi 3 Model B USB and Ethernet sockets under the plate        | 1.64   | 1.0
+Raspberry Pi 3 Model B USB and Ethernet sockets under the plate        | 1.59   | 1.0
 USB-C plug beside its opening                                          | 1.5    | 1.0
-USB-C plug above and below its opening                                 | 1.18   | 1.0
+USB-C plug above and below its opening                                 | 1.13   | 1.0
 case above the USB-C opening                                           | 2.55   | 1.5
 ledge above the rocker pocket                                          | 2.5    | 2.0
 front wall from the side wall to the rocker pocket                     | 35.2   | 0.0
 front wall from the rocker pocket to the USB-C opening                 | 15.2   | 2.0
 front wall from the USB-C opening to an air outlet                     | 115.5  | 2.0
 front wall from an air outlet to the side wall                         | 0.5    | 0.0
-ledge above the air outlets                                            | 3.4    | 2.0
+ledge above the air outlets                                            | 3.45   | 2.0
 plate screw (0, -244.4): insert to the board pocket                    | 1.7    | 1.6
 plate screw (0, -244.4): recess to the plate edge                      | 1.5    | 1.5
 plate screw (0, -244.4): recess to the screen opening                  | 9.4    | 2.0
@@ -100,7 +100,7 @@ hatch cover over its opening                                           | 1.0    
 hatch cover to the outside                                             | 1.0    | 1.0
 side wall beside the card pocket                                       | 2.0    | 2.0
 ledge cut meets the cavity and the board pocket                        | 0.0    | 0.0
-card above and below in its pocket                                     | 4.16   | 1.0
+card above and below in its pocket                                     | 4.21   | 1.0
 card clear of the Pi in its pocket                                     | 0.5    | 0.5
 card beside its pocket                                                 | 1.5    | 1.0
 card tip to the end of the ledge cut                                   | 2.2    | 1.0
@@ -571,9 +571,9 @@ class PiModelTest(LayoutTestCase):
                 )
 
     def test_parts_pass_each_other_only_with_room_between_their_heights(self) -> None:
-        """The console pads hang down to z 21.35; the box below them ends short of it."""
+        """The console pads hang down to z 21.4; the box below them ends short of it."""
         for room, caught in ((0.2, True), (0.4, False)):
-            top = 21.35 - PI_TOP_FACE_Z_MM - room
+            top = 21.4 - PI_TOP_FACE_Z_MM - room
             under_pads = PiBox("box", (80.0, 88.0), (-15.0, -10.0), (0.0, top))
             found = violations(replace(PI_3B, parts=(*PI_3B.parts, under_pads)))
             with self.subTest(room=room):

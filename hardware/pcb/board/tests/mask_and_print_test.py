@@ -1,9 +1,8 @@
-"""Solder mask and print are no finer than JLCPCB makes, beside every pad.
+"""Solder mask and print are no finer than PCBWay makes, beside every pad.
 
 KiCad's rule check compares print with print and finds print on a pad, but it says nothing
-about a strip of mask that would break off, or about print that nearly touches a pad.
-
-The limits were read on 2026-12-27 from jlcpcb.com/capabilities/pcb-capabilities.
+about a strip of mask that would break off, or about print that nearly touches a pad. The
+limits of the shop are in `shop_limits.py`.
 """
 
 from __future__ import annotations
@@ -15,11 +14,16 @@ from pathlib import Path
 
 import pcbnew
 
+from pcb.board.shop_limits import (
+    MASK_BRIDGE,
+    MASK_OPENING,
+    PRINT_HEIGHT,
+    PRINT_WIDTH,
+)
 from pcb.board.stackup import STACKUP
 
-# Between two mask openings. This holds for green; black and white need 0.13 mm.
-SHOP_MASK_WEB_MM = 0.10
-SHOP_PRINT_TO_PAD_MM = 0.15
+# PCBWay names no such gap. Assumed: print may lie this far beside its place.
+PRINT_TO_PAD_MM = 0.15
 # KiCad draws the round corners of an opening as straight lines, up to this far off.
 ROUNDING_MM = 0.005
 
@@ -96,8 +100,44 @@ def thin_webs(board: pcbnew.BOARD) -> set[tuple[str, str]]:
         (one.name, other.name)
         for mask, copper, _ in FACES
         for one, other in combinations(tuple(openings(board, mask, copper)), 2)
-        if one.near(other, SHOP_MASK_WEB_MM - ROUNDING_MM) and not one.near(other, 0)
+        if one.near(other, MASK_BRIDGE.regular_mm - ROUNDING_MM)
+        and not one.near(other, 0)
     }
+
+
+def tight_openings(board: pcbnew.BOARD) -> set[str]:
+    """Pads that the mask may cover at the rim. A bare hole has no copper to cover."""
+    least = pcbnew.FromMM(MASK_OPENING.regular_mm)
+    return {
+        f"{footprint.GetReference()}.{pad.GetNumber()}"
+        for footprint in board.GetFootprints()
+        for pad in footprint.Pads()
+        for mask, copper, _ in FACES
+        if pad.IsOnLayer(mask)
+        and pad.GetAttribute() != pcbnew.PAD_ATTRIB_NPTH
+        and pad.GetSolderMaskExpansion(copper) < least
+    }
+
+
+def fine_print(board: pcbnew.BOARD) -> list[str]:
+    """Texts and lines that nobody could read or see."""
+    width, height = map(
+        pcbnew.FromMM, (PRINT_WIDTH.regular_mm, PRINT_HEIGHT.regular_mm)
+    )
+    drawn = [*board.GetDrawings()]
+    for footprint in board.GetFootprints():
+        reference = footprint.Reference()
+        drawn += [*footprint.GraphicalItems(), *([reference] * reference.IsVisible())]
+    found: list[str] = []
+    for item in drawn:
+        if item.GetLayer() not in (pcbnew.F_SilkS, pcbnew.B_SilkS):
+            continue
+        if isinstance(item, pcbnew.PCB_TEXT):
+            if item.GetTextHeight() < height or item.GetTextThickness() < width:
+                found.append(item.GetText())
+        elif not isinstance(item, pcbnew.PCB_SHAPE) or item.GetWidth() < width:
+            found.append(type(item).__name__)
+    return found
 
 
 def print_beside_pads(board: pcbnew.BOARD) -> set[tuple[str, str]]:
@@ -108,7 +148,7 @@ def print_beside_pads(board: pcbnew.BOARD) -> set[tuple[str, str]]:
         for openings_of_face in (tuple(openings(board, mask, copper)),)
         for printed in prints(board, silk)
         for opening in openings_of_face
-        if printed.near(opening, SHOP_PRINT_TO_PAD_MM)
+        if printed.near(opening, PRINT_TO_PAD_MM)
     }
 
 
@@ -124,6 +164,8 @@ def test_the_finish_is_flat_enough_for_the_finest_contacts() -> None:
 def test_solder_mask_and_print_can_be_made(routed_file: Path) -> None:
     board = pcbnew.LoadBoard(str(routed_file))
     assert not thin_webs(board)
+    assert not tight_openings(board)
+    assert not fine_print(board)
     assert not print_beside_pads(board)
 
 
@@ -134,6 +176,23 @@ def test_a_thin_web_is_found(routed_file: Path) -> None:
     for pad in connector.Pads():
         pad.SetLocalSolderMaskMargin(pcbnew.FromMM(0.06))
     assert ("J5.1", "J5.2") in thin_webs(board)
+
+
+def test_an_opening_without_a_margin_is_found(routed_file: Path) -> None:
+    board = pcbnew.LoadBoard(str(routed_file))
+    fuse = board.FindFootprintByReference("U1")
+    assert fuse is not None
+    next(iter(fuse.Pads())).SetLocalSolderMaskMargin(0)
+    assert len(tight_openings(board)) == 1
+
+
+def test_fine_print_is_found(routed_file: Path) -> None:
+    board = pcbnew.LoadBoard(str(routed_file))
+    sensor = board.FindFootprintByReference("HS1")
+    assert sensor is not None
+    height = pcbnew.FromMM(0.7)
+    sensor.Reference().SetTextSize(pcbnew.VECTOR2I(height, height))
+    assert fine_print(board) == ["HS1"]
 
 
 def test_print_beside_a_pad_is_found(routed_file: Path) -> None:

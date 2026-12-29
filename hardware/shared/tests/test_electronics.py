@@ -42,7 +42,7 @@ class LedChainTest(unittest.TestCase):
         self.assertEqual(sk9822.START_FRAME_BITS, 32)
         self.assertEqual(sk9822.BRIGHTNESS_LEVELS, 32)
         self.assertEqual(sk9822.BLANK_LED_FRAME, b"\xe0\x00\x00\x00")
-        self.assertEqual(sk9822.CLOCK_HZ_MAX, 10_000_000)
+        self.assertEqual(sk9822.CLOCK_HZ_MAX, 8_000_000)
 
     def test_supply_limits_match_the_datasheet(self) -> None:
         self.assertEqual(

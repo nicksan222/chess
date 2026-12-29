@@ -55,9 +55,9 @@ def is_found(finding: str) -> bool:
         ({"HS1.2": "SQ_H2"}, "HS1.2 and HS2.2 drive SQ_H2"),
         ({"HS2.2": "open"}, "U1.5 reads"),
         ({"U7.1": "LED_DATA_H2_TO_H3", "U7.6": "LED_DATA_H1_TO_H2"}, "U6.6 and U7.6"),
-        ({"U5.2": "LED_DATA_BUF", "U5.3": "LED_DATA_R"}, "J1.38 and U5.3"),
+        ({"U5.2": "LED_DATA_BUF", "U5.3": "LED_DATA_IN"}, "J1.38 and U5.3"),
         ({"J5.6": "LCD_DC", "J5.7": "LCD_MISO"}, "J1.22 and J5.6"),
-        ({"J5.5": "LCD_MISO", "J5.6": "LCD_MOSI_R"}, "J1.19 and J5.6"),
+        ({"J5.5": "LCD_MISO", "J5.6": "LCD_MOSI_CABLE"}, "J1.19 and J5.6"),
         ({"J1.19": "LCD_MISO", "J1.21": "LCD_MOSI"}, "J1.19 and J5.6"),
         ({"J8.2": "UART_RX", "J8.3": "UART_TX"}, "J1.8 and J8.3"),
         # A serial adapter past its resistor, on a board that is switched off.
@@ -65,6 +65,7 @@ def is_found(finding: str) -> bool:
         ({"U76.3": "LED_FAULT_N", "U76.4": "LED_SWITCH_EN"}, "J1.37 and U76.4"),
         ({"R9.2": "LED_CLK_5V"}, "U6.1 reads high"),
         ({"J1.40": "open"}, "U5.5 reads high"),
+        ({"R38.2": "open"}, "U5.2 reads high"),
     ],
     ids=str,
 )
@@ -84,6 +85,8 @@ def test_a_wrong_wire_is_noticed(fault: dict[str, str], finding: str) -> None:
         ("R14", 470, "U76.3 reads high"),
         ("R26", 1e3, "J5.4 reads low"),
         ("R27", 10e3, "J5.5 reads low"),
+        ("R35", 1e3, "J5.4 reads low"),
+        ("R36", 10e3, "J5.5 reads low"),
         ("R17", 100, "U6.1 reads high"),
         ("R25", 10e3, "U6.2 reads high"),
         ("R30", 100, "J1.33 carries"),

@@ -24,8 +24,8 @@ from shared.tests.led_frame import FRAME, Word, read_frame, word_that_names
 HEADER, DATA_PIN, CLOCK_PIN = "J1", "38", "40"
 # Output enable, input and output of each buffer: TI SCLS264R, page 3.
 BUFFERS = (("1", "2", "3"), ("4", "5", "6"), ("10", "9", "8"), ("13", "12", "11"))
-# A resistor in series with a signal is 33 or 56 ohms here. A pull resistor is no path.
-SERIES_OHMS_MAX = 100
+# A resistor in series with a signal has 1 kohm at most here. A pull resistor is no path.
+SERIES_OHMS_MAX = 1000
 
 WORDS = read_frame(FRAME.read_text())
 START, *LEDS, END, _, _ = WORDS
@@ -105,14 +105,23 @@ class LedLines:
 
 
 def _joined_nets(board: Board) -> dict[str, str]:
-    """One side of each series resistor by its other side: for logic both are one line."""
+    """Each net behind series resistors by the net in front of the first one.
+
+    For logic both are one line.
+    """
     joined: dict[str, str] = {}
     for part in placed_parts(board):
         if isinstance(part, Resistor) and part.resistance_ohms <= SERIES_OHMS_MAX:
             nets = nets_of(board, part.reference)
             if BoardNet.GROUND.label not in nets.values():
                 joined[nets["2"]] = nets["1"]
-    return joined
+    return {net: _first_net(net, joined) for net in joined}
+
+
+def _first_net(net: str, joined: dict[str, str]) -> str:
+    while net in joined:
+        net = joined[net]
+    return net
 
 
 def wrong_squares(board: Board, data: bytes) -> list[str]:

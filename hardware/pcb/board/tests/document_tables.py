@@ -9,7 +9,7 @@ type Cells = dict[str, list[str]]
 # brightness belongs to the figure.
 _NUMBER = r"\d+(?:\.\d+)?"
 _NUMBERS = rf"{_NUMBER}(?:(?: / | to ){_NUMBER})*"
-_UNIT = r"(?:V|m?A|W|µs)\b"
+_UNIT = r"(?:m?V|m?A|W|µs|mT|MHz)\b"
 _FIGURE = re.compile(rf"(?:(?:\d+/31|Full): )?{_NUMBERS}(?: {_UNIT})?")
 _WITH_UNIT = re.compile(rf"({_NUMBERS}) ({_UNIT})")
 # Digits that are no figure: R8, +5V, 3B, Zero 2 W, and a brightness on its own.

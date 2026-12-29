@@ -1,26 +1,61 @@
 chess-board: order note
 
 Choose these settings on the order form. The note approves nothing: compare
-the maker's preview and answers with it before you pay.
+the maker's answers with it before you pay.
 
-Identity: CHESS BOARD REV A 2026-12-28
-Size: 320 x 400 x 1.6 mm
+Identity: CHESS BOARD REV A 2026-12-29
+Size: 320 x 400 mm
+Thickness: 1.6 mm on the form (this stack is 1.55 mm finished)
 Layers: 6, top to bottom F.Cu, In1.Cu, In2.Cu, In3.Cu, In4.Cu, B.Cu
-Layer stack: JLC06161H-7628
-Copper: 1 oz outside, 0.5 oz inside
+Layer stack: PCBWay 6 layers, 1.6 mm, No. 1 (1 oz inside, 2116 / 7628 / 2116)
+Copper: 1 oz outside, 1 oz inside
 Surface finish: ENIG
 Solder mask: Green
+Print: white, both sides
+Order number: none on the board
+Openings: mill out the 2 inside the outline
+Paste layers: final. Cut the stencil 1:1, 0.1 mm thick.
+
+The layer stack from top to bottom. Tell us before you press another one:
+- F.Mask: 0.033 mm, Solder mask, Dk 3.8
+- F.Cu: 0.035 mm, copper
+- Prepreg 1: 0.1195 mm, 2116 RC58%, Dk 4.45
+- In1.Cu: 0.035 mm, copper
+- Core 1: 0.43 mm, FR4, Dk 4.6
+- In2.Cu: 0.035 mm, copper
+- Prepreg 2: 0.175 mm, 7628 RC46%, Dk 4.74
+- In3.Cu: 0.035 mm, copper
+- Core 2: 0.43 mm, FR4, Dk 4.6
+- In4.Cu: 0.035 mm, copper
+- Prepreg 3: 0.1195 mm, 2116 RC58%, Dk 4.45
+- B.Cu: 0.035 mm, copper
+- B.Mask: 0.033 mm, Solder mask, Dk 3.8
+
+J5 (HC-FPC-05-09-18RLTAG): keep the solder mask between the contacts. The strips are 0.10 mm wide.
+J6 (TYPE-C-31-M-12): keep the solder mask between the contacts. The strips are 0.10 mm wide.
+U1 (TCA9554PWR): keep the solder mask between the contacts. The strips are 0.10 mm wide.
+U2 (TCA9554PWR): keep the solder mask between the contacts. The strips are 0.10 mm wide.
+U3 (TCA9554PWR): keep the solder mask between the contacts. The strips are 0.10 mm wide.
+U4 (TCA9554PWR): keep the solder mask between the contacts. The strips are 0.10 mm wide.
+U70 (TCA9554PWR): keep the solder mask between the contacts. The strips are 0.10 mm wide.
+U71 (TCA9554PWR): keep the solder mask between the contacts. The strips are 0.10 mm wide.
+U72 (TCA9554PWR): keep the solder mask between the contacts. The strips are 0.10 mm wide.
+U73 (TCA9554PWR): keep the solder mask between the contacts. The strips are 0.10 mm wide.
+U74 (TPS259470ARPWR): keep the solder mask between the contacts. The strips are 0.10 mm wide.
 
 Edge rails: on the two 400 mm sides, left and right seen from above
-Have the rails removed after assembly: JLCPCB leaves them on unless it is asked.
+Please add the rails yourself, and remove them after assembly: the board does not
+fit into its case with them.
 J6 (TYPE-C-31-M-12) reaches 0.3 mm past the lower side. That is intended: do not move it.
 
-Assembly: both sides, Standard service
+Assembly: both sides
 Through-hole parts on the underside: C1 (16ZLH470MEFC8X11.5), C140 (16ZLH470MEFC8X11.5), J1 (2.54-2*20), J7 (B2B-XH-A(LF)(SN))
 Surface parts on the underside with legs in holes: J6 (TYPE-C-31-M-12)
-The assembly files, assembly-bom.csv and positions.csv, are not in this archive.
-Look at the maker's placement preview on both sides before you pay: pin 1 and
-polarity of every part must agree with the marks on the board.
+The assembly files are not in this archive: assembly-bom.csv, positions.csv,
+assembly-top.pdf and assembly-bottom.pdf.
+A1 to H8 beside the sensors are names of chess squares, not of parts.
+Pin 1 and polarity of every part must agree with the marks on the board. Please
+send photos of both sides of the first board before you solder the others.
 
 Gerber files are RS-274X, drill files Excellon with separate plated and
 unplated holes. All use millimetres and one origin.

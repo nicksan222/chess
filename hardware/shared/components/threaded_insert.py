@@ -26,7 +26,10 @@ THREADED_INSERT = part(
             Source(Distributor.THREE_D_JAKE, "RUT-GE-M3x57-001", 402),
             Source(Distributor.RUTHEX, "GE-M3x57-001", None),
         ),
-        ("CNC Kitchen M3 x 5.7 (TC-M3x5.7)",),
+        (
+            "CNC Kitchen M3 x 5.7 (TC-M3x5.7)",
+            "any brass M3 heat-set insert, 5.7 mm long and 4.6 mm outside",
+        ),
     ),
 )
 

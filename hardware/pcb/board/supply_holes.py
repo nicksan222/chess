@@ -4,8 +4,8 @@
 loses. That voltage hardly changes when some of several vias are missing, but the ones that
 are left then carry far more.
 
-A hole may get 25 K warmer than the board. No sheet says so: it is a choice between the 20 K
-of the warmest via of this board and the 67 K of the same via without the two beside it.
+A hole may get 25 K warmer than the board. No sheet says so: it is a choice between the 22 K
+of the warmest via of this board and the 68 K of the same via without the two beside it.
 """
 
 from __future__ import annotations
@@ -31,7 +31,7 @@ if TYPE_CHECKING:
     from .board import Board
 
 MOST_RISE_KELVIN = 25.0
-# Half of this makes the warmest via 2 K cooler.
+# Half of this makes the warmest via 1 K cooler.
 CELL_MM = 1.0
 
 

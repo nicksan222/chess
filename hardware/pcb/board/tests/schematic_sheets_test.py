@@ -18,8 +18,8 @@ def test_every_part_is_on_one_page() -> None:
 
 def test_the_parts_of_a_function_share_a_page() -> None:
     assert {"J6", "D1", "U74", "R3", "C1", "J7"} <= page_of("J6")
-    assert {"J5", "R26", "R27", "U77"} <= page_of("J5")
-    assert {"U76", "R22", "C140", "U5", "R28"} <= page_of("U76")
+    assert {"J5", "R26", "R27", "R35", "R36", "U77"} <= page_of("J5")
+    assert {"U76", "R22", "C140", "U5", "R28", "R37", "R38"} <= page_of("U76")
 
 
 def test_an_expander_shares_its_page_with_its_sensors() -> None:

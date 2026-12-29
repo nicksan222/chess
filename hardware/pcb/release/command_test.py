@@ -83,7 +83,7 @@ class ReleaseCommandTest(SmallExportCase):
             ("KiCad rule check", "drc.json", '"violations": []', '"violations": [1]'),
             ("Board checks", "electrical-checks/results.json", "passed", "failed"),
             ("Declared work", "manifest.json", "[]", '["Fit the TVS."]'),
-            ("Order files", "assembly-bom.csv", "C22548,3", "C22548,2"),
+            ("Order files", "assembly-bom.csv", 'R3",3', 'R3",2'),
         ):
             self.edit(file, old, new)
             with self.subTest(name):
@@ -161,7 +161,7 @@ class ReleaseCommandTest(SmallExportCase):
 
     def test_damaged_file_opens_its_gate_and_does_not_end_the_command(self) -> None:
         for name, file, damaged in (
-            ("Order files", "assembly-bom.csv", "Comment,Designator\ncut off\n"),
+            ("Order files", "assembly-bom.csv", "Item #,*Designator\ncut off\n"),
             ("Order files", "positions.csv", "Designator,Mid X\nR1\n"),
             (
                 "Board checks",

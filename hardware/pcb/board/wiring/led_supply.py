@@ -4,7 +4,7 @@ Seen from above:
 
       to the first LED       LED_5V plane, reached through the vias of the top pour
          |  |                                 |
-    data |  | clock          LED_5V to the buffer   +------ pour ------+
+    data |  | clock  (1 k)   LED_5V to the buffer   +------ pour ------+
     (56 ohms, 10 k) buffer ---------------------    |  switch    bulk  |
 
 The four lines from the Pi arrive on the underside, where `strip.py` ends them. Data and
@@ -67,6 +67,8 @@ SWITCH_ENABLE_COLUMN_X_MM, SWITCH_ENABLE_LANE_Y_MM = -110.4, -175.1
 FAULT_VIA_X_MM, FAULT_LANE_Y_MM, FAULT_RISE_Y_MM = -111.4, -175.1, -174.1
 
 # --- Buffer ------------------------------------------------------------------
+# Data and clock come up from the underside behind the resistors at the buffer inputs.
+BUFFER_RISE_Y_MM = -164.6
 # LED_5V for the buffer runs behind the lanes of the LED lines, then beside the buffer.
 BUFFER_SUPPLY_LANE_Y_MM, BUFFER_SUPPLY_COLUMN_X_MM = -163.0, -118.9
 BUFFER_SUPPLY_FRONT_Y_MM = -176.3
@@ -245,19 +247,37 @@ def _buffer_supply(pads: StripPads) -> RouteStage:
 
 
 def _buffer_inputs(pads: StripPads) -> RouteStage:
-    """Data and clock rise behind their pins."""
+    """Data and clock rise, then pass their resistors straight to the pins."""
     lines: list[RouteStage] = []
-    for signal, net, pin in (
-        (HostSignal.LED_DATA, BoardNet.LED_DATA_R, Ahct125Pin.BUFFER_1_INPUT),
-        (HostSignal.LED_CLK, BoardNet.LED_CLK_R, Ahct125Pin.BUFFER_2_INPUT),
+    for signal, resistor, line, behind, pin in (
+        (
+            HostSignal.LED_DATA,
+            Ref.LED_DATA_BUFFER_SERIES,
+            BoardNet.LED_DATA_R,
+            BoardNet.LED_DATA_IN,
+            Ahct125Pin.BUFFER_1_INPUT,
+        ),
+        (
+            HostSignal.LED_CLK,
+            Ref.LED_CLOCK_BUFFER_SERIES,
+            BoardNet.LED_CLK_R,
+            BoardNet.LED_CLK_IN,
+            Ahct125Pin.BUFFER_2_INPUT,
+        ),
     ):
-        lane, pad = LED_LANES[signal], pads.pin(Ref.LED_LEVEL_SHIFTER, pin)
-        rise = (pad.x, lane.rear_y_mm)
+        lane, start = LED_LANES[signal], pads.on(resistor, line)
+        turn, rise = (start.x, lane.rear_y_mm), (start.x, BUFFER_RISE_Y_MM)
         paths = (
-            track(net, BOTTOM, (lane.end_x_mm, lane.rear_y_mm), rise),
-            track(net, TOP, rise, pad),
+            track(line, BOTTOM, (lane.end_x_mm, lane.rear_y_mm), turn, rise),
+            track(line, TOP, rise, start),
+            track(
+                behind,
+                TOP,
+                pads.on(resistor, behind),
+                pads.pin(Ref.LED_LEVEL_SHIFTER, pin),
+            ),
         )
-        lines.append(RouteStage(paths, (via(net, rise),)))
+        lines.append(RouteStage(paths, (via(line, rise),)))
     return joined(lines)
 
 

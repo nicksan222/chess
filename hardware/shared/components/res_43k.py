@@ -7,7 +7,7 @@ its peak stay below the eFuse's minimum limit.
 
 from datetime import date
 
-from shared.sourcing import Distributor, LibraryTurn, Lifecycle, Source, Sourcing
+from shared.sourcing import Distributor, Lifecycle, Source, Sourcing
 
 from .chips import RESISTOR_0603, YAGEO_RC_RESISTORS, lcsc_datasheet
 from .spec import part
@@ -25,9 +25,7 @@ RES_43K = part(
         date(2026, 12, 27),
         Lifecycle.ACTIVE,  # DigiKey says so.
         (
-            Source(
-                Distributor.LCSC, "C137719", 409_800, LibraryTurn(0, date(2026, 12, 27))
-            ),
+            Source(Distributor.LCSC, "C137719", 409_800),
             Source(Distributor.DIGIKEY, "311-43.0KHRCT-ND", 85_938),
         ),
         (

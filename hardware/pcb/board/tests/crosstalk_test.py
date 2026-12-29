@@ -18,7 +18,7 @@ from pcb.board.nets import BoardNet
 from pcb.board.signals.crosstalk import LineNoise, Neighbours, line_noise, neighbours
 from pcb.board.signals.noise_limits import SETTINGS, SIGNALS, Edge
 
-from .clock_edges_test import DISPLAY_SETUP_SECONDS, PI_DISPLAY_CLOCK_HZ
+from .clock_edges_test import DISPLAY_CLOCK_HZ, DISPLAY_SETUP_SECONDS
 
 # The lines that the level shifter of the screen module takes over at full speed.
 SCREEN_LINES = (
@@ -74,31 +74,34 @@ def test_no_signal_runs_beside_a_setting(beside: Neighbours) -> None:
 def test_noise_on_the_screen_lines_is_over_before_the_next_clock_edge(
     noises: tuple[LineNoise, ...],
 ) -> None:
-    """The level shifter asks for levels that noise of a fifth of a volt already leaves.
+    """The level shifter calls 0.15 V low, and noise lifts every quiet line beyond that.
 
-    No board could stay within them all the time. The noise of one clock edge has to be over
+    No board could stay below it all the time. The noise of one clock edge has to be over
     when the screen needs its data for the next one, half a period later.
     """
-    most_ns = 1e9 * (0.5 / PI_DISPLAY_CLOCK_HZ - DISPLAY_SETUP_SECONDS)
+    most_ns = 1e9 * (0.5 / DISPLAY_CLOCK_HZ - DISPLAY_SETUP_SECONDS)
     judged = [noise for noise in noises if noise.net in SCREEN_LINES]
     assert len(judged) == 2 * len(SCREEN_LINES)
     for noise in judged:
         low = noise.level.towards is Edge.RISING
         volts = SHIFTER_LOW_VOLTS if low else SHIFTER_BELOW_SUPPLY_VOLTS
         quiet_ns = noise.quiet_after_ns(volts)
-        assert 0 < quiet_ns < most_ns, f"{noise.net.label}: {quiet_ns:.1f} ns"
+        assert quiet_ns < most_ns, f"{noise.net.label}: {quiet_ns:.1f} ns"
+        assert quiet_ns > 0 or not low, f"{noise.net.label} never leaves its low level"
 
 
 def test_lanes_of_the_screen_with_the_least_gap_are_too_close(
     beside: Neighbours,
 ) -> None:
-    """0.4 mm from middle to middle leave 0.2 mm free, which no rule check minds."""
+    """0.364 mm from middle to middle leave 0.2 mm beside clock and data, and no rule check
+    minds. LCD_DC has the data on one side of it and the answer of the screen on the other.
+    """
     closer = {
         nets: tuple(
-            replace(stretch, centres_mm=stretch.centres_mm * 0.4 / 0.6)
+            replace(stretch, centres_mm=stretch.centres_mm * 0.364 / 0.6)
             for stretch in stretches
         )
         for nets, stretches in beside.items()
     }
-    with pytest.raises(ValueError, match="LCD_MOSI_R takes 990 mV and gets"):
+    with pytest.raises(ValueError, match="LCD_DC takes 990 mV and gets"):
         check_noise(line_noise(closer, SCREEN_LINES))

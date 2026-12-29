@@ -587,8 +587,11 @@
 <g fill="none" stroke="#0891b2" stroke-width="0.18" stroke-dasharray="0.8 0.4" opacity="0.8"><title>LCD_MOSI</title>
 <path d="M 284.270 386.850 L 284.270 390.730"/>
 </g>
+<g fill="none" stroke="#0891b2" stroke-width="0.18" stroke-dasharray="0.8 0.4" opacity="0.8"><title>LCD_MOSI_CABLE</title>
+<path d="M 216.500 362.250 L 218.950 361.750"/>
+</g>
 <g fill="none" stroke="#0891b2" stroke-width="0.18" stroke-dasharray="0.8 0.4" opacity="0.8"><title>LCD_MOSI_R</title>
-<path d="M 216.500 362.250 L 284.270 385.150"/>
+<path d="M 220.650 361.750 L 284.270 385.150"/>
 </g>
 <g fill="none" stroke="#0891b2" stroke-width="0.18" stroke-dasharray="0.8 0.4" opacity="0.8"><title>LCD_RST_N</title>
 <path d="M 216.500 360.750 L 291.890 390.730"/>
@@ -596,8 +599,11 @@
 <g fill="none" stroke="#0891b2" stroke-width="0.18" stroke-dasharray="0.8 0.4" opacity="0.8"><title>LCD_SCLK</title>
 <path d="M 279.190 386.850 L 279.190 390.730"/>
 </g>
+<g fill="none" stroke="#0891b2" stroke-width="0.18" stroke-dasharray="0.8 0.4" opacity="0.8"><title>LCD_SCLK_CABLE</title>
+<path d="M 216.500 362.750 L 218.950 363.250"/>
+</g>
 <g fill="none" stroke="#0891b2" stroke-width="0.18" stroke-dasharray="0.8 0.4" opacity="0.8"><title>LCD_SCLK_R</title>
-<path d="M 216.500 362.750 L 279.190 385.150"/>
+<path d="M 220.650 363.250 L 279.190 385.150"/>
 </g>
 <g fill="none" stroke="#94a3b8" stroke-width="0.18" stroke-dasharray="0.8 0.4" opacity="0.35"><title>LED_5V</title>
 <path d="M 30.400 5.400 L 32.250 3.000"/>
@@ -746,8 +752,11 @@
 <g fill="none" stroke="#0891b2" stroke-width="0.18" stroke-dasharray="0.8 0.4" opacity="0.8"><title>LED_CLK_BUF</title>
 <path d="M 27.350 330.500 L 30.460 329.300"/>
 </g>
+<g fill="none" stroke="#0891b2" stroke-width="0.18" stroke-dasharray="0.8 0.4" opacity="0.8"><title>LED_CLK_IN</title>
+<path d="M 31.730 327.450 L 31.730 329.300"/>
+</g>
 <g fill="none" stroke="#0891b2" stroke-width="0.18" stroke-dasharray="0.8 0.4" opacity="0.8"><title>LED_CLK_R</title>
-<path d="M 31.730 329.300 L 258.870 397.200"/>
+<path d="M 31.730 325.750 L 258.870 397.200"/>
 </g>
 <g fill="none" stroke="#0891b2" stroke-width="0.18" stroke-dasharray="0.8 0.4" opacity="0.8"><title>LED_CLOCK_A2_TO_A1</title>
 <path d="M 35.600 7.000 L 70.400 7.000"/>
@@ -1146,8 +1155,11 @@
 <g fill="none" stroke="#0891b2" stroke-width="0.18" stroke-dasharray="0.8 0.4" opacity="0.8"><title>LED_DATA_H8_TO_G8</title>
 <path d="M 315.600 248.600 L 315.600 285.400"/>
 </g>
+<g fill="none" stroke="#0891b2" stroke-width="0.18" stroke-dasharray="0.8 0.4" opacity="0.8"><title>LED_DATA_IN</title>
+<path d="M 35.540 327.450 L 35.540 329.300"/>
+</g>
 <g fill="none" stroke="#0891b2" stroke-width="0.18" stroke-dasharray="0.8 0.4" opacity="0.8"><title>LED_DATA_R</title>
-<path d="M 35.540 329.300 L 261.410 397.200"/>
+<path d="M 35.540 325.750 L 261.410 397.200"/>
 </g>
 <g fill="none" stroke="#0891b2" stroke-width="0.18" stroke-dasharray="0.8 0.4" opacity="0.8"><title>LED_EN</title>
 <path d="M 45.650 329.500 L 261.410 390.730"/>
@@ -1455,6 +1467,8 @@
 <circle cx="58.950" cy="139.050" r="0.35"/>
 <circle cx="58.950" cy="140.950" r="0.35"/>
 <circle cx="61.050" cy="140.000" r="0.35"/>
+<circle cx="220.650" cy="361.750" r="0.35"/>
+<circle cx="218.950" cy="361.750" r="0.35"/>
 <circle cx="259.250" cy="102.400" r="0.35"/>
 <circle cx="260.750" cy="102.400" r="0.35"/>
 <circle cx="258.950" cy="99.050" r="0.35"/>
@@ -1709,6 +1723,8 @@
 <circle cx="180.750" cy="142.400" r="0.35"/>
 <circle cx="272.250" cy="163.000" r="0.35"/>
 <circle cx="273.750" cy="163.000" r="0.35"/>
+<circle cx="35.540" cy="325.750" r="0.35"/>
+<circle cx="35.540" cy="327.450" r="0.35"/>
 <circle cx="112.250" cy="83.000" r="0.35"/>
 <circle cx="113.750" cy="83.000" r="0.35"/>
 <circle cx="35.600" cy="168.600" r="0.35"/>
@@ -2154,6 +2170,8 @@
 <circle cx="218.950" cy="19.050" r="0.35"/>
 <circle cx="218.950" cy="20.950" r="0.35"/>
 <circle cx="221.050" cy="20.000" r="0.35"/>
+<circle cx="220.650" cy="363.250" r="0.35"/>
+<circle cx="218.950" cy="363.250" r="0.35"/>
 <circle cx="83.800" cy="376.750" r="0.35"/>
 <circle cx="83.800" cy="375.250" r="0.35"/>
 <circle cx="40.000" cy="40.000" r="0.35"/>
@@ -2554,6 +2572,8 @@
 <circle cx="298.950" cy="19.050" r="0.35"/>
 <circle cx="298.950" cy="20.950" r="0.35"/>
 <circle cx="301.050" cy="20.000" r="0.35"/>
+<circle cx="31.730" cy="325.750" r="0.35"/>
+<circle cx="31.730" cy="327.450" r="0.35"/>
 <circle cx="30.250" cy="374.475" r="0.35"/>
 <circle cx="27.750" cy="374.475" r="0.35"/>
 <circle cx="73.750" cy="372.000" r="0.35"/>
@@ -2664,6 +2684,7 @@
 <text x="140.000" y="60.400">C115</text>
 <text x="313.000" y="85.000">U46</text>
 <text x="60.000" y="138.000">HS34</text>
+<text x="219.800" y="359.750">R36</text>
 <text x="260.000" y="100.400">C126</text>
 <text x="260.000" y="98.000">HS55</text>
 <text x="232.540" y="325.000">J8</text>
@@ -2741,6 +2762,7 @@
 <text x="73.000" y="209.000">C25</text>
 <text x="180.000" y="140.400">C120</text>
 <text x="273.000" y="161.000">C33</text>
+<text x="35.540" y="324.600">R38</text>
 <text x="113.000" y="81.000">C53</text>
 <text x="33.000" y="165.000">U37</text>
 <text x="300.000" y="58.000">HS60</text>
@@ -2870,6 +2892,7 @@
 <text x="254.000" y="390.000">H21</text>
 <text x="300.000" y="298.000">HS20</text>
 <text x="220.000" y="18.000">HS62</text>
+<text x="219.800" y="361.250">R35</text>
 <text x="83.800" y="374.000">C144</text>
 <text x="40.000" y="38.000">H13</text>
 <text x="120.000" y="118.000">H10</text>
@@ -3010,6 +3033,7 @@
 <text x="312.000" y="367.000">H25</text>
 <text x="140.000" y="220.400">C83</text>
 <text x="300.000" y="18.000">HS64</text>
+<text x="31.730" y="324.600">R37</text>
 <text x="29.000" y="373.000">J7</text>
 <text x="72.000" y="370.000">C1</text>
 <text x="315.000" y="328.000">FID5</text>

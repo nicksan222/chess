@@ -18,11 +18,11 @@ from shared.components import (
     ComponentSpec,
 )
 from shared.kit import OFF_BOARD_QUANTITIES
-from shared.sourcing import Distributor, LibraryTurn, Lifecycle, Source, Sourcing
+from shared.sourcing import Distributor, Lifecycle, Source, Sourcing
 
 READ_ON = date(2026, 12, 24)
-LCSC = Source(Distributor.LCSC, "C140921", 640)
-DIGIKEY = Source(Distributor.DIGIKEY, "296-47765-1-ND", 640)
+LCSC = Source(Distributor.LCSC, "C140921", 320)
+DIGIKEY = Source(Distributor.DIGIKEY, "296-47765-1-ND", 320)
 GOOD = Sourcing(READ_ON, Lifecycle.ACTIVE, (LCSC, DIGIKEY))
 
 
@@ -30,12 +30,11 @@ def _findings(
     sourcing: Sourcing,
     *,
     today: date = READ_ON,
-    assembled: bool = True,
     spec: ComponentSpec = HALL_SENSOR,
     accepted: tuple[str, ...] = (),
 ) -> tuple[str, ...]:
     """Judge a part of which one board takes 64."""
-    demand = Demand(replace(spec, sourcing=sourcing), 64, assembled)
+    demand = Demand(replace(spec, sourcing=sourcing), 64)
     return tuple(sourcing_findings((demand,), today, accepted))
 
 
@@ -58,7 +57,7 @@ class SourcingRuleTest(unittest.TestCase):
             accepted=("HALL_SENSOR",),
         )
         for finding, problem in zip(
-            findings, ("no substitute", "does not show", "31 days ago"), strict=True
+            findings, ("no shop shows", "no substitute", "31 days ago"), strict=True
         ):
             with self.subTest(problem):
                 self.assertIn(problem, finding)
@@ -67,7 +66,7 @@ class SourcingRuleTest(unittest.TestCase):
         alone = replace(GOOD, sources=(LCSC,))
         self.assertEqual(
             _findings(alone),
-            ("HALL_SENSOR: sold by LCSC alone, and no substitute is named",),
+            ("HALL_SENSOR: only LCSC shows enough, and no substitute is named",),
         )
 
     def test_single_shop_with_a_named_substitute_is_accepted(self) -> None:
@@ -80,35 +79,29 @@ class SourcingRuleTest(unittest.TestCase):
         warned = replace(GOOD, sources=(LCSC,), substitutes=('never an "A" version',))
         self.assertIn("no substitute is named", _findings(warned)[0])
 
-    def test_stock_below_ten_boards_is_rejected(self) -> None:
-        short = tuple(replace(source, stock=639) for source in GOOD.sources)
+    def test_stock_below_five_boards_is_rejected(self) -> None:
+        short = tuple(replace(source, stock=319) for source in GOOD.sources)
         self.assertEqual(
             _findings(replace(GOOD, sources=short)),
-            ("HALL_SENSOR: LCSC does not show the 640 pieces that 10 boards take",),
+            (
+                "HALL_SENSOR: no shop shows the 320 pieces that 5 boards take",
+                "HALL_SENSOR: no substitute is named",
+            ),
         )
 
-    def test_assembler_needs_its_own_stock(self) -> None:
-        """Parts at another shop do not help: the assembler takes them from LCSC."""
-        elsewhere = (replace(LCSC, stock=639), DIGIKEY)
-        findings = _findings(replace(GOOD, sources=elsewhere))
-        self.assertIn("LCSC does not show", findings[0])
+    def test_shop_with_an_empty_shelf_does_not_count(self) -> None:
+        for shop, other in ((LCSC, DIGIKEY), (DIGIKEY, LCSC)):
+            for stock in (0, 319):
+                sources = (shop, replace(other, stock=stock))
+                with self.subTest(shop=shop.distributor, other=stock):
+                    (finding,) = _findings(replace(GOOD, sources=sources))
+                    self.assertIn(f"only {shop.distributor} shows enough", finding)
 
-    def test_board_part_without_an_lcsc_code_is_rejected(self) -> None:
-        other = Source(Distributor.ADAFRUIT, "3835", 640)
-        findings = _findings(replace(GOOD, sources=(DIGIKEY, other)))
-        self.assertEqual(findings, ("HALL_SENSOR: LCSC has no code for a board part",))
-
-    def test_loose_part_may_come_from_any_shop_with_enough_stock(self) -> None:
+    def test_one_shop_with_the_whole_quantity_is_enough_with_a_substitute(self) -> None:
+        """PCBWay buys from several shops, but the stocks of two are not added up."""
         elsewhere = (replace(LCSC, stock=0), DIGIKEY)
-        findings = _findings(replace(GOOD, sources=elsewhere), assembled=False)
-        self.assertEqual(findings, ())
-
-    def test_loose_part_that_no_shop_has_is_rejected(self) -> None:
-        empty = tuple(replace(source, stock=0) for source in GOOD.sources)
-        self.assertEqual(
-            _findings(replace(GOOD, sources=empty), assembled=False),
-            ("HALL_SENSOR: no shop shows the 640 pieces that 10 boards take",),
-        )
+        named = replace(GOOD, sources=elsewhere, substitutes=("Toshiba TCS40DPR",))
+        self.assertEqual(_findings(named), ())
 
     def test_pages_are_good_for_thirty_days(self) -> None:
         self.assertEqual(_findings(GOOD, today=READ_ON + timedelta(days=30)), ())
@@ -116,17 +109,6 @@ class SourcingRuleTest(unittest.TestCase):
             _findings(GOOD, today=READ_ON + timedelta(days=31)),
             ("HALL_SENSOR: its pages were read 31 days ago, on 2026-12-24",),
         )
-
-    def test_drawing_at_jlcpcb_is_good_for_thirty_days_too(self) -> None:
-        """JLCPCB changes its drawings, and a turned drawing turns the part."""
-        seen = replace(LCSC, library_turn=LibraryTurn(180, READ_ON - timedelta(1)))
-        compared = replace(GOOD, sources=(seen, DIGIKEY))
-        today = READ_ON + timedelta(days=30)
-        self.assertEqual(
-            _findings(compared, today=today),
-            ("HALL_SENSOR: JLCPCB's drawing was read 31 days ago, on 2026-12-23",),
-        )
-        self.assertEqual(_findings(compared, today=today, assembled=False), ())
 
     def test_date_in_the_future_is_rejected(self) -> None:
         self.assertEqual(
@@ -137,7 +119,7 @@ class SourcingRuleTest(unittest.TestCase):
     def test_standard_hardware_needs_no_shop(self) -> None:
         """A screw to a public standard is sold everywhere, so no page was read."""
         standard = Sourcing(date(2020, 1, 1), Lifecycle.STANDARD, ())
-        self.assertEqual(_findings(standard, assembled=False), ())
+        self.assertEqual(_findings(standard), ())
 
 
 class UnnumberedStockTest(unittest.TestCase):
@@ -152,15 +134,15 @@ class UnnumberedStockTest(unittest.TestCase):
 
     def _judge(self, purchase_unit: str) -> tuple[str, ...]:
         spec = replace(ROCKER_LEAD, purchase_unit=purchase_unit, sourcing=self.IN_STOCK)
-        return tuple(sourcing_findings((Demand(spec, 1, assembled=False),), READ_ON))
+        return tuple(sourcing_findings((Demand(spec, 1),), READ_ON))
 
-    def test_one_pack_that_serves_ten_boards_is_enough(self) -> None:
-        self.assertEqual(self._judge("bag of 10 pairs"), ())
+    def test_one_pack_that_serves_five_boards_is_enough(self) -> None:
+        self.assertEqual(self._judge("bag of 5 pairs"), ())
 
     def test_single_pieces_without_a_number_are_not(self) -> None:
-        for unit in ("each", "bag of 9 pairs"):
+        for unit in ("each", "bag of 4 pairs"):
             with self.subTest(unit=unit):
-                self.assertIn("no shop shows the 10 pieces", self._judge(unit)[0])
+                self.assertIn("no shop shows the 5 pieces", self._judge(unit)[0])
 
 
 class DemandTest(unittest.TestCase):
@@ -169,7 +151,6 @@ class DemandTest(unittest.TestCase):
         for key, quantity in OFF_BOARD_QUANTITIES.items():
             with self.subTest(part=key):
                 self.assertEqual(demands[key].pieces, quantity)
-                self.assertFalse(demands[key].assembled)
 
     def test_alternative_is_judged_for_the_part_it_replaces(self) -> None:
         demands = {demand.spec.key: demand.pieces for demand in kit_demands()}
@@ -183,7 +164,6 @@ class DemandTest(unittest.TestCase):
             {demand.spec.key: demand.pieces for demand in demands},
             {"HALL_SENSOR": 2, "SK9822": 1},
         )
-        self.assertTrue(all(demand.assembled for demand in demands))
 
     def test_product_outside_the_approved_list_is_an_error(self) -> None:
         with self.assertRaisesRegex(ValueError, "BUTTON.*approved"):

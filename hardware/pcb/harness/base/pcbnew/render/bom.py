@@ -1,10 +1,11 @@
-"""What to buy for one board: the parts on it, and the loose parts beside it.
+"""What to buy for one product: the parts on its board, and the loose parts beside it.
 
 Bare copper, such as a test pad, is placed like a part but nobody buys or fits it, so it
 appears in no list.
 """
 
 import csv
+from collections.abc import Iterable, Iterator
 from enum import StrEnum
 from pathlib import Path
 from typing import cast
@@ -12,24 +13,36 @@ from typing import cast
 from shared.components import (
     COMPONENTS,
     PIECE_MAGNET,
+    POWER_SUPPLY,
     SCREEN_SHIM,
     TOUCHSCREEN,
     ComponentSpec,
 )
-from shared.kit import ALTERNATIVES, OFF_BOARD_QUANTITIES
-from shared.sourcing import Distributor, Source
+from shared.kit import OFF_BOARD_QUANTITIES
 
 from ...circuit import Circuit
 from ...component import BoardComponent
 from ...net import Net
 
-_LINE_BREAK = "<br>"  # The only one a Markdown table cell can hold.
-# What a buyer has to know beyond the quantity one board takes.
+# The columns of PCBWay's sample list. A star marks what it cannot do without.
+BOM_COLUMNS = (
+    "Item #",
+    "*Designator",
+    "*Qty",
+    "Manufacturer",
+    "*Mfg Part #",
+    "Description / Value",
+    "*Package/Footprint",
+    "Type",
+    "Your Instructions / Notes",
+)
+# What a buyer has to know about a loose part beyond what its data says.
 NOTES = {
-    TOUCHSCREEN.key: "Buy one spare.",
+    POWER_SUPPLY.key: "With the mains plug of the country of delivery.",
+    TOUCHSCREEN.key: "Buy one spare for the whole order.",
     SCREEN_SHIM.key: "Each post takes one of 0.5 mm, two of 0.2 mm and one of 0.1 mm. "
     "Buy extra: the glass height is set with them.",
-    PIECE_MAGNET.key: "Buy a few spares.",
+    PIECE_MAGNET.key: "For the chess pieces: pack them loose.",
 }
 
 
@@ -66,17 +79,22 @@ def _is_bare_copper(part: BoardComponent[StrEnum]) -> bool:
     return pattern is not None and not any(pad.paste for pad in pattern.pads)
 
 
-def lcsc_source(spec: ComponentSpec) -> Source:
-    """Where JLCPCB takes the part from, because it assembles from LCSC's shelves."""
-    for source in spec.sourcing.sources:
-        if source.distributor is Distributor.LCSC:
-            return source
-    raise ValueError(f"{spec.key}: a part on the board needs an LCSC code")
+def shop_codes(spec: ComponentSpec) -> tuple[str, ...]:
+    """Every shop that was seen to sell the part, with its own code for it."""
+    return tuple(
+        f"{source.distributor} {source.order_code}" for source in spec.sourcing.sources
+    )
 
 
-def lcsc_code(spec: ComponentSpec) -> str:
-    """The code that names the part in both files for the assembler."""
-    return lcsc_source(spec).order_code
+def buying_notes(spec: ComponentSpec) -> Iterator[str]:
+    """Where to buy a product, and what may or must not replace it."""
+    yield f"{', '.join(shop_codes(spec)) or 'Any shop'}."
+    # After a colon the contract gives its reasons, which nobody needs for buying.
+    texts = [text.partition(":")[0] for text in spec.sourcing.substitutes]
+    warnings = [text for text in texts if text.startswith("never ")]
+    if substitutes := [text for text in texts if text not in warnings]:
+        yield f"Substitutes, ask us first: {' / '.join(substitutes)}."
+    yield from (f"N{warning[1:]}." for warning in warnings)
 
 
 def write_bom[BoardNet: Net](circuit: Circuit[BoardNet], path: Path) -> None:
@@ -110,45 +128,37 @@ def write_bom[BoardNet: Net](circuit: Circuit[BoardNet], path: Path) -> None:
             )
 
 
-def shopping_list() -> str:
-    """Every loose part to buy for one board, as a Markdown table."""
-    keys = [
-        key for part in OFF_BOARD_QUANTITIES for key in (part, *_alternatives(part))
-    ]
-    checked = min(COMPONENTS[key].sourcing.checked for key in keys)
-    return (
-        "# Shopping list for the parts off the board\n\n"
-        "Quantities are for one board. The assembler buys the parts on the board from "
-        "`assembly-bom.csv`; they are not repeated here. Not on this list either: the "
-        "three printed parts, a little glue for the shims and the magnets, and the "
-        "tools. See docs/fabrication.md and docs/assembly.md.\n\n"
-        f"The shop pages were read on {checked}. Read them again on the day of the "
-        "order, and make the check that a substitute asks for before you buy it.\n\n"
-        "| Name | Part | Per board | Sold as | Shop and order code | Substitute | Note "
-        "|\n|---|---|---|---|---|---|---|\n" + "".join(map(_shopping_row, keys))
-    )
+def loose_part_rows() -> Iterator[tuple[object, ...]]:
+    """Everything to buy for one product that is not soldered to its board."""
+    for item, (key, quantity) in enumerate(OFF_BOARD_QUANTITIES.items(), start=1):
+        spec = COMPONENTS[key]
+        yield (
+            item,
+            key,
+            quantity,
+            spec.manufacturer,
+            spec.mpn,
+            spec.description,
+            spec.package,
+            "Loose",
+            " ".join(_loose_part_notes(spec)),
+        )
 
 
-def _alternatives(part: str) -> tuple[str, ...]:
-    """The approved parts that may be bought instead of ``part``."""
-    return tuple(key for key, replaced in ALTERNATIVES.items() if replaced == part)
+def _loose_part_notes(spec: ComponentSpec) -> Iterator[str]:
+    yield from buying_notes(spec)
+    if spec.purchase_unit != "each":
+        yield f"Sold as: {spec.purchase_unit}."
+    if note := NOTES.get(spec.key):
+        yield note
 
 
-def _shopping_row(key: str) -> str:
-    spec = COMPONENTS[key]
-    replaced = ALTERNATIVES.get(key)
-    shops = (
-        f"{source.distributor} {source.order_code}" for source in spec.sourcing.sources
-    )
-    cells = (
-        f"`{key}`",
-        f"{spec.description} ({spec.manufacturer}, {spec.mpn})",
-        str(OFF_BOARD_QUANTITIES[replaced or key]),
-        spec.purchase_unit,
-        _LINE_BREAK.join(shops) or "any shop",
-        _LINE_BREAK.join(spec.sourcing.substitutes),
-        f"Buy instead of `{replaced}`, not as well."
-        if replaced
-        else NOTES.get(key, ""),
-    )
-    return f"| {' | '.join(cell.replace('|', '/') for cell in cells)} |\n"
+def write_table(
+    path: Path, columns: tuple[str, ...], rows: Iterable[tuple[object, ...]]
+) -> None:
+    # Read every row first: the list of positions replaces the file it is made from.
+    content = tuple(rows)
+    with path.open("w", newline="") as file:
+        writer = csv.writer(file)
+        writer.writerow(columns)
+        writer.writerows(content)

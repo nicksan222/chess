@@ -172,7 +172,7 @@ resistor gets hot: switch on only while you read.
 | Between | At most | What it shows |
 |---|---|---|
 | TP13 and TP18 | 0.10 V | Loss in the eFuse |
-| TP18 and pin 2 of J1 | 0.05 V | Loss in the copper to the Pi, read at the solder joint of pin 2 on top of the board. The calculation says about 17 mV with warm copper, a little less on a cold board. Write down a reading above 20 mV |
+| TP18 and pin 2 of J1 | 0.05 V | Loss in the copper to the Pi, read at the solder joint of pin 2 on top of the board. The calculation says 7.5 mV with copper of 25 °C and 8.5 mV at 60 °C. Write down a reading above 12 mV: 13 mV or more mean inner copper of half the thickness |
 
 More loss in the eFuse lowers the LEDs and the Pi, see [narrow places](#narrow-places). More loss
 on the way to J1 lowers the Pi, which then warns earlier.
@@ -306,7 +306,7 @@ The bench card has no program for the screen. Use the project's own card for thi
    picture again every 20 s, so an error goes away by itself. One that you see only for a moment
    counts too.
 
-The picture is sent at 13.9 MHz through a level shifter on the module. Nobody has tested whether the
+The picture is sent at 12.5 MHz through a level shifter on the module. Nobody has tested whether the
 shifter is fast enough. If the picture has errors, even short ones, lower `WRITE_HERTZ` in
 [`st7796.rs`](../apps/firmware/src/hardware/display/st7796.rs) and try again.
 
@@ -336,13 +336,13 @@ These points have little room in the calculation. Watch them on the first board.
 
 | What | How little |
 |---|---|
-| Voltage at the farthest LED, with the weakest allowed supply and the loss of its cable | 4.502 V, only 2 mV above the 4.5 V that the LEDs and their buffer need. What the calculation leaves out is in the [assumptions](pcb-assumptions.md#power-on-the-board) |
+| Voltage at the farthest LED, with the weakest allowed supply and the loss of its cable | 4.506 V, only 5.6 mV above the 4.5 V that the LEDs and their buffer need. What the calculation leaves out is in the [assumptions](pcb-assumptions.md#power-on-the-board) |
 | Restart after an over-voltage | A good supply may be above the restart point, see above |
 | A supply at the top of its tolerance | Dark LEDs could see about 5.44 V, and 5.50 V with the ripple of the supply. Their recommended maximum is 5.3 V |
-| Loss in the copper from the eFuse to the Pi | About 33 mV at 2.82 A. The voltage table counts with 33.8 mV |
-| Magnet of a piece, all tolerances against it | 4.91 mT at its own sensor, which needs 4.8 mT |
+| Loss in the copper from the eFuse to the Pi | 18.9 mV at 2.82 A. The voltage table counts with 19.7 mV |
+| Magnet of a piece, all tolerances against it | 4.88 mT at its own sensor, which needs 4.8 mT |
 | Magnets around an empty square, all 31 other pieces | 0.48 mT at its sensor, which surely lets go below 0.5 mT |
-| Picture transfer at 13.9 MHz | The screen chip allows 15.15 MHz. The level shifter in front of it is untested |
+| Picture transfer at 12.5 MHz | The screen chip allows 15.15 MHz. The level shifter in front of it is untested |
 
 ## The bench card
 

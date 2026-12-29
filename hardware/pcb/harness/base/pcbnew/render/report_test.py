@@ -130,6 +130,8 @@ class ReportTest(unittest.TestCase):
         self._manifest(order_board())
         readme = (self.root / "README.md").read_text()
         self.assertIn("No measurement", readme)
+        for drawing in ("assembly-top.pdf", "assembly-bottom.pdf"):
+            self.assertIn(f"`{drawing}`", readme)
         self.assertIn("just pcb-release prototype", readme)
         self.assertNotIn("button", readme)
 

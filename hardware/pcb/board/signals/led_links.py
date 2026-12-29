@@ -1,6 +1,6 @@
 """The links from LED to LED, 63 for data and 63 for the clock, as lines to simulate.
 
-The chain is meant for the 2 MHz of the firmware, not for the 10 MHz that the lines up to
+The chain is meant for the 2 MHz of the firmware, not for the 8 MHz that the lines up to
 the first LED would carry. Every LED sends the clock on anew, and each link takes a little
 off the length of its pulses. The last LED must still see pulses of 17 ns.
 

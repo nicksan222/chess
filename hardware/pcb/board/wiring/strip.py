@@ -1,4 +1,4 @@
-"""Planned copper of the strip: 24 nets between the Pi and the rest of the strip.
+"""Planned copper of the strip: 26 nets between the Pi and the rest of the strip.
 
 Seen from above, with the board's front edge at the bottom:
 
@@ -26,6 +26,8 @@ from types import MappingProxyType
 from pcb.board.nets import BoardNet
 from pcb.board.wiring.copper import (
     BOTTOM,
+    SCREEN_CLOCK_COPPER,
+    STRIP_COPPER,
     TOP,
     CopperSize,
     Position,
@@ -49,8 +51,10 @@ from shared.electronics.display_connector import DisplayConnectorPin
 from shared.electronics.references import ComponentReference
 from shared.wiring import (
     HEADER_NETS,
+    SIGNALS_WITH_CABLE_RESISTOR,
     SIGNALS_WITH_SERIES_RESISTOR,
     HostSignal,
+    behind_cable_resistor,
     behind_series_resistor,
 )
 
@@ -108,6 +112,9 @@ FRONT_LANES_Y = Lanes(
 EAST_COLUMNS_X = Lanes(PI_SPACER_COLUMN_X_MM + 4.0, BUNDLE_STEP_MM)
 REAR_LANES_Y = Lanes(PI_SOCKETS.y1 + 1.2, BUNDLE_STEP_MM)
 WEST_COLUMNS_X = Lanes(PI_SOCKETS.x0 - 1.4, -BUNDLE_STEP_MM)
+# Between the second resistors and the cable contacts. The two contacts are neighbours, so
+# their vias stand in two columns. The first one is that of the supply vias of the connector.
+CABLE_VIAS_X = MappingProxyType({HostSignal.LCD_MOSI: 57.6, HostSignal.LCD_SCLK: 58.1})
 
 # --- LED lines ---------------------------------------------------------------
 
@@ -182,27 +189,61 @@ def _screen_line(
     front, rear = FRONT_LANES_Y.at(lane), REAR_LANES_Y.at(lane)
     east, west = EAST_COLUMNS_X.at(lane), WEST_COLUMNS_X.at(lane)
     pad = _contact(contact)
-    landing = (west, pad[1])
     net = _net_after_resistor(signal)
+    size = _screen_copper(signal)
     way_out, start = _to_front_lane(signal, front)
+    if signal in SIGNALS_WITH_CABLE_RESISTOR:
+        corner = (west, _cable_resistor_ends(signal)[0][1])
+        last_piece = _through_cable_resistor(signal, corner, pad)
+    else:
+        corner = (west, pad[1])
+        last_piece = _to_contact(net, corner, pad)
     return joined(
         (
             way_out,
             RouteStage(
                 paths=(
-                    track(net, TOP, start, (east, front)),
-                    track(net, BOTTOM, (east, front), (east, rear)),
-                    track(net, TOP, (east, rear), (west, rear), landing),
-                    track(net, BOTTOM, landing, pad, size=CONTACT_COPPER),
+                    track(net, TOP, start, (east, front), size=size),
+                    track(net, BOTTOM, (east, front), (east, rear), size=size),
+                    track(net, TOP, (east, rear), (west, rear), corner, size=size),
                 ),
-                vias=(
-                    via(net, (east, front)),
-                    via(net, (east, rear)),
-                    via(net, landing, size=CONTACT_COPPER),
-                ),
+                vias=(via(net, (east, front)), via(net, (east, rear))),
             ),
+            last_piece,
         )
     )
+
+
+def _to_contact(net: BoardNet, landing: Position, pad: Position) -> RouteStage:
+    """Through the board, and on the underside straight to the contact."""
+    return RouteStage(
+        paths=(track(net, BOTTOM, landing, pad, size=CONTACT_COPPER),),
+        vias=(via(net, landing, size=CONTACT_COPPER),),
+    )
+
+
+def _through_cable_resistor(
+    signal: HostSignal, start: Position, pad: Position
+) -> RouteStage:
+    """Behind the resistor as short as it can be, with a via right beside it."""
+    before, behind = (
+        _net_after_resistor(signal),
+        BoardNet(behind_cable_resistor(signal)),
+    )
+    at_track, at_cable = _cable_resistor_ends(signal)
+    landing = (CABLE_VIAS_X[signal], pad[1])
+    corner = (landing[0] + abs(at_cable[1] - pad[1]), at_cable[1])
+    on_top = (
+        track(before, TOP, start, at_track, size=CONTACT_COPPER),
+        track(behind, TOP, at_cable, corner, landing, size=CONTACT_COPPER),
+    )
+    return joined((RouteStage(on_top), _to_contact(behind, landing, pad)))
+
+
+def _screen_copper(signal: HostSignal) -> CopperSize:
+    """The two lines with a series resistor are the fast ones."""
+    fast = signal in SIGNALS_WITH_SERIES_RESISTOR
+    return SCREEN_CLOCK_COPPER if fast else STRIP_COPPER
 
 
 def _to_front_lane(signal: HostSignal, front_y: float) -> tuple[RouteStage, Position]:
@@ -216,7 +257,13 @@ def _to_front_lane(signal: HostSignal, front_y: float) -> tuple[RouteStage, Posi
         start = (far_end[0], front_y)
         paths = (
             track(BoardNet(signal), TOP, _pin(signal), at_pi),
-            track(_net_after_resistor(signal), TOP, far_end, start),
+            track(
+                _net_after_resistor(signal),
+                TOP,
+                far_end,
+                start,
+                size=_screen_copper(signal),
+            ),
         )
         return RouteStage(paths), start
     net = BoardNet(signal)
@@ -369,12 +416,26 @@ _SERIES_RESISTORS = MappingProxyType(
 )
 
 
+_CABLE_RESISTORS = MappingProxyType(
+    {
+        HostSignal.LCD_SCLK: ComponentReference.DISPLAY_CLOCK_CABLE_SERIES,
+        HostSignal.LCD_MOSI: ComponentReference.DISPLAY_DATA_CABLE_SERIES,
+    }
+)
+
+
 def _resistor_ends(signal: HostSignal) -> tuple[Position, Position]:
     """The two ends of a signal's upright series resistor, the Pi's end first."""
     x, y = dimensions.STRIP_PLACEMENTS[_SERIES_RESISTORS[signal]].centre_mm
     behind_the_header = y > HEADER_CENTER_Y_MM
     away = RESISTOR_REACH_MM if behind_the_header else -RESISTOR_REACH_MM
     return (x, y - away), (x, y + away)
+
+
+def _cable_resistor_ends(signal: HostSignal) -> tuple[Position, Position]:
+    """The two ends of a resistor that lies beside the cable contact, the Pi's end first."""
+    x, y = dimensions.STRIP_PLACEMENTS[_CABLE_RESISTORS[signal]].centre_mm
+    return (x + RESISTOR_REACH_MM, y), (x - RESISTOR_REACH_MM, y)
 
 
 def _contact(pin: DisplayConnectorPin) -> Position:

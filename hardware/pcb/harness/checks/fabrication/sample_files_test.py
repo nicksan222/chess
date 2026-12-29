@@ -14,10 +14,12 @@ from pcb.harness import (
     BoardComponent,
     BoardOutline,
     Circuit,
+    LandPattern,
     NoConnect,
     Pad,
     PadKind,
     PadShape,
+    PasteOpening,
     Placement,
     Point,
     Side,
@@ -38,6 +40,7 @@ from pcb.harness.base.pcbnew.render.fabrication import (
     write_fabrication,
 )
 from pcb.harness.base.pcbnew.route import CopperLayer, Trace, Via
+from pcb.harness.base.pcbnew.stackup import StackKind, StackLayer, Stackup
 from shared.components import CAP_470U, DISPLAY_CONNECTOR, RES_1K
 
 from .facts import BoardFacts, FileLimits
@@ -65,6 +68,28 @@ FACTS = BoardFacts(
         mask_bridge_mm=0.10,
         opening_gap_mm=0.05,
     ),
+    note_lines=(
+        "Layer stack: 4 layers, 1.6 mm, number 1",
+        "Edge rails: on the two 60 mm sides, left and right seen from above",
+        "A1 to H8 are squares.",
+    ),
+)
+# 1.55 mm in all. The copper inside is half as thick as the plated one outside.
+_STACK = Stackup(
+    (
+        StackLayer("F.Cu", StackKind.COPPER, 0.035),
+        StackLayer("Prepreg 1", StackKind.PREPREG, 0.2, "7628", 4.4),
+        StackLayer("In1.Cu", StackKind.COPPER, 0.0175),
+        StackLayer("Core", StackKind.CORE, 1.045, "FR4", 4.6),
+        StackLayer("In2.Cu", StackKind.COPPER, 0.0175),
+        StackLayer("Prepreg 2", StackKind.PREPREG, 0.2, "7628", 4.4),
+        StackLayer("B.Cu", StackKind.COPPER, 0.035),
+    ),
+    finish="ENIG",
+    mask_color="Green",
+)
+_PACKAGE = FabricationPackage(
+    NAME, (), "4 layers, 1.6 mm, number 1", "A1 to H8 are squares."
 )
 
 
@@ -81,6 +106,21 @@ _CONTACTS_AND_PEG = (
         0.6,
         "PEG",
         plated=False,
+    ),
+)
+# The first contact of R1 to R3 gets its paste in two pieces that lie off its middle, so
+# that a wrong turn or a missing mirror shows. The second one gets paste all over.
+_PASTE_IN_PIECES = LandPattern(
+    Pin,
+    (
+        replace(
+            LANDS[0],
+            paste_openings=(
+                PasteOpening(Point(-0.2, 0.25), 0.4, 0.3),
+                PasteOpening(Point(0.1, -0.25), 0.6, 0.3),
+            ),
+        ),
+        LANDS[1],
     ),
 )
 # R1 to R3 get a dot at pin 1, and C1 a plus sign at its plus leg.
@@ -101,6 +141,7 @@ def sample_board(spare: Nets | None = None) -> Circuit[Nets]:
     )
     circuit.layout = BoardLayout(
         copper_layers=4,
+        stackup=_STACK,
         edge_clearance_mm=FACTS.limits.edge_gap_mm,
         planes=(
             Plane(Nets.GROUND, CopperLayer.INNER_1),
@@ -116,12 +157,16 @@ def sample_board(spare: Nets | None = None) -> Circuit[Nets]:
         # The reader refuses pads at odd angles, because no part of the real board has any.
         turn = round(bought.placement.rotation_degrees / 90) * 90
         placement = replace(bought.placement, rotation_degrees=turn)
+        key = bought.definition.product.key
         part = circuit.place(
             BoardComponent,
             reference=bought.reference,
             definition=replace(
                 bought.definition,
-                markings=_MARKS.get(bought.definition.product.key, PackageMarkings()),
+                markings=_MARKS.get(key, PackageMarkings()),
+                land_pattern=_PASTE_IN_PIECES
+                if key == RES_1K.key
+                else bought.definition.land_pattern,
             ),
             placement=placement,
             purpose="fixture",
@@ -172,9 +217,7 @@ def export_sample(directory: Path) -> Files:
         *("-o", "positions.csv", str(board)),
     )
     write_assembly(circuit, directory)
-    archive = write_fabrication(
-        circuit, board, directory, FabricationPackage(NAME, ()), run
-    )
+    archive = write_fabrication(circuit, board, directory, _PACKAGE, run)
     with ZipFile(archive) as content:
         files = {name: content.read(name).decode() for name in content.namelist()}
     lists = ("positions.csv", "assembly-bom.csv")

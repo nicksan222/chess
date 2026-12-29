@@ -12,6 +12,12 @@ class ModelTest(unittest.TestCase):
         self.assertEqual(model.solids[0].center_mm, (0, 0, 1))
         self.assertEqual(model.fidelity, "dimension-based envelope")
 
+    def test_middle_lies_between_the_outermost_edges_of_all_solids(self) -> None:
+        body = Solid3D("body", (4, 2, 1), (1, 0, 0.5))
+        lever = Solid3D("lever", (1, 1, 1), (0, 1.5, 0.5))
+        # From x = -1 to 3 and from y = -1 to 2.
+        self.assertEqual(Model3D((body, lever)).middle_mm, (1, 0.5))
+
     def test_empty_model_and_invalid_dimensions_are_rejected(self) -> None:
         with self.assertRaises(ValueError):
             Model3D(())

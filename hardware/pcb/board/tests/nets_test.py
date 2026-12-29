@@ -59,6 +59,13 @@ def test_a_signal_continues_behind_its_series_resistor(signal: HostSignal) -> No
     assert wiring.behind_series_resistor(signal) in LABELS
 
 
+@pytest.mark.parametrize("signal", wiring.SIGNALS_WITH_CABLE_RESISTOR)
+def test_a_signal_of_the_screen_continues_behind_its_resistor_at_the_cable(
+    signal: HostSignal,
+) -> None:
+    assert wiring.behind_cable_resistor(signal) in LABELS
+
+
 def test_every_net_of_the_pi_header_exists() -> None:
     assert {net for net in wiring.HEADER_NETS.values() if net is not None} <= LABELS
 
@@ -69,6 +76,8 @@ def test_the_board_adds_only_the_nodes_that_no_other_domain_names() -> None:
         wiring.GROUND_NET,
         *(signal.value for signal in HostSignal),
         *map(wiring.behind_series_resistor, wiring.SIGNALS_WITH_SERIES_RESISTOR),
+        *map(wiring.behind_cable_resistor, wiring.SIGNALS_WITH_CABLE_RESISTOR),
+        *(wiring.LED_DATA_INPUT_NET, wiring.LED_CLOCK_INPUT_NET),
         *(wiring.LED_DATA_BUFFER_NET, wiring.LED_CLOCK_BUFFER_NET),
         *(wiring.LED_DATA_NET, wiring.LED_CLOCK_NET),
     }

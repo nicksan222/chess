@@ -29,7 +29,7 @@ _BOARD_FORMAT: tuple[Fault, ...] = (
     ),
     (
         validation.validate_board_format,
-        {"PCB_SIZE_MM": (320.0, 460.0, 1.6)},
+        {"PCB_SIZE_MM": (320.0, 460.0, 1.55)},
         "compact product range",
     ),
     (validation.validate_board_format, {"CASE_HEIGHT_MM": 80.0}, "too tall"),
@@ -327,17 +327,17 @@ _ROCKER: tuple[Fault, ...] = (
     ),
     (
         validation.validate_rocker,
-        {"CASE_ROCKER_POCKET_Z_MM": (4.0, 18.9)},
+        {"CASE_ROCKER_POCKET_Z_MM": (4.0, 18.95)},
         "snap-in latches",
     ),
     (
         validation.validate_rocker,
-        {"CASE_ROCKER_POCKET_Z_MM": (3.0, 18.8)},
+        {"CASE_ROCKER_POCKET_Z_MM": (3.0, 18.85)},
         "snap-in latches",
     ),
     (
         validation.validate_rocker,
-        {"CASE_ROCKER_POCKET_Z_MM": (2.5, 18.9)},
+        {"CASE_ROCKER_POCKET_Z_MM": (2.5, 18.95)},
         "snap-in latches",
     ),
 )
@@ -394,8 +394,8 @@ _LIMITS: tuple[tuple[Callable[[], None], str, object, object], ...] = (
     (validation.validate_large_part_gaps, "PCB_POCKET_CLEARANCE_MM", 0.502, 0.501),
     (validation.validate_large_part_gaps, "TILE_PLATE_GAP_PER_SIDE_MM", 0.84, 0.83),
     (validation.validate_large_part_gaps, "PCB_MOUNTING_HOLE_DIAMETER_MM", 3.87, 3.85),
-    (validation.validate_screws, "PCB_SCREW_LENGTH_MM", 5.41, 5.39),
-    (validation.validate_screws, "PCB_SCREW_LENGTH_MM", 9.39, 9.41),
+    (validation.validate_screws, "PCB_SCREW_LENGTH_MM", 5.36, 5.34),
+    (validation.validate_screws, "PCB_SCREW_LENGTH_MM", 9.34, 9.36),
     (validation.validate_rocker, "CASE_ROCKER_APERTURE_MM", (19.4, 13.0), (19.3, 13.0)),
 )
 

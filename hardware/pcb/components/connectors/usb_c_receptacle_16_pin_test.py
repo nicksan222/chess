@@ -157,7 +157,7 @@ class UsbCReceptacle16PinTest(unittest.TestCase):
         self.assertAlmostEqual(lands["A5"].y_mm + 1.14 / 2, -234.02 + 1.64)
 
     def test_the_shell_stands_in_four_plated_slots(self) -> None:
-        """Slots of the HRO drawing, with the ring of GCT's drawing around them."""
+        """Slots of the HRO drawing, with PCBWay's regular ring of 10 mil around them."""
         lands = native_lands(on_the_board(), J6)
         rear, front = -234.02 + 0.50, round(-234.02 + 0.50 - 4.18, 4)
         self.assertEqual(
@@ -167,10 +167,10 @@ class UsbCReceptacle16PinTest(unittest.TestCase):
                 if number.startswith("SH")
             },
             {
-                (-79.325, rear): ((0.60, 1.70), (1.00, 2.10)),
-                (-70.675, rear): ((0.60, 1.70), (1.00, 2.10)),
-                (-79.325, front): ((0.60, 1.40), (1.00, 1.80)),
-                (-70.675, front): ((0.60, 1.40), (1.00, 1.80)),
+                (-79.325, rear): ((0.60, 1.70), (1.108, 2.208)),
+                (-70.675, rear): ((0.60, 1.70), (1.108, 2.208)),
+                (-79.325, front): ((0.60, 1.40), (1.108, 1.908)),
+                (-70.675, front): ((0.60, 1.40), (1.108, 1.908)),
             },
         )
 
@@ -211,7 +211,7 @@ class UsbCReceptacle16PinTest(unittest.TestCase):
         envelope_mm = USB_C_RECEPTACLE.require_envelope_mm()
         definition = USB_C_RECEPTACLE_DEFINITION
         self.assertGreaterEqual(courtyard_margin_mm(definition, envelope_mm), 0.25)
-        for tight in (Courtyard(9.7, 9.0), Courtyard(10.15, 8.6)):
+        for tight in (Courtyard(9.8, 9.0), Courtyard(10.26, 8.6)):
             with self.subTest(courtyard=tight):
                 narrow = replace(definition, courtyard=tight)
                 self.assertLess(courtyard_margin_mm(narrow, envelope_mm), 0.25)

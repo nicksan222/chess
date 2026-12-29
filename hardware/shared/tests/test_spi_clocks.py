@@ -67,9 +67,9 @@ TRANSFERS = (
     # shifter on the module needs less, 10.5 ns: TXS0108E, SCES642L, page 8.
     Transfer("screen write", DISPLAY, "WRITE_HERTZ", 66.0, 15.0),
     Transfer("screen read", DISPLAY, "READ_HERTZ", 150.0, 60.0),
-    # The board is made for 10 MHz, `CLOCK_HZ_MAX` in electronics/sk9822.py. The LED itself
+    # The board is made for 8 MHz, `CLOCK_HZ_MAX` in electronics/sk9822.py. The LED itself
     # allows 30 MHz: SK9822-A-000 Rev B/0, page 3.
-    Transfer("LEDs", LEDS, "SPI_HERTZ", 100.0),
+    Transfer("LEDs", LEDS, "SPI_HERTZ", 125.0),
 )
 
 
@@ -135,8 +135,8 @@ class SpiClocksTest(unittest.TestCase):
                 self.assertEqual(broken_limits(transfer, HELD, source), [])
 
     def test_the_screen_gets_the_cycles_that_were_calculated_by_hand(self) -> None:
-        # 250 MHz / 18 and 250 MHz / 64.
-        self.assertAlmostEqual(shortest_cycle_ns(HELD, 15_000_000), 72.0)
+        # 250 MHz / 20 and 250 MHz / 64.
+        self.assertAlmostEqual(shortest_cycle_ns(HELD, 12_500_000), 80.0)
         self.assertAlmostEqual(shortest_cycle_ns(HELD, 4_000_000), 256.0)
 
     def test_without_the_console_no_pi_keeps_the_write_cycle(self) -> None:
@@ -163,7 +163,7 @@ class SpiClocksTest(unittest.TestCase):
             (write, "WRITE_HERTZ: u32 = 30_000_000"),
             (read, "READ_HERTZ: u32 = 8_000_000"),
             (read, "READ_HERTZ: u32 = 15_000_000"),
-            (leds, "SPI_HERTZ: u32 = 12_000_000"),
+            (leds, "SPI_HERTZ: u32 = 10_000_000"),
         ):
             with self.subTest(asked=asked):
                 self.assertTrue(broken_limits(transfer, HELD, f"const {asked};"))

@@ -1,4 +1,5 @@
-214 x plated 0.3 mm
+15 x plated 0.2 mm
+198 x plated 0.3 mm
 630 x plated 0.4 mm
 2 x plated 0.6 x 1.4 mm
 2 x plated 0.6 x 1.7 mm

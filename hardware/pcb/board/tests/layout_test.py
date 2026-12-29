@@ -13,7 +13,7 @@ BOARD = Board()
 
 def test_size_of_the_board() -> None:
     assert (OUTLINE.width_mm, OUTLINE.height_mm) == (320, 400)
-    assert BOARD.layout.thickness_mm == 1.6
+    assert BOARD.layout.thickness_mm == 1.55
     assert BOARD.layout.edge_clearance_mm == 0.5
 
 

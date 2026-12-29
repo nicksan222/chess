@@ -154,6 +154,9 @@ STRIP_PLACEMENTS = MappingProxyType(
         # behind the data, the order in which the lines arrive there, so they never cross.
         _Ref.LED_LEVEL_SHIFTER: BoardPlacement(AHCT125, (-127.0, -172.0), 270.0),
         _Ref.LED_LEVEL_SHIFTER_BYPASS: BoardPlacement(CAP_100N, (-120.5, -172.0), 90.0),
+        # These two stand straight behind the inputs of the buffer.
+        _Ref.LED_CLOCK_BUFFER_SERIES: BoardPlacement(RES_1K, (-128.27, -166.6), 270.0),
+        _Ref.LED_DATA_BUFFER_SERIES: BoardPlacement(RES_1K, (-124.46, -166.6), 270.0),
         _Ref.LED_CLOCK_PULL_DOWN: BoardPlacement(RES_10K, (-133.5, -167.5)),
         _Ref.LED_CLOCK_TERMINATION: BoardPlacement(RES_56, (-133.5, -170.5), 180.0),
         _Ref.LED_DATA_TERMINATION: BoardPlacement(RES_56, (-133.5, -173.5), 180.0),
@@ -161,8 +164,12 @@ STRIP_PLACEMENTS = MappingProxyType(
         # Series resistors stand at the Pi pins that drive the four fast lines.
         _Ref.LED_CLOCK_HOST_SERIES: BoardPlacement(RES_33, (98.87, -236.35), 270.0),
         _Ref.LED_DATA_HOST_SERIES: BoardPlacement(RES_33, (101.41, -236.35), 270.0),
-        _Ref.DISPLAY_CLOCK_SERIES: BoardPlacement(RES_56, (119.19, -226.0), 90.0),
-        _Ref.DISPLAY_DATA_SERIES: BoardPlacement(RES_56, (124.27, -226.0), 90.0),
+        _Ref.DISPLAY_CLOCK_SERIES: BoardPlacement(RES_33, (119.19, -226.0), 90.0),
+        _Ref.DISPLAY_DATA_SERIES: BoardPlacement(RES_33, (124.27, -226.0), 90.0),
+        # The second resistors of clock and data stand right behind their cable contacts, on
+        # the other side of the board. Only their two vias fit in between.
+        _Ref.DISPLAY_CLOCK_CABLE_SERIES: BoardPlacement(RES_56, (59.8, -203.25), 180.0),
+        _Ref.DISPLAY_DATA_CABLE_SERIES: BoardPlacement(RES_33, (59.8, -201.75), 180.0),
         # Screen and touch, beside the display connector.
         _Ref.DISPLAY_SUPPLY: BoardPlacement(CAP_10U, (51.5, -209.5), 270.0),
         _Ref.DISPLAY_BYPASS: BoardPlacement(CAP_100N, (49.0, -209.5), 270.0),

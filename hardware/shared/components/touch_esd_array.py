@@ -9,7 +9,7 @@ high with its standoff.
 
 from datetime import date
 
-from shared.sourcing import Distributor, LibraryTurn, Lifecycle, Source, Sourcing
+from shared.sourcing import Distributor, Lifecycle, Source, Sourcing
 
 from .chips import lcsc_datasheet
 from .spec import part
@@ -27,16 +27,9 @@ TOUCH_ESD_ARRAY = part(
         date(2026, 12, 27),
         Lifecycle.ACTIVE,  # HQonline says so. DigiKey does not list the part.
         (
-            Source(
-                Distributor.LCSC,
-                "C85364",
-                174_870,
-                LibraryTurn(180, date(2026, 12, 27)),
-            ),
+            Source(Distributor.LCSC, "C85364", 174_870),
             Source(Distributor.HQONLINE, "PD0000348", 45_480),
         ),
-        (
-            "R+O SRV05-4 (C7420376): the same pins, stand-off voltage and land, but with library turn 270 because JLCPCB draws it a quarter turn away",
-        ),
+        ("R+O SRV05-4 (C7420376): the same pins, stand-off voltage and land",),
     ),
 )

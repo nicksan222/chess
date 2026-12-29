@@ -44,7 +44,7 @@ def stable_uuid_map(board: pcbnew.BOARD) -> dict[str, str]:
         add(footprint, key)
         for field in footprint.GetFields():
             add(field, f"{key}/field:{field.GetName()}")
-        # Bare holes have no number and are told apart by where they lie.
+        # Bare holes and paste openings have no number and are told apart by where they lie.
         for pad in sorted(footprint.Pads(), key=_pad_place):
             add(pad, f"{key}/pad:{pad.GetNumber()}")
         for shape in footprint.GraphicalItems():

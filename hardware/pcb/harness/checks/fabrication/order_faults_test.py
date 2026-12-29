@@ -1,11 +1,20 @@
-"""Mistakes in the drill, mask, paste, print and outline files and both lists are noticed.
+"""Mistakes in the drill, mask, paste, print and outline files are noticed, and those in
+both lists and the order note.
 
 The files are those of a small real export, whose untouched state passes elsewhere. The
 numbers in the comments are places on the sample board.
 """
 
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
+from pcb.harness.base.pcbnew.land_pattern import LandPattern
+from pcb.harness.base.pcbnew.point import Point
+
+from .comparison import compare
+from .sample_files_test import FACTS, NAME, export_sample, sample_board, write_sample
 from .spoiled_files_test import (
     BARE,
     BOTTOM_LEGEND,
@@ -13,16 +22,33 @@ from .spoiled_files_test import (
     EDGE,
     LEGEND,
     MASK,
+    NOTE,
     PARTS,
     PASTE,
     PLATED,
     POSITIONS,
+    Edit,
     Faults,
     SpoiledFiles,
     both,
     exchanged,
     replaced,
 )
+
+
+def _turned(reference: str, degrees: str) -> Edit:
+    """Give one part another angle in the list of positions."""
+    return replaced(
+        POSITIONS, rf"({reference},[^\n]*?,(?:Top|Bottom),)[\d.]+", rf"\g<1>{degrees}"
+    )
+
+
+def _area(left: int, upper: int, right: int, lower: int) -> str:
+    """A filled rectangle, in millimetres from the upper left corner of the board."""
+    corners = ((left, upper), (right, upper), (right, lower), (left, lower))
+    start, *others = (f"X{x}000000Y-{y}000000" for x, y in (*corners, corners[0]))
+    return f"G36*{start}D02*{''.join(f'{place}D01*' for place in others)}G37*"
+
 
 # The opening of R1.1, of 1 x 1 mm. What follows it has the same size.
 SQUARE_OPENING = "X9500000Y-11000000D03"
@@ -105,9 +131,39 @@ SOLDER_FAULTS: Faults = {
         replaced(PASTE, r"X\d+Y-\d+D03\*", ""),
         "F_Paste.gbr: nothing at R1.1",
     ),
+    "piece of paste is missing": (
+        # The first of the two openings on R1.1. It is 0.4 x 0.3 mm, and R1 is turned.
+        replaced(PASTE, r"X9250000Y-11200000D03\*", ""),
+        "F_Paste.gbr: nothing at R1.1",
+    ),
+    "paste covers the whole pad": (
+        replaced(PASTE, r"R,0\.300000X0\.400000", "R,1.000000X1.000000"),
+        "F_Paste.gbr: R1.1 is 1.000 x 1.000 mm, not 0.300 x 0.400 mm",
+    ),
     "paste lies on a leg": (
         replaced(PASTE, "M02", "X30000000Y-43750000D03*M02"),
         r"F_Paste.gbr: nobody wants what is at \(30.000, 43.750\) mm",
+    ),
+    "paste is round where a rectangle is wanted": (
+        # It fits into the same rectangle, and has 13 % less paste.
+        replaced(PASTE, r"R,(0\.300000X0\.400000)", r"O,\1"),
+        r"F_Paste.gbr: R1.1 has another shape in its 0.300 x 0.400 mm",
+    ),
+    "paste runs across a whole part": (
+        replaced(PASTE, "M02", f"{_area(8, 8, 12, 12)}M02"),
+        r"F_Paste.gbr: nobody wants the area at \(8.000, 8.000\) mm",
+    ),
+    "paste is drawn as a line": (
+        replaced(
+            PASTE,
+            "M02",
+            "%ADD99C,0.300000*%D99*X9000000Y-9000000D02*X9000000Y-9500000D01*M02",
+        ),
+        r"F_Paste.gbr: nobody wants the line at \(9.000, 9.000\) mm",
+    ),
+    "mask is open where nothing is soldered": (
+        replaced(MASK, "M02", f"{_area(2, 50, 4, 52)}M02"),
+        r"F_Mask.gbr: nobody wants the area at \(2.000, 50.000\) mm",
     ),
 }
 
@@ -119,6 +175,89 @@ LEGEND_FAULTS: Faults = {
     "plus sign is missing": (
         replaced(BOTTOM_LEGEND, r"X8300000Y.*?(G04 #@! TO.C,R3)", r"\1"),
         r"B_Silkscreen.gbr: no plus sign of C1, \(8.800, 31.250\) mm",
+    ),
+    "all ink is taken away again": (
+        replaced(LEGEND, "M02", f"%LPC*%{_area(0, 0, 40, 60)}M02"),
+        r"F_Silkscreen.gbr: no dot at pin 1 of R1, \(10.600, 11.000\) mm",
+    ),
+    "one mark is taken away again": (
+        replaced(LEGEND, "M02", f"%LPC*%{_area(10, 10, 11, 12)}M02"),
+        r"F_Silkscreen.gbr: no dot at pin 1 of R1, \(10.600, 11.000\) mm",
+    ),
+}
+
+NOTE_FAULTS: Faults = {
+    "board has another size": (
+        replaced(NOTE, "Size: 40 x 60 mm", "Size: 40 x 61 mm"),
+        "says 'Size: 40 x 61 mm', not 'Size: 40 x 60 mm'",
+    ),
+    "board is half as thick on the form": (
+        replaced(NOTE, "Thickness: 1.6 mm", "Thickness: 0.8 mm"),
+        r"not 'Thickness: 1.6 mm on the form \(this stack is 1.55 mm finished\)'",
+    ),
+    "stack has another thickness": (
+        replaced(NOTE, "is 1.55 mm", "is 0.80 mm"),
+        r"not 'Thickness: 1.6 mm on the form \(this stack is 1.55 mm finished\)'",
+    ),
+    "board has more layers": (
+        replaced(NOTE, "Layers: 4", "Layers: 6"),
+        "not 'Layers: 4, top to bottom F.Cu, In1.Cu, In2.Cu, B.Cu'",
+    ),
+    "inner layers are exchanged": (
+        replaced(NOTE, "In1.Cu, In2.Cu", "In2.Cu, In1.Cu"),
+        "not 'Layers: 4, top to bottom F.Cu, In1.Cu, In2.Cu, B.Cu'",
+    ),
+    "copper has other weights": (
+        replaced(NOTE, "1 oz outside, 0.5 oz inside", "2 oz outside, 1 oz inside"),
+        "not 'Copper: 1 oz outside, 0.5 oz inside'",
+    ),
+    "finish is another one": (
+        replaced(NOTE, "ENIG", "HASL"),
+        "says 'Surface finish: HASL', not 'Surface finish: ENIG'",
+    ),
+    "finish is missing": (
+        replaced(NOTE, r"Surface finish: ENIG\n", ""),
+        "says 'nothing', not 'Surface finish: ENIG'",
+    ),
+    "note names two finishes": (
+        replaced(NOTE, "ENIG", "ENIG\nSurface finish: HASL"),
+        "says 'Surface finish: ENIG and Surface finish: HASL'",
+    ),
+    "solder mask has another colour": (
+        replaced(NOTE, "Green", "Black"),
+        "not 'Solder mask: Green'",
+    ),
+    "sheet has another thickness": (
+        replaced(NOTE, "In1.Cu: 0.0175 mm", "In1.Cu: 0.035 mm"),
+        "but the stack has '- In1.Cu: 0.0175 mm, copper'",
+    ),
+    "sheet has another material": (
+        replaced(NOTE, "1.045 mm, FR4", "1.045 mm, 7628"),
+        "but the stack has '- Core: 1.045 mm, FR4, Dk 4.6'",
+    ),
+    "sheet is missing": (
+        replaced(NOTE, r"- Prepreg 1: [^\n]*\n", ""),
+        "but the stack has '- Prepreg 1: 0.2 mm, 7628, Dk 4.4'",
+    ),
+    "stack has one sheet too many": (
+        replaced(NOTE, r"- B.Cu: [^\n]*\n", r"\g<0>\g<0>"),
+        "says '- B.Cu: 0.035 mm, copper', but the stack has None",
+    ),
+    "line that a person wrote down is missing": (
+        replaced(NOTE, r"A1 to H8 are squares.\n", ""),
+        "says 'nothing', not 'A1 to H8 are squares.'",
+    ),
+    "nobody asks for photos of the first board": (
+        replaced(NOTE, r"send photos[^\n]*\n", ""),
+        "says 'nothing', not 'send photos of both sides of the first board",
+    ),
+    "rails stay on the board": (
+        replaced(NOTE, ", and remove them after assembly", ""),
+        "not 'Please add the rails yourself, and remove them after assembly: the board",
+    ),
+    "rails are on the other sides": (
+        replaced(NOTE, "left and right seen", "upper and lower seen"),
+        "not 'Edge rails: on the two 60 mm sides, left and right seen from above'",
     ),
 }
 
@@ -153,27 +292,51 @@ EDGE_FAULTS: Faults = {
 
 LIST_FAULTS: Faults = {
     "wrong part is bought": (
-        # The shop draws the plug the other way round, so its pins change places.
-        replaced(PARTS, "C109066", "C158012"),
-        r"\+5V is in 2 pieces: C1.1 on the smallest",
+        # Both have two legs with the same pitch, so the copper cannot tell them apart.
+        both(
+            replaced(PARTS, r",16ZLH470MEFC8X11\.5,", ",B2B-XH-A(LF)(SN),"),
+            replaced(POSITIONS, r"(C1,.*?,)16ZLH470MEFC8X11\.5", r"\1B2B-XH-A(LF)(SN)"),
+        ),
+        r"C1: the lists order B2B-XH-A.* but the circuit has 16ZLH470MEFC8X11\.5",
+    ),
+    "part is turned by a quarter": (
+        _turned("R1", "180.00"),
+        "F_Cu.gbr: nothing at R1.1",
     ),
     "part is turned round": (
-        replaced(POSITIONS, r"(R1,[^,]*,[^,]*,Top,)90\.00", r"\g<1>270.00"),
+        _turned("R1", "270.00"),
+        r"these nets touch: \+5V, GND",
+    ),
+    "underside part is turned by a quarter": (
+        _turned("R3", "90.00"),
+        "B_Cu.gbr: nothing at R3.1",
+    ),
+    "underside part is turned round": (
+        _turned("R3", "0.00"),
         r"these nets touch: \+5V, GND",
     ),
     "part is moved": (
-        replaced(POSITIONS, r"R1,9\.7500", "R1,9.8500"),
+        replaced(POSITIONS, r"(R1,[^\n]*?),9\.7500", r"\1,9.8500"),
         "F_Cu.gbr: nothing at R1.1",
     ),
     "part is on the wrong side": (
-        replaced(POSITIONS, r"(R1,[^,]*,[^,]*,)Top", r"\1Bottom"),
+        replaced(POSITIONS, r"(R1,[^\n]*?,)Top", r"\1Bottom"),
         "B_Cu.gbr: nothing at R1.1",
+    ),
+    "underside part is on the wrong side": (
+        replaced(POSITIONS, r"(R3,[^\n]*?,)Bottom", r"\1Top"),
+        "F_Cu.gbr: nothing at R3.1",
+    ),
+    "part with legs is on the wrong side": (
+        # Its holes and rings look the same from both faces.
+        replaced(POSITIONS, r"(C1,[^\n]*?,)Bottom", r"\1Top"),
+        "C1: positions.csv puts it on the top side, but the circuit on the bottom side",
     ),
     "part belongs to another board": (
         both(replaced(POSITIONS, "R1,", "R9,"), replaced(PARTS, "R1,", "R9,")),
         "R9.1: the circuit has no such pin",
     ),
-    "part is missing": (
+    "part has no position": (
         replaced(POSITIONS, r"R1,[^\n]*\n", ""),
         r"R1.1: no part in positions.csv brings this pin",
     ),
@@ -196,9 +359,20 @@ UNREADABLE: Faults = {
         replaced(MASK, "Soldermask,Top", "Paste,Top"),
         "F_Mask.gbr: is Paste,Top, not Soldermask,Top",
     ),
-    "code that nobody ordered": (
-        replaced(PARTS, "C109066", "C1"),
-        "C1: no part of the board has C1",
+    "product that the board does not have": (
+        both(
+            replaced(PARTS, r",16ZLH470MEFC8X11\.5,", ",C1206,"),
+            replaced(POSITIONS, r"16ZLH470MEFC8X11\.5", "C1206"),
+        ),
+        "C1: the board has no C1206",
+    ),
+    "lists name different products": (
+        replaced(PARTS, r",16ZLH470MEFC8X11\.5,", ",B2B-XH-A(LF)(SN),"),
+        "C1: positions.csv places 16ZLH470MEFC8X11.5, but assembly-bom.csv orders B2B",
+    ),
+    "part is not on the parts list": (
+        replaced(PARTS, r"\d+,C1,[^\n]*\n", ""),
+        "C1: .* assembly-bom.csv orders nothing",
     ),
 }
 
@@ -213,11 +387,25 @@ class OrderFaultsTest(SpoiledFiles):
     def test_every_missing_mark_in_the_print_is_noticed(self) -> None:
         self.assert_all_noticed(LEGEND_FAULTS)
 
+    def test_every_mistake_in_the_order_note_is_noticed(self) -> None:
+        self.assert_all_noticed(NOTE_FAULTS)
+
     def test_every_mistake_in_the_outline_is_noticed(self) -> None:
         self.assert_all_noticed(EDGE_FAULTS)
 
     def test_every_mistake_in_the_lists_for_the_assembler_is_noticed(self) -> None:
         self.assert_all_noticed(LIST_FAULTS)
+
+    def test_wrong_middle_of_the_pads_is_noticed(self) -> None:
+        """The exporter moves every part by this property, so the checker must not use it."""
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch.object(LandPattern, "middle", Point(5, 3)),
+        ):
+            write_sample(export_sample(Path(directory)), Path(directory))
+            findings = compare(sample_board(), FACTS, Path(directory), NAME).findings
+        for finding in ("F_Cu.gbr: nothing at R1.1", "B_Cu.gbr: nothing at R3.1"):
+            self.assertTrue(any(finding in found for found in findings), findings)
 
     def test_pad_that_two_contacts_share_may_have_two_openings(self) -> None:
         """A USB-C socket has such pads, and KiCad prints the opening for each contact."""

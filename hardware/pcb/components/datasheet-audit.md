@@ -79,9 +79,9 @@ look before a substitute is fitted or an order is placed:
   side, 11.5 mm deep, and would reach far past the space of the upright one.
 - The Megastar socket is 51.3 +-0.3 mm long. The longest one passes the courtyard of the
   Pi socket by 0.05 mm at each end.
-- HCTL and Hirose ask for solder paste openings of 0.25 x 0.65 mm under the contacts and a
-  stencil of 0.1 mm. The generated paste layer opens the whole land, so the assembler has
-  to reduce it.
+- HCTL and Hirose ask for solder paste openings of 0.25 x 0.65 mm under the contacts, and TI
+  for smaller openings under the eFuse, all in a stencil of 0.1 mm. The paste layers have
+  these openings, so the stencil is cut from them without a change.
 - The drawings of the rocker header and the Pi socket give holes only. The copper around
   them is a choice of this project.
 

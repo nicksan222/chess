@@ -80,9 +80,11 @@ class BoardNet(Net):
     # Screen and touch panel
     LCD_MOSI = HostSignal.LCD_MOSI.value
     LCD_MOSI_R = wiring.behind_series_resistor(HostSignal.LCD_MOSI)
+    LCD_MOSI_CABLE = wiring.behind_cable_resistor(HostSignal.LCD_MOSI)
     LCD_MISO = HostSignal.LCD_MISO.value
     LCD_SCLK = HostSignal.LCD_SCLK.value
     LCD_SCLK_R = wiring.behind_series_resistor(HostSignal.LCD_SCLK)
+    LCD_SCLK_CABLE = wiring.behind_cable_resistor(HostSignal.LCD_SCLK)
     LCD_CS_N = HostSignal.LCD_CS_N.value
     LCD_DC = HostSignal.LCD_DC.value
     LCD_RST_N = HostSignal.LCD_RST_N.value
@@ -97,10 +99,12 @@ class BoardNet(Net):
     LED_FAULT_N = HostSignal.LED_FAULT_N.value
     LED_DATA = HostSignal.LED_DATA.value
     LED_DATA_R = wiring.behind_series_resistor(HostSignal.LED_DATA)
+    LED_DATA_IN = wiring.LED_DATA_INPUT_NET
     LED_DATA_BUF = wiring.LED_DATA_BUFFER_NET
     LED_DATA_5V = wiring.LED_DATA_NET
     LED_CLK = HostSignal.LED_CLK.value
     LED_CLK_R = wiring.behind_series_resistor(HostSignal.LED_CLK)
+    LED_CLK_IN = wiring.LED_CLOCK_INPUT_NET
     LED_CLK_BUF = wiring.LED_CLOCK_BUFFER_NET
     LED_CLK_5V = wiring.LED_CLOCK_NET
 

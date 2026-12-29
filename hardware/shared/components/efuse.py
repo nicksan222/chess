@@ -7,7 +7,7 @@ RPW0010A package: 1.9-2.1 mm square, at most 1.0 mm high.
 
 from datetime import date
 
-from shared.sourcing import Distributor, LibraryTurn, Lifecycle, Source, Sourcing
+from shared.sourcing import Distributor, Lifecycle, Source, Sourcing
 
 from .spec import part
 
@@ -23,13 +23,9 @@ EFUSE = part(
     sourcing=Sourcing(
         date(2026, 12, 27),
         Lifecycle.ACTIVE,  # TI and DigiKey say so, with none in stock.
+        (Source(Distributor.LCSC, "C3662799", 13_751),),
         (
-            Source(
-                Distributor.LCSC, "C3662799", 13_751, LibraryTurn(0, date(2026, 12, 27))
-            ),
-        ),
-        (
-            "TPS259474LRPWR (C2864845, DigiKey 40,786) on the same land; it stays off after an overload until power is cycled",
+            "TPS259474LRPWR (C2864845), on the same land, but it stays off after an overload until power is cycled: 40,786 at DigiKey",
         ),
     ),
 )

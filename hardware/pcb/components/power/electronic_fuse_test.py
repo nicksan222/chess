@@ -8,7 +8,12 @@ import pcbnew
 
 from pcb.components.capacitors.capacitor_10_microfarad import Capacitor10Microfarad
 from pcb.components.fan_out import fan_out
-from pcb.components.native_part import NativePad, native_pads, reference_obstacles
+from pcb.components.native_part import (
+    NativePad,
+    native_pads,
+    native_paste_openings,
+    reference_obstacles,
+)
 from pcb.components.power.electronic_fuse import EFUSE_DEFINITION, ElectronicFuse
 from pcb.harness import (
     BoardComponent,
@@ -153,6 +158,40 @@ class ElectronicFuseTest(unittest.TestCase):
                 )
                 with self.subTest(pad=pad.GetNumber(), at=(x_mm, y_mm)):
                     self.assertEqual(pad.HitTest(at), (x_mm, y_mm) in on_copper)
+
+    def test_the_paste_is_the_drawn_one(self) -> None:
+        """TI SLVSFC9C p74, RPW0010A stencil design example, 4225183/A.
+
+        Each long pad gets two pieces of 0.28 x 1.06 at 0.63 from the middle. A corner
+        pad gets a bar of 0.60 x 0.275 at 0.225 + 0.4625, and an arm of 0.225 x 0.65 on
+        centres 1.425 and 1.75 apart. The inner pads are covered all over.
+        """
+        corners = [(across, up) for across in (-1, 1) for up in (-1, 1)]
+        self.assertEqual(
+            native_paste_openings(board()),
+            {
+                *((0.25 * across, 0.63 * up, 0.28, 1.06) for across, up in corners),
+                *((0.9 * across, 0.6875 * up, 0.6, 0.275) for across, up in corners),
+                *((0.7125 * across, 0.875 * up, 0.225, 0.65) for across, up in corners),
+            },
+        )
+
+    def test_the_paste_covers_as_much_as_the_maker_says(self) -> None:
+        """Same page: 93 % of the pads 1, 4, 7 and 10, and 82 % of the pads 5 and 6."""
+        pattern = EFUSE_DEFINITION.land_pattern
+        assert pattern is not None
+        for pad in pattern.pads:
+            pieces = [
+                opening.width_mm * opening.height_mm for opening in pad.paste_openings
+            ]
+            if pad.shape is PadShape.CUSTOM:
+                # The bar and the arm share 0.225 x 0.275. The land is an L as well.
+                share = (sum(pieces) - 0.225 * 0.275) / (0.6 * 0.3 + 0.25 * 0.35)
+                self.assertAlmostEqual(share, 0.93, delta=0.005)
+            elif pieces:
+                self.assertAlmostEqual(sum(pieces) / (0.3 * 2.4), 0.82, delta=0.005)
+            else:
+                self.assertEqual((pad.width_mm, pad.height_mm), (0.6, 0.25))
 
     def test_the_pin_roles_are_those_of_the_datasheet(self) -> None:
         """TI SLVSFC9C, Table 5-1, column "Type"."""

@@ -1,7 +1,6 @@
 """Packages with two pin rows: pin 1 upper left, counted down and back up."""
 
 import unittest
-from dataclasses import replace
 from enum import StrEnum
 
 from pcb.components.dual_row_land import DualRowLand
@@ -43,15 +42,7 @@ class DualRowLandTest(unittest.TestCase):
         )
         for pad in LAND.pattern(SixPins).pads:
             self.assertEqual((pad.width_mm, pad.height_mm), (1.1, 0.6))
-
-    def test_a_fine_pitch_can_keep_its_mask(self) -> None:
-        self.assertEqual(
-            {pad.solder_mask_margin_mm for pad in LAND.pattern(SixPins).pads}, {0.05}
-        )
-        fine = replace(LAND, mask_margin_mm=0.0)
-        self.assertEqual(
-            {pad.solder_mask_margin_mm for pad in fine.pattern(SixPins).pads}, {0.0}
-        )
+            self.assertEqual(pad.solder_mask_margin_mm, 0.05)
 
     def test_courtyard_holds_the_pads_and_the_largest_body(self) -> None:
         pads_decide = LAND.courtyard((3.0, 2.0, 1.0), pins=6)

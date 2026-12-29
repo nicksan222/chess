@@ -9,12 +9,45 @@
   (constraint via_diameter (min 0.9mm))
   (constraint hole_size (min 0.4mm))
   (constraint annular_width (min 0.25mm)))
+(rule "Bus lanes clearance"
+  (condition "A.enclosedByArea('Bus lanes') && B.enclosedByArea('Bus lanes')")
+  (constraint clearance (min 0.3mm)))
+(rule "Bus lanes track width"
+  (condition "A.Type == 'Track' && A.enclosedByArea('Bus lanes')")
+  (constraint track_width (min 0.15mm)))
+(rule "Bus lanes via size"
+  (condition "A.Type == 'Via' && A.enclosedByArea('Bus lanes')")
+  (constraint via_diameter (min 0.9mm))
+  (constraint hole_size (min 0.4mm))
+  (constraint annular_width (min 0.25mm)))
+(rule "Bus west clearance"
+  (condition "A.enclosedByArea('Bus west') && B.enclosedByArea('Bus west')")
+  (constraint clearance (min 0.3mm)))
+(rule "Bus west track width"
+  (condition "A.Type == 'Track' && A.enclosedByArea('Bus west')")
+  (constraint track_width (min 0.15mm)))
+(rule "Bus west via size"
+  (condition "A.Type == 'Via' && A.enclosedByArea('Bus west')")
+  (constraint via_diameter (min 0.9mm))
+  (constraint hole_size (min 0.4mm))
+  (constraint annular_width (min 0.25mm)))
+(rule "Bus east clearance"
+  (condition "A.enclosedByArea('Bus east') && B.enclosedByArea('Bus east')")
+  (constraint clearance (min 0.3mm)))
+(rule "Bus east track width"
+  (condition "A.Type == 'Track' && A.enclosedByArea('Bus east')")
+  (constraint track_width (min 0.15mm)))
+(rule "Bus east via size"
+  (condition "A.Type == 'Via' && A.enclosedByArea('Bus east')")
+  (constraint via_diameter (min 0.9mm))
+  (constraint hole_size (min 0.4mm))
+  (constraint annular_width (min 0.25mm)))
 (rule "Strip clearance"
   (condition "A.enclosedByArea('Strip') && B.enclosedByArea('Strip')")
   (constraint clearance (min 0.2mm)))
 (rule "Strip track width"
   (condition "A.Type == 'Track' && A.enclosedByArea('Strip')")
-  (constraint track_width (min 0.2mm)))
+  (constraint track_width (min 0.127mm)))
 (rule "Strip via size"
   (condition "A.Type == 'Via' && A.enclosedByArea('Strip')")
   (constraint via_diameter (min 0.6mm))
@@ -110,15 +143,15 @@
   (constraint annular_width (min 0.15mm)))
 (rule "Display connector clearance"
   (condition "A.enclosedByArea('Display connector') && B.enclosedByArea('Display connector')")
-  (constraint clearance (min 0.15mm)))
+  (constraint clearance (min 0.16mm)))
 (rule "Display connector track width"
   (condition "A.Type == 'Track' && A.enclosedByArea('Display connector')")
   (constraint track_width (min 0.15mm)))
 (rule "Display connector via size"
   (condition "A.Type == 'Via' && A.enclosedByArea('Display connector')")
   (constraint via_diameter (min 0.5mm))
-  (constraint hole_size (min 0.3mm))
-  (constraint annular_width (min 0.1mm)))
+  (constraint hole_size (min 0.2mm))
+  (constraint annular_width (min 0.15mm)))
 (rule "J6 fine-pitch clearance"
   (layer "B.Cu")
   (condition "A.memberOfFootprint('J6') || ((A.Type == 'Track' || A.Type == 'Via') && A.intersectsCourtyard('J6')) || B.memberOfFootprint('J6') || ((B.Type == 'Track' || B.Type == 'Via') && B.intersectsCourtyard('J6'))")

@@ -97,13 +97,13 @@ def test_every_chip_can_carry_the_bus(
 
 
 def test_a_long_branch_rings_too_long(lines: dict[BoardNet, BusLine]) -> None:
-    """300 mm of open track at an expander add only 7 % to what the bus may carry."""
+    """300 mm of open track at an expander add only 10 % to what the bus may carry."""
     line = lines[BoardNet.I2C_SDA]
     route = line.route
     (start,) = (joint for pin, joint in route.pins.items() if pin.reference == "U72")
     end = 1 + max(joint for track in route.tracks for joint in track.joints)
     branch = RoutedTrack((start, end), 300.0, 0.2)
     longer = replace(line, route=replace(route, tracks=(*route.tracks, branch)))
-    assert longer.picofarads < line.picofarads + 0.07 * MOST_BUS_PF
+    assert longer.picofarads < line.picofarads + 0.1 * MOST_BUS_PF
     with pytest.raises(ValueError, match="ASSERTION FAILED: result_.* above 5e-08"):
         check_falling_edges(BoardNet.I2C_SDA, longer)

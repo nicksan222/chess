@@ -15,8 +15,10 @@ from pcb.harness.base.pcbnew.stackup import BoardIdentity
 from shared import dimensions
 from shared.electronics.references import ComponentReference as Ref
 
-IDENTITY = BoardIdentity("CHESS BOARD", "A", "2026-12-28")
+IDENTITY = BoardIdentity("CHESS BOARD", "A", "2026-12-29")
 SQUARE_NAME_OFFSET_MM = 12
+# For the people who solder: D1 is a square of the board and a diode too.
+PRINT_NOTE = "A1 to H8 beside the sensors are names of chess squares, not of parts."
 
 DOT_PITCH_MM = 8
 DOT_DIAMETER_MM = 0.6
@@ -27,7 +29,7 @@ SUPPORT_CLEARANCE_MM = 4
 
 # Small text names one pad, large text a connector.
 SMALL_MM, LARGE_MM = 1.0, 1.5
-# A thin stroke keeps small letters open; JLCPCB prints 0.15 mm and more.
+# A thin stroke keeps small letters open; PCBWay prints 0.15 mm and more.
 STROKE_MM = {SMALL_MM: 0.15, LARGE_MM: 0.2}
 # In the free strip between the last row of squares and the screen opening.
 TITLE_AT_MM = (0.0, -166.0)

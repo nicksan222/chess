@@ -22,7 +22,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from pcb.board.design_rules import standard_via
+from pcb.board.design_rules import BUS_TRACK_MM, standard_via
 from pcb.board.nets import BoardNet
 from pcb.board.placement import board_point
 from pcb.board.wiring.copper import joined
@@ -172,8 +172,8 @@ def _data_trunks(expanders: tuple[GpioExpander8Bit, ...]) -> RouteStage:
     net, lane_y = BoardNet.I2C_SDA, lane.y_mm
     return RouteStage(
         (
-            _under(net, start, lane, Point(west, lane_y), Point(west, end_y)),
-            _under(net, Point(east, lane_y), Point(east, end_y)),
+            _trunk(net, start, lane, Point(west, lane_y), Point(west, end_y)),
+            _trunk(net, Point(east, lane_y), Point(east, end_y)),
         )
     )
 
@@ -188,9 +188,9 @@ def _clock_trunks(expanders: tuple[GpioExpander8Bit, ...]) -> RouteStage:
     dive = Point(east, board_point(0, SCL_BRIDGE_END_Y_MM).y_mm)
     return RouteStage(
         paths=(
-            _under(net, start, lane, Point(west, lane_y), Point(west, end_y)),
-            CopperPath(net, (rise, dive)),
-            _under(net, dive, Point(east, end_y)),
+            _trunk(net, start, lane, Point(west, lane_y), Point(west, end_y)),
+            _trunk(net, rise, dive, layer=TOP),
+            _trunk(net, dive, Point(east, end_y)),
         ),
         vias=(standard_via(net, rise), standard_via(net, dive)),
     )
@@ -217,6 +217,10 @@ def _bus_taps(expander: GpioExpander8Bit) -> RouteStage:
         tap = _fine_track(expander, net, rise, expander.endpoint(pin))
         taps.append(RouteStage((tap,), (_fine_via(expander, net, rise),)))
     return joined(taps)
+
+
+def _trunk(net: Net, *points: Point, layer: CopperLayer = BOTTOM) -> CopperPath:
+    return CopperPath(net, points, layer, BUS_TRACK_MM)
 
 
 def _under(net: Net, *points: Point) -> CopperPath:

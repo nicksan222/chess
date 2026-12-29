@@ -6,7 +6,7 @@ Size from the Samsung MLCC catalogue: thickness code Y, 1.25 +-0.20 mm, body
 
 from datetime import date
 
-from shared.sourcing import Distributor, LibraryTurn, Lifecycle, Source, Sourcing
+from shared.sourcing import Distributor, Lifecycle, Source, Sourcing
 
 from .chips import lcsc_datasheet
 from .spec import part
@@ -24,12 +24,7 @@ CAP_10U = part(
         date(2026, 12, 27),
         Lifecycle.ACTIVE,  # DigiKey says so.
         (
-            Source(
-                Distributor.LCSC,
-                "C15850",
-                1_999_980,
-                LibraryTurn(0, date(2026, 12, 27)),
-            ),
+            Source(Distributor.LCSC, "C15850", 1_999_980),
             Source(Distributor.DIGIKEY, "1276-CL21A106KAYNNNECT-ND", 61_786),
         ),
         ("any 10 uF X5R 25 V 0805",),

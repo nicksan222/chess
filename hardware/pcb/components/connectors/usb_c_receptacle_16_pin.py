@@ -49,11 +49,11 @@ SHELL_X_MM = 8.65 / 2
 REAR_SHELL_Y_MM = CONTACT_FRONT_Y_MM
 FRONT_SHELL_Y_MM = CONTACT_FRONT_Y_MM - 4.18
 SHELL_SLOT_WIDTH_MM = 0.60
-# HRO draws rings of 0.15 mm. GCT's 0.20 mm hold the shell better when a cable is pulled
-# and make each land only 0.05 mm larger per side.
-SHELL_RING_MM = 0.20
+# HRO draws rings of 0.15 mm and GCT 0.20 mm. PCBWay regularly makes 10 mil round the hole
+# of a part, and more copper holds the shell better when a cable is pulled.
+SHELL_RING_MM = 0.254
 
-COURTYARD = Courtyard(10.15, 9.0)
+COURTYARD = Courtyard(10.26, 9.0)
 
 
 def _contact(

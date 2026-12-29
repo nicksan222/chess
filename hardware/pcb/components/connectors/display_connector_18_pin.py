@@ -22,6 +22,7 @@ from pcb.harness import (
     PackagePath,
     PackageRouting,
     Pad,
+    PasteOpening,
     PinRole,
     Placement,
     Point,
@@ -43,6 +44,13 @@ CONTACT_WIDTH_MM = 0.30
 CONTACT_LENGTH_MM = 0.80
 # The contact feet leave the housing on the lever side, away from the mouth.
 CONTACT_Y_MM = 2.0
+# Both makers draw the stencil on their land drawing: 0.1 mm thick, with openings that begin
+# at the outer ends of the contact lands. The tabs are open over their whole land.
+PASTE_WIDTH_MM = 0.25
+PASTE_LENGTH_MM = 0.65
+CONTACT_PASTE = PasteOpening(
+    Point(0, (CONTACT_LENGTH_MM - PASTE_LENGTH_MM) / 2), PASTE_WIDTH_MM, PASTE_LENGTH_MM
+)
 
 # Solder tabs beside the mouth: 10.10 mm between their inner edges and 10.90 mm between
 # the outer ones. From the ends of the contact lands to the ends of the tabs are 3.30 mm.
@@ -54,12 +62,13 @@ TAB_Y_MM = CONTACT_Y_MM + CONTACT_LENGTH_MM / 2 - 3.30 + TAB_LENGTH_MM / 2
 # The contact feet end 0.25 mm inside their lands and 3.20 mm behind the mouth.
 MOUTH_Y_MM = CONTACT_Y_MM + CONTACT_LENGTH_MM / 2 - 0.25 - 3.20
 
-# Between two contacts there is room for nothing wider: 0.15 mm track and gap, and a
-# 0.5 mm via in line with a contact keeps that gap from both neighbouring tracks.
+# In line with a contact a via of 0.50 mm keeps 0.175 mm from the tracks of both neighbours.
+# Its small hole leaves the ring of 0.15 mm that PCBWay asks for. A hole of 0.25 mm would
+# need 0.55 mm of copper, which comes closer to these tracks than PCBWay regularly makes.
 ESCAPE_TRACK_MM = 0.15
-ESCAPE_GAP_MM = 0.15
+ESCAPE_GAP_MM = 0.16
 ESCAPE_VIA_MM = 0.50
-ESCAPE_VIA_DRILL_MM = 0.30
+ESCAPE_VIA_DRILL_MM = 0.20
 POWER_VIA_Y_MM = CONTACT_Y_MM + 1.10
 TAB_VIA_X_MM = TAB_X_MM + 0.75
 # The planned tracks change to the top side at most 8.1 mm behind the contacts.
@@ -139,6 +148,7 @@ DISPLAY_CONNECTOR_DEFINITION = ComponentDefinition(
                     CONTACT_WIDTH_MM,
                     CONTACT_LENGTH_MM,
                     solder_mask_margin_mm=MASK_MARGIN_MM,
+                    paste_openings=(CONTACT_PASTE,),
                 )
                 for pin in DisplayConnectorPin
             ),

@@ -24,8 +24,8 @@ SCREEN = """
  1 VCC      +3V3
  2 LCD_BL   LCD_BL_PWM
  3 GND      GND
- 4 SCLK     LCD_SCLK_R
- 5 MOSI     LCD_MOSI_R
+ 4 SCLK     LCD_SCLK_CABLE
+ 5 MOSI     LCD_MOSI_CABLE
  6 MISO     LCD_MISO
  7 LCD_D/C  LCD_DC
  8 LCD_RST  LCD_RST_N
@@ -107,10 +107,10 @@ def with_net(contacts: Contacts, contact: int, net: str) -> Contacts:
 
 
 def test_two_exchanged_lines_are_found(contacts: Contacts) -> None:
-    exchanged = with_net(with_net(contacts, 5, "LCD_DC"), 7, "LCD_MOSI_R")
+    exchanged = with_net(with_net(contacts, 5, "LCD_DC"), 7, "LCD_MOSI_CABLE")
     assert wrong_nets(nets_at_the_screen(exchanged)) == {
-        5: "MOSI gets LCD_DC, needs LCD_MOSI_R",
-        7: "LCD_D/C gets LCD_MOSI_R, needs LCD_DC",
+        5: "MOSI gets LCD_DC, needs LCD_MOSI_CABLE",
+        7: "LCD_D/C gets LCD_MOSI_CABLE, needs LCD_DC",
     }
 
 

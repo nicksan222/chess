@@ -6,7 +6,7 @@ is too narrow for 1 % parts.
 
 from datetime import date
 
-from shared.sourcing import Distributor, LibraryTurn, Lifecycle, Source, Sourcing
+from shared.sourcing import Distributor, Lifecycle, Source, Sourcing
 
 from .chips import RESISTOR_0603, lcsc_datasheet
 from .spec import part
@@ -24,9 +24,7 @@ RES_47K_PRECISION = part(
         date(2026, 12, 24),
         Lifecycle.ACTIVE,
         (
-            Source(
-                Distributor.LCSC, "C326725", 30_488, LibraryTurn(0, date(2026, 12, 27))
-            ),
+            Source(Distributor.LCSC, "C326725", 30_488),
             Source(Distributor.DIGIKEY, "YAG1667CT-ND", 8_599),
         ),
         ("any 47 kohm 0.1 % 25 ppm thin film 0603",),

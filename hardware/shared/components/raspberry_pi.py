@@ -24,10 +24,10 @@ RASPBERRY_PI = part(
             Source(Distributor.PISHOP_US, "Pi3B", 533),
         ),
         (
-            "Raspberry Pi 4 Model B, 1 to 4 GB (2 GB: DigiKey SC0193(13), 9,778)",
+            "Raspberry Pi 4 Model B, 1 to 4 GB: the one with 2 GB is DigiKey SC0193(13), 9,778 in stock",
             "Raspberry Pi 3 Model B+",
             "Raspberry Pi Zero 2 WH",
-            "Raspberry Pi 3 Model A+ (none found in stock)",
+            "Raspberry Pi 3 Model A+: none found in stock",
         ),
     ),
 )

@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <export version="E">
   <design>
-    <source>/home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/chess-board.kicad_sch</source>
-    <date>2026-12-28T21:16:53+0000</date>
+    <source>/home/user/chess/hardware/pcb/.hardware-build-w0ud9ryy/generated/chess-board.kicad_sch</source>
+    <date>2026-12-29T14:23:29+0000</date>
     <tool>Eeschema 9.0.9-9.0.9~ubuntu24.04.1</tool>
     <sheet number="1" name="/" tstamps="/">
       <title_block>
         <title>Connection index</title>
         <company>CHESS BOARD</company>
         <rev>A</rev>
-        <date>2026-12-28</date>
+        <date>2026-12-29</date>
         <source>chess-board.kicad_sch</source>
         <comment number="1" value=""/>
         <comment number="2" value=""/>
@@ -27,7 +27,7 @@
         <title>USB-C input, eFuse and rocker switch</title>
         <company>CHESS BOARD</company>
         <rev>A</rev>
-        <date>2026-12-28</date>
+        <date>2026-12-29</date>
         <source>components-01.kicad_sch</source>
         <comment number="1" value=""/>
         <comment number="2" value=""/>
@@ -45,7 +45,7 @@
         <title>Raspberry Pi and its serial console</title>
         <company>CHESS BOARD</company>
         <rev>A</rev>
-        <date>2026-12-28</date>
+        <date>2026-12-29</date>
         <source>components-02.kicad_sch</source>
         <comment number="1" value=""/>
         <comment number="2" value=""/>
@@ -63,7 +63,7 @@
         <title>Screen and touch</title>
         <company>CHESS BOARD</company>
         <rev>A</rev>
-        <date>2026-12-28</date>
+        <date>2026-12-29</date>
         <source>components-03.kicad_sch</source>
         <comment number="1" value=""/>
         <comment number="2" value=""/>
@@ -81,7 +81,7 @@
         <title>LED supply switch and LED data buffer</title>
         <company>CHESS BOARD</company>
         <rev>A</rev>
-        <date>2026-12-28</date>
+        <date>2026-12-29</date>
         <source>components-04.kicad_sch</source>
         <comment number="1" value=""/>
         <comment number="2" value=""/>
@@ -99,7 +99,7 @@
         <title>LEDs H1 to H8</title>
         <company>CHESS BOARD</company>
         <rev>A</rev>
-        <date>2026-12-28</date>
+        <date>2026-12-29</date>
         <source>components-05.kicad_sch</source>
         <comment number="1" value=""/>
         <comment number="2" value=""/>
@@ -117,7 +117,7 @@
         <title>LEDs G8 to G1</title>
         <company>CHESS BOARD</company>
         <rev>A</rev>
-        <date>2026-12-28</date>
+        <date>2026-12-29</date>
         <source>components-06.kicad_sch</source>
         <comment number="1" value=""/>
         <comment number="2" value=""/>
@@ -135,7 +135,7 @@
         <title>LEDs F1 to F8</title>
         <company>CHESS BOARD</company>
         <rev>A</rev>
-        <date>2026-12-28</date>
+        <date>2026-12-29</date>
         <source>components-07.kicad_sch</source>
         <comment number="1" value=""/>
         <comment number="2" value=""/>
@@ -153,7 +153,7 @@
         <title>LEDs E8 to E1</title>
         <company>CHESS BOARD</company>
         <rev>A</rev>
-        <date>2026-12-28</date>
+        <date>2026-12-29</date>
         <source>components-08.kicad_sch</source>
         <comment number="1" value=""/>
         <comment number="2" value=""/>
@@ -171,7 +171,7 @@
         <title>LEDs D1 to D8</title>
         <company>CHESS BOARD</company>
         <rev>A</rev>
-        <date>2026-12-28</date>
+        <date>2026-12-29</date>
         <source>components-09.kicad_sch</source>
         <comment number="1" value=""/>
         <comment number="2" value=""/>
@@ -189,7 +189,7 @@
         <title>LEDs C8 to C1</title>
         <company>CHESS BOARD</company>
         <rev>A</rev>
-        <date>2026-12-28</date>
+        <date>2026-12-29</date>
         <source>components-10.kicad_sch</source>
         <comment number="1" value=""/>
         <comment number="2" value=""/>
@@ -207,7 +207,7 @@
         <title>LEDs B1 to B8</title>
         <company>CHESS BOARD</company>
         <rev>A</rev>
-        <date>2026-12-28</date>
+        <date>2026-12-29</date>
         <source>components-11.kicad_sch</source>
         <comment number="1" value=""/>
         <comment number="2" value=""/>
@@ -225,7 +225,7 @@
         <title>LEDs A8 to A1</title>
         <company>CHESS BOARD</company>
         <rev>A</rev>
-        <date>2026-12-28</date>
+        <date>2026-12-29</date>
         <source>components-12.kicad_sch</source>
         <comment number="1" value=""/>
         <comment number="2" value=""/>
@@ -243,7 +243,7 @@
         <title>Hall sensors H1 to G4, expander at 0x20</title>
         <company>CHESS BOARD</company>
         <rev>A</rev>
-        <date>2026-12-28</date>
+        <date>2026-12-29</date>
         <source>components-13.kicad_sch</source>
         <comment number="1" value=""/>
         <comment number="2" value=""/>
@@ -261,7 +261,7 @@
         <title>Hall sensors H5 to G8, expander at 0x21</title>
         <company>CHESS BOARD</company>
         <rev>A</rev>
-        <date>2026-12-28</date>
+        <date>2026-12-29</date>
         <source>components-14.kicad_sch</source>
         <comment number="1" value=""/>
         <comment number="2" value=""/>
@@ -279,7 +279,7 @@
         <title>Hall sensors F1 to E4, expander at 0x22</title>
         <company>CHESS BOARD</company>
         <rev>A</rev>
-        <date>2026-12-28</date>
+        <date>2026-12-29</date>
         <source>components-15.kicad_sch</source>
         <comment number="1" value=""/>
         <comment number="2" value=""/>
@@ -297,7 +297,7 @@
         <title>Hall sensors F5 to E8, expander at 0x23</title>
         <company>CHESS BOARD</company>
         <rev>A</rev>
-        <date>2026-12-28</date>
+        <date>2026-12-29</date>
         <source>components-16.kicad_sch</source>
         <comment number="1" value=""/>
         <comment number="2" value=""/>
@@ -315,7 +315,7 @@
         <title>Hall sensors D1 to C4, expander at 0x24</title>
         <company>CHESS BOARD</company>
         <rev>A</rev>
-        <date>2026-12-28</date>
+        <date>2026-12-29</date>
         <source>components-17.kicad_sch</source>
         <comment number="1" value=""/>
         <comment number="2" value=""/>
@@ -333,7 +333,7 @@
         <title>Hall sensors D5 to C8, expander at 0x25</title>
         <company>CHESS BOARD</company>
         <rev>A</rev>
-        <date>2026-12-28</date>
+        <date>2026-12-29</date>
         <source>components-18.kicad_sch</source>
         <comment number="1" value=""/>
         <comment number="2" value=""/>
@@ -351,7 +351,7 @@
         <title>Hall sensors B1 to A4, expander at 0x26</title>
         <company>CHESS BOARD</company>
         <rev>A</rev>
-        <date>2026-12-28</date>
+        <date>2026-12-29</date>
         <source>components-19.kicad_sch</source>
         <comment number="1" value=""/>
         <comment number="2" value=""/>
@@ -369,7 +369,7 @@
         <title>Hall sensors B5 to A8, expander at 0x27</title>
         <company>CHESS BOARD</company>
         <rev>A</rev>
-        <date>2026-12-28</date>
+        <date>2026-12-29</date>
         <source>components-20.kicad_sch</source>
         <comment number="1" value=""/>
         <comment number="2" value=""/>
@@ -387,7 +387,7 @@
         <title>Test pads</title>
         <company>CHESS BOARD</company>
         <rev>A</rev>
-        <date>2026-12-28</date>
+        <date>2026-12-29</date>
         <source>components-21.kicad_sch</source>
         <comment number="1" value=""/>
         <comment number="2" value=""/>
@@ -405,7 +405,7 @@
         <title>Rails driven through a connector or a passive part</title>
         <company>CHESS BOARD</company>
         <rev>A</rev>
-        <date>2026-12-28</date>
+        <date>2026-12-29</date>
         <source>power-flags.kicad_sch</source>
         <comment number="1" value=""/>
         <comment number="2" value=""/>
@@ -918,32 +918,32 @@
       <tstamps>6ec2fb59-ff48-5789-bf6d-a2430afc03fa</tstamps>
     </comp>
     <comp ref="R26">
-      <value>RC0603FR-0756RL</value>
-      <footprint>RES_56</footprint>
-      <datasheet>https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C126360</datasheet>
-      <description>Series resistor of the screen clock</description>
+      <value>RC0603FR-0733RL</value>
+      <footprint>RES_33</footprint>
+      <datasheet>https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C108661</datasheet>
+      <description>Series resistor of the screen clock, at the Pi</description>
       <fields>
-        <field name="Footprint">RES_56</field>
-        <field name="Datasheet">https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C126360</field>
-        <field name="Description">Series resistor of the screen clock</field>
+        <field name="Footprint">RES_33</field>
+        <field name="Datasheet">https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C108661</field>
+        <field name="Description">Series resistor of the screen clock, at the Pi</field>
       </fields>
-      <libsource lib="Board" part="RES_56" description=""/>
+      <libsource lib="Board" part="RES_33" description=""/>
       <property name="Sheetname" value="Screen and touch"/>
       <property name="Sheetfile" value="components-03.kicad_sch"/>
       <sheetpath names="/Screen and touch/" tstamps="/0c38ba6d-d8b2-5927-8dcb-e1c4b0309459/"/>
       <tstamps>decf767a-854c-59ab-a57b-fd1fa3ef93e7</tstamps>
     </comp>
     <comp ref="R27">
-      <value>RC0603FR-0756RL</value>
-      <footprint>RES_56</footprint>
-      <datasheet>https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C126360</datasheet>
-      <description>Series resistor of the screen data</description>
+      <value>RC0603FR-0733RL</value>
+      <footprint>RES_33</footprint>
+      <datasheet>https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C108661</datasheet>
+      <description>Series resistor of the screen data, at the Pi</description>
       <fields>
-        <field name="Footprint">RES_56</field>
-        <field name="Datasheet">https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C126360</field>
-        <field name="Description">Series resistor of the screen data</field>
+        <field name="Footprint">RES_33</field>
+        <field name="Datasheet">https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C108661</field>
+        <field name="Description">Series resistor of the screen data, at the Pi</field>
       </fields>
-      <libsource lib="Board" part="RES_56" description=""/>
+      <libsource lib="Board" part="RES_33" description=""/>
       <property name="Sheetname" value="Screen and touch"/>
       <property name="Sheetfile" value="components-03.kicad_sch"/>
       <sheetpath names="/Screen and touch/" tstamps="/0c38ba6d-d8b2-5927-8dcb-e1c4b0309459/"/>
@@ -996,6 +996,38 @@
       <property name="Sheetfile" value="components-03.kicad_sch"/>
       <sheetpath names="/Screen and touch/" tstamps="/0c38ba6d-d8b2-5927-8dcb-e1c4b0309459/"/>
       <tstamps>28a7226b-c088-5c4c-a480-09a16241977c</tstamps>
+    </comp>
+    <comp ref="R35">
+      <value>RC0603FR-0756RL</value>
+      <footprint>RES_56</footprint>
+      <datasheet>https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C126360</datasheet>
+      <description>Series resistor of the screen clock, at the cable</description>
+      <fields>
+        <field name="Footprint">RES_56</field>
+        <field name="Datasheet">https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C126360</field>
+        <field name="Description">Series resistor of the screen clock, at the cable</field>
+      </fields>
+      <libsource lib="Board" part="RES_56" description=""/>
+      <property name="Sheetname" value="Screen and touch"/>
+      <property name="Sheetfile" value="components-03.kicad_sch"/>
+      <sheetpath names="/Screen and touch/" tstamps="/0c38ba6d-d8b2-5927-8dcb-e1c4b0309459/"/>
+      <tstamps>445acfec-6717-553f-a60f-7b39580eb653</tstamps>
+    </comp>
+    <comp ref="R36">
+      <value>RC0603FR-0733RL</value>
+      <footprint>RES_33</footprint>
+      <datasheet>https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C108661</datasheet>
+      <description>Series resistor of the screen data, at the cable</description>
+      <fields>
+        <field name="Footprint">RES_33</field>
+        <field name="Datasheet">https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C108661</field>
+        <field name="Description">Series resistor of the screen data, at the cable</field>
+      </fields>
+      <libsource lib="Board" part="RES_33" description=""/>
+      <property name="Sheetname" value="Screen and touch"/>
+      <property name="Sheetfile" value="components-03.kicad_sch"/>
+      <sheetpath names="/Screen and touch/" tstamps="/0c38ba6d-d8b2-5927-8dcb-e1c4b0309459/"/>
+      <tstamps>85d9792b-5238-5b8d-905d-dfc6b66f374d</tstamps>
     </comp>
     <comp ref="U77">
       <value>SRV05-4-P-T7</value>
@@ -1236,6 +1268,38 @@
       <property name="Sheetfile" value="components-04.kicad_sch"/>
       <sheetpath names="/LED supply switch and LED data buffer/" tstamps="/dc2f79c7-b249-51e5-b5f3-c093f3cf9ea9/"/>
       <tstamps>88828a98-e5fb-5679-be24-059bf6ca8510</tstamps>
+    </comp>
+    <comp ref="R37">
+      <value>RC0603FR-071KL</value>
+      <footprint>RES_1K</footprint>
+      <datasheet>https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C22548</datasheet>
+      <description>Smooths the LED clock in front of the buffer</description>
+      <fields>
+        <field name="Footprint">RES_1K</field>
+        <field name="Datasheet">https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C22548</field>
+        <field name="Description">Smooths the LED clock in front of the buffer</field>
+      </fields>
+      <libsource lib="Board" part="RES_1K" description=""/>
+      <property name="Sheetname" value="LED supply switch and LED data buffer"/>
+      <property name="Sheetfile" value="components-04.kicad_sch"/>
+      <sheetpath names="/LED supply switch and LED data buffer/" tstamps="/dc2f79c7-b249-51e5-b5f3-c093f3cf9ea9/"/>
+      <tstamps>f16213fc-4bfd-517d-b804-dd5fbc7349ae</tstamps>
+    </comp>
+    <comp ref="R38">
+      <value>RC0603FR-071KL</value>
+      <footprint>RES_1K</footprint>
+      <datasheet>https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C22548</datasheet>
+      <description>Smooths the LED data in front of the buffer</description>
+      <fields>
+        <field name="Footprint">RES_1K</field>
+        <field name="Datasheet">https://datasheet.lcsc.com/datasheet/pdf/b426be3ce22c6de3e0c3a2248e49159e.pdf?productCode=C22548</field>
+        <field name="Description">Smooths the LED data in front of the buffer</field>
+      </fields>
+      <libsource lib="Board" part="RES_1K" description=""/>
+      <property name="Sheetname" value="LED supply switch and LED data buffer"/>
+      <property name="Sheetfile" value="components-04.kicad_sch"/>
+      <sheetpath names="/LED supply switch and LED data buffer/" tstamps="/dc2f79c7-b249-51e5-b5f3-c093f3cf9ea9/"/>
+      <tstamps>12747068-a745-5fae-9b45-a093d8d1c1a8</tstamps>
     </comp>
     <comp ref="U5">
       <value>SN74AHCT125DR</value>
@@ -6454,7 +6518,7 @@
   </libparts>
   <libraries>
     <library logical="Board">
-      <uri>/home/user/chess/hardware/pcb/.hardware-build-spd5396x/generated/board.kicad_sym</uri>
+      <uri>/home/user/chess/hardware/pcb/.hardware-build-w0ud9ryy/generated/board.kicad_sym</uri>
     </library>
   </libraries>
   <nets>
@@ -7062,23 +7126,31 @@
       <node ref="J1" pin="19" pinfunction="LCD_MOSI_GPIO10" pintype="passive"/>
       <node ref="R27" pin="1" pinfunction="TERMINAL_A" pintype="passive"/>
     </net>
-    <net code="18" name="LCD_MOSI_R" class="Default">
+    <net code="18" name="LCD_MOSI_CABLE" class="Default">
       <node ref="J5" pin="5" pinfunction="DATA_TO_DISPLAY" pintype="passive"/>
-      <node ref="R27" pin="2" pinfunction="TERMINAL_B" pintype="passive"/>
+      <node ref="R36" pin="2" pinfunction="TERMINAL_B" pintype="passive"/>
     </net>
-    <net code="19" name="LCD_RST_N" class="Default">
+    <net code="19" name="LCD_MOSI_R" class="Default">
+      <node ref="R27" pin="2" pinfunction="TERMINAL_B" pintype="passive"/>
+      <node ref="R36" pin="1" pinfunction="TERMINAL_A" pintype="passive"/>
+    </net>
+    <net code="20" name="LCD_RST_N" class="Default">
       <node ref="J1" pin="13" pinfunction="LCD_RST_N_GPIO27" pintype="passive"/>
       <node ref="J5" pin="8" pinfunction="DISPLAY_RESET_N" pintype="passive"/>
     </net>
-    <net code="20" name="LCD_SCLK" class="Default">
+    <net code="21" name="LCD_SCLK" class="Default">
       <node ref="J1" pin="23" pinfunction="LCD_SCLK_GPIO11" pintype="passive"/>
       <node ref="R26" pin="1" pinfunction="TERMINAL_A" pintype="passive"/>
     </net>
-    <net code="21" name="LCD_SCLK_R" class="Default">
+    <net code="22" name="LCD_SCLK_CABLE" class="Default">
       <node ref="J5" pin="4" pinfunction="CLOCK" pintype="passive"/>
-      <node ref="R26" pin="2" pinfunction="TERMINAL_B" pintype="passive"/>
+      <node ref="R35" pin="2" pinfunction="TERMINAL_B" pintype="passive"/>
     </net>
-    <net code="22" name="LED_5V" class="Default">
+    <net code="23" name="LCD_SCLK_R" class="Default">
+      <node ref="R26" pin="2" pinfunction="TERMINAL_B" pintype="passive"/>
+      <node ref="R35" pin="1" pinfunction="TERMINAL_A" pintype="passive"/>
+    </net>
+    <net code="24" name="LED_5V" class="Default">
       <node ref="C10" pin="1" pinfunction="TERMINAL_A" pintype="passive"/>
       <node ref="C11" pin="1" pinfunction="TERMINAL_A" pintype="passive"/>
       <node ref="C12" pin="1" pinfunction="TERMINAL_A" pintype="passive"/>
@@ -7216,884 +7288,892 @@
       <node ref="U8" pin="4" pinfunction="FIVE_VOLTS" pintype="power_in"/>
       <node ref="U9" pin="4" pinfunction="FIVE_VOLTS" pintype="power_in"/>
     </net>
-    <net code="23" name="LED_CLK" class="Default">
+    <net code="25" name="LED_CLK" class="Default">
       <node ref="J1" pin="40" pinfunction="LED_CLK_GPIO21" pintype="passive"/>
       <node ref="R28" pin="1" pinfunction="TERMINAL_A" pintype="passive"/>
     </net>
-    <net code="24" name="LED_CLK_5V" class="Default">
+    <net code="26" name="LED_CLK_5V" class="Default">
       <node ref="R18" pin="1" pinfunction="TERMINAL_A" pintype="passive"/>
       <node ref="R25" pin="2" pinfunction="TERMINAL_B" pintype="passive"/>
       <node ref="U6" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="25" name="LED_CLK_BUF" class="Default">
+    <net code="27" name="LED_CLK_BUF" class="Default">
       <node ref="R25" pin="1" pinfunction="TERMINAL_A" pintype="passive"/>
       <node ref="U5" pin="6" pinfunction="BUFFER_2_OUTPUT" pintype="tri_state"/>
     </net>
-    <net code="26" name="LED_CLK_R" class="Default">
-      <node ref="R28" pin="2" pinfunction="TERMINAL_B" pintype="passive"/>
+    <net code="28" name="LED_CLK_IN" class="Default">
+      <node ref="R37" pin="2" pinfunction="TERMINAL_B" pintype="passive"/>
       <node ref="U5" pin="5" pinfunction="BUFFER_2_INPUT" pintype="input"/>
     </net>
-    <net code="27" name="LED_CLOCK_A2_TO_A1" class="Default">
+    <net code="29" name="LED_CLK_R" class="Default">
+      <node ref="R28" pin="2" pinfunction="TERMINAL_B" pintype="passive"/>
+      <node ref="R37" pin="1" pinfunction="TERMINAL_A" pintype="passive"/>
+    </net>
+    <net code="30" name="LED_CLOCK_A2_TO_A1" class="Default">
       <node ref="U68" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U69" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="28" name="LED_CLOCK_A3_TO_A2" class="Default">
+    <net code="31" name="LED_CLOCK_A3_TO_A2" class="Default">
       <node ref="U67" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U68" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="29" name="LED_CLOCK_A4_TO_A3" class="Default">
+    <net code="32" name="LED_CLOCK_A4_TO_A3" class="Default">
       <node ref="U66" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U67" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="30" name="LED_CLOCK_A5_TO_A4" class="Default">
+    <net code="33" name="LED_CLOCK_A5_TO_A4" class="Default">
       <node ref="U65" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U66" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="31" name="LED_CLOCK_A6_TO_A5" class="Default">
+    <net code="34" name="LED_CLOCK_A6_TO_A5" class="Default">
       <node ref="U64" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U65" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="32" name="LED_CLOCK_A7_TO_A6" class="Default">
+    <net code="35" name="LED_CLOCK_A7_TO_A6" class="Default">
       <node ref="U63" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U64" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="33" name="LED_CLOCK_A8_TO_A7" class="Default">
+    <net code="36" name="LED_CLOCK_A8_TO_A7" class="Default">
       <node ref="U62" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U63" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="34" name="LED_CLOCK_B1_TO_B2" class="Default">
+    <net code="37" name="LED_CLOCK_B1_TO_B2" class="Default">
       <node ref="U54" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U55" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="35" name="LED_CLOCK_B2_TO_B3" class="Default">
+    <net code="38" name="LED_CLOCK_B2_TO_B3" class="Default">
       <node ref="U55" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U56" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="36" name="LED_CLOCK_B3_TO_B4" class="Default">
+    <net code="39" name="LED_CLOCK_B3_TO_B4" class="Default">
       <node ref="U56" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U57" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="37" name="LED_CLOCK_B4_TO_B5" class="Default">
+    <net code="40" name="LED_CLOCK_B4_TO_B5" class="Default">
       <node ref="U57" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U58" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="38" name="LED_CLOCK_B5_TO_B6" class="Default">
+    <net code="41" name="LED_CLOCK_B5_TO_B6" class="Default">
       <node ref="U58" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U59" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="39" name="LED_CLOCK_B6_TO_B7" class="Default">
+    <net code="42" name="LED_CLOCK_B6_TO_B7" class="Default">
       <node ref="U59" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U60" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="40" name="LED_CLOCK_B7_TO_B8" class="Default">
+    <net code="43" name="LED_CLOCK_B7_TO_B8" class="Default">
       <node ref="U60" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U61" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="41" name="LED_CLOCK_B8_TO_A8" class="Default">
+    <net code="44" name="LED_CLOCK_B8_TO_A8" class="Default">
       <node ref="U61" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U62" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="42" name="LED_CLOCK_C1_TO_B1" class="Default">
+    <net code="45" name="LED_CLOCK_C1_TO_B1" class="Default">
       <node ref="U53" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U54" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="43" name="LED_CLOCK_C2_TO_C1" class="Default">
+    <net code="46" name="LED_CLOCK_C2_TO_C1" class="Default">
       <node ref="U52" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U53" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="44" name="LED_CLOCK_C3_TO_C2" class="Default">
+    <net code="47" name="LED_CLOCK_C3_TO_C2" class="Default">
       <node ref="U51" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U52" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="45" name="LED_CLOCK_C4_TO_C3" class="Default">
+    <net code="48" name="LED_CLOCK_C4_TO_C3" class="Default">
       <node ref="U50" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U51" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="46" name="LED_CLOCK_C5_TO_C4" class="Default">
+    <net code="49" name="LED_CLOCK_C5_TO_C4" class="Default">
       <node ref="U49" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U50" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="47" name="LED_CLOCK_C6_TO_C5" class="Default">
+    <net code="50" name="LED_CLOCK_C6_TO_C5" class="Default">
       <node ref="U48" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U49" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="48" name="LED_CLOCK_C7_TO_C6" class="Default">
+    <net code="51" name="LED_CLOCK_C7_TO_C6" class="Default">
       <node ref="U47" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U48" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="49" name="LED_CLOCK_C8_TO_C7" class="Default">
+    <net code="52" name="LED_CLOCK_C8_TO_C7" class="Default">
       <node ref="U46" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U47" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="50" name="LED_CLOCK_D1_TO_D2" class="Default">
+    <net code="53" name="LED_CLOCK_D1_TO_D2" class="Default">
       <node ref="U38" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U39" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="51" name="LED_CLOCK_D2_TO_D3" class="Default">
+    <net code="54" name="LED_CLOCK_D2_TO_D3" class="Default">
       <node ref="U39" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U40" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="52" name="LED_CLOCK_D3_TO_D4" class="Default">
+    <net code="55" name="LED_CLOCK_D3_TO_D4" class="Default">
       <node ref="U40" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U41" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="53" name="LED_CLOCK_D4_TO_D5" class="Default">
+    <net code="56" name="LED_CLOCK_D4_TO_D5" class="Default">
       <node ref="U41" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U42" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="54" name="LED_CLOCK_D5_TO_D6" class="Default">
+    <net code="57" name="LED_CLOCK_D5_TO_D6" class="Default">
       <node ref="U42" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U43" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="55" name="LED_CLOCK_D6_TO_D7" class="Default">
+    <net code="58" name="LED_CLOCK_D6_TO_D7" class="Default">
       <node ref="U43" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U44" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="56" name="LED_CLOCK_D7_TO_D8" class="Default">
+    <net code="59" name="LED_CLOCK_D7_TO_D8" class="Default">
       <node ref="U44" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U45" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="57" name="LED_CLOCK_D8_TO_C8" class="Default">
+    <net code="60" name="LED_CLOCK_D8_TO_C8" class="Default">
       <node ref="U45" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U46" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="58" name="LED_CLOCK_E1_TO_D1" class="Default">
+    <net code="61" name="LED_CLOCK_E1_TO_D1" class="Default">
       <node ref="U37" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U38" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="59" name="LED_CLOCK_E2_TO_E1" class="Default">
+    <net code="62" name="LED_CLOCK_E2_TO_E1" class="Default">
       <node ref="U36" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U37" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="60" name="LED_CLOCK_E3_TO_E2" class="Default">
+    <net code="63" name="LED_CLOCK_E3_TO_E2" class="Default">
       <node ref="U35" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U36" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="61" name="LED_CLOCK_E4_TO_E3" class="Default">
+    <net code="64" name="LED_CLOCK_E4_TO_E3" class="Default">
       <node ref="U34" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U35" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="62" name="LED_CLOCK_E5_TO_E4" class="Default">
+    <net code="65" name="LED_CLOCK_E5_TO_E4" class="Default">
       <node ref="U33" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U34" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="63" name="LED_CLOCK_E6_TO_E5" class="Default">
+    <net code="66" name="LED_CLOCK_E6_TO_E5" class="Default">
       <node ref="U32" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U33" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="64" name="LED_CLOCK_E7_TO_E6" class="Default">
+    <net code="67" name="LED_CLOCK_E7_TO_E6" class="Default">
       <node ref="U31" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U32" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="65" name="LED_CLOCK_E8_TO_E7" class="Default">
+    <net code="68" name="LED_CLOCK_E8_TO_E7" class="Default">
       <node ref="U30" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U31" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="66" name="LED_CLOCK_F1_TO_F2" class="Default">
+    <net code="69" name="LED_CLOCK_F1_TO_F2" class="Default">
       <node ref="U22" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U23" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="67" name="LED_CLOCK_F2_TO_F3" class="Default">
+    <net code="70" name="LED_CLOCK_F2_TO_F3" class="Default">
       <node ref="U23" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U24" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="68" name="LED_CLOCK_F3_TO_F4" class="Default">
+    <net code="71" name="LED_CLOCK_F3_TO_F4" class="Default">
       <node ref="U24" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U25" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="69" name="LED_CLOCK_F4_TO_F5" class="Default">
+    <net code="72" name="LED_CLOCK_F4_TO_F5" class="Default">
       <node ref="U25" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U26" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="70" name="LED_CLOCK_F5_TO_F6" class="Default">
+    <net code="73" name="LED_CLOCK_F5_TO_F6" class="Default">
       <node ref="U26" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U27" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="71" name="LED_CLOCK_F6_TO_F7" class="Default">
+    <net code="74" name="LED_CLOCK_F6_TO_F7" class="Default">
       <node ref="U27" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U28" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="72" name="LED_CLOCK_F7_TO_F8" class="Default">
+    <net code="75" name="LED_CLOCK_F7_TO_F8" class="Default">
       <node ref="U28" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U29" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="73" name="LED_CLOCK_F8_TO_E8" class="Default">
+    <net code="76" name="LED_CLOCK_F8_TO_E8" class="Default">
       <node ref="U29" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U30" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="74" name="LED_CLOCK_G1_TO_F1" class="Default">
+    <net code="77" name="LED_CLOCK_G1_TO_F1" class="Default">
       <node ref="U21" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U22" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="75" name="LED_CLOCK_G2_TO_G1" class="Default">
+    <net code="78" name="LED_CLOCK_G2_TO_G1" class="Default">
       <node ref="U20" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U21" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="76" name="LED_CLOCK_G3_TO_G2" class="Default">
+    <net code="79" name="LED_CLOCK_G3_TO_G2" class="Default">
       <node ref="U19" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U20" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="77" name="LED_CLOCK_G4_TO_G3" class="Default">
+    <net code="80" name="LED_CLOCK_G4_TO_G3" class="Default">
       <node ref="U18" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U19" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="78" name="LED_CLOCK_G5_TO_G4" class="Default">
+    <net code="81" name="LED_CLOCK_G5_TO_G4" class="Default">
       <node ref="U17" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U18" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="79" name="LED_CLOCK_G6_TO_G5" class="Default">
+    <net code="82" name="LED_CLOCK_G6_TO_G5" class="Default">
       <node ref="U16" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U17" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="80" name="LED_CLOCK_G7_TO_G6" class="Default">
+    <net code="83" name="LED_CLOCK_G7_TO_G6" class="Default">
       <node ref="U15" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U16" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="81" name="LED_CLOCK_G8_TO_G7" class="Default">
+    <net code="84" name="LED_CLOCK_G8_TO_G7" class="Default">
       <node ref="U14" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U15" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="82" name="LED_CLOCK_H1_TO_H2" class="Default">
+    <net code="85" name="LED_CLOCK_H1_TO_H2" class="Default">
       <node ref="U6" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U7" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="83" name="LED_CLOCK_H2_TO_H3" class="Default">
+    <net code="86" name="LED_CLOCK_H2_TO_H3" class="Default">
       <node ref="U7" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U8" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="84" name="LED_CLOCK_H3_TO_H4" class="Default">
+    <net code="87" name="LED_CLOCK_H3_TO_H4" class="Default">
       <node ref="U8" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U9" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="85" name="LED_CLOCK_H4_TO_H5" class="Default">
+    <net code="88" name="LED_CLOCK_H4_TO_H5" class="Default">
       <node ref="U10" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
       <node ref="U9" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
     </net>
-    <net code="86" name="LED_CLOCK_H5_TO_H6" class="Default">
+    <net code="89" name="LED_CLOCK_H5_TO_H6" class="Default">
       <node ref="U10" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U11" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="87" name="LED_CLOCK_H6_TO_H7" class="Default">
+    <net code="90" name="LED_CLOCK_H6_TO_H7" class="Default">
       <node ref="U11" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U12" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="88" name="LED_CLOCK_H7_TO_H8" class="Default">
+    <net code="91" name="LED_CLOCK_H7_TO_H8" class="Default">
       <node ref="U12" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U13" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="89" name="LED_CLOCK_H8_TO_G8" class="Default">
+    <net code="92" name="LED_CLOCK_H8_TO_G8" class="Default">
       <node ref="U13" pin="5" pinfunction="CLOCK_OUT" pintype="output"/>
       <node ref="U14" pin="2" pinfunction="CLOCK_IN" pintype="input"/>
     </net>
-    <net code="90" name="LED_DATA" class="Default">
+    <net code="93" name="LED_DATA" class="Default">
       <node ref="J1" pin="38" pinfunction="LED_DATA_GPIO20" pintype="passive"/>
       <node ref="R29" pin="1" pinfunction="TERMINAL_A" pintype="passive"/>
     </net>
-    <net code="91" name="LED_DATA_5V" class="Default">
+    <net code="94" name="LED_DATA_5V" class="Default">
       <node ref="R17" pin="1" pinfunction="TERMINAL_A" pintype="passive"/>
       <node ref="R9" pin="2" pinfunction="TERMINAL_B" pintype="passive"/>
       <node ref="U6" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="92" name="LED_DATA_A2_TO_A1" class="Default">
+    <net code="95" name="LED_DATA_A2_TO_A1" class="Default">
       <node ref="U68" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U69" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="93" name="LED_DATA_A3_TO_A2" class="Default">
+    <net code="96" name="LED_DATA_A3_TO_A2" class="Default">
       <node ref="U67" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U68" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="94" name="LED_DATA_A4_TO_A3" class="Default">
+    <net code="97" name="LED_DATA_A4_TO_A3" class="Default">
       <node ref="U66" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U67" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="95" name="LED_DATA_A5_TO_A4" class="Default">
+    <net code="98" name="LED_DATA_A5_TO_A4" class="Default">
       <node ref="U65" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U66" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="96" name="LED_DATA_A6_TO_A5" class="Default">
+    <net code="99" name="LED_DATA_A6_TO_A5" class="Default">
       <node ref="U64" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U65" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="97" name="LED_DATA_A7_TO_A6" class="Default">
+    <net code="100" name="LED_DATA_A7_TO_A6" class="Default">
       <node ref="U63" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U64" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="98" name="LED_DATA_A8_TO_A7" class="Default">
+    <net code="101" name="LED_DATA_A8_TO_A7" class="Default">
       <node ref="U62" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U63" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="99" name="LED_DATA_B1_TO_B2" class="Default">
+    <net code="102" name="LED_DATA_B1_TO_B2" class="Default">
       <node ref="U54" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U55" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="100" name="LED_DATA_B2_TO_B3" class="Default">
+    <net code="103" name="LED_DATA_B2_TO_B3" class="Default">
       <node ref="U55" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U56" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="101" name="LED_DATA_B3_TO_B4" class="Default">
+    <net code="104" name="LED_DATA_B3_TO_B4" class="Default">
       <node ref="U56" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U57" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="102" name="LED_DATA_B4_TO_B5" class="Default">
+    <net code="105" name="LED_DATA_B4_TO_B5" class="Default">
       <node ref="U57" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U58" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="103" name="LED_DATA_B5_TO_B6" class="Default">
+    <net code="106" name="LED_DATA_B5_TO_B6" class="Default">
       <node ref="U58" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U59" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="104" name="LED_DATA_B6_TO_B7" class="Default">
+    <net code="107" name="LED_DATA_B6_TO_B7" class="Default">
       <node ref="U59" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U60" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="105" name="LED_DATA_B7_TO_B8" class="Default">
+    <net code="108" name="LED_DATA_B7_TO_B8" class="Default">
       <node ref="U60" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U61" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="106" name="LED_DATA_B8_TO_A8" class="Default">
+    <net code="109" name="LED_DATA_B8_TO_A8" class="Default">
       <node ref="U61" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U62" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="107" name="LED_DATA_BUF" class="Default">
+    <net code="110" name="LED_DATA_BUF" class="Default">
       <node ref="R9" pin="1" pinfunction="TERMINAL_A" pintype="passive"/>
       <node ref="U5" pin="3" pinfunction="BUFFER_1_OUTPUT" pintype="tri_state"/>
     </net>
-    <net code="108" name="LED_DATA_C1_TO_B1" class="Default">
+    <net code="111" name="LED_DATA_C1_TO_B1" class="Default">
       <node ref="R12" pin="1" pinfunction="TERMINAL_A" pintype="passive"/>
       <node ref="U54" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="109" name="LED_DATA_C1_TO_B1_SRC" class="Default">
+    <net code="112" name="LED_DATA_C1_TO_B1_SRC" class="Default">
       <node ref="R12" pin="2" pinfunction="TERMINAL_B" pintype="passive"/>
       <node ref="U53" pin="6" pinfunction="DATA_OUT" pintype="output"/>
     </net>
-    <net code="110" name="LED_DATA_C2_TO_C1" class="Default">
+    <net code="113" name="LED_DATA_C2_TO_C1" class="Default">
       <node ref="U52" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U53" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="111" name="LED_DATA_C3_TO_C2" class="Default">
+    <net code="114" name="LED_DATA_C3_TO_C2" class="Default">
       <node ref="U51" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U52" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="112" name="LED_DATA_C4_TO_C3" class="Default">
+    <net code="115" name="LED_DATA_C4_TO_C3" class="Default">
       <node ref="U50" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U51" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="113" name="LED_DATA_C5_TO_C4" class="Default">
+    <net code="116" name="LED_DATA_C5_TO_C4" class="Default">
       <node ref="U49" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U50" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="114" name="LED_DATA_C6_TO_C5" class="Default">
+    <net code="117" name="LED_DATA_C6_TO_C5" class="Default">
       <node ref="U48" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U49" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="115" name="LED_DATA_C7_TO_C6" class="Default">
+    <net code="118" name="LED_DATA_C7_TO_C6" class="Default">
       <node ref="U47" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U48" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="116" name="LED_DATA_C8_TO_C7" class="Default">
+    <net code="119" name="LED_DATA_C8_TO_C7" class="Default">
       <node ref="U46" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U47" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="117" name="LED_DATA_D1_TO_D2" class="Default">
+    <net code="120" name="LED_DATA_D1_TO_D2" class="Default">
       <node ref="U38" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U39" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="118" name="LED_DATA_D2_TO_D3" class="Default">
+    <net code="121" name="LED_DATA_D2_TO_D3" class="Default">
       <node ref="U39" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U40" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="119" name="LED_DATA_D3_TO_D4" class="Default">
+    <net code="122" name="LED_DATA_D3_TO_D4" class="Default">
       <node ref="U40" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U41" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="120" name="LED_DATA_D4_TO_D5" class="Default">
+    <net code="123" name="LED_DATA_D4_TO_D5" class="Default">
       <node ref="U41" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U42" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="121" name="LED_DATA_D5_TO_D6" class="Default">
+    <net code="124" name="LED_DATA_D5_TO_D6" class="Default">
       <node ref="U42" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U43" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="122" name="LED_DATA_D6_TO_D7" class="Default">
+    <net code="125" name="LED_DATA_D6_TO_D7" class="Default">
       <node ref="U43" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U44" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="123" name="LED_DATA_D7_TO_D8" class="Default">
+    <net code="126" name="LED_DATA_D7_TO_D8" class="Default">
       <node ref="U44" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U45" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="124" name="LED_DATA_D8_TO_C8" class="Default">
+    <net code="127" name="LED_DATA_D8_TO_C8" class="Default">
       <node ref="U45" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U46" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="125" name="LED_DATA_E1_TO_D1" class="Default">
+    <net code="128" name="LED_DATA_E1_TO_D1" class="Default">
       <node ref="R11" pin="1" pinfunction="TERMINAL_A" pintype="passive"/>
       <node ref="U38" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="126" name="LED_DATA_E1_TO_D1_SRC" class="Default">
+    <net code="129" name="LED_DATA_E1_TO_D1_SRC" class="Default">
       <node ref="R11" pin="2" pinfunction="TERMINAL_B" pintype="passive"/>
       <node ref="U37" pin="6" pinfunction="DATA_OUT" pintype="output"/>
     </net>
-    <net code="127" name="LED_DATA_E2_TO_E1" class="Default">
+    <net code="130" name="LED_DATA_E2_TO_E1" class="Default">
       <node ref="U36" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U37" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="128" name="LED_DATA_E3_TO_E2" class="Default">
+    <net code="131" name="LED_DATA_E3_TO_E2" class="Default">
       <node ref="U35" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U36" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="129" name="LED_DATA_E4_TO_E3" class="Default">
+    <net code="132" name="LED_DATA_E4_TO_E3" class="Default">
       <node ref="U34" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U35" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="130" name="LED_DATA_E5_TO_E4" class="Default">
+    <net code="133" name="LED_DATA_E5_TO_E4" class="Default">
       <node ref="U33" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U34" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="131" name="LED_DATA_E6_TO_E5" class="Default">
+    <net code="134" name="LED_DATA_E6_TO_E5" class="Default">
       <node ref="U32" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U33" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="132" name="LED_DATA_E7_TO_E6" class="Default">
+    <net code="135" name="LED_DATA_E7_TO_E6" class="Default">
       <node ref="U31" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U32" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="133" name="LED_DATA_E8_TO_E7" class="Default">
+    <net code="136" name="LED_DATA_E8_TO_E7" class="Default">
       <node ref="U30" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U31" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="134" name="LED_DATA_F1_TO_F2" class="Default">
+    <net code="137" name="LED_DATA_F1_TO_F2" class="Default">
       <node ref="U22" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U23" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="135" name="LED_DATA_F2_TO_F3" class="Default">
+    <net code="138" name="LED_DATA_F2_TO_F3" class="Default">
       <node ref="U23" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U24" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="136" name="LED_DATA_F3_TO_F4" class="Default">
+    <net code="139" name="LED_DATA_F3_TO_F4" class="Default">
       <node ref="U24" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U25" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="137" name="LED_DATA_F4_TO_F5" class="Default">
+    <net code="140" name="LED_DATA_F4_TO_F5" class="Default">
       <node ref="U25" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U26" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="138" name="LED_DATA_F5_TO_F6" class="Default">
+    <net code="141" name="LED_DATA_F5_TO_F6" class="Default">
       <node ref="U26" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U27" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="139" name="LED_DATA_F6_TO_F7" class="Default">
+    <net code="142" name="LED_DATA_F6_TO_F7" class="Default">
       <node ref="U27" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U28" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="140" name="LED_DATA_F7_TO_F8" class="Default">
+    <net code="143" name="LED_DATA_F7_TO_F8" class="Default">
       <node ref="U28" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U29" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="141" name="LED_DATA_F8_TO_E8" class="Default">
+    <net code="144" name="LED_DATA_F8_TO_E8" class="Default">
       <node ref="U29" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U30" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="142" name="LED_DATA_G1_TO_F1" class="Default">
+    <net code="145" name="LED_DATA_G1_TO_F1" class="Default">
       <node ref="R10" pin="1" pinfunction="TERMINAL_A" pintype="passive"/>
       <node ref="U22" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="143" name="LED_DATA_G1_TO_F1_SRC" class="Default">
+    <net code="146" name="LED_DATA_G1_TO_F1_SRC" class="Default">
       <node ref="R10" pin="2" pinfunction="TERMINAL_B" pintype="passive"/>
       <node ref="U21" pin="6" pinfunction="DATA_OUT" pintype="output"/>
     </net>
-    <net code="144" name="LED_DATA_G2_TO_G1" class="Default">
+    <net code="147" name="LED_DATA_G2_TO_G1" class="Default">
       <node ref="U20" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U21" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="145" name="LED_DATA_G3_TO_G2" class="Default">
+    <net code="148" name="LED_DATA_G3_TO_G2" class="Default">
       <node ref="U19" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U20" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="146" name="LED_DATA_G4_TO_G3" class="Default">
+    <net code="149" name="LED_DATA_G4_TO_G3" class="Default">
       <node ref="U18" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U19" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="147" name="LED_DATA_G5_TO_G4" class="Default">
+    <net code="150" name="LED_DATA_G5_TO_G4" class="Default">
       <node ref="U17" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U18" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="148" name="LED_DATA_G6_TO_G5" class="Default">
+    <net code="151" name="LED_DATA_G6_TO_G5" class="Default">
       <node ref="U16" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U17" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="149" name="LED_DATA_G7_TO_G6" class="Default">
+    <net code="152" name="LED_DATA_G7_TO_G6" class="Default">
       <node ref="U15" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U16" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="150" name="LED_DATA_G8_TO_G7" class="Default">
+    <net code="153" name="LED_DATA_G8_TO_G7" class="Default">
       <node ref="U14" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U15" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="151" name="LED_DATA_H1_TO_H2" class="Default">
+    <net code="154" name="LED_DATA_H1_TO_H2" class="Default">
       <node ref="U6" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U7" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="152" name="LED_DATA_H2_TO_H3" class="Default">
+    <net code="155" name="LED_DATA_H2_TO_H3" class="Default">
       <node ref="U7" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U8" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="153" name="LED_DATA_H3_TO_H4" class="Default">
+    <net code="156" name="LED_DATA_H3_TO_H4" class="Default">
       <node ref="U8" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U9" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="154" name="LED_DATA_H4_TO_H5" class="Default">
+    <net code="157" name="LED_DATA_H4_TO_H5" class="Default">
       <node ref="U10" pin="1" pinfunction="DATA_IN" pintype="input"/>
       <node ref="U9" pin="6" pinfunction="DATA_OUT" pintype="output"/>
     </net>
-    <net code="155" name="LED_DATA_H5_TO_H6" class="Default">
+    <net code="158" name="LED_DATA_H5_TO_H6" class="Default">
       <node ref="U10" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U11" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="156" name="LED_DATA_H6_TO_H7" class="Default">
+    <net code="159" name="LED_DATA_H6_TO_H7" class="Default">
       <node ref="U11" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U12" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="157" name="LED_DATA_H7_TO_H8" class="Default">
+    <net code="160" name="LED_DATA_H7_TO_H8" class="Default">
       <node ref="U12" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U13" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="158" name="LED_DATA_H8_TO_G8" class="Default">
+    <net code="161" name="LED_DATA_H8_TO_G8" class="Default">
       <node ref="U13" pin="6" pinfunction="DATA_OUT" pintype="output"/>
       <node ref="U14" pin="1" pinfunction="DATA_IN" pintype="input"/>
     </net>
-    <net code="159" name="LED_DATA_R" class="Default">
-      <node ref="R29" pin="2" pinfunction="TERMINAL_B" pintype="passive"/>
+    <net code="162" name="LED_DATA_IN" class="Default">
+      <node ref="R38" pin="2" pinfunction="TERMINAL_B" pintype="passive"/>
       <node ref="U5" pin="2" pinfunction="BUFFER_1_INPUT" pintype="input"/>
     </net>
-    <net code="160" name="LED_EN" class="Default">
+    <net code="163" name="LED_DATA_R" class="Default">
+      <node ref="R29" pin="2" pinfunction="TERMINAL_B" pintype="passive"/>
+      <node ref="R38" pin="1" pinfunction="TERMINAL_A" pintype="passive"/>
+    </net>
+    <net code="164" name="LED_EN" class="Default">
       <node ref="J1" pin="37" pinfunction="LED_EN_GPIO26" pintype="passive"/>
       <node ref="R13" pin="1" pinfunction="TERMINAL_A" pintype="passive"/>
     </net>
-    <net code="161" name="LED_FAULT_N" class="Default">
+    <net code="165" name="LED_FAULT_N" class="Default">
       <node ref="J1" pin="36" pinfunction="LED_FAULT_N_GPIO16" pintype="passive"/>
       <node ref="R23" pin="2" pinfunction="TERMINAL_B" pintype="passive"/>
       <node ref="U76" pin="4" pinfunction="FAULT_N" pintype="open_collector"/>
     </net>
-    <net code="162" name="LED_SWITCH_EN" class="Default">
+    <net code="166" name="LED_SWITCH_EN" class="Default">
       <node ref="R13" pin="2" pinfunction="TERMINAL_B" pintype="passive"/>
       <node ref="R14" pin="1" pinfunction="TERMINAL_A" pintype="passive"/>
       <node ref="U76" pin="3" pinfunction="ENABLE" pintype="input"/>
     </net>
-    <net code="163" name="LED_SWITCH_ILIM" class="Default">
+    <net code="167" name="LED_SWITCH_ILIM" class="Default">
       <node ref="R22" pin="1" pinfunction="TERMINAL_A" pintype="passive"/>
       <node ref="U76" pin="5" pinfunction="CURRENT_LIMIT" pintype="output"/>
     </net>
-    <net code="164" name="ROCKER_ON" class="Default">
+    <net code="168" name="ROCKER_ON" class="Default">
       <node ref="J7" pin="2" pinfunction="ENABLE" pintype="passive"/>
       <node ref="R6" pin="1" pinfunction="TERMINAL_A" pintype="passive"/>
       <node ref="R8" pin="1" pinfunction="TERMINAL_A" pintype="passive"/>
       <node ref="TP11" pin="1" pinfunction="PAD" pintype="passive"/>
     </net>
-    <net code="165" name="ROCKER_SUPPLY" class="Default">
+    <net code="169" name="ROCKER_SUPPLY" class="Default">
       <node ref="J7" pin="1" pinfunction="SUPPLY" pintype="passive"/>
       <node ref="R19" pin="2" pinfunction="TERMINAL_B" pintype="passive"/>
       <node ref="TP12" pin="1" pinfunction="PAD" pintype="passive"/>
     </net>
-    <net code="166" name="SQ_A1" class="Default">
+    <net code="170" name="SQ_A1" class="Default">
       <node ref="HS45" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U72" pin="6" pinfunction="P2" pintype="bidirectional"/>
     </net>
-    <net code="167" name="SQ_A2" class="Default">
+    <net code="171" name="SQ_A2" class="Default">
       <node ref="HS46" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U72" pin="7" pinfunction="P3" pintype="bidirectional"/>
     </net>
-    <net code="168" name="SQ_A3" class="Default">
+    <net code="172" name="SQ_A3" class="Default">
       <node ref="HS47" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U72" pin="11" pinfunction="P6" pintype="bidirectional"/>
     </net>
-    <net code="169" name="SQ_A4" class="Default">
+    <net code="173" name="SQ_A4" class="Default">
       <node ref="HS48" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U72" pin="12" pinfunction="P7" pintype="bidirectional"/>
     </net>
-    <net code="170" name="SQ_A5" class="Default">
+    <net code="174" name="SQ_A5" class="Default">
       <node ref="HS61" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U73" pin="6" pinfunction="P2" pintype="bidirectional"/>
     </net>
-    <net code="171" name="SQ_A6" class="Default">
+    <net code="175" name="SQ_A6" class="Default">
       <node ref="HS62" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U73" pin="7" pinfunction="P3" pintype="bidirectional"/>
     </net>
-    <net code="172" name="SQ_A7" class="Default">
+    <net code="176" name="SQ_A7" class="Default">
       <node ref="HS63" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U73" pin="11" pinfunction="P6" pintype="bidirectional"/>
     </net>
-    <net code="173" name="SQ_A8" class="Default">
+    <net code="177" name="SQ_A8" class="Default">
       <node ref="HS64" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U73" pin="12" pinfunction="P7" pintype="bidirectional"/>
     </net>
-    <net code="174" name="SQ_B1" class="Default">
+    <net code="178" name="SQ_B1" class="Default">
       <node ref="HS41" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U72" pin="4" pinfunction="P0" pintype="bidirectional"/>
     </net>
-    <net code="175" name="SQ_B2" class="Default">
+    <net code="179" name="SQ_B2" class="Default">
       <node ref="HS42" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U72" pin="5" pinfunction="P1" pintype="bidirectional"/>
     </net>
-    <net code="176" name="SQ_B3" class="Default">
+    <net code="180" name="SQ_B3" class="Default">
       <node ref="HS43" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U72" pin="9" pinfunction="P4" pintype="bidirectional"/>
     </net>
-    <net code="177" name="SQ_B4" class="Default">
+    <net code="181" name="SQ_B4" class="Default">
       <node ref="HS44" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U72" pin="10" pinfunction="P5" pintype="bidirectional"/>
     </net>
-    <net code="178" name="SQ_B5" class="Default">
+    <net code="182" name="SQ_B5" class="Default">
       <node ref="HS57" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U73" pin="4" pinfunction="P0" pintype="bidirectional"/>
     </net>
-    <net code="179" name="SQ_B6" class="Default">
+    <net code="183" name="SQ_B6" class="Default">
       <node ref="HS58" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U73" pin="5" pinfunction="P1" pintype="bidirectional"/>
     </net>
-    <net code="180" name="SQ_B7" class="Default">
+    <net code="184" name="SQ_B7" class="Default">
       <node ref="HS59" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U73" pin="9" pinfunction="P4" pintype="bidirectional"/>
     </net>
-    <net code="181" name="SQ_B8" class="Default">
+    <net code="185" name="SQ_B8" class="Default">
       <node ref="HS60" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U73" pin="10" pinfunction="P5" pintype="bidirectional"/>
     </net>
-    <net code="182" name="SQ_C1" class="Default">
+    <net code="186" name="SQ_C1" class="Default">
       <node ref="HS37" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U70" pin="6" pinfunction="P2" pintype="bidirectional"/>
     </net>
-    <net code="183" name="SQ_C2" class="Default">
+    <net code="187" name="SQ_C2" class="Default">
       <node ref="HS38" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U70" pin="7" pinfunction="P3" pintype="bidirectional"/>
     </net>
-    <net code="184" name="SQ_C3" class="Default">
+    <net code="188" name="SQ_C3" class="Default">
       <node ref="HS39" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U70" pin="11" pinfunction="P6" pintype="bidirectional"/>
     </net>
-    <net code="185" name="SQ_C4" class="Default">
+    <net code="189" name="SQ_C4" class="Default">
       <node ref="HS40" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U70" pin="12" pinfunction="P7" pintype="bidirectional"/>
     </net>
-    <net code="186" name="SQ_C5" class="Default">
+    <net code="190" name="SQ_C5" class="Default">
       <node ref="HS53" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U71" pin="6" pinfunction="P2" pintype="bidirectional"/>
     </net>
-    <net code="187" name="SQ_C6" class="Default">
+    <net code="191" name="SQ_C6" class="Default">
       <node ref="HS54" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U71" pin="7" pinfunction="P3" pintype="bidirectional"/>
     </net>
-    <net code="188" name="SQ_C7" class="Default">
+    <net code="192" name="SQ_C7" class="Default">
       <node ref="HS55" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U71" pin="11" pinfunction="P6" pintype="bidirectional"/>
     </net>
-    <net code="189" name="SQ_C8" class="Default">
+    <net code="193" name="SQ_C8" class="Default">
       <node ref="HS56" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U71" pin="12" pinfunction="P7" pintype="bidirectional"/>
     </net>
-    <net code="190" name="SQ_D1" class="Default">
+    <net code="194" name="SQ_D1" class="Default">
       <node ref="HS33" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U70" pin="4" pinfunction="P0" pintype="bidirectional"/>
     </net>
-    <net code="191" name="SQ_D2" class="Default">
+    <net code="195" name="SQ_D2" class="Default">
       <node ref="HS34" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U70" pin="5" pinfunction="P1" pintype="bidirectional"/>
     </net>
-    <net code="192" name="SQ_D3" class="Default">
+    <net code="196" name="SQ_D3" class="Default">
       <node ref="HS35" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U70" pin="9" pinfunction="P4" pintype="bidirectional"/>
     </net>
-    <net code="193" name="SQ_D4" class="Default">
+    <net code="197" name="SQ_D4" class="Default">
       <node ref="HS36" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U70" pin="10" pinfunction="P5" pintype="bidirectional"/>
     </net>
-    <net code="194" name="SQ_D5" class="Default">
+    <net code="198" name="SQ_D5" class="Default">
       <node ref="HS49" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U71" pin="4" pinfunction="P0" pintype="bidirectional"/>
     </net>
-    <net code="195" name="SQ_D6" class="Default">
+    <net code="199" name="SQ_D6" class="Default">
       <node ref="HS50" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U71" pin="5" pinfunction="P1" pintype="bidirectional"/>
     </net>
-    <net code="196" name="SQ_D7" class="Default">
+    <net code="200" name="SQ_D7" class="Default">
       <node ref="HS51" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U71" pin="9" pinfunction="P4" pintype="bidirectional"/>
     </net>
-    <net code="197" name="SQ_D8" class="Default">
+    <net code="201" name="SQ_D8" class="Default">
       <node ref="HS52" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U71" pin="10" pinfunction="P5" pintype="bidirectional"/>
     </net>
-    <net code="198" name="SQ_E1" class="Default">
+    <net code="202" name="SQ_E1" class="Default">
       <node ref="HS13" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U3" pin="6" pinfunction="P2" pintype="bidirectional"/>
     </net>
-    <net code="199" name="SQ_E2" class="Default">
+    <net code="203" name="SQ_E2" class="Default">
       <node ref="HS14" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U3" pin="7" pinfunction="P3" pintype="bidirectional"/>
     </net>
-    <net code="200" name="SQ_E3" class="Default">
+    <net code="204" name="SQ_E3" class="Default">
       <node ref="HS15" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U3" pin="11" pinfunction="P6" pintype="bidirectional"/>
     </net>
-    <net code="201" name="SQ_E4" class="Default">
+    <net code="205" name="SQ_E4" class="Default">
       <node ref="HS16" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U3" pin="12" pinfunction="P7" pintype="bidirectional"/>
     </net>
-    <net code="202" name="SQ_E5" class="Default">
+    <net code="206" name="SQ_E5" class="Default">
       <node ref="HS29" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U4" pin="6" pinfunction="P2" pintype="bidirectional"/>
     </net>
-    <net code="203" name="SQ_E6" class="Default">
+    <net code="207" name="SQ_E6" class="Default">
       <node ref="HS30" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U4" pin="7" pinfunction="P3" pintype="bidirectional"/>
     </net>
-    <net code="204" name="SQ_E7" class="Default">
+    <net code="208" name="SQ_E7" class="Default">
       <node ref="HS31" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U4" pin="11" pinfunction="P6" pintype="bidirectional"/>
     </net>
-    <net code="205" name="SQ_E8" class="Default">
+    <net code="209" name="SQ_E8" class="Default">
       <node ref="HS32" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U4" pin="12" pinfunction="P7" pintype="bidirectional"/>
     </net>
-    <net code="206" name="SQ_F1" class="Default">
+    <net code="210" name="SQ_F1" class="Default">
       <node ref="HS9" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U3" pin="4" pinfunction="P0" pintype="bidirectional"/>
     </net>
-    <net code="207" name="SQ_F2" class="Default">
+    <net code="211" name="SQ_F2" class="Default">
       <node ref="HS10" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U3" pin="5" pinfunction="P1" pintype="bidirectional"/>
     </net>
-    <net code="208" name="SQ_F3" class="Default">
+    <net code="212" name="SQ_F3" class="Default">
       <node ref="HS11" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U3" pin="9" pinfunction="P4" pintype="bidirectional"/>
     </net>
-    <net code="209" name="SQ_F4" class="Default">
+    <net code="213" name="SQ_F4" class="Default">
       <node ref="HS12" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U3" pin="10" pinfunction="P5" pintype="bidirectional"/>
     </net>
-    <net code="210" name="SQ_F5" class="Default">
+    <net code="214" name="SQ_F5" class="Default">
       <node ref="HS25" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U4" pin="4" pinfunction="P0" pintype="bidirectional"/>
     </net>
-    <net code="211" name="SQ_F6" class="Default">
+    <net code="215" name="SQ_F6" class="Default">
       <node ref="HS26" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U4" pin="5" pinfunction="P1" pintype="bidirectional"/>
     </net>
-    <net code="212" name="SQ_F7" class="Default">
+    <net code="216" name="SQ_F7" class="Default">
       <node ref="HS27" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U4" pin="9" pinfunction="P4" pintype="bidirectional"/>
     </net>
-    <net code="213" name="SQ_F8" class="Default">
+    <net code="217" name="SQ_F8" class="Default">
       <node ref="HS28" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U4" pin="10" pinfunction="P5" pintype="bidirectional"/>
     </net>
-    <net code="214" name="SQ_G1" class="Default">
+    <net code="218" name="SQ_G1" class="Default">
       <node ref="HS5" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U1" pin="6" pinfunction="P2" pintype="bidirectional"/>
     </net>
-    <net code="215" name="SQ_G2" class="Default">
+    <net code="219" name="SQ_G2" class="Default">
       <node ref="HS6" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U1" pin="7" pinfunction="P3" pintype="bidirectional"/>
     </net>
-    <net code="216" name="SQ_G3" class="Default">
+    <net code="220" name="SQ_G3" class="Default">
       <node ref="HS7" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U1" pin="11" pinfunction="P6" pintype="bidirectional"/>
     </net>
-    <net code="217" name="SQ_G4" class="Default">
+    <net code="221" name="SQ_G4" class="Default">
       <node ref="HS8" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U1" pin="12" pinfunction="P7" pintype="bidirectional"/>
     </net>
-    <net code="218" name="SQ_G5" class="Default">
+    <net code="222" name="SQ_G5" class="Default">
       <node ref="HS21" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U2" pin="6" pinfunction="P2" pintype="bidirectional"/>
     </net>
-    <net code="219" name="SQ_G6" class="Default">
+    <net code="223" name="SQ_G6" class="Default">
       <node ref="HS22" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U2" pin="7" pinfunction="P3" pintype="bidirectional"/>
     </net>
-    <net code="220" name="SQ_G7" class="Default">
+    <net code="224" name="SQ_G7" class="Default">
       <node ref="HS23" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U2" pin="11" pinfunction="P6" pintype="bidirectional"/>
     </net>
-    <net code="221" name="SQ_G8" class="Default">
+    <net code="225" name="SQ_G8" class="Default">
       <node ref="HS24" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U2" pin="12" pinfunction="P7" pintype="bidirectional"/>
     </net>
-    <net code="222" name="SQ_H1" class="Default">
+    <net code="226" name="SQ_H1" class="Default">
       <node ref="HS1" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U1" pin="4" pinfunction="P0" pintype="bidirectional"/>
     </net>
-    <net code="223" name="SQ_H2" class="Default">
+    <net code="227" name="SQ_H2" class="Default">
       <node ref="HS2" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U1" pin="5" pinfunction="P1" pintype="bidirectional"/>
     </net>
-    <net code="224" name="SQ_H3" class="Default">
+    <net code="228" name="SQ_H3" class="Default">
       <node ref="HS3" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U1" pin="9" pinfunction="P4" pintype="bidirectional"/>
     </net>
-    <net code="225" name="SQ_H4" class="Default">
+    <net code="229" name="SQ_H4" class="Default">
       <node ref="HS4" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U1" pin="10" pinfunction="P5" pintype="bidirectional"/>
     </net>
-    <net code="226" name="SQ_H5" class="Default">
+    <net code="230" name="SQ_H5" class="Default">
       <node ref="HS17" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U2" pin="4" pinfunction="P0" pintype="bidirectional"/>
     </net>
-    <net code="227" name="SQ_H6" class="Default">
+    <net code="231" name="SQ_H6" class="Default">
       <node ref="HS18" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U2" pin="5" pinfunction="P1" pintype="bidirectional"/>
     </net>
-    <net code="228" name="SQ_H7" class="Default">
+    <net code="232" name="SQ_H7" class="Default">
       <node ref="HS19" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U2" pin="9" pinfunction="P4" pintype="bidirectional"/>
     </net>
-    <net code="229" name="SQ_H8" class="Default">
+    <net code="233" name="SQ_H8" class="Default">
       <node ref="HS20" pin="2" pinfunction="ACTIVE_LOW_OUTPUT" pintype="output"/>
       <node ref="U2" pin="10" pinfunction="P5" pintype="bidirectional"/>
     </net>
-    <net code="230" name="TOUCH_INT_N" class="Default">
+    <net code="234" name="TOUCH_INT_N" class="Default">
       <node ref="J1" pin="7" pinfunction="TOUCH_INT_N_GPIO4" pintype="passive"/>
       <node ref="J5" pin="15" pinfunction="TOUCH_INTERRUPT_N" pintype="passive"/>
       <node ref="U77" pin="6" pinfunction="LINE_4" pintype="passive"/>
     </net>
-    <net code="231" name="TOUCH_RST_N" class="Default">
+    <net code="235" name="TOUCH_RST_N" class="Default">
       <node ref="J1" pin="11" pinfunction="TOUCH_RST_N_GPIO17" pintype="passive"/>
       <node ref="J5" pin="12" pinfunction="TOUCH_RESET_N" pintype="passive"/>
       <node ref="U77" pin="1" pinfunction="LINE_1" pintype="passive"/>
     </net>
-    <net code="232" name="TOUCH_SCL" class="Default">
+    <net code="236" name="TOUCH_SCL" class="Default">
       <node ref="J1" pin="18" pinfunction="TOUCH_SCL_GPIO24" pintype="passive"/>
       <node ref="J5" pin="13" pinfunction="TOUCH_CLOCK" pintype="passive"/>
       <node ref="R32" pin="2" pinfunction="TERMINAL_B" pintype="passive"/>
       <node ref="U77" pin="4" pinfunction="LINE_3" pintype="passive"/>
     </net>
-    <net code="233" name="TOUCH_SDA" class="Default">
+    <net code="237" name="TOUCH_SDA" class="Default">
       <node ref="J1" pin="16" pinfunction="TOUCH_SDA_GPIO23" pintype="passive"/>
       <node ref="J5" pin="14" pinfunction="TOUCH_DATA" pintype="passive"/>
       <node ref="R31" pin="2" pinfunction="TERMINAL_B" pintype="passive"/>
       <node ref="U77" pin="3" pinfunction="LINE_2" pintype="passive"/>
     </net>
-    <net code="234" name="UART_RX" class="Default">
+    <net code="238" name="UART_RX" class="Default">
       <node ref="J1" pin="10" pinfunction="UART_RX_GPIO15" pintype="passive"/>
       <node ref="R34" pin="2" pinfunction="TERMINAL_B" pintype="passive"/>
     </net>
-    <net code="235" name="UART_RX_R" class="Default">
+    <net code="239" name="UART_RX_R" class="Default">
       <node ref="J8" pin="3" pinfunction="PI_RECEIVE" pintype="passive"/>
       <node ref="R34" pin="1" pinfunction="TERMINAL_A" pintype="passive"/>
     </net>
-    <net code="236" name="UART_TX" class="Default">
+    <net code="240" name="UART_TX" class="Default">
       <node ref="J1" pin="8" pinfunction="UART_TX_GPIO14" pintype="passive"/>
       <node ref="J8" pin="2" pinfunction="PI_TRANSMIT" pintype="passive"/>
     </net>
-    <net code="237" name="USB_CC1" class="Default">
+    <net code="241" name="USB_CC1" class="Default">
       <node ref="J6" pin="A5" pinfunction="CC1" pintype="passive"/>
       <node ref="R20" pin="1" pinfunction="TERMINAL_A" pintype="passive"/>
     </net>
-    <net code="238" name="USB_CC2" class="Default">
+    <net code="242" name="USB_CC2" class="Default">
       <node ref="J6" pin="B5" pinfunction="CC2" pintype="passive"/>
       <node ref="R21" pin="1" pinfunction="TERMINAL_A" pintype="passive"/>
     </net>
-    <net code="239" name="VBUS" class="Default">
+    <net code="243" name="VBUS" class="Default">
       <node ref="C141" pin="1" pinfunction="TERMINAL_A" pintype="passive"/>
       <node ref="C153" pin="1" pinfunction="TERMINAL_A" pintype="passive"/>
       <node ref="D1" pin="1" pinfunction="CATHODE" pintype="passive"/>
@@ -8106,103 +8186,103 @@
       <node ref="TP13" pin="1" pinfunction="PAD" pintype="passive"/>
       <node ref="U74" pin="5" pinfunction="INPUT" pintype="power_in"/>
     </net>
-    <net code="240" name="unconnected-(J1-ID_EEPROM_CLOCK_GPIO1-Pad28)" class="Default">
+    <net code="244" name="unconnected-(J1-ID_EEPROM_CLOCK_GPIO1-Pad28)" class="Default">
       <node ref="J1" pin="28" pinfunction="ID_EEPROM_CLOCK_GPIO1" pintype="passive+no_connect"/>
     </net>
-    <net code="241" name="unconnected-(J1-ID_EEPROM_DATA_GPIO0-Pad27)" class="Default">
+    <net code="245" name="unconnected-(J1-ID_EEPROM_DATA_GPIO0-Pad27)" class="Default">
       <node ref="J1" pin="27" pinfunction="ID_EEPROM_DATA_GPIO0" pintype="passive+no_connect"/>
     </net>
-    <net code="242" name="unconnected-(J1-SPARE_GPIO5-Pad29)" class="Default">
+    <net code="246" name="unconnected-(J1-SPARE_GPIO5-Pad29)" class="Default">
       <node ref="J1" pin="29" pinfunction="SPARE_GPIO5" pintype="passive+no_connect"/>
     </net>
-    <net code="243" name="unconnected-(J1-SPARE_GPIO6-Pad31)" class="Default">
+    <net code="247" name="unconnected-(J1-SPARE_GPIO6-Pad31)" class="Default">
       <node ref="J1" pin="31" pinfunction="SPARE_GPIO6" pintype="passive+no_connect"/>
     </net>
-    <net code="244" name="unconnected-(J1-SPARE_GPIO7-Pad26)" class="Default">
+    <net code="248" name="unconnected-(J1-SPARE_GPIO7-Pad26)" class="Default">
       <node ref="J1" pin="26" pinfunction="SPARE_GPIO7" pintype="passive+no_connect"/>
     </net>
-    <net code="245" name="unconnected-(J1-SPARE_GPIO12-Pad32)" class="Default">
+    <net code="249" name="unconnected-(J1-SPARE_GPIO12-Pad32)" class="Default">
       <node ref="J1" pin="32" pinfunction="SPARE_GPIO12" pintype="passive+no_connect"/>
     </net>
-    <net code="246" name="unconnected-(J1-SPARE_GPIO22-Pad15)" class="Default">
+    <net code="250" name="unconnected-(J1-SPARE_GPIO22-Pad15)" class="Default">
       <node ref="J1" pin="15" pinfunction="SPARE_GPIO22" pintype="passive+no_connect"/>
     </net>
-    <net code="247" name="unconnected-(J1-SPI1_CE0_GPIO18-Pad12)" class="Default">
+    <net code="251" name="unconnected-(J1-SPI1_CE0_GPIO18-Pad12)" class="Default">
       <node ref="J1" pin="12" pinfunction="SPI1_CE0_GPIO18" pintype="passive+no_connect"/>
     </net>
-    <net code="248" name="unconnected-(J1-SPI1_MISO_GPIO19-Pad35)" class="Default">
+    <net code="252" name="unconnected-(J1-SPI1_MISO_GPIO19-Pad35)" class="Default">
       <node ref="J1" pin="35" pinfunction="SPI1_MISO_GPIO19" pintype="passive+no_connect"/>
     </net>
-    <net code="249" name="unconnected-(J5-CARD_SELECT_N-Pad10)" class="Default">
+    <net code="253" name="unconnected-(J5-CARD_SELECT_N-Pad10)" class="Default">
       <node ref="J5" pin="10" pinfunction="CARD_SELECT_N" pintype="passive+no_connect"/>
     </net>
-    <net code="250" name="unconnected-(J5-UNUSED_11-Pad11)" class="Default">
+    <net code="254" name="unconnected-(J5-UNUSED_11-Pad11)" class="Default">
       <node ref="J5" pin="11" pinfunction="UNUSED_11" pintype="passive+no_connect"/>
     </net>
-    <net code="251" name="unconnected-(J5-UNUSED_16-Pad16)" class="Default">
+    <net code="255" name="unconnected-(J5-UNUSED_16-Pad16)" class="Default">
       <node ref="J5" pin="16" pinfunction="UNUSED_16" pintype="passive+no_connect"/>
     </net>
-    <net code="252" name="unconnected-(J5-UNUSED_17-Pad17)" class="Default">
+    <net code="256" name="unconnected-(J5-UNUSED_17-Pad17)" class="Default">
       <node ref="J5" pin="17" pinfunction="UNUSED_17" pintype="passive+no_connect"/>
     </net>
-    <net code="253" name="unconnected-(J5-UNUSED_18-Pad18)" class="Default">
+    <net code="257" name="unconnected-(J5-UNUSED_18-Pad18)" class="Default">
       <node ref="J5" pin="18" pinfunction="UNUSED_18" pintype="passive+no_connect"/>
     </net>
-    <net code="254" name="unconnected-(J6-DATA_NEGATIVE_A7-PadA7)" class="Default">
+    <net code="258" name="unconnected-(J6-DATA_NEGATIVE_A7-PadA7)" class="Default">
       <node ref="J6" pin="A7" pinfunction="DATA_NEGATIVE_A7" pintype="passive+no_connect"/>
     </net>
-    <net code="255" name="unconnected-(J6-DATA_NEGATIVE_B7-PadB7)" class="Default">
+    <net code="259" name="unconnected-(J6-DATA_NEGATIVE_B7-PadB7)" class="Default">
       <node ref="J6" pin="B7" pinfunction="DATA_NEGATIVE_B7" pintype="passive+no_connect"/>
     </net>
-    <net code="256" name="unconnected-(J6-DATA_POSITIVE_A6-PadA6)" class="Default">
+    <net code="260" name="unconnected-(J6-DATA_POSITIVE_A6-PadA6)" class="Default">
       <node ref="J6" pin="A6" pinfunction="DATA_POSITIVE_A6" pintype="passive+no_connect"/>
     </net>
-    <net code="257" name="unconnected-(J6-DATA_POSITIVE_B6-PadB6)" class="Default">
+    <net code="261" name="unconnected-(J6-DATA_POSITIVE_B6-PadB6)" class="Default">
       <node ref="J6" pin="B6" pinfunction="DATA_POSITIVE_B6" pintype="passive+no_connect"/>
     </net>
-    <net code="258" name="unconnected-(J6-SIDE_BAND_1-PadA8)" class="Default">
+    <net code="262" name="unconnected-(J6-SIDE_BAND_1-PadA8)" class="Default">
       <node ref="J6" pin="A8" pinfunction="SIDE_BAND_1" pintype="passive+no_connect"/>
     </net>
-    <net code="259" name="unconnected-(J6-SIDE_BAND_2-PadB8)" class="Default">
+    <net code="263" name="unconnected-(J6-SIDE_BAND_2-PadB8)" class="Default">
       <node ref="J6" pin="B8" pinfunction="SIDE_BAND_2" pintype="passive+no_connect"/>
     </net>
-    <net code="260" name="unconnected-(U1-INTERRUPT-Pad13)" class="Default">
+    <net code="264" name="unconnected-(U1-INTERRUPT-Pad13)" class="Default">
       <node ref="U1" pin="13" pinfunction="INTERRUPT" pintype="open_collector+no_connect"/>
     </net>
-    <net code="261" name="unconnected-(U2-INTERRUPT-Pad13)" class="Default">
+    <net code="265" name="unconnected-(U2-INTERRUPT-Pad13)" class="Default">
       <node ref="U2" pin="13" pinfunction="INTERRUPT" pintype="open_collector+no_connect"/>
     </net>
-    <net code="262" name="unconnected-(U3-INTERRUPT-Pad13)" class="Default">
+    <net code="266" name="unconnected-(U3-INTERRUPT-Pad13)" class="Default">
       <node ref="U3" pin="13" pinfunction="INTERRUPT" pintype="open_collector+no_connect"/>
     </net>
-    <net code="263" name="unconnected-(U4-INTERRUPT-Pad13)" class="Default">
+    <net code="267" name="unconnected-(U4-INTERRUPT-Pad13)" class="Default">
       <node ref="U4" pin="13" pinfunction="INTERRUPT" pintype="open_collector+no_connect"/>
     </net>
-    <net code="264" name="unconnected-(U5-BUFFER_3_OUTPUT-Pad8)" class="Default">
+    <net code="268" name="unconnected-(U5-BUFFER_3_OUTPUT-Pad8)" class="Default">
       <node ref="U5" pin="8" pinfunction="BUFFER_3_OUTPUT" pintype="tri_state+no_connect"/>
     </net>
-    <net code="265" name="unconnected-(U5-BUFFER_4_OUTPUT-Pad11)" class="Default">
+    <net code="269" name="unconnected-(U5-BUFFER_4_OUTPUT-Pad11)" class="Default">
       <node ref="U5" pin="11" pinfunction="BUFFER_4_OUTPUT" pintype="tri_state+no_connect"/>
     </net>
-    <net code="266" name="unconnected-(U69-CLOCK_OUT-Pad5)" class="Default">
+    <net code="270" name="unconnected-(U69-CLOCK_OUT-Pad5)" class="Default">
       <node ref="U69" pin="5" pinfunction="CLOCK_OUT" pintype="output+no_connect"/>
     </net>
-    <net code="267" name="unconnected-(U69-DATA_OUT-Pad6)" class="Default">
+    <net code="271" name="unconnected-(U69-DATA_OUT-Pad6)" class="Default">
       <node ref="U69" pin="6" pinfunction="DATA_OUT" pintype="output+no_connect"/>
     </net>
-    <net code="268" name="unconnected-(U70-INTERRUPT-Pad13)" class="Default">
+    <net code="272" name="unconnected-(U70-INTERRUPT-Pad13)" class="Default">
       <node ref="U70" pin="13" pinfunction="INTERRUPT" pintype="open_collector+no_connect"/>
     </net>
-    <net code="269" name="unconnected-(U71-INTERRUPT-Pad13)" class="Default">
+    <net code="273" name="unconnected-(U71-INTERRUPT-Pad13)" class="Default">
       <node ref="U71" pin="13" pinfunction="INTERRUPT" pintype="open_collector+no_connect"/>
     </net>
-    <net code="270" name="unconnected-(U72-INTERRUPT-Pad13)" class="Default">
+    <net code="274" name="unconnected-(U72-INTERRUPT-Pad13)" class="Default">
       <node ref="U72" pin="13" pinfunction="INTERRUPT" pintype="open_collector+no_connect"/>
     </net>
-    <net code="271" name="unconnected-(U73-INTERRUPT-Pad13)" class="Default">
+    <net code="275" name="unconnected-(U73-INTERRUPT-Pad13)" class="Default">
       <node ref="U73" pin="13" pinfunction="INTERRUPT" pintype="open_collector+no_connect"/>
     </net>
-    <net code="272" name="unconnected-(U74-AUXILIARY_OFF-Pad3)" class="Default">
+    <net code="276" name="unconnected-(U74-AUXILIARY_OFF-Pad3)" class="Default">
       <node ref="U74" pin="3" pinfunction="AUXILIARY_OFF" pintype="open_collector+no_connect"/>
     </net>
   </nets>

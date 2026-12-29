@@ -102,7 +102,7 @@ class WantedBoard:
         """The pads on a face. An inner layer has only those around legs and vias."""
         for pad in self.pads:
             if pad.pad.plated and (pad.hole is not None or pad.side is face):
-                yield Print(pad.name, pad.at, pad.extent)
+                yield Print(pad.name, pad.at, pad.shapes)
         for via in self.vias:
             yield Print.disc(via.name, via.hole.centre, via.diameter_mm)
         for mark, at in self.marks:
@@ -114,7 +114,8 @@ class WantedBoard:
         for pad in self.pads:
             if pad.hole is not None or pad.side is face:
                 margin_mm = pad.pad.solder_mask_margin_mm or 0.0
-                yield Print(pad.name, pad.at, pad.extent.grown(margin_mm))
+                opening = tuple(shape.grown(margin_mm) for shape in pad.shapes)
+                yield Print(pad.name, pad.at, opening)
         for screw in self.screws:
             yield Print.disc(screw.name, screw.hole.centre, screw.hole.diameter_mm)
         for mark, at in self.marks:
@@ -122,7 +123,8 @@ class WantedBoard:
                 yield Print.disc(mark.reference, at, mark.mask_mm)
 
     def paste(self, face: Side) -> Iterator[Print]:
-        """Paste on the whole of every pad that a surface contact stands on."""
+        """The openings that a pad declares, or else the whole of it."""
         for pad in self.pads:
-            if pad.pad.paste and pad.hole is None and pad.side is face:
-                yield Print(pad.name, pad.at, pad.extent)
+            if pad.side is face:
+                for at, shapes in pad.paste:
+                    yield Print(pad.name, at, shapes)

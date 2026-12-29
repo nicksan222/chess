@@ -1,7 +1,7 @@
 {
     "$schema": "https://schemas.kicad.org/erc.v1.json",
     "coordinate_units": "mm",
-    "date": "2026-12-28T21:17:00+0000",
+    "date": "2026-12-29T14:23:35+0000",
     "included_severities": [
         "error",
         "warning",
@@ -2702,7 +2702,7 @@
                     "description": "The current configuration does not include the footprint library ''.",
                     "items": [
                         {
-                            "description": "Symbol R26 [RES_56]",
+                            "description": "Symbol R26 [RES_33]",
                             "pos": {
                                 "x": 0.762,
                                 "y": 1.016
@@ -2717,12 +2717,27 @@
                     "description": "The current configuration does not include the footprint library ''.",
                     "items": [
                         {
-                            "description": "Symbol R31 [RES_10K]",
+                            "description": "Symbol R36 [RES_33]",
                             "pos": {
                                 "x": 0.762,
                                 "y": 1.3208
                             },
-                            "uuid": "804c1970-aa50-567d-a84d-99af240f8d68"
+                            "uuid": "85d9792b-5238-5b8d-905d-dfc6b66f374d"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library ''.",
+                    "items": [
+                        {
+                            "description": "Symbol R32 [RES_10K]",
+                            "pos": {
+                                "x": 0.762,
+                                "y": 1.6256
+                            },
+                            "uuid": "28a7226b-c088-5c4c-a480-09a16241977c"
                         }
                     ],
                     "severity": "warning",
@@ -2747,12 +2762,12 @@
                     "description": "The current configuration does not include the footprint library ''.",
                     "items": [
                         {
-                            "description": "Symbol R27 [RES_56]",
+                            "description": "Symbol R35 [RES_56]",
                             "pos": {
                                 "x": 2.032,
                                 "y": 1.016
                             },
-                            "uuid": "ad8d9b23-653e-573f-99b2-a5b18936087e"
+                            "uuid": "445acfec-6717-553f-a60f-7b39580eb653"
                         }
                     ],
                     "severity": "warning",
@@ -2762,12 +2777,27 @@
                     "description": "The current configuration does not include the footprint library ''.",
                     "items": [
                         {
-                            "description": "Symbol R32 [RES_10K]",
+                            "description": "Symbol R30 [RES_1K]",
                             "pos": {
                                 "x": 2.032,
                                 "y": 1.3208
                             },
-                            "uuid": "28a7226b-c088-5c4c-a480-09a16241977c"
+                            "uuid": "c78147d5-eeeb-5268-995a-459c3f8704af"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library ''.",
+                    "items": [
+                        {
+                            "description": "Symbol U77 [TOUCH_ESD_ARRAY]",
+                            "pos": {
+                                "x": 2.032,
+                                "y": 1.6256
+                            },
+                            "uuid": "d0310346-5069-5e49-8533-5f2f69385ed4"
                         }
                     ],
                     "severity": "warning",
@@ -2792,12 +2822,12 @@
                     "description": "The current configuration does not include the footprint library ''.",
                     "items": [
                         {
-                            "description": "Symbol R30 [RES_1K]",
+                            "description": "Symbol R27 [RES_33]",
                             "pos": {
                                 "x": 3.302,
                                 "y": 1.016
                             },
-                            "uuid": "c78147d5-eeeb-5268-995a-459c3f8704af"
+                            "uuid": "ad8d9b23-653e-573f-99b2-a5b18936087e"
                         }
                     ],
                     "severity": "warning",
@@ -2807,12 +2837,12 @@
                     "description": "The current configuration does not include the footprint library ''.",
                     "items": [
                         {
-                            "description": "Symbol U77 [TOUCH_ESD_ARRAY]",
+                            "description": "Symbol R31 [RES_10K]",
                             "pos": {
                                 "x": 3.302,
                                 "y": 1.3208
                             },
-                            "uuid": "d0310346-5069-5e49-8533-5f2f69385ed4"
+                            "uuid": "804c1970-aa50-567d-a84d-99af240f8d68"
                         }
                     ],
                     "severity": "warning",
@@ -3902,12 +3932,12 @@
                     "description": "The current configuration does not include the footprint library ''.",
                     "items": [
                         {
-                            "description": "Symbol R9 [RES_56]",
+                            "description": "Symbol R38 [RES_1K]",
                             "pos": {
                                 "x": 0.762,
                                 "y": 1.8796
                             },
-                            "uuid": "99a041e1-710f-5381-9fb9-f540c4b33ef8"
+                            "uuid": "12747068-a745-5fae-9b45-a093d8d1c1a8"
                         }
                     ],
                     "severity": "warning",
@@ -3962,12 +3992,12 @@
                     "description": "The current configuration does not include the footprint library ''.",
                     "items": [
                         {
-                            "description": "Symbol R18 [RES_10K]",
+                            "description": "Symbol R25 [RES_56]",
                             "pos": {
                                 "x": 0.762,
                                 "y": 2.1844
                             },
-                            "uuid": "22c5af2e-5bfd-5266-bc88-a5d7bd76f760"
+                            "uuid": "5d33c097-7d7a-5002-914f-c7de6f22b3b1"
                         }
                     ],
                     "severity": "warning",
@@ -3992,12 +4022,27 @@
                     "description": "The current configuration does not include the footprint library ''.",
                     "items": [
                         {
-                            "description": "Symbol R25 [RES_56]",
+                            "description": "Symbol R37 [RES_1K]",
                             "pos": {
                                 "x": 2.032,
                                 "y": 1.8796
                             },
-                            "uuid": "5d33c097-7d7a-5002-914f-c7de6f22b3b1"
+                            "uuid": "f16213fc-4bfd-517d-b804-dd5fbc7349ae"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library ''.",
+                    "items": [
+                        {
+                            "description": "Symbol R17 [RES_10K]",
+                            "pos": {
+                                "x": 2.032,
+                                "y": 2.1844
+                            },
+                            "uuid": "f29dc78e-a0f3-50a8-acf5-ee2f2fce219d"
                         }
                     ],
                     "severity": "warning",
@@ -4067,12 +4112,27 @@
                     "description": "The current configuration does not include the footprint library ''.",
                     "items": [
                         {
-                            "description": "Symbol R17 [RES_10K]",
+                            "description": "Symbol R9 [RES_56]",
                             "pos": {
                                 "x": 3.302,
                                 "y": 1.8796
                             },
-                            "uuid": "f29dc78e-a0f3-50a8-acf5-ee2f2fce219d"
+                            "uuid": "99a041e1-710f-5381-9fb9-f540c4b33ef8"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library ''.",
+                    "items": [
+                        {
+                            "description": "Symbol R18 [RES_10K]",
+                            "pos": {
+                                "x": 3.302,
+                                "y": 2.1844
+                            },
+                            "uuid": "22c5af2e-5bfd-5266-bc88-a5d7bd76f760"
                         }
                     ],
                     "severity": "warning",

@@ -20,6 +20,9 @@ if TYPE_CHECKING:
 # The smallest text and line the board house prints legibly.
 TEXT_HEIGHT_MM = 1.0
 STROKE_MM = 0.15
+# A name that is only drawn, not printed. Four letters fit into the frame of an 0603 part.
+DRAWN_NAME_HEIGHT_MM = 0.7
+DRAWN_NAME_STROKE_MM = 0.1
 PIN_ONE_DIAMETER_MM = 0.5
 POLARITY_SPAN_MM = 1.0
 # Printing can shift by this much against the solder mask.

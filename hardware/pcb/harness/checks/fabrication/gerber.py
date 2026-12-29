@@ -35,11 +35,15 @@ class Item:
 
 @dataclass(frozen=True, eq=False)
 class GerberFile:
-    """``function`` is KiCad's own note about the purpose, such as ``Copper,L1,Top``."""
+    """``function`` is KiCad's own note about the purpose, such as ``Copper,L1,Top``.
+
+    ``cleared`` is what a print file takes away again at its end.
+    """
 
     name: str
     function: str
     items: tuple[Item, ...]
+    cleared: tuple[Item, ...] = ()
 
 
 _UNITS_PER_MM = 1_000_000  # Format 4.6.

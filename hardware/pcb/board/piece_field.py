@@ -123,8 +123,9 @@ class MagnetType:
 # lie off the middle of the package.
 ELEMENT_ABOVE_BOARD_MM = (0.57, 0.73)
 ELEMENT_OFF_CENTRE_MM = 0.07
-# jlcpcb.com/capabilities/pcb-capabilities, read on 2026-12-28, for 1.0 mm and thicker.
-BOARD_THICKNESS_TOLERANCE = 0.10
+# pcbway.com/capabilities.html, read on 2026-12-29, row 28, for boards of 1.6 mm with several
+# layers. The table of stacks says 10 %, which is less.
+BOARD_THICKNESS_TOLERANCE_MM = 0.18
 # The most that the bench check `printed-fit` accepts.
 PLATE_OUT_OF_FLAT_MM = 1.0
 # Assumed. The bench check `printed-samples` accepts no more.
@@ -153,7 +154,7 @@ class SeatedPieces:
         sagging = PCB_WASHER_THICKNESS_MM + PCB_SCREW_HEAD_HEIGHT_MM
         bulging = (
             d.PCB_TO_PLATE_GAP_MM
-            + d.PCB_THICKNESS_MM * BOARD_THICKNESS_TOLERANCE
+            + BOARD_THICKNESS_TOLERANCE_MM
             + d.CASE_HEIGHT_MM * d.PRINT_SERVICE_TOLERANCE
             + PLATE_OUT_OF_FLAT_MM
         )

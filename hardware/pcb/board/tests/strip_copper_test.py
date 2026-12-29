@@ -12,6 +12,7 @@ import pytest
 
 from pcb.board.board import Board
 from pcb.board.nets import BoardNet
+from pcb.board.shop_limits import OUTSIDE_GAP
 from pcb.board.stackup import PLANE_NETS
 from pcb.board.tests.planned_copper import (
     Piece,
@@ -36,7 +37,7 @@ SIGNALS = {pad.net for pad in PADS.values()} - {
     net.label for net in (*PLANE_NETS, BoardNet.VBUS)
 }
 # The gap at the contacts of the screen's cable, the finest of the strip.
-LEAST_GAP_MM = 0.15
+LEAST_GAP_MM = OUTSIDE_GAP.board_mm
 
 STRIP = joined(
     (

@@ -106,7 +106,7 @@ It stops at the first failure and keeps the previous output.
 | Electrical rules (ERC) | Two pins must not share a net, and no exception in `ERC_ALLOWANCES` names them |
 | Rule check (DRC) | A gap, width or hole breaks a rule, or a connection is open |
 | Copper checks | A supply loses too much voltage or gets one of its vias too warm, an I²C line rises too slowly, a clock has no ground beside it, or a plane is in pieces |
-| Order files | The copper, read back from the Gerber and drill files, does not join exactly the pins that the circuit joins, or the print lacks a dot at pin 1 or a plus sign |
+| Order files | The copper, read back from the Gerber and drill files, does not join exactly the pins that the circuit joins, a part in the lists for the assembler lies beside its pads, the stencil has a wrong opening, the print lacks a dot at pin 1 or a plus sign, or the order note differs from the declared board |
 | 3D model | A part has no body |
 
 Electrical rules work because every part declares what its pins do (`PinRole`), and the
@@ -127,9 +127,11 @@ useful ones:
 | File | For |
 |---|---|
 | `chess-board.kicad_pro` | Opening the board in KiCad |
-| `board-top.png`, `board-bottom.png`, `schematic.pdf` | Looking at it |
-| `chess-board-fabrication.zip` | The board maker |
-| `assembly-bom.csv`, `positions.csv` | The assembler |
+| `board-top.png`, `board-bottom.png` | Copper, print and names |
+| `board-3d-top.png`, `board-3d-bottom.png` | What a soldered board looks like |
+| `schematic.pdf` | The circuit |
+| `chess-board-fabrication.zip` | PCBWay, to make the board |
+| `assembly-bom.csv`, `positions.csv`, `assembly-top.pdf`, `assembly-bottom.pdf`, `assembly.md` | PCBWay, to buy the parts and solder them |
 | `drc.json`, `erc.json`, `electrical-checks/` | The results of the checks |
 | `chess-board.glb`, `pcb-components.json` | The case, which is built around them |
 | `manifest.json` | A summary, with the work that is still open |

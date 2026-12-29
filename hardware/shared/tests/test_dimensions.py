@@ -19,7 +19,7 @@ class BoardTest(unittest.TestCase):
     """The approved circuit board."""
 
     def test_outline_and_openings(self) -> None:
-        self.assertEqual(d.PCB_SIZE_MM, (320.0, 400.0, 1.6))
+        self.assertEqual(d.PCB_SIZE_MM, (320.0, 400.0, 1.55))
         self.assertEqual(d.PCB_OUTLINE_MM, d.Rect(-160.0, 160.0, -240.0, 160.0))
         self.assertEqual(d.PCB_SCREEN_OPENING_MM, d.Rect(-46.0, 41.0, -229.1, -170.9))
         self.assertEqual(d.PCB_PI_OPENING_MM, d.Rect(66.0, 91.0, -235.0, -180.0))
@@ -67,10 +67,10 @@ class StackTest(unittest.TestCase):
 
     def test_heights(self) -> None:
         self.assertEqual((d.CASE_HEIGHT_MM, d.CASE_FLOOR_MM), (30.0, 3.0))
-        self.assertAlmostEqual(d.PCB_UNDERSIDE_Z_MM, 21.4)
+        self.assertAlmostEqual(d.PCB_UNDERSIDE_Z_MM, 21.45)
         self.assertAlmostEqual(d.PCB_TOP_Z_MM, 23.0)
         self.assertAlmostEqual(d.TILE_PLATE_UNDERSIDE_Z_MM, 27.0)
-        self.assertAlmostEqual(d.CASE_CAVITY_HEIGHT_MM, 18.4)
+        self.assertAlmostEqual(d.CASE_CAVITY_HEIGHT_MM, 18.45)
         self.assertAlmostEqual(d.SCREEN_GLASS_FRONT_Z_MM, 29.9)
 
 
@@ -195,7 +195,7 @@ class CaseTest(unittest.TestCase):
         self.assertEqual(d.CASE_ROCKER_PANEL_THICKNESS_MM, 1.6)
         self.assertAlmostEqual(d.CASE_ROCKER_POCKET_WIDTH_MM, 122.3 - 97.7)
         self.assertEqual(d.CASE_ROCKER_POCKET_Z_MM[0], 3.0)
-        self.assertAlmostEqual(d.CASE_ROCKER_POCKET_Z_MM[1], 18.9)
+        self.assertAlmostEqual(d.CASE_ROCKER_POCKET_Z_MM[1], 18.95)
         self.assertEqual(d.CASE_OUTLET_SLOTS_X_MM, ((48.0, 66.0), (150.0, 157.0)))
         self.assertEqual(d.CASE_OUTLET_SLOT_Z_MM, (6.0, 18.0))
 
@@ -210,7 +210,7 @@ class CaseTest(unittest.TestCase):
         self.assertEqual(d.CASE_CARD_POCKET_Z_MM, (3.0, 13.5))
         self.assertEqual(d.CASE_CARD_LEDGE_CUT_MM, d.Rect(157.5, 160.7, -230.0, -200.0))
         self.assertAlmostEqual(d.CASE_CARD_LEDGE_CUT_Z_MM[0], 13.5)
-        self.assertAlmostEqual(d.CASE_CARD_LEDGE_CUT_Z_MM[1], 21.4)
+        self.assertAlmostEqual(d.CASE_CARD_LEDGE_CUT_Z_MM[1], 21.45)
 
     def test_vents_feet_and_finger_notches(self) -> None:
         self.assertEqual(len(d.CASE_VENTS_MM), 6)
@@ -334,9 +334,9 @@ class PiTransformTest(unittest.TestCase):
 
     def test_the_tall_sockets_reach_the_height_in_the_data_sheet(self) -> None:
         self.assertAlmostEqual(d.PI_BOARD_TO_BOARD_MM, 11.04)
-        self.assertAlmostEqual(d.PI_TOP_FACE_Z_MM, 10.36)
+        self.assertAlmostEqual(d.PI_TOP_FACE_Z_MM, 10.41)
         sockets = next(box for box in d.PI_3B.parts if "Ethernet" in box.name)
-        self.assertAlmostEqual(d.pi_on_board_z(sockets)[1], 26.36)
+        self.assertAlmostEqual(d.pi_on_board_z(sockets)[1], 26.41)
 
     def test_pins_outside_one_to_forty_are_rejected(self) -> None:
         for pin in (0, 41):

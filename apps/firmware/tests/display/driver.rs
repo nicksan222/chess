@@ -342,7 +342,7 @@ fn writing_is_fast_again_after_a_status_read_fails() {
     let mut display = running(&panel);
     panel.fail_after(1);
     display.is_healthy().unwrap_err();
-    assert_eq!(panel.state().hertz(), 15_000_000);
+    assert_eq!(panel.state().hertz(), 12_500_000);
 }
 
 #[test]
@@ -355,5 +355,5 @@ fn a_restart_makes_writing_fast_again_when_the_clock_could_not_be_changed_back()
 
     panel.repair();
     display.initialize().unwrap();
-    assert_eq!(panel.state().hertz(), 15_000_000);
+    assert_eq!(panel.state().hertz(), 12_500_000);
 }

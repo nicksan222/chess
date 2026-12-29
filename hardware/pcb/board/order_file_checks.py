@@ -8,6 +8,14 @@ from pathlib import Path
 
 from pcb.board.board import Board
 from pcb.board.nets import BoardNet
+from pcb.board.shop_limits import (
+    EDGE,
+    HOLE_TO_COPPER,
+    MASK_BRIDGE,
+    MASK_OPENING,
+    NARROWEST_TRACK_MM,
+    OUTSIDE_GAP,
+)
 from pcb.harness.checks.fabrication.comparison import Comparison, compare
 from pcb.harness.checks.fabrication.facts import BoardFacts, FileLimits
 from pcb.harness.checks.fabrication.holes import HoleSize
@@ -28,18 +36,50 @@ _POUR_MM2 = 10.0
 _GROUND = {BoardNet.GROUND.label: (_WHOLE_LAYER_MM2,)}
 
 _SMALLEST_MM = FileLimits(
-    # The finest track that JLCPCB makes: jlcpcb.com/capabilities/pcb-capabilities, read on
-    # 2026-12-27. A narrower joint may not survive the etching.
-    joint_mm=0.09,
-    # As in `design_rules.py`: the files must keep what KiCad checked on the board.
-    gap_mm=0.15,
-    hole_gap_mm=0.25,
-    edge_gap_mm=0.5,
-    # JLCPCB, same page: the narrowest bridge of solder mask.
-    mask_bridge_mm=0.10,
+    # A narrower joint may not survive the etching.
+    joint_mm=NARROWEST_TRACK_MM,
+    # The files must keep what KiCad checked on the board.
+    gap_mm=OUTSIDE_GAP.board_mm,
+    hole_gap_mm=HOLE_TO_COPPER.board_mm,
+    edge_gap_mm=EDGE.board_mm,
+    mask_bridge_mm=MASK_BRIDGE.regular_mm,
     # Assumed, because no page of the shop says how far a mask may lie beside its place: as
     # much as the largest opening of this board reaches past its pad.
-    opening_gap_mm=0.05,
+    opening_gap_mm=MASK_OPENING.board_mm,
+)
+
+# Parts whose contacts would short with solder if the shop left out the mask between them.
+_FINE_CONTACTS = (
+    "J5 (HC-FPC-05-09-18RLTAG)",
+    "J6 (TYPE-C-31-M-12)",
+    *(f"U{number} (TCA9554PWR)" for number in (1, 2, 3, 4, 70, 71, 72, 73)),
+    "U74 (TPS259470ARPWR)",
+)
+_NOTE_LINES = (
+    # The first row for six layers in PCBWay's table of stacks. `stackup.py` has its sheets.
+    "Layer stack: PCBWay 6 layers, 1.6 mm, No. 1 (1 oz inside, 2116 / 7628 / 2116)",
+    "Print: white, both sides",
+    "Order number: none on the board",
+    "Openings: mill out the 2 inside the outline",
+    # HCTL and TI draw the openings for J5 and U74 for this stencil.
+    "Paste layers: final. Cut the stencil 1:1, 0.1 mm thick.",
+    *(
+        f"{part}: keep the solder mask between the contacts. The strips are 0.10 mm wide."
+        for part in _FINE_CONTACTS
+    ),
+    # PCBWay wants the rails on the two longer sides.
+    "Edge rails: on the two 400 mm sides, left and right seen from above",
+    (
+        "J6 (TYPE-C-31-M-12) reaches 0.3 mm past the lower side. That is intended: do not "
+        "move it."
+    ),
+    "Assembly: both sides",
+    (
+        "Through-hole parts on the underside: C1 (16ZLH470MEFC8X11.5), "
+        "C140 (16ZLH470MEFC8X11.5), J1 (2.54-2*20), J7 (B2B-XH-A(LF)(SN))"
+    ),
+    "Surface parts on the underside with legs in holes: J6 (TYPE-C-31-M-12)",
+    "A1 to H8 beside the sensors are names of chess squares, not of parts.",
 )
 
 FACTS = BoardFacts(
@@ -76,6 +116,7 @@ FACTS = BoardFacts(
         Ref.LED_BULK: {HoleSize(0.9, 0.9, plated=True): 2},
     },
     limits=_SMALLEST_MM,
+    note_lines=_NOTE_LINES,
 )
 
 

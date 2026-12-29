@@ -12,7 +12,7 @@ from pcb.harness.base.pcbnew.stackup import (
 
 
 def six_layers() -> Stackup:
-    """JLC06161H-7628 as published: outer copper 1 oz, inner copper 0.5 oz."""
+    """A usual stack of a board house: outer copper 1 oz, inner copper 0.5 oz."""
     prepreg = StackLayer("Prepreg 7628", StackKind.PREPREG, 0.2104, "7628", 4.4)
     middle = replace(prepreg, name="Prepreg 7628 x1", thickness_mm=0.2028)
     core = StackLayer("Core", StackKind.CORE, 0.4, "FR4", 4.6)

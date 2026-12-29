@@ -2,7 +2,7 @@
 
 A chip pulls the released line low, and the edge runs along a track that branches at every
 other chip and has no resistor against reflections. Each piece of track becomes a chain of
-coils and capacitors, with the values of `coupled_tracks.py`.
+coils and capacitors, with the values of `outer_track.py`.
 
 Assumed: how strong and how fast the chips pull at most, as in `clock_edges.py`. The model
 leaves out the coil of a via and the protection diodes, which would end the ringing sooner.
@@ -18,12 +18,11 @@ from math import ceil
 from pcb.harness import Endpoint
 from pcb.harness.base.spice.render.program import SpiceProgram
 from pcb.harness.checks.pcbnew.bus_timing import VIA_PF
-from pcb.harness.checks.pcbnew.coupled_tracks import coupled_tracks
-from pcb.harness.checks.pcbnew.net_routes import NetRoute, RoutedTrack
+from pcb.harness.checks.pcbnew.net_routes import NetRoute
 
-from ..stackup import OUTER_DIELECTRIC
 from .clock_edges import PI_OUTPUT
 from .levels.chips import EXPANDER_SINK
+from .outer_track import IMPEDANCES, outer_track
 
 SUPPLY_VOLTS = 3.3
 # An expander sinks 3 mA at 0.4 V, less than the 4 mA that a Pi 4B is taken to sink.
@@ -32,8 +31,6 @@ WEAKEST_OHMS = EXPANDER_SINK.ohms[1]
 PULLS = tuple(
     zip((PI_OUTPUT.ohms[0], WEAKEST_OHMS), PI_OUTPUT.edge_seconds, strict=True)
 )
-# The board is ordered without controlled impedance, so 15 % either way.
-IMPEDANCES = (0.85, 1.15)
 # A tenth of what an edge of 1 ns covers on a track.
 SECTION_MM = 15.0
 END_SECONDS = 100e-9
@@ -59,7 +56,10 @@ class BusLine:
     @property
     def picofarads(self) -> float:
         """All that a chip has to discharge."""
-        tracks = sum(track.length_mm * _per_mm(track)[0] for track in self.route.tracks)
+        tracks = sum(
+            track.length_mm * outer_track(track.width_mm).picofarads
+            for track in self.route.tracks
+        )
         pins = sum(pin.picofarads for pin in self.inputs.values())
         return tracks + len(self.route.vias) * VIA_PF + pins
 
@@ -105,9 +105,10 @@ def _tree(line: BusLine, impedance: float) -> Iterator[str]:
         start, end = (f"joint{joint}" for joint in track.joints)
         inner = [f"track{index}_{section}" for section in range(1, sections)]
         nodes = [start, *inner, end]
-        picofarads, nanohenries = (
-            value * track.length_mm / sections for value in _per_mm(track)
-        )
+        copper = outer_track(track.width_mm)
+        section_mm = track.length_mm / sections
+        picofarads = section_mm * copper.picofarads
+        nanohenries = section_mm * copper.nanohenries
         for section in range(sections):
             left, right = nodes[section : section + 2]
             name = f"{index}_{section}"
@@ -118,9 +119,3 @@ def _tree(line: BusLine, impedance: float) -> Iterator[str]:
         yield f"Cvia{index} joint{joint} 0 {VIA_PF}p"
     for index, (pin, bus_input) in enumerate(line.inputs.items()):
         yield f"Cpin{index} {_node(line, pin)} 0 {bus_input.picofarads}p"
-
-
-def _per_mm(track: RoutedTrack) -> tuple[float, float]:
-    """Picofarads and nanohenries of a track that is alone."""
-    alone = coupled_tracks((0.0,), (track.width_mm,), OUTER_DIELECTRIC)
-    return alone.picofarads[0][0], alone.nanohenries[0][0]

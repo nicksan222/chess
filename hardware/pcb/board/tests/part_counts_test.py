@@ -37,10 +37,12 @@ QUANTITIES = {
     "CAP_10N": 1,
     "CAP_1N": 2,  # The timer and the over-voltage filter of the eFuse.
     "CAP_10U": 6,
-    "RES_33": 2,  # LED data and clock at the Pi.
-    # Display data and clock at the Pi, LED data and clock at the buffer, three turns.
-    "RES_56": 2 + 2 + 3,
-    "RES_1K": 3,  # LED enable, backlight and console.
+    # LED data and clock at the Pi, screen data and clock at the Pi, screen data at the cable.
+    "RES_33": 2 + 2 + 1,
+    # Screen clock at the cable, LED data and clock behind the buffer, three turns.
+    "RES_56": 1 + 2 + 3,
+    "RES_1K": 3
+    + 2,  # LED enable, backlight and console; the two inputs of the LED buffer.
     # Below LED data and clock, above the LED fault line and the two touch lines.
     "RES_10K": 2 + 1 + 2,
     "RES_100K": 1,  # Above the eFuse's fault pin.

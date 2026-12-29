@@ -59,8 +59,8 @@ _SILENT_CONSOLE = _labels(BoardNet.UART_RX)
 # The firmware resets the panel and the touch controller before it talks to them, so what they
 # see earlier is lost.
 _SCREEN_BUSES = _labels(
-    BoardNet.LCD_SCLK_R,
-    BoardNet.LCD_MOSI_R,
+    BoardNet.LCD_SCLK_CABLE,
+    BoardNet.LCD_MOSI_CABLE,
     BoardNet.LCD_DC,
     BoardNet.LCD_CS_N,
     BoardNet.TOUCH_SDA,

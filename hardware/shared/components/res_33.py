@@ -1,12 +1,14 @@
-"""Approved product: 33 ohm 0603 resistor, in the LED clock and data lines at the Pi.
+"""Approved product: 33 ohm 0603 resistor, in the four fast lines that leave the Pi.
 
-The Pi drives them at 3.3 V across the strip to the LED buffer. 33 ohm next to the header
-brings the driver close to the track impedance, so the far end sees one clean edge.
+The Pi drives them at 3.3 V: LED clock and data to the LED buffer, and clock and data of
+the screen. 33 ohm next to the header brings the driver close to the track impedance, so
+the far end sees one clean edge. The data line of the screen has another 33 ohm where the
+track meets the cable, which has almost twice its impedance.
 """
 
 from datetime import date
 
-from shared.sourcing import Distributor, LibraryTurn, Lifecycle, Source, Sourcing
+from shared.sourcing import Distributor, Lifecycle, Source, Sourcing
 
 from .chips import RESISTOR_0603, YAGEO_RC_RESISTORS, lcsc_datasheet
 from .spec import part
@@ -23,14 +25,7 @@ RES_33 = part(
     sourcing=Sourcing(
         date(2026, 12, 27),
         Lifecycle.ACTIVE,  # DigiKey says so, with none in stock.
-        (
-            Source(
-                Distributor.LCSC,
-                "C108661",
-                2_102_800,
-                LibraryTurn(0, date(2026, 12, 27)),
-            ),
-        ),
+        (Source(Distributor.LCSC, "C108661", 2_102_800),),
         ("UNI-ROYAL 0603WAF330JT5E (C23140): 1 % 0.1 W 0603",),
     ),
 )

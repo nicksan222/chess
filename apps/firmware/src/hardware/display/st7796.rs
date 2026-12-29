@@ -25,8 +25,9 @@ use super::{DisplayError, HEIGHT, WIDTH};
 use crate::hardware::{orientation::Orientation, spi::ClockedSpi};
 
 /// The clock for commands and pixels. The controller's shortest write cycle is
-/// 66 ns, which is 15.15 MHz.
-pub const WRITE_HERTZ: u32 = 15_000_000;
+/// 66 ns, which is 15.15 MHz. The level shifter on the module and the way from
+/// a weak Pi take a share of it.
+pub const WRITE_HERTZ: u32 = 12_500_000;
 /// The clock for reading status back. The shortest read cycle is 150 ns, which
 /// is 6.67 MHz; the module's cable takes a share of it.
 const READ_HERTZ: u32 = 4_000_000;

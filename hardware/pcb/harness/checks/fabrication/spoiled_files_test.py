@@ -11,6 +11,7 @@ from pathlib import Path
 
 from pcb.harness import Circuit
 from pcb.harness.base.pcbnew.render.bom_test import Nets
+from pcb.harness.base.pcbnew.render.fabrication import ORDER_NOTE
 
 from .comparison import Comparison, compare
 from .sample_files_test import (
@@ -31,6 +32,7 @@ LEGEND, BOTTOM_LEGEND = f"{NAME}-F_Silkscreen.gbr", f"{NAME}-B_Silkscreen.gbr"
 EDGE = f"{NAME}-Edge_Cuts.gbr"
 PLATED, BARE = f"{NAME}-PTH.drl", f"{NAME}-NPTH.drl"
 POSITIONS, PARTS = "positions.csv", "assembly-bom.csv"
+NOTE = ORDER_NOTE
 
 type Edit = Callable[[Files], None]
 # What is wrong, the change that makes it so, and what the comparison must say.

@@ -4,7 +4,7 @@ buffer inputs.
 
 from datetime import date
 
-from shared.sourcing import Distributor, LibraryTurn, Lifecycle, Source, Sourcing
+from shared.sourcing import Distributor, Lifecycle, Source, Sourcing
 
 from .chips import RESISTOR_0603, YAGEO_RC_RESISTORS, lcsc_datasheet
 from .spec import part
@@ -22,12 +22,7 @@ RES_10K = part(
         date(2026, 12, 27),
         Lifecycle.ACTIVE,  # DigiKey says so.
         (
-            Source(
-                Distributor.LCSC,
-                "C98220",
-                6_606_400,
-                LibraryTurn(0, date(2026, 12, 27)),
-            ),
+            Source(Distributor.LCSC, "C98220", 6_606_400),
             Source(Distributor.DIGIKEY, "311-10.0KHRCT-ND", 429_881),
         ),
         (

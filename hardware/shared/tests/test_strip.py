@@ -9,7 +9,12 @@ from collections import Counter
 from types import MappingProxyType
 
 from shared import dimensions
+from shared.components.display_connector import (
+    DISPLAY_CONTACT_COUNT,
+    DISPLAY_CONTACT_PITCH_MM,
+)
 from shared.dimensions import STRIP_PLACEMENTS
+from shared.electronics.display_connector import DisplayConnectorPin
 from shared.electronics.references import RETIRED_REFERENCES, ComponentReference
 from shared.wiring import HEADER_NETS
 
@@ -53,14 +58,18 @@ R23 RES_10K            -113.5  -174.5    0   top
 C140 CAP_470U          -104.0  -182.0    0   bottom
 U5  AHCT125            -127.0  -172.0    270 top
 C7  CAP_100N           -120.5  -172.0    90  top
+R37 RES_1K             -128.27 -166.6    270 top
+R38 RES_1K             -124.46 -166.6    270 top
 R18 RES_10K            -133.5  -167.5    0   top
 R25 RES_56             -133.5  -170.5    180 top
 R9  RES_56             -133.5  -173.5    180 top
 R17 RES_10K            -133.5  -176.5    0   top
 R28 RES_33             98.87   -236.35   270 top
 R29 RES_33             101.41  -236.35   270 top
-R26 RES_56             119.19  -226.0    90  top
-R27 RES_56             124.27  -226.0    90  top
+R26 RES_33             119.19  -226.0    90  top
+R27 RES_33             124.27  -226.0    90  top
+R35 RES_56             59.8    -203.25   180 top
+R36 RES_33             59.8    -201.75   180 top
 C151 CAP_10U           51.5    -209.5    270 top
 C152 CAP_100N          49.0    -209.5    270 top
 R30 RES_1K             53.0    -191.5    180 top
@@ -104,8 +113,9 @@ class StripPlacementTest(unittest.TestCase):
             "CAP_4U7": 1,
             "CAP_470U": 2,
             "RES_5K1": 2,
-            "RES_33": 2,
-            "RES_56": 4,
+            "RES_33": 5,
+            "RES_56": 3,
+            "RES_1K": 5,
         }.items():
             with self.subTest(part=key):
                 self.assertEqual(counts[key], quantity)
@@ -134,6 +144,23 @@ class StripPlacementTest(unittest.TestCase):
                     STRIP_PLACEMENTS[reference].x_mm,
                     dimensions.pi_header_pin_xy(int(pin.value))[0],
                 )
+
+    def test_the_second_resistors_stand_beside_their_cable_contacts(self) -> None:
+        """Whatever lies between them and the cable, sends a part of each edge back."""
+        connector = STRIP_PLACEMENTS[ComponentReference.DISPLAY_CONNECTOR]
+        for reference, pin in (
+            (ComponentReference.DISPLAY_CLOCK_CABLE_SERIES, DisplayConnectorPin.CLOCK),
+            (
+                ComponentReference.DISPLAY_DATA_CABLE_SERIES,
+                DisplayConnectorPin.DATA_TO_DISPLAY,
+            ),
+        ):
+            placed = STRIP_PLACEMENTS[reference]
+            from_middle = int(pin.value) - (DISPLAY_CONTACT_COUNT + 1) / 2
+            contact_y = connector.y_mm + from_middle * DISPLAY_CONTACT_PITCH_MM
+            with self.subTest(reference=reference.value):
+                self.assertAlmostEqual(placed.x_mm - connector.x_mm, 5.3)
+                self.assertLessEqual(abs(placed.y_mm - contact_y), 0.5)
 
 
 class BareCopperTest(unittest.TestCase):

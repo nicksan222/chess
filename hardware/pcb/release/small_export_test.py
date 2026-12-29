@@ -12,11 +12,12 @@ from dataclasses import replace
 from pathlib import Path
 
 from cad.harness.base.provenance import record_provenance
+from pcb.harness import Placement
 from pcb.harness.base.pcbnew.layout import BoardLayout
 from pcb.harness.base.pcbnew.render.assembly import write_assembly
 from pcb.harness.base.pcbnew.render.assembly_test import NATIVE
 from pcb.harness.base.pcbnew.render.bom import write_bom
-from pcb.harness.base.pcbnew.render.bom_test import order_board
+from pcb.harness.base.pcbnew.render.bom_test import definition, order_board, place
 from pcb.harness.base.pcbnew.render.fabrication import (
     ORDER_NOTE,
     FabricationPackage,
@@ -36,7 +37,7 @@ from pcb.release.accepted_parts import Acceptance
 from pcb.release.gates import ReleaseCase
 from pcb.release.order_files import placed_products
 from pcb.release.sourcing import board_demands, kit_demands
-from shared.components import COMPONENTS
+from shared.components import COMPONENTS, SK9822, TCA9554
 from shared.sourcing import Lifecycle
 
 NAME = "sample"
@@ -68,13 +69,18 @@ def seal(generated: Path) -> None:
 
 def _write_export(generated: Path, tests: Path) -> None:
     circuit = order_board()
+    # A chip with a warning to the buyer, and an LED that must be soldered within a day.
+    place(circuit, "U1", definition(TCA9554), Placement(-10, -10))
+    place(circuit, "U2", definition(SK9822), Placement(10, -10))
     circuit.layout = BoardLayout(
         copper_layers=LAYERS,
         stackup=replace(six_layers(), mask_color="Green"),
         identity=BoardIdentity("SAMPLE", "B", "2026-12-24"),
     )
     write_bom(circuit, generated / "bom.csv")
-    (generated / "positions.csv").write_text(NATIVE)
+    (generated / "positions.csv").write_text(
+        f"{NATIVE}U1,native,,10.0,-40.0,0.0,top\nU2,native,,30.0,-40.0,0.0,top\n"
+    )
     write_assembly(circuit, generated)
     write_json(
         generated / "manifest.json",
@@ -110,7 +116,7 @@ def _write_export(generated: Path, tests: Path) -> None:
 
 
 def _package() -> FabricationPackage:
-    return FabricationPackage(NAME, (), "JLC06161H-7628")
+    return FabricationPackage(NAME, (), "6 layers, 1.6 mm, number 1")
 
 
 def _write_fabrication(generated: Path, note: str) -> None:

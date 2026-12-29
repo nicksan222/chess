@@ -93,6 +93,15 @@ class HeaderTest(unittest.TestCase):
         ):
             wiring.behind_series_resistor(HostSignal.LCD_DC)
 
+    def test_only_clock_and_data_of_the_screen_have_a_resistor_at_the_cable(
+        self,
+    ) -> None:
+        self.assertEqual(
+            wiring.behind_cable_resistor(HostSignal.LCD_MOSI), "LCD_MOSI_CABLE"
+        )
+        with self.assertRaisesRegex(ValueError, "LED_CLK has no resistor at the cable"):
+            wiring.behind_cable_resistor(HostSignal.LED_CLK)
+
 
 class WiringTest(unittest.TestCase):
     def test_files_match_board_width(self):

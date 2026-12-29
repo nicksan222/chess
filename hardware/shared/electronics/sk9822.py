@@ -38,11 +38,12 @@ STATIC_AMPS = 0.001
 # The global brightness sets the height of the current pulses and the colour bytes only
 # their width. All LEDs may pulse together, so the level that a player can choose has a limit.
 PLAYER_BRIGHTNESS_MAX = 3
-# §3 allows serial input up to 30 MHz, but §10 gives TCLKH/TCLKL only as 17 ns
-# typical and TSETUP 10 ns max: 10 MHz is the limit from the Pi to the first LED. From
-# LED to LED every link shortens the clock pulses by about 2 ns, so the whole chain is
+# §3 allows serial input up to 30 MHz, but §10 gives TCLKH/TCLKL only as 17 ns typical and
+# TSETUP 10 ns max. The resistors in front of the buffer and the buffer itself make data late,
+# so 8 MHz is the limit from the Pi to the first LED (`pcb/board/signals/clock_edges.py`).
+# From LED to LED every link shortens the clock pulses by about 2 ns, so the whole chain is
 # meant for the 2 MHz of the firmware (`pcb/board/signals/led_links.py`).
-CLOCK_HZ_MAX = 10_000_000
+CLOCK_HZ_MAX = 8_000_000
 # Power sequence: the LED rail is off at boot, because the board's pull-down holds
 # LED_EN low. The LED buffer runs from the same rail, so no sequence can drive the
 # chain's inputs above its supply. Firmware must:

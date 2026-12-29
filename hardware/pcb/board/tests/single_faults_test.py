@@ -94,8 +94,8 @@ STEPS = {
 # screen, of the touch panel, of the LEDs and of the serial console, and the two at the supply
 # of the screen.
 SIGNAL_PARTS = {
-    *("R17", "R18", "R25", "R28", "R29", "R9"),
-    *("R26", "R27", "R30", "R31", "R32", "R34", "C151", "C152"),
+    *("R17", "R18", "R25", "R28", "R29", "R37", "R38", "R9"),
+    *("R26", "R27", "R35", "R36", "R30", "R31", "R32", "R34", "C151", "C152"),
 }
 
 

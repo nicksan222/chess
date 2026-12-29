@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from pcb.board.nets import BoardNet
 from pcb.board.placement import board_point
+from pcb.board.shop_limits import INSIDE_TRACK
 from pcb.harness import CopperLayer
 from pcb.harness.base.pcbnew.layout import Plane
 from shared import dimensions
@@ -16,7 +17,7 @@ PLANE_GAP_MM = 0.30
 PLANE_INSET_MM = 1.0
 # As narrow as a track of the strip. The planes run between the pins of the Pi's header on
 # webs of 0.24 mm, and KiCad's own least width of 0.25 mm would cut every one of them.
-PLANE_LEAST_WIDTH_MM = 0.20
+PLANE_LEAST_WIDTH_MM = INSIDE_TRACK.board_mm
 # In2 changes its net here, between the strip and the first row of sensors.
 SPLIT_Y_MM = -145.0
 SPLIT_GAP_MM = 0.5
@@ -53,7 +54,7 @@ FIVE_VOLTS_ON_TOP = (
     (-71.2, -217.65),
 )
 # The way of the Pi's current round the openings, in the empty space behind them and beside
-# the Pi. It has twice the thickness of the plane below, which alone would lose too much.
+# the Pi. It takes a part of that current off the plane below.
 FIVE_VOLTS_TO_THE_PI = (
     (-94.0, -146.0),
     (-94.0, -162.0),

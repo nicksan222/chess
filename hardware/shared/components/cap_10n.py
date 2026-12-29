@@ -5,7 +5,7 @@
 
 from datetime import date
 
-from shared.sourcing import Distributor, LibraryTurn, Lifecycle, Source, Sourcing
+from shared.sourcing import Distributor, Lifecycle, Source, Sourcing
 
 from .chips import CAPACITOR_0603, YAGEO_X7R_CAPACITORS, lcsc_datasheet
 from .spec import part
@@ -23,17 +23,13 @@ CAP_10N = part(
         date(2026, 12, 27),
         Lifecycle.ACTIVE,  # DigiKey says so.
         (
-            Source(
-                Distributor.LCSC,
-                "C100042",
-                3_552_400,
-                LibraryTurn(0, date(2026, 12, 27)),
-            ),
+            Source(Distributor.LCSC, "C100042", 3_552_400),
             Source(Distributor.DIGIKEY, "311-1085-1-ND", 3_020_652),
         ),
         (
-            "Fenghua 0603B103K500NT (C57112): 10 nF 10 % 50 V X7R 0603; DigiKey sells another maker's part under this number",
+            "Fenghua 0603B103K500NT (C57112): 10 nF 10 % 50 V X7R 0603",
             "any 10 nF X7R 50 V 0603",
+            "never 0603B103K500NT from DigiKey, which is another maker's part",
         ),
     ),
 )

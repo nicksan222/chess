@@ -74,7 +74,7 @@ class CommittedPlanTest(unittest.TestCase):
 
     def test_every_track_and_via_is_read(self) -> None:
         vias = [copper for copper in self.plan if len(copper.sides) == 2]
-        self.assertEqual((len(self.plan), len(vias)), (151, 45))
+        self.assertEqual((len(self.plan), len(vias)), (157, 45))
 
     def test_every_pi_signal_is_planned_and_starts_at_its_header_pin(self) -> None:
         planned = {copper.net for copper in self.plan}
@@ -197,25 +197,33 @@ class TrackFaultTest(unittest.TestCase):
 
 
 class PlanFileTest(unittest.TestCase):
-    def test_the_two_sides_of_a_series_resistor_are_two_nets(self) -> None:
+    def test_each_side_of_a_series_resistor_is_a_net_of_its_own(self) -> None:
         rows = "".join(
             f"track,{net},F.Cu,0,0,1,0,0.2\n"
             for net in (
                 "LED_CLK (Pi side)",
                 "LED_CLK (buffer side)",
                 "UART_RX (pad side)",
+                "LCD_SCLK (Pi side)",
+                "LCD_SCLK (between its resistors)",
+                "LCD_SCLK (cable side)",
                 "LED_EN",
             )
         )
         self.assertEqual(
             [copper.net for copper in read_track_plan(_HEADER + rows)],
-            ["LED_CLK", "LED_CLK_R", "UART_RX_R", "LED_EN"],
+            [
+                *("LED_CLK", "LED_CLK_R", "UART_RX_R"),
+                *("LCD_SCLK", "LCD_SCLK_R", "LCD_SCLK_CABLE", "LED_EN"),
+            ],
         )
 
     def test_rows_that_make_no_sense_are_refused(self) -> None:
         for row in (
             "track,LED_CLK,F.Cu,0,0,1,0,0.2",
             "track,LED_CLK (far side),F.Cu,0,0,1,0,0.2",
+            "track,LED_CLK (cable side),F.Cu,0,0,1,0,0.2",
+            "track,LCD_SCLK (buffer side),F.Cu,0,0,1,0,0.2",
             "track,LED_EN (Pi side),F.Cu,0,0,1,0,0.2",
             "track,NO_SUCH_NET,F.Cu,0,0,1,0,0.2",
             "track,LED_EN,In1.Cu,0,0,1,0,0.2",

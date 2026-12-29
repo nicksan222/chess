@@ -84,7 +84,7 @@ def noticed(old: str, new: str) -> list[str]:
     [
         ("2.26 / 2.57 / 2.82 A (", "2.26 / 2.57 / 2.80 A (", "eFuse limit"),
         ("5.445 to 5.660 V", "5.445 to 5.660 A", "Over-voltage trip"),
-        ("4.535 / 4.502", "4.502 / 4.535", "4.743 V, cable loss on top | Pi held"),
+        ("4.542 / 4.506", "4.506 / 4.542", "4.743 V, cable loss on top | Pi held"),
         ("| 0.27 W in R8", "| Too much for R8", "rocker closed"),
         ("| 28 V, 3 A |", "| 28 V, 3 A, 7 times |", "Short on `+5V`"),
         ("about 5.435 V", "about 5.33 V", "5.33 V has no source"),

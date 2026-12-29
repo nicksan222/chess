@@ -1,9 +1,9 @@
 """Whether the parts can be bought, judged from what the shops' pages said.
 
-The rule of the design: every part is active or standard hardware, has two shops or a
-named substitute, was in stock for ten boards, and its pages were read within 30 days. A
-part that one shop sells is therefore accepted once a substitute is named. For a part on
-the board, the drawing in JLCPCB's library is one of those pages.
+The rule of the design: every part is active or standard hardware, one shop showed enough
+for five boards, and its pages were read within 30 days. A second shop showed enough as
+well, or a substitute is named. Any shop counts, because PCBWay buys from DigiKey, Mouser,
+LCSC and others.
 """
 
 import re
@@ -14,9 +14,9 @@ from datetime import date, timedelta
 
 from shared.components import COMPONENTS, ComponentSpec
 from shared.kit import ALTERNATIVES, OFF_BOARD_QUANTITIES
-from shared.sourcing import Distributor, Lifecycle, Source, Sourcing
+from shared.sourcing import Lifecycle, Source
 
-BOARDS = 10
+BOARDS = 5  # The least that PCBWay names for a board with its parts.
 MAX_AGE = timedelta(days=30)
 # The contract keeps traps beside the substitutes, such as 'never an "A" version'.
 _WARNING = "never "
@@ -24,11 +24,10 @@ _WARNING = "never "
 
 @dataclass(frozen=True)
 class Demand:
-    """How many pieces of an approved part one board takes, and who buys them."""
+    """How many pieces of an approved part one board takes."""
 
     spec: ComponentSpec
     pieces: int
-    assembled: bool  # The assembler fits it and takes it from LCSC, nowhere else.
 
 
 def board_demands(products: Iterable[str]) -> tuple[Demand, ...]:
@@ -36,10 +35,7 @@ def board_demands(products: Iterable[str]) -> tuple[Demand, ...]:
     counts = Counter(products)
     if unknown := sorted(counts.keys() - COMPONENTS.keys()):
         raise ValueError(f"{', '.join(unknown)}: not in the list of approved parts")
-    return tuple(
-        Demand(COMPONENTS[key], pieces, assembled=True)
-        for key, pieces in counts.items()
-    )
+    return tuple(Demand(COMPONENTS[key], pieces) for key, pieces in counts.items())
 
 
 def kit_demands() -> tuple[Demand, ...]:
@@ -47,10 +43,7 @@ def kit_demands() -> tuple[Demand, ...]:
     pieces = dict(OFF_BOARD_QUANTITIES) | {
         key: OFF_BOARD_QUANTITIES[replaced] for key, replaced in ALTERNATIVES.items()
     }
-    return tuple(
-        Demand(COMPONENTS[key], quantity, assembled=False)
-        for key, quantity in pieces.items()
-    )
+    return tuple(Demand(COMPONENTS[key], quantity) for key, quantity in pieces.items())
 
 
 def sourcing_findings(
@@ -69,48 +62,28 @@ def sourcing_findings(
 
 def _part_findings(demand: Demand, today: date, *, accepted: bool) -> Iterator[str]:
     sourcing = demand.spec.sourcing
-    if demand.assembled:
-        shops = tuple(
-            source
-            for source in sourcing.sources
-            if source.distributor is Distributor.LCSC
-        )
-        if not shops:
-            yield "LCSC has no code for a board part"
-            return
-    else:
-        shops = sourcing.sources
-    if not shops:
+    if not sourcing.sources:
         return  # The contract allows this for standard hardware only.
     if sourcing.lifecycle is Lifecycle.NOT_STATED and not accepted:
         yield "no page says that the part is active"
-    yield from _supply_findings(sourcing)
-    yield from _stock_findings(demand, shops)
-    yield from _age_findings("its pages were", sourcing.checked, today)
-    for source in shops:
-        if demand.assembled and source.library_turn:
-            yield from _age_findings(
-                "JLCPCB's drawing was", source.library_turn.read, today
-            )
+    yield from _supply_findings(demand)
+    yield from _age_findings(sourcing.checked, today)
 
 
-def _supply_findings(sourcing: Sourcing) -> Iterator[str]:
-    substitutes = [
-        text for text in sourcing.substitutes if not text.startswith(_WARNING)
+def _supply_findings(demand: Demand) -> Iterator[str]:
+    """A shop counts when it has the whole quantity; stocks are not added up."""
+    sourcing, needed = demand.spec.sourcing, BOARDS * demand.pieces
+    shops = [
+        source.distributor
+        for source in sourcing.sources
+        if _shows(source, needed, demand.spec)
     ]
-    if len(sourcing.sources) >= 2 or substitutes:
-        return
-    shop = ", ".join(source.distributor for source in sourcing.sources)
-    yield f"sold by {shop} alone, and no substitute is named"
-
-
-def _stock_findings(demand: Demand, shops: tuple[Source, ...]) -> Iterator[str]:
-    """One shop must have the whole quantity; stocks are not added up."""
-    needed = BOARDS * demand.pieces
-    if any(_shows(source, needed, demand.spec) for source in shops):
-        return
-    subject = "LCSC does not show" if demand.assembled else "no shop shows"
-    yield f"{subject} the {needed} pieces that {BOARDS} boards take"
+    has_substitute = any(not text.startswith(_WARNING) for text in sourcing.substitutes)
+    if not shops:
+        yield f"no shop shows the {needed} pieces that {BOARDS} boards take"
+    if len(shops) < 2 and not has_substitute:
+        only = f"only {shops[0]} shows enough, and " if shops else ""
+        yield f"{only}no substitute is named"
 
 
 def _shows(source: Source, needed: int, spec: ComponentSpec) -> bool:
@@ -121,9 +94,9 @@ def _shows(source: Source, needed: int, spec: ComponentSpec) -> bool:
     return (int(pack[0]) if pack else 1) >= needed
 
 
-def _age_findings(subject: str, read: date, today: date) -> Iterator[str]:
+def _age_findings(read: date, today: date) -> Iterator[str]:
     age = today - read
     if age < timedelta():
-        yield f"{subject} read on {read}, which is to come"
+        yield f"its pages were read on {read}, which is to come"
     elif age > MAX_AGE:
-        yield f"{subject} read {age.days} days ago, on {read}"
+        yield f"its pages were read {age.days} days ago, on {read}"

@@ -127,10 +127,10 @@ def test_a_sensor_beside_the_middle_of_its_square_would_miss_its_piece() -> None
 
 def test_the_heights_and_gaps_are_those_worked_out_by_hand() -> None:
     # Lowest: washer 0.8, screw head 3.0, plate 2.8, less the element at 0.73 mm.
-    # Highest: gap 4.0, plate 3.2, less the element at 0.57 mm. Then a board that is 0.16
+    # Highest: gap 4.0, plate 3.2, less the element at 0.57 mm. Then a board that is 0.18
     # thin, a case that is 0.06 too high, a plate that bulges by 1.0 and a magnet 0.2 up.
     heights = (SEATED.lowest_mm, SEATED.highest_mm)
-    assert tuple(round(height, 3) for height in heights) == (5.87, 8.05)
+    assert tuple(round(height, 3) for height in heights) == (5.87, 8.07)
     # A piece: 0.25 in its groove, the magnet 0.5 in the foot. The plate: 0.2 around its
     # own screws, 0.6 around those of the board, the element 0.07 in its package.
     gaps = (SEATED.piece_play_mm, SEATED.plate_play_mm)

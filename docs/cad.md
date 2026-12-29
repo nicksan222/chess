@@ -59,8 +59,8 @@ Heights from the outside of the case floor, from
 | From | To | What |
 |---|---|---|
 | 0 | 3.0 mm | Case floor |
-| 3.0 | 21.4 mm | Space for the Pi, the screen, the plug and the wires |
-| 21.4 | 23.0 mm | Circuit board |
+| 3.0 | 21.45 mm | Space for the Pi, the screen, the plug and the wires |
+| 21.45 | 23.0 mm | Circuit board |
 | 23.0 | 27.0 mm | Gap for the LEDs and the screw heads |
 | 27.0 | 30.0 mm | Plate. Its top is level with the rim of the case |
 
@@ -97,7 +97,7 @@ the hatch. The pocket is as deep as a side wall of 2.0 mm allows. That leaves th
 - **Screws:** twelve, all on the rim of the case. Their holes are slots that point to the middle,
   so the plate can grow with warmth without bending.
 - **Removal:** two finger notches in the front of the case.
-- **Thinnest place:** 1.6 mm, under the groove of a dark square.
+- **Thinnest places:** 1.3 mm under the screw heads, and 1.6 mm under the groove of a dark square.
 
 ## Pieces
 

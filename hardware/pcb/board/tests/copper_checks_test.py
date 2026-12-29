@@ -16,6 +16,7 @@ import pytest
 
 from pcb.board.board import Board
 from pcb.board.copper_checks import (
+    CELL_MM,
     FINEST_PLANE_GAP_MM,
     FIVE_VOLT_DROP_MV,
     PI_PULL_UP,
@@ -110,7 +111,7 @@ def test_no_supply_loses_much_less_than_the_voltages_count_with(
     tight = [
         replace(
             limit,
-            most_mv=limit.most_mv * (0.1 if limit.name.startswith("+3V3") else 0.8),
+            most_mv=limit.most_mv * (0.05 if limit.name.startswith("+3V3") else 0.8),
         )
         for limit in limits
         if isinstance(limit, DropLimit)
@@ -123,23 +124,25 @@ def test_no_supply_loses_much_less_than_the_voltages_count_with(
 def test_five_volts_needs_its_pour(
     limits: tuple[CopperLimit, ...], routed_file: Path
 ) -> None:
-    """The plane alone passes 50 mV, but not what the voltages count with."""
+    """The plane alone passes 50 mV, but not what the voltages count with. It loses only a
+    tenth more, which the coarser cells of the other tests do not show."""
+    fine = replace(drop_limit(limits, "+5V"), cell_mm=CELL_MM)
     board = without(routed_file, lambda board: vias_at(board, FIVE_VOLT_VIAS))
     with pytest.raises(
-        ValueError, match=r"\+5V from the eFuse to the Pi loses 3\d\.\d mV"
+        ValueError, match=r"\+5V from the eFuse to the Pi loses 2\d\.\d mV"
     ):
-        drop_limit(limits, "+5V").check(board)
+        fine.check(board)
 
 
 def test_the_pi_lowers_the_leds_through_the_copper_they_share(
     limits: tuple[CopperLimit, ...], routed_file: Path
 ) -> None:
-    """More than a third of what its own way loses, and never seen by the LEDs' own legs."""
+    """Almost half of what its own way loses, and never seen by the LEDs' own legs."""
     board = pcbnew.LoadBoard(str(routed_file))
     shared = drop_limit(limits, "the way that the Pi shares")
     assert all(leg.at for leg in shared.legs)
     alone = replace(shared, legs=tuple(replace(leg, at=()) for leg in shared.legs))
-    with pytest.raises(ValueError, match=r"loses 4\d\.\d mV of 17\.\d mV allowed"):
+    with pytest.raises(ValueError, match=r"loses 2\d\.\d mV of 12\.\d mV allowed"):
         alone.check(board)
     assert " loses 1" in shared.check(board)
 
@@ -160,8 +163,8 @@ def test_a_weak_pull_up_makes_the_sensor_bus_too_slow(routed_file: Path) -> None
 
 
 def test_every_link_of_the_led_clock_is_checked() -> None:
-    # Two nets on the way to the screen, four to the first LED and 63 between the LEDs.
-    assert len(clock_nets()) == 2 + 4 + 63
+    # Three nets on the way to the screen, five to the first LED and 63 between the LEDs.
+    assert len(clock_nets()) == 3 + 5 + 63
 
 
 def test_every_ground_via_of_a_clock_is_needed(routed_file: Path) -> None:
@@ -222,7 +225,7 @@ def test_planes_that_leave_out_the_webs_of_the_header_are_found(
     for zone in board.Zones():
         zone.SetMinThickness(pcbnew.FromMM(0.25))
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
-    with pytest.raises(ValueError, match="has a gap under 0.15 mm") as failure:
+    with pytest.raises(ValueError, match=r"has a gap under 0\.1524 mm") as failure:
         PlaneGaps(FINEST_PLANE_GAP_MM).check(board)
     found = str(failure.value)
     assert all(f"on inner_{layer} has a gap" in found for layer in (1, 2, 3, 4))

@@ -15,7 +15,7 @@ import pytest
 
 from pcb.board.nets import BoardNet
 from pcb.board.signals.clock_edges import (
-    DISPLAY_TRACK_MM,
+    DISPLAY_CLOCK_TRACK_MM,
     LED_BUFFER_TRACK_MM,
     TRACK_WIDTH_MM,
 )
@@ -83,9 +83,9 @@ def declared(stage: RouteStage) -> Counter[Copper]:
 
 def test_the_plan_covers_the_whole_strip() -> None:
     plan = planned()
-    assert len({net for net, *_ in plan}) == 24
+    assert len({net for net, *_ in plan}) == 26
     assert sum(count for (_, kind, *_), count in plan.items() if kind == "via") == 45
-    assert plan.total() == 106 + 45
+    assert plan.total() == 112 + 45
 
 
 def test_every_planned_track_and_via_is_declared() -> None:
@@ -152,8 +152,8 @@ def test_copper_without_a_plan_is_found(
 
 # The longest tracks for which `clock_edges_test` has shown clean edges.
 CLOCK_TRACKS_MM = {
-    BoardNet.LCD_SCLK_R: DISPLAY_TRACK_MM,
-    BoardNet.LCD_MOSI_R: DISPLAY_TRACK_MM,
+    BoardNet.LCD_SCLK_R: DISPLAY_CLOCK_TRACK_MM,
+    BoardNet.LCD_MOSI_R: DISPLAY_CLOCK_TRACK_MM,
     BoardNet.LED_CLK_R: LED_BUFFER_TRACK_MM - 20.0,
     BoardNet.LED_DATA_R: LED_BUFFER_TRACK_MM - 20.0,
 }

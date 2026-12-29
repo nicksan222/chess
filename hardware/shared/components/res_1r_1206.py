@@ -8,7 +8,7 @@ not stand. In normal use it stays cold.
 
 from datetime import date
 
-from shared.sourcing import Distributor, LibraryTurn, Lifecycle, Source, Sourcing
+from shared.sourcing import Distributor, Lifecycle, Source, Sourcing
 
 from .chips import RESISTOR_1206, lcsc_datasheet
 from .spec import part
@@ -27,9 +27,7 @@ RES_1R_1206 = part(
         date(2026, 12, 28),
         Lifecycle.ACTIVE,  # DigiKey says so.
         (
-            Source(
-                Distributor.LCSC, "C844653", 55_940, LibraryTurn(0, date(2026, 12, 28))
-            ),
+            Source(Distributor.LCSC, "C844653", 55_940),
             Source(Distributor.DIGIKEY, "541-1.00UCT-ND", 90_235),
         ),
         ("never an ordinary 1206: the pulse of a live plug would overload it",),

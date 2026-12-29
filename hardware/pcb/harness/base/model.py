@@ -45,6 +45,16 @@ class Model3D:
         if not self.fidelity:
             raise ValueError("3D model must identify its fidelity")
 
+    @property
+    def middle_mm(self) -> tuple[float, float]:
+        """Halfway between the outermost edges of all solids, seen from above."""
+        return self._middle_along(0), self._middle_along(1)
+
+    def _middle_along(self, axis: int) -> float:
+        lower = min(s.center_mm[axis] - s.size_mm[axis] / 2 for s in self.solids)
+        upper = max(s.center_mm[axis] + s.size_mm[axis] / 2 for s in self.solids)
+        return (lower + upper) / 2
+
     @classmethod
     def envelope(cls, size_mm: tuple[float, float, float]) -> Model3D:
         return cls((Solid3D("Body", size_mm, (0, 0, size_mm[2] / 2)),))

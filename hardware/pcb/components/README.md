@@ -7,8 +7,10 @@ part: `resistors`, `capacitors`, `connectors`, `hall_sensors`, `gpio_expanders`,
 A component file fixes what is the same for every copy of the part: the product, its
 solder lands, the marks printed around it and the electrical kind of each pin. The
 module docstring names the maker's drawing and page that the lands come from, and every
-deviation from that drawing is explained beside the number. The reference, the purpose
-and the place belong to the copy on the board.
+deviation from that drawing is explained beside the number. Where the maker draws the
+openings of the stencil too, the pad declares them (`paste_openings`); the paste of every
+other pad covers its whole land. The reference, the purpose and the place belong to the
+copy on the board.
 
 The class takes one named connection per function and knows the pins behind it. The
 USB-C socket, for example, takes `vbus`, `ground`, `shell`, `cc1` and `cc2`; the four

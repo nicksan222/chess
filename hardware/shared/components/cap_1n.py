@@ -7,7 +7,7 @@ microseconds. A larger one would let a runaway supply lift `+5V` above the limit
 
 from datetime import date
 
-from shared.sourcing import Distributor, LibraryTurn, Lifecycle, Source, Sourcing
+from shared.sourcing import Distributor, Lifecycle, Source, Sourcing
 
 from .chips import CAPACITOR_0603, YAGEO_X7R_CAPACITORS, lcsc_datasheet
 from .spec import part
@@ -25,13 +25,11 @@ CAP_1N = part(
         date(2026, 12, 27),
         Lifecycle.ACTIVE,  # DigiKey says so.
         (
-            Source(
-                Distributor.LCSC, "C100040", 747_900, LibraryTurn(0, date(2026, 12, 27))
-            ),
+            Source(Distributor.LCSC, "C100040", 747_900),
             Source(Distributor.DIGIKEY, "311-1080-1-ND", 506_623),
         ),
         (
-            "Samsung CL10B102KB8NNNC (C1588, only 50 at LCSC; DigiKey 1,060,541), marked active: 1 nF 10 % 50 V X7R 0603",
+            "Samsung CL10B102KB8NNNC (C1588): 1 nF 10 % 50 V X7R 0603, marked active, only 50 at LCSC but 1,060,541 at DigiKey",
             "any 1 nF X7R 50 V 0603",
         ),
     ),

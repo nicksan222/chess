@@ -59,7 +59,10 @@ def _limits(stage: Stage, assumptions: Mapping[str, str]) -> tuple[str, ...]:
         "The design asks for these bench checks before boards are ordered:",
         *(f"- {check.question}" for check in BEFORE_ORDER),
         *_assumed_dimensions(assumptions),
-        "Look at the maker's preview, and approve the total price, before you pay.",
+        (
+            "Approve the total price before you pay. Ask for photos of the first board before "
+            "the others are soldered."
+        ),
     )
 
 

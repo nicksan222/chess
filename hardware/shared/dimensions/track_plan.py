@@ -20,8 +20,10 @@ from shared.electronics.raspberry_pi_header import RaspberryPiHeaderPin
 from shared.electronics.references import ComponentReference
 from shared.wiring import (
     HEADER_NETS,
+    SIGNALS_WITH_CABLE_RESISTOR,
     SIGNALS_WITH_SERIES_RESISTOR,
     HostSignal,
+    behind_cable_resistor,
     behind_series_resistor,
 )
 
@@ -74,7 +76,7 @@ def _copper(row: dict[str, str]) -> Copper:
 
 
 def _net(label: str) -> str:
-    """Net of a row. The file names the two sides of a series resistor in words."""
+    """Net of a row. The file names the sides of the resistors in a line in words."""
     signal_name, _, side = label.partition(" ")
     signal = HostSignal(signal_name)
     if signal not in SIGNALS_WITH_SERIES_RESISTOR:
@@ -83,7 +85,12 @@ def _net(label: str) -> str:
         return signal.value
     if side == "(Pi side)":
         return signal.value
-    if side in ("(screen side)", "(buffer side)", "(pad side)"):
+    if signal in SIGNALS_WITH_CABLE_RESISTOR:
+        if side == "(between its resistors)":
+            return behind_series_resistor(signal)
+        if side == "(cable side)":
+            return behind_cable_resistor(signal)
+    elif side in ("(buffer side)", "(pad side)"):
         return behind_series_resistor(signal)
     raise ValueError(f"The track plan does not say which side of {signal} it means")
 
@@ -135,12 +142,23 @@ _BOTH_SIDES_OF_RESISTOR = {
     _Ref.LED_DATA_HOST_SERIES: HostSignal.LED_DATA,
     _Ref.CONSOLE_RECEIVE_SERIES: HostSignal.UART_RX,
 }
+_BOTH_SIDES_OF_CABLE_RESISTOR = {
+    _Ref.DISPLAY_CLOCK_CABLE_SERIES: HostSignal.LCD_SCLK,
+    _Ref.DISPLAY_DATA_CABLE_SERIES: HostSignal.LCD_MOSI,
+}
 # Nets that end on a body and may therefore run up to it, by the start of its name. The
 # console pads are, from left to right, ground, the Pi's output and the Pi's input.
 _OWN_NETS = {
     **{
         f"{reference.value} ": (signal.value, behind_series_resistor(signal))
         for reference, signal in _BOTH_SIDES_OF_RESISTOR.items()
+    },
+    **{
+        f"{reference.value} ": (
+            behind_series_resistor(signal),
+            behind_cable_resistor(signal),
+        )
+        for reference, signal in _BOTH_SIDES_OF_CABLE_RESISTOR.items()
     },
     "UART pad 2 ": (HostSignal.UART_TX.value,),
     "UART pad 3 ": (behind_series_resistor(HostSignal.UART_RX),),

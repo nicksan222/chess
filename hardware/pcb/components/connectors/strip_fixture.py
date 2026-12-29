@@ -70,7 +70,7 @@ def native_lands[BoardNet: Net](
     return {
         pad.GetNumber(): _land(pad)
         for pad in _footprint(circuit, reference).Pads()
-        if pad.GetAttribute() != pcbnew.PAD_ATTRIB_NPTH
+        if pad.GetNumber()
     }
 
 
@@ -84,6 +84,14 @@ def bare_holes[BoardNet: Net](
         if pad.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH
     )
     return {(*hole.place, hole.hole_mm[0]) for hole in holes}
+
+
+def paste_openings[BoardNet: Net](
+    circuit: Circuit[BoardNet], reference: ComponentReference
+) -> list[NativeLand]:
+    """The paste on pads that do not take it all over; KiCad gives it no number."""
+    pads = _footprint(circuit, reference).Pads()
+    return [_land(pad) for pad in pads if pad.IsAperturePad()]
 
 
 def pin_one_mark[BoardNet: Net](

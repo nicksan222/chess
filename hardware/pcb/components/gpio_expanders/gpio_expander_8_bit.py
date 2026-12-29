@@ -27,14 +27,12 @@ from pcb.harness.base.pcbnew.design_rules import RuleArea
 from shared.components import TCA9554
 from shared.electronics.tca9554 import Tca9554Pin
 
-# TI SCPS233E p43, "Example board layout" PW0016A, 4220204/B. Only 0.20 mm lie between
-# two pads, so the mask opens exactly over the copper; the drawing allows 0.05 more.
+# TI SCPS233E p43, "Example board layout" PW0016A, 4220204/B.
 _LAND = DualRowLand(
     pad_length_mm=1.5,
     pad_width_mm=0.45,
     row_distance_mm=5.8,
     pin_pitch_mm=0.65,
-    mask_margin_mm=0.0,
 )
 
 _CHANNELS = (
@@ -54,7 +52,7 @@ _TRACK_MM, _GAP_MM = 0.2, 0.16
 # between the vias of its neighbours.
 _STUBS_MM = tuple((str(pin), 2.4 if int(pin) % 2 else 1.3) for pin in Tca9554Pin)
 _AREA_VIA_MM, _AREA_DRILL_MM, _AREA_GAP_MM = 0.6, 0.3, 0.2
-_AREA_HALF_WIDTH_MM, _AREA_HALF_HEIGHT_MM = 8.0, 4.0
+_AREA_HALF_WIDTH_MM, AREA_HALF_HEIGHT_MM = 8.0, 4.0
 
 
 def escape_area(name: str, placement: Placement) -> RuleArea:
@@ -68,9 +66,9 @@ def escape_area(name: str, placement: Placement) -> RuleArea:
         name,
         (
             placement.x_mm - _AREA_HALF_WIDTH_MM,
-            placement.y_mm - _AREA_HALF_HEIGHT_MM,
+            placement.y_mm - AREA_HALF_HEIGHT_MM,
             placement.x_mm + _AREA_HALF_WIDTH_MM,
-            placement.y_mm + _AREA_HALF_HEIGHT_MM,
+            placement.y_mm + AREA_HALF_HEIGHT_MM,
         ),
         track_width_mm=_TRACK_MM,
         clearance_mm=_AREA_GAP_MM,

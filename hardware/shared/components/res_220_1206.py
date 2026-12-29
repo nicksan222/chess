@@ -6,7 +6,7 @@ The 1206 size may carry 0.25 W; 0805 stops at 0.125 W.
 
 from datetime import date
 
-from shared.sourcing import Distributor, LibraryTurn, Lifecycle, Source, Sourcing
+from shared.sourcing import Distributor, Lifecycle, Source, Sourcing
 
 from .chips import RESISTOR_1206, YAGEO_RC_RESISTORS, lcsc_datasheet
 from .spec import part
@@ -24,9 +24,7 @@ RES_220_1206 = part(
         date(2026, 12, 27),
         Lifecycle.ACTIVE,  # DigiKey says so.
         (
-            Source(
-                Distributor.LCSC, "C137353", 282_000, LibraryTurn(0, date(2026, 12, 27))
-            ),
+            Source(Distributor.LCSC, "C137353", 282_000),
             Source(Distributor.DIGIKEY, "311-220FRCT-ND", 140_865),
         ),
         (

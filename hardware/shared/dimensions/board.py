@@ -77,7 +77,8 @@ EXPANDER_POSITIONS_BY_BANK_MM = MappingProxyType(
 # --- Printed circuit board --------------------------------------------------
 # One board spans the playing area plus an 80 mm control strip along the front, which
 # holds the screen opening, the Pi, the power entry and the LED supply.
-PCB_THICKNESS_MM = 1.6
+# The finished board, solder mask included, of PCBWay's standard stack for "1.6 mm".
+PCB_THICKNESS_MM = 1.55
 PANEL_STRIP_DEPTH_MM = 80.0
 PCB_SIZE_MM = (
     PLAYING_SPAN_MM,

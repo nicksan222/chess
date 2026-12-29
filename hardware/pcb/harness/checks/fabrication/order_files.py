@@ -3,11 +3,12 @@
 import csv
 import re
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from zipfile import ZipFile
 
 from pcb.harness.base.geometry import Side
+from pcb.harness.base.pcbnew.render.fabrication import ORDER_NOTE
 
 from .excellon import Hole, read_drill
 from .gerber import GerberFile, read_gerber
@@ -16,13 +17,13 @@ from .shapes import Place
 
 @dataclass(frozen=True)
 class PlacedPart:
-    """What the assembler does: take the part with this code, turn it, put it there.
+    """What the assembler does: take the part with this number, turn it, put it there.
 
-    The rotation is counterclockwise as seen from the side of the board that ``side`` names.
+    The rotation is counterclockwise as seen from above the board, on both sides.
     """
 
     reference: str
-    code: str
+    part_number: str
     middle: Place
     side: Side
     rotation_degrees: float
@@ -38,6 +39,7 @@ class OrderFiles:
     legend: Mapping[Side, GerberFile]
     edge: GerberFile
     holes: tuple[Hole, ...]
+    note: str
     parts: tuple[PlacedPart, ...]
 
 
@@ -50,9 +52,8 @@ def read_order_files(directory: Path, name: str, copper_layers: int) -> OrderFil
         def gerber(layer: str, function: str) -> GerberFile:
             member = f"{name}-{layer}.gbr"
             content = archive.read(member).decode()
-            if function.startswith("Legend"):
-                content = _without_clearing(content)
-            file = read_gerber(member, content)
+            read = _read_print if function.startswith("Legend") else read_gerber
+            file = read(member, content)
             if file.function != function:
                 raise ValueError(f"{member}: is {file.function}, not {function}")
             return file
@@ -85,34 +86,43 @@ def read_order_files(directory: Path, name: str, copper_layers: int) -> OrderFil
             },
             edge=gerber("Edge_Cuts", "Profile,NP"),
             holes=drill("PTH") + drill("NPTH"),
+            note=archive.read(ORDER_NOTE).decode(),
             parts=_read_parts(directory),
         )
 
 
-def _without_clearing(content: str) -> str:
-    """Leave out the end of a print file, where KiCad takes the ink away from the pads.
-
-    No mark can lie there, because KiCad's rule check finds print on a pad.
-    """
-    return re.sub(r"%LPC\*%.*", "M02*", content, flags=re.DOTALL)
+def _read_print(name: str, content: str) -> GerberFile:
+    """At its end a print file takes the ink away from the pads. Keep the two apart."""
+    ink = read_gerber(name, re.sub(r"%LPC\*%.*", "M02*", content, flags=re.DOTALL))
+    everything = read_gerber(name, content.replace("%LPC*%", ""))
+    return replace(ink, cleared=everything.items[len(ink.items) :])
 
 
 def _read_parts(directory: Path) -> tuple[PlacedPart, ...]:
-    codes = {
-        reference: row["JLCPCB Part #"]
+    """Both lists name the product of every part, so they must agree on it."""
+    ordered = {
+        reference: row["*Mfg Part #"]
         for row in _rows(directory / "assembly-bom.csv")
-        for reference in row["Designator"].split(", ")
+        for reference in row["*Designator"].split(", ")
     }
-    return tuple(
-        PlacedPart(
-            row["Designator"],
-            codes[row["Designator"]],
-            (float(row["Mid X"]), float(row["Mid Y"])),
-            Side(row["Layer"].lower()),
-            float(row["Rotation"]),
+    placed: list[PlacedPart] = []
+    for row in _rows(directory / "positions.csv"):
+        reference, part_number = row["Designator"], row["Comment"]
+        if ordered.get(reference) != part_number:
+            raise ValueError(
+                f"{reference}: positions.csv places {part_number}, but assembly-bom.csv "
+                f"orders {ordered.get(reference, 'nothing')}"
+            )
+        placed.append(
+            PlacedPart(
+                reference,
+                part_number,
+                (float(row["Mid X"]), float(row["Mid Y"])),
+                Side(row["Layer"].lower()),
+                float(row["Rotation"]),
+            )
         )
-        for row in _rows(directory / "positions.csv")
-    )
+    return tuple(placed)
 
 
 def _rows(path: Path) -> list[dict[str, str]]:

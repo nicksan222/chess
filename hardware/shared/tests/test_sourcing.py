@@ -5,7 +5,7 @@ from datetime import date
 
 from shared.components import APPROVED_COMPONENTS, BOARD_COMPONENTS, COMPONENTS
 from shared.kit import OFF_BOARD_QUANTITIES
-from shared.sourcing import Distributor, LibraryTurn, Lifecycle, Source, Sourcing
+from shared.sourcing import Distributor, Lifecycle, Source, Sourcing
 
 _DAY = date(2026, 12, 24)
 _SECOND_DAY = date(2026, 12, 27)
@@ -21,10 +21,10 @@ _NO_PAGE_SAYS_ACTIVE = {
 }
 # The magnet, the damping resistor R33 and the rocker load R8 have a date of their own.
 _CHOSEN_LAST = {"PIECE_MAGNET", "RES_1K_1206", "RES_1R_1206"}
-# The design asks for ten boards' worth of stock. No board part is used more often than
-# the 100 nF capacitor, about 138 times.
-_BOARDS = 10
-_MOST_USED_ON_ONE_BOARD = 138
+# The design asks for five boards' worth of stock, the smallest batch that PCBWay's pages
+# promise. No board part is used more often than the 100 nF capacitor, 140 times.
+_BOARDS = 5
+_MOST_USED_ON_ONE_BOARD = 140
 
 
 class CatalogueSourcingTest(unittest.TestCase):
@@ -38,7 +38,7 @@ class CatalogueSourcingTest(unittest.TestCase):
                     or sourcing.lifecycle is Lifecycle.STANDARD
                 )
 
-    def test_every_stock_number_lasts_for_ten_boards(self) -> None:
+    def test_every_stock_number_lasts_for_five_boards(self) -> None:
         per_board = dict(OFF_BOARD_QUANTITIES) | {
             spec.key: _MOST_USED_ON_ONE_BOARD for spec in BOARD_COMPONENTS
         }
@@ -51,7 +51,7 @@ class CatalogueSourcingTest(unittest.TestCase):
                         self.assertGreaterEqual(source.stock, needed)
 
     def test_order_codes_and_stock_match_what_was_read(self) -> None:
-        # As read by hand on the pages of LCSC and JLCPCB, one line per part.
+        # As read by hand on the pages of LCSC, one line per part.
         expected = {
             "HALL_SENSOR": ("C140921", 139_686),
             "TCA9554": ("C477924", 4_063),
@@ -105,7 +105,6 @@ class CatalogueSourcingTest(unittest.TestCase):
             ("AHCT125", "DigiKey"): ("296-4652-1-ND", 4_998),
             ("RES_1K3", "DigiKey"): ("311-1.30KHRCT-ND", 177_356),
             ("USB_C_RECEPTACLE", "HQonline"): ("CO0889048", 21_569),
-            ("TVS_20V", "DigiKey"): ("3372-SMBJ20ATR-ND", 9_000),
             ("CAP_470U", "DigiKey"): ("1189-1859-ND", 19_539),
             ("ROCKER_HEADER", "DigiKey"): ("455-B2B-XH-A-ND", 149_127),
             ("RES_47K_PRECISION", "DigiKey"): ("YAG1667CT-ND", 8_599),
@@ -148,6 +147,17 @@ class CatalogueSourcingTest(unittest.TestCase):
         }
         self.assertEqual(actual, expected)
 
+    def test_no_soldered_part_has_the_order_code_of_a_whole_reel(self) -> None:
+        """A few boards need a few pieces. DigiKey marks its reels TR-ND or -2-ND."""
+        reels = {
+            (spec.key, source.order_code)
+            for spec in BOARD_COMPONENTS
+            for source in spec.sourcing.sources
+            if source.distributor is Distributor.DIGIKEY
+            and source.order_code.endswith(("TR-ND", "-2-ND"))
+        }
+        self.assertEqual(reels, set())
+
     def test_a_record_is_as_old_as_the_oldest_page_in_it(self) -> None:
         # These parts were read again after the first day.
         read_again = _NO_PAGE_SAYS_ACTIVE | {
@@ -184,34 +194,6 @@ class CatalogueSourcingTest(unittest.TestCase):
             {spec.key: spec.sourcing.checked for spec in APPROVED_COMPONENTS}, days
         )
 
-    def test_every_board_part_was_compared_with_the_drawing_at_jlcpcb(self) -> None:
-        """A turn of 0 is a reading like any other, so it is written down as well."""
-        turned = {
-            "HALL_SENSOR": 180,
-            "LED_CURRENT_SWITCH": 180,
-            "TOUCH_ESD_ARRAY": 180,
-            "DISPLAY_CONNECTOR": 180,
-            "ROCKER_HEADER": 180,
-            "AHCT125": 270,
-            "PI_SOCKET": 270,
-        }
-        read = {
-            spec.key: source.library_turn
-            for spec in BOARD_COMPONENTS
-            for source in spec.sourcing.sources
-            if source.distributor is Distributor.LCSC
-        }
-        self.assertEqual(
-            read,
-            {
-                spec.key: LibraryTurn(
-                    turned.get(spec.key, 0),
-                    _THIRD_DAY if spec.key in _CHOSEN_LAST else _SECOND_DAY,
-                )
-                for spec in BOARD_COMPONENTS
-            },
-        )
-
     def test_a_part_is_active_only_where_a_page_says_so(self) -> None:
         self.assertEqual(
             {
@@ -237,7 +219,7 @@ class CatalogueSourcingTest(unittest.TestCase):
             "PIECE_MAGNET": "never F306DM",
             "RES_1K_1206": "it may carry only 0.25 W",
             "RES_1R_1206": "never an ordinary 1206",
-            "TOUCHSCREEN": "do not buy it yet",
+            "TOUCHSCREEN": "never DFRobot DFR0669",
         }.items():
             with self.subTest(part=key):
                 self.assertIn(warning, " ".join(COMPONENTS[key].sourcing.substitutes))
@@ -264,14 +246,6 @@ class SourcingRulesTest(unittest.TestCase):
     def test_negative_stock_is_refused(self) -> None:
         with self.assertRaisesRegex(ValueError, "stock must not be negative"):
             Source(Distributor.LCSC, "C1", -1)
-
-    def test_a_drawing_is_turned_by_quarters_only(self) -> None:
-        for degrees in (45, 360, -90):
-            with (
-                self.subTest(degrees=degrees),
-                self.assertRaisesRegex(ValueError, "0, 90, 180 or 270"),
-            ):
-                LibraryTurn(degrees, _DAY)
 
     def test_a_part_without_a_shop_must_be_standard_hardware(self) -> None:
         with self.assertRaisesRegex(ValueError, "needs a distributor"):

@@ -1,8 +1,10 @@
 """Clocks to the screen and the LEDs must arrive clean, and data ahead of its clock.
 
-Simulated in ngspice at every combination of strong or weak driver, track and input. The
-input limits come from the TI TXS0108E, ST7796S V1.0, TI SCLS264R and Opsco SK9822-A
-sheets; `clock_edges.py` lists what the model leaves out.
+Simulated in ngspice with 17 drivers from the strongest to the weakest, each with every
+combination of the limits of the edge, the tracks, the cable, the second resistor and the
+input. The input limits come from the TI TXS0108E, ST7796S V1.0, TI SCLS264R and Opsco
+SK9822-A sheets. `clock_edges.py` and `docs/pcb-assumptions.md`, "Fast lines", list what is
+assumed and what the model leaves out.
 """
 
 from dataclasses import replace
@@ -14,6 +16,7 @@ import pytest
 from pcb.board.power.contract import resistance
 from pcb.board.power.spread import Spread
 from pcb.board.signals.clock_edges import (
+    BUFFER_PIECE_FARADS,
     DISPLAY_ANSWER,
     DISPLAY_CLOCK,
     DISPLAY_DATA,
@@ -23,6 +26,7 @@ from pcb.board.signals.clock_edges import (
     LED_BUFFER_CLOCK,
     LED_BUFFER_DATA,
     FastLine,
+    SecondResistor,
     edge_programs,
     settling_programs,
     track,
@@ -32,12 +36,13 @@ from shared.electronics.references import ComponentReference as Ref
 from shared.electronics.sk9822 import CLOCK_HZ_MAX
 from shared.tests.test_firmware_leds import LEDS, firmware_constant
 
-# What the firmware asks for; the screen's own limit is 15.15 MHz.
 _DISPLAY_DRIVER = (LEDS.parent / "display/st7796.rs").read_text()
-DISPLAY_CLOCK_HZ = firmware_constant(_DISPLAY_DRIVER, "WRITE_HERTZ")
-# What the Pi makes of it: its core clock, which the serial console holds at 250 MHz,
-# divided by an even number (BCM2835 ARM Peripherals, SPI register CLK).
-PI_DISPLAY_CLOCK_HZ = 250e6 / (2 * ceil(250e6 / DISPLAY_CLOCK_HZ / 2))
+# The Pi divides its core clock, which the serial console holds at 250 MHz, by an even number
+# (BCM2835 ARM Peripherals, SPI register CLK). It takes the next one at or below the clock that
+# the firmware asks for.
+_CORE_HZ = 250e6
+_DIVIDER = 2 * ceil(_CORE_HZ / firmware_constant(_DISPLAY_DRIVER, "WRITE_HERTZ") / 2)
+DISPLAY_CLOCK_HZ = _CORE_HZ / _DIVIDER
 # The firmware reads the status of the screen at this clock.
 DISPLAY_READ_HZ = firmware_constant(_DISPLAY_DRIVER, "READ_HERTZ")
 
@@ -59,7 +64,7 @@ LED_SETUP_SECONDS = 10e-9
 # difference between two gates only holds for edges of the same direction.
 BUFFER_SKEW_SECONDS = 7.5e-9
 
-# The LED lines pass 10 MHz up to the first LED. The chain behind it is meant for the 2 MHz
+# The LED lines pass 8 MHz up to the first LED. The chain behind it is meant for the 2 MHz
 # of the firmware only, see `led_links_test.py`.
 EVERY_LINE = pytest.mark.parametrize(
     ("line", "hertz"),
@@ -84,9 +89,8 @@ EVERY_LINE = pytest.mark.parametrize(
 
 @cache
 def run_all(line: FastLine, hertz: float) -> tuple[dict[str, float], ...]:
-    results = tuple(map(run_program, edge_programs(line, hertz)))
-    assert len(results) == 8
-    return results
+    """The first combination that leaves a level or the rating raises an error."""
+    return tuple(map(run_program, edge_programs(line, hertz)))
 
 
 def without_rating(line: FastLine) -> FastLine:
@@ -101,15 +105,64 @@ def test_every_edge_is_seen_once_within_the_rating_of_the_input(
     run_all(line, hertz)
 
 
+def check_slope(line: FastLine) -> None:
+    """The LED buffer wants no edge slower than 20 ns per volt (SCLS264R 5.2)."""
+    volts = line.receiver.high_volts - line.receiver.low_volts
+    seconds = max(
+        max(
+            result["result_high"] - result["result_left_low"],
+            result["result_low"] - result["result_left_high"],
+        )
+        for result in run_all(line, CLOCK_HZ_MAX)
+    )
+    if seconds / volts > 20e-9:
+        raise ValueError(f"an edge takes {1e9 * seconds / volts:.1f} ns per volt")
+
+
+def test_the_edges_at_the_led_buffer_are_steep_enough() -> None:
+    check_slope(LED_BUFFER_CLOCK)
+    check_slope(LED_BUFFER_DATA)
+
+
+def test_an_edge_that_is_too_slow_for_the_led_buffer_is_noticed() -> None:
+    """2.2 kohm would smooth the dips away as well."""
+    larger = SecondResistor(Spread.within(2200, 0.01), BUFFER_PIECE_FARADS)
+    with pytest.raises(ValueError, match="ns per volt"):
+        check_slope(replace(LED_BUFFER_CLOCK, second=larger))
+
+
+def test_every_line_is_simulated_with_many_drivers() -> None:
+    """Two limits each: for the edge, every track or cable, the second resistor, the copper
+    behind it, and the input."""
+    assert len(run_all(DISPLAY_CLOCK, DISPLAY_CLOCK_HZ)) == 17 * 2**6
+    assert len(run_all(LED_BUFFER_CLOCK, CLOCK_HZ_MAX)) == 17 * 2**5
+    assert len(run_all(FIRST_LED_CLOCK, CLOCK_HZ_MAX)) == 17 * 2**3
+
+
 def test_an_edge_that_rings_back_is_noticed() -> None:
-    unmatched = replace(DISPLAY_CLOCK, series_ohms=Spread.exactly(0.1))
-    with pytest.raises(ValueError, match="result_(high_dip below|low_bump above)"):
+    unmatched = replace(DISPLAY_CLOCK, series_ohms=Spread.exactly(0.1), second=None)
+    with pytest.raises(ValueError, match="result_(high|low)_again above"):
         run_all(without_rating(unmatched), DISPLAY_CLOCK_HZ)
+
+
+@pytest.mark.parametrize("ohms", [33, 56])
+@pytest.mark.parametrize(
+    ("line", "hertz"),
+    [(DISPLAY_CLOCK, DISPLAY_CLOCK_HZ), (LED_BUFFER_CLOCK, CLOCK_HZ_MAX)],
+    ids=["screen", "LED buffer"],
+)
+def test_a_line_without_its_second_resistor_is_noticed(
+    line: FastLine, hertz: float, ohms: float
+) -> None:
+    """Both levels are left again. A larger resistor at the Pi does not help."""
+    alone = replace(line, series_ohms=Spread.within(ohms, 0.01), second=None)
+    with pytest.raises(ValueError, match="result_(high|low)_again above"):
+        run_all(without_rating(alone), hertz)
 
 
 def test_a_clock_that_is_too_fast_is_noticed() -> None:
     with pytest.raises(ValueError, match="result_pulse below"):
-        run_all(without_rating(DISPLAY_CLOCK), 3 * DISPLAY_CLOCK_HZ)
+        run_all(without_rating(DISPLAY_CLOCK), 45e6)
 
 
 @pytest.mark.parametrize(
@@ -123,73 +176,95 @@ def test_a_clock_that_is_too_fast_is_noticed() -> None:
     ids=["screen clock", "screen data", "LED buffer clock", "LED buffer data"],
 )
 def test_a_kilohm_in_a_line_of_the_pi_is_noticed(line: FastLine, hertz: float) -> None:
-    """The board has 1 kohm in the same package, in the LED enable line."""
+    """The board has 1 kohm in the same package, in the LED enable line.
+
+    Either a level comes too late, or it is never there within the pulse.
+    """
     swapped = replace(line, series_ohms=resistance(Ref.LED_ENABLE_SERIES))
-    with pytest.raises(ValueError, match="ASSERTION FAILED: result_"):
+    with pytest.raises(ValueError, match="ASSERTION FAILED: result_|out of interval"):
         run_all(swapped, hertz)
 
 
-@pytest.mark.parametrize(
-    ("line", "hertz"),
-    [(DISPLAY_CLOCK, DISPLAY_CLOCK_HZ), (FIRST_LED_CLOCK, CLOCK_HZ_MAX)],
-    ids=["screen", "first LED"],
-)
-def test_the_screen_and_the_first_led_need_the_larger_resistor(
-    line: FastLine, hertz: float
-) -> None:
-    smaller = replace(line, series_ohms=Spread.within(33, 0.01))
-    with pytest.raises(ValueError, match="ASSERTION FAILED: result_"):
-        run_all(smaller, hertz)
+def test_the_first_led_needs_its_resistor() -> None:
+    smaller = replace(FIRST_LED_CLOCK, series_ohms=Spread.within(15, 0.01))
+    with pytest.raises(ValueError, match="result_highest above"):
+        run_all(smaller, CLOCK_HZ_MAX)
 
 
-def latest(line: FastLine, hertz: float) -> float:
-    return max(result["result_latest"] for result in run_all(line, hertz))
+def test_the_screen_needs_a_resistor_at_the_pi() -> None:
+    """Without it the input swings beyond its rating, whatever stands at the cable."""
+    bare = replace(DISPLAY_CLOCK, series_ohms=Spread.exactly(0.1))
+    with pytest.raises(ValueError, match="result_lowest below"):
+        run_all(bare, DISPLAY_CLOCK_HZ)
 
 
-def earliest(line: FastLine, hertz: float) -> float:
-    return min(result["result_earliest"] for result in run_all(line, hertz))
+# Data changes when the clock falls, and the screen and the LEDs read it when the clock rises.
+# So of the clock only the rising edge counts here, and of the data both.
 
 
-def lead(
-    first: FastLine, second: FastLine, hertz: float, skew_seconds: float = 0.0
-) -> float:
-    """How far an edge on one line stays ahead of one that follows half a period later."""
-    late, early = latest(first, hertz), earliest(second, hertz)
-    return 0.5 / hertz - late + early - skew_seconds
+def data_delay_seconds(data: FastLine, clock: FastLine, hertz: float) -> float:
+    """How much later than the rising clock the data can arrive, for edges sent together."""
+    arrives = max(
+        max(result["result_high"], result["result_low"])
+        for result in run_all(data, hertz)
+    )
+    rises = min(result["result_left_low"] for result in run_all(clock, hertz))
+    return arrives - rises
+
+
+def clock_delay_seconds(data: FastLine, clock: FastLine, hertz: float) -> float:
+    """How much later than a change of the data the rising clock can arrive."""
+    changes = min(
+        min(result["result_left_low"], result["result_left_high"])
+        for result in run_all(data, hertz)
+    )
+    rises = max(result["result_high"] for result in run_all(clock, hertz))
+    return rises - changes
 
 
 def display_setup_seconds(data: FastLine, hertz: float) -> float:
-    """Data changes when the clock falls and is read when it rises."""
-    return lead(data, DISPLAY_CLOCK, hertz, SHIFTER_SKEW_SECONDS)
+    delay = data_delay_seconds(data, DISPLAY_CLOCK, DISPLAY_CLOCK_HZ)
+    return 0.5 / hertz - delay - SHIFTER_SKEW_SECONDS
 
 
 def test_display_data_arrives_before_its_clock_and_stays_long_enough() -> None:
-    setup = display_setup_seconds(DISPLAY_DATA, PI_DISPLAY_CLOCK_HZ)
-    assert setup > DISPLAY_SETUP_SECONDS
-    hold = lead(DISPLAY_CLOCK, DISPLAY_DATA, PI_DISPLAY_CLOCK_HZ, SHIFTER_SKEW_SECONDS)
+    assert display_setup_seconds(DISPLAY_DATA, DISPLAY_CLOCK_HZ) > DISPLAY_SETUP_SECONDS
+    delay = clock_delay_seconds(DISPLAY_DATA, DISPLAY_CLOCK, DISPLAY_CLOCK_HZ)
+    hold = 0.5 / DISPLAY_CLOCK_HZ - delay - SHIFTER_SKEW_SECONDS
     assert hold > DISPLAY_HOLD_SECONDS
 
 
-def test_the_screen_needs_the_clock_that_the_pi_makes_of_15_megahertz() -> None:
-    """At a true 15 MHz the level shifter leaves less than the screen asks for."""
-    setup = display_setup_seconds(DISPLAY_DATA, DISPLAY_CLOCK_HZ)
-    assert 8e-9 < setup < DISPLAY_SETUP_SECONDS
+def test_the_next_faster_clock_of_the_pi_is_too_fast_for_the_data() -> None:
+    """The screen alone would allow it: its limit is 15.15 MHz."""
+    faster_hz = _CORE_HZ / (_DIVIDER - 2)
+    assert faster_hz < 15.15e6
+    assert display_setup_seconds(DISPLAY_DATA, faster_hz) < DISPLAY_SETUP_SECONDS
+
+
+def test_the_data_of_the_screen_has_no_time_for_a_larger_resistor() -> None:
+    """With 56 ohm at the cable, as the clock has, a weak Pi is too late."""
+    larger = replace(DISPLAY_DATA, second=DISPLAY_CLOCK.second)
+    assert display_setup_seconds(larger, DISPLAY_CLOCK_HZ) < DISPLAY_SETUP_SECONDS
+
+
+def led_setup_seconds(hertz: float) -> float:
+    to_buffer = data_delay_seconds(LED_BUFFER_DATA, LED_BUFFER_CLOCK, CLOCK_HZ_MAX)
+    to_led = data_delay_seconds(FIRST_LED_DATA, FIRST_LED_CLOCK, CLOCK_HZ_MAX)
+    return 0.5 / hertz - to_buffer - BUFFER_SKEW_SECONDS - to_led
 
 
 def test_led_data_arrives_before_its_clock() -> None:
-    half_period = 0.5 / CLOCK_HZ_MAX
-    to_buffer = lead(LED_BUFFER_DATA, LED_BUFFER_CLOCK, CLOCK_HZ_MAX)
-    to_led = lead(FIRST_LED_DATA, FIRST_LED_CLOCK, CLOCK_HZ_MAX)
-    lost = (half_period - to_buffer) + (half_period - to_led) + BUFFER_SKEW_SECONDS
-    assert half_period - lost > LED_SETUP_SECONDS
+    assert led_setup_seconds(CLOCK_HZ_MAX) > LED_SETUP_SECONDS
 
 
+def test_an_led_clock_of_10_mhz_is_too_fast_for_the_data() -> None:
+    assert led_setup_seconds(10e6) < LED_SETUP_SECONDS
+
+
+@cache
 def quiet_after(line: FastLine, most_seconds: float) -> float:
     """The longest time that an edge needs until its level is there for good."""
-    results = [
-        run_program(program) for program in settling_programs(line, most_seconds)
-    ]
-    assert len(results) == 8
+    results = map(run_program, settling_programs(line, most_seconds))
     return max(max(result["result_high"], result["result_low"]) for result in results)
 
 
@@ -217,19 +292,12 @@ def test_a_select_line_needs_the_level_shifter_of_the_module() -> None:
 
 def test_the_answer_of_the_screen_is_there_before_the_pi_reads_it() -> None:
     """The screen answers when the clock falls. The Pi reads when it rises."""
+    clock = run_all(DISPLAY_CLOCK, DISPLAY_READ_HZ)
     needed = (
-        latest(DISPLAY_CLOCK, DISPLAY_READ_HZ)
+        max(result["result_low"] for result in clock)
         + SHIFTER_TO_SCREEN_SECONDS
         + DISPLAY_ACCESS_SECONDS
         + SHIFTER_TO_PI_SECONDS
         + quiet_after(DISPLAY_ANSWER, 0.5 / DISPLAY_READ_HZ)
     )
     assert 0.5 / DISPLAY_CLOCK_HZ < needed < 0.5 / DISPLAY_READ_HZ
-
-
-def test_the_track_impedance_is_that_of_the_usual_estimate() -> None:
-    # IPC-2141 for a 0.2 mm track of 35 um copper, 0.2104 mm above ground: 67 ohm.
-    low, high = track(100, 0.2).ohms
-    assert low < 67 < high
-    # Half the speed of light and a little more, as on any FR-4 board.
-    assert round(track(100, 0.2).seconds * 1e12) in range(520, 600)

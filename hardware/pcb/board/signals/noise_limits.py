@@ -21,7 +21,7 @@ from shared.electronics.references import ComponentReference as Ref
 from ..copper_checks import PI_PULL_UP
 from ..nets import BoardNet, square_net
 from ..power.contract import resistance
-from ..power.spread import Spread
+from ..power.spread import Spread, total
 from .clock_edges import (
     BUFFER_INPUT,
     BUFFER_OUTPUT,
@@ -199,9 +199,25 @@ SIGNALS: dict[BoardNet, Signal] = {
     BoardNet.LCD_SCLK_R: _driven(
         PI_OUTPUT, _BUS_LEVELS, series=resistance(Ref.DISPLAY_CLOCK_SERIES)
     ),
+    BoardNet.LCD_SCLK_CABLE: _driven(
+        PI_OUTPUT,
+        _BUS_LEVELS,
+        series=total(
+            resistance(Ref.DISPLAY_CLOCK_SERIES),
+            resistance(Ref.DISPLAY_CLOCK_CABLE_SERIES),
+        ),
+    ),
     BoardNet.LCD_MOSI: _SCREEN,
     BoardNet.LCD_MOSI_R: _driven(
         PI_OUTPUT, _BUS_LEVELS, series=resistance(Ref.DISPLAY_DATA_SERIES)
+    ),
+    BoardNet.LCD_MOSI_CABLE: _driven(
+        PI_OUTPUT,
+        _BUS_LEVELS,
+        series=total(
+            resistance(Ref.DISPLAY_DATA_SERIES),
+            resistance(Ref.DISPLAY_DATA_CABLE_SERIES),
+        ),
     ),
     BoardNet.LCD_MISO: _driven(SHIFTER_OUTPUT, _PI_LEVELS, end=End.FAR),
     BoardNet.LCD_BL_PWM: _driven(PI_OUTPUT, _BACKLIGHT_LEVELS),
@@ -217,9 +233,25 @@ SIGNALS: dict[BoardNet, Signal] = {
     BoardNet.LED_CLK_R: _driven(
         PI_OUTPUT, _levels(BUFFER_INPUT), series=resistance(Ref.LED_CLOCK_HOST_SERIES)
     ),
+    BoardNet.LED_CLK_IN: _driven(
+        PI_OUTPUT,
+        _levels(BUFFER_INPUT),
+        series=total(
+            resistance(Ref.LED_CLOCK_HOST_SERIES),
+            resistance(Ref.LED_CLOCK_BUFFER_SERIES),
+        ),
+    ),
     BoardNet.LED_DATA: _LED_BUFFER,
     BoardNet.LED_DATA_R: _driven(
         PI_OUTPUT, _levels(BUFFER_INPUT), series=resistance(Ref.LED_DATA_HOST_SERIES)
+    ),
+    BoardNet.LED_DATA_IN: _driven(
+        PI_OUTPUT,
+        _levels(BUFFER_INPUT),
+        series=total(
+            resistance(Ref.LED_DATA_HOST_SERIES),
+            resistance(Ref.LED_DATA_BUFFER_SERIES),
+        ),
     ),
     BoardNet.LED_CLK_BUF: _FIRST_LED,
     BoardNet.LED_CLK_5V: _driven(
@@ -272,6 +304,7 @@ SETTINGS = (
 # expanders ignore what lasts less than 50 ns after that (SCPS233E 5.6).
 STILL_WHILE_READ = {
     BoardNet.LCD_MOSI_R: (BoardNet.LCD_CS_N, BoardNet.LCD_DC),
+    BoardNet.LCD_MOSI_CABLE: (BoardNet.LCD_CS_N, BoardNet.LCD_DC),
     BoardNet.LCD_MISO: (BoardNet.LCD_CS_N, BoardNet.LCD_DC),
     BoardNet.I2C_SDA: (BoardNet.I2C_SCL,),
     BoardNet.TOUCH_SDA: (BoardNet.TOUCH_SCL,),

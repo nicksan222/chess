@@ -1,16 +1,15 @@
 """Where the pads of the parts must be, in the coordinates of the order files.
 
-A bought part lies where the assembler puts it: its code in the parts list names the
-drawing, and the placement list says where the drawing goes. So a part that is exchanged,
-turned or moved in these lists no longer meets its copper. Bare pads, which nobody buys,
-lie where the board declares them.
+A bought part lies where the assembler puts it: its part number names the drawing, and the
+placement list says where the drawing goes. So a part that is turned, moved or put on the
+other side in this list no longer meets its copper. Bare pads, which nobody buys, lie where
+the board declares them.
 """
 
 import math
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from enum import StrEnum
-from itertools import product
 from typing import cast
 
 from pcb.harness.base.circuit import Circuit
@@ -18,27 +17,31 @@ from pcb.harness.base.component import BoardComponent, ComponentDefinition
 from pcb.harness.base.connections import Endpoint
 from pcb.harness.base.geometry import Side
 from pcb.harness.base.net import Net
+from pcb.harness.base.pcbnew.land_pattern import LandPattern
 from pcb.harness.base.pcbnew.outline import BoardOutline
 from pcb.harness.base.pcbnew.pad import Pad, PadKind, PadShape
 from pcb.harness.base.pcbnew.point import Point
-from pcb.harness.base.pcbnew.render.bom import lcsc_source
 from shared.components import COMPONENTS
 
 from .excellon import Hole
 from .order_files import PlacedPart
-from .shapes import Box, Place, Shape
+from .shapes import Place, Shape
 
 
 @dataclass(frozen=True)
 class Land:
-    """One pad of one part. ``extent`` is the rectangle around its copper."""
+    """One pad of one part, with the shapes that its copper is joined from.
+
+    ``paste`` holds the place and the shapes of every opening in the stencil.
+    """
 
     reference: str
     pad: Pad[StrEnum]
     side: Side
     at: Place
-    extent: Box
+    shapes: tuple[Shape, ...]
     hole: Hole | None
+    paste: tuple[tuple[Place, tuple[Shape, ...]], ...]
 
     @property
     def name(self) -> str:
@@ -61,9 +64,9 @@ def lands[BoardNet: Net](
     """Every pad of every part, the bought ones by the assembler's lists alone."""
     parts = [cast(BoardComponent[StrEnum], part) for part in circuit.components()]
     bought = {
-        lcsc_source(COMPONENTS[key]).order_code: part.definition
+        part.definition.product.part_number: part.definition
         for part in parts
-        if (key := part.definition.product.key) in COMPONENTS
+        if part.definition.product.key in COMPONENTS
     }
     return (
         *(land for part in placed for land in _assembled(part, bought)),
@@ -84,32 +87,40 @@ def lands[BoardNet: Net](
 def _assembled(
     part: PlacedPart, bought: dict[str, ComponentDefinition[StrEnum]]
 ) -> Iterator[Land]:
-    """The assembler's machine turns the part as seen from its own side of the board."""
-    if part.code not in bought:
-        raise ValueError(f"{part.reference}: no part of the board has {part.code}")
-    definition = bought[part.code]
+    """Turn the part over if it goes underneath, then turn and move it as the list says."""
+    if part.part_number not in bought:
+        raise ValueError(f"{part.reference}: the board has no {part.part_number}")
+    definition = bought[part.part_number]
     pattern = definition.land_pattern
     assert pattern is not None
-    turn = lcsc_source(COMPONENTS[definition.product.key]).library_turn
-    assert turn is not None, "the writer of positions.csv refuses such a part"
-    angle = math.radians(part.rotation_degrees - turn.degrees)
+    middle, underside = _middle_of_pads(pattern), part.side is Side.BOTTOM
+    # A part is turned over from top to bottom. Lands that are drawn as seen from above the
+    # board show the part from its back, so they are mirrored from left to right as well.
+    across = -1 if underside and pattern.board_top_view else 1
+    along = -1 if underside else 1
+    angle = math.radians(part.rotation_degrees)
     cosine, sine = math.cos(angle), math.sin(angle)
-    middle, underside = pattern.middle, part.side is Side.BOTTOM
-    # Lands that are drawn as seen from above the board look mirrored from below it.
-    mirrored = underside and pattern.board_top_view
 
     def place(point: Point) -> Place:
-        x_mm = point.x_mm - middle.x_mm
-        y_mm = point.y_mm - middle.y_mm
-        if mirrored:
-            x_mm = -x_mm
-        across, along = x_mm * cosine - y_mm * sine, x_mm * sine + y_mm * cosine
+        x_mm = across * (point.x_mm - middle[0])
+        y_mm = along * (point.y_mm - middle[1])
         return (
-            part.middle[0] + (-across if underside else across),
-            part.middle[1] + along,
+            part.middle[0] + x_mm * cosine - y_mm * sine,
+            part.middle[1] + x_mm * sine + y_mm * cosine,
         )
 
     return _pads(part.reference, definition, part.side, place)
+
+
+def _middle_of_pads(pattern: LandPattern[StrEnum]) -> Place:
+    """The point that the list gives for a part, in the axes of its drawing.
+
+    The exporter has its own way to find it. A mistake there puts the part beside its copper.
+    """
+    centres = [pad.center for pad in pattern.pads if pad.plated]
+    across = [centre.x_mm for centre in centres]
+    along = [centre.y_mm for centre in centres]
+    return (min(across) + max(across)) / 2, (min(along) + max(along)) / 2
 
 
 def _pads(
@@ -122,19 +133,38 @@ def _pads(
     assert pattern is not None
     for pad in pattern.pads:
         hole = _hole(pad, place) if pad.kind is PadKind.THROUGH_HOLE else None
-        yield Land(reference, pad, side, place(pad.center), _extent(pad, place), hole)
+        at, shapes = place(pad.center), _shapes(pad, place)
+        openings = [
+            (
+                place(_beside(pad, opening.center)),
+                (Shape(_places(pad, opening.corners, place), filled=True),),
+            )
+            for opening in pad.paste_openings
+        ]
+        has_paste = pad.paste and hole is None
+        paste = tuple(openings or [(at, shapes)]) if has_paste else ()
+        yield Land(reference, pad, side, at, shapes, hole, paste)
 
 
-def _extent(pad: Pad[StrEnum], place: Callable[[Point], Place]) -> Box:
+def _places(
+    pad: Pad[StrEnum], points: tuple[Point, ...], place: Callable[[Point], Place]
+) -> tuple[Place, ...]:
+    """Where the points of a pad lie, which are measured from its centre."""
+    return tuple(place(_beside(pad, point)) for point in points)
+
+
+def _shapes(pad: Pad[StrEnum], place: Callable[[Point], Place]) -> tuple[Shape, ...]:
+    """The rectangle or round land, and the area that a custom pad joins to it."""
     width, height = pad.width_mm / 2, pad.height_mm / 2
     is_round = pad.shape in (PadShape.CIRCLE, PadShape.OVAL)
     radius = min(width, height) if is_round else 0.0
-    corners = [
-        Point(x * (width - radius), y * (height - radius))
-        for x, y in product((-1, 1), repeat=2)
-    ]
-    around = [place(_beside(pad, corner)) for corner in (*corners, *pad.polygon)]
-    return Shape(tuple(around), radius).box()
+    x, y = width - radius, height - radius
+    corners = (Point(-x, -y), Point(x, -y), Point(x, y), Point(-x, y))
+    return tuple(
+        Shape(_places(pad, around, place), radius, filled=True)
+        for around in (corners, pad.polygon)
+        if around
+    )
 
 
 def _hole(pad: Pad[StrEnum], place: Callable[[Point], Place]) -> Hole:

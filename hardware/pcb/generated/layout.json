@@ -1230,6 +1230,26 @@
       -125.0,
       0.0
     ],
+    "R35": [
+      59.8,
+      -163.25,
+      180.0
+    ],
+    "R36": [
+      59.8,
+      -161.75,
+      180.0
+    ],
+    "R37": [
+      -128.27,
+      -126.6,
+      270.0
+    ],
+    "R38": [
+      -124.46,
+      -126.6,
+      270.0
+    ],
     "R4": [
       -81.0,
       -176.0,
@@ -3355,15 +3375,15 @@
       "side": "top"
     },
     "R26": {
-      "description": "Series resistor of the screen clock",
-      "value": "RC0603FR-0756RL",
+      "description": "Series resistor of the screen clock, at the Pi",
+      "value": "RC0603FR-0733RL",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "R27": {
-      "description": "Series resistor of the screen data",
-      "value": "RC0603FR-0756RL",
+      "description": "Series resistor of the screen data, at the Pi",
+      "value": "RC0603FR-0733RL",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
@@ -3419,6 +3439,34 @@
     },
     "R34": {
       "description": "Limits the current from a serial adapter into the Pi",
+      "value": "RC0603FR-071KL",
+      "package": "0603 (1608 metric)",
+      "manufacturer": "Yageo",
+      "side": "top"
+    },
+    "R35": {
+      "description": "Series resistor of the screen clock, at the cable",
+      "value": "RC0603FR-0756RL",
+      "package": "0603 (1608 metric)",
+      "manufacturer": "Yageo",
+      "side": "top"
+    },
+    "R36": {
+      "description": "Series resistor of the screen data, at the cable",
+      "value": "RC0603FR-0733RL",
+      "package": "0603 (1608 metric)",
+      "manufacturer": "Yageo",
+      "side": "top"
+    },
+    "R37": {
+      "description": "Smooths the LED clock in front of the buffer",
+      "value": "RC0603FR-071KL",
+      "package": "0603 (1608 metric)",
+      "manufacturer": "Yageo",
+      "side": "top"
+    },
+    "R38": {
+      "description": "Smooths the LED data in front of the buffer",
       "value": "RC0603FR-071KL",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",

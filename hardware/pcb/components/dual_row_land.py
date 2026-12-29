@@ -13,16 +13,12 @@ from pcb.harness import Courtyard, LandPattern, Pad, Point
 
 @dataclass(frozen=True, slots=True)
 class DualRowLand:
-    """The sizes of a drawing's example land; ``row_distance_mm`` is between centres.
-
-    A fine pitch leaves no mask between its pads unless ``mask_margin_mm`` is smaller.
-    """
+    """The sizes of a drawing's example land; ``row_distance_mm`` is between centres."""
 
     pad_length_mm: float
     pad_width_mm: float
     row_distance_mm: float
     pin_pitch_mm: float
-    mask_margin_mm: float = SOLDER_MASK_MARGIN_MM
 
     def pattern[Pin: StrEnum](self, pin_type: type[Pin]) -> LandPattern[Pin]:
         """One pad for each pin, in the order of the pin numbers."""
@@ -37,7 +33,7 @@ class DualRowLand:
                     self._position(index, len(pins) // 2),
                     self.pad_length_mm,
                     self.pad_width_mm,
-                    solder_mask_margin_mm=self.mask_margin_mm,
+                    solder_mask_margin_mm=SOLDER_MASK_MARGIN_MM,
                 )
                 for index, pin in enumerate(pins)
             ),

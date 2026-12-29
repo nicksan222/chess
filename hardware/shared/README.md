@@ -20,7 +20,7 @@ X runs right, Y up and Z up from the outside of the case floor. The control stri
   release command prints them before the first order and needs an empty list to call the
   board proven.
 - `components/<part>.py` owns each approved product: manufacturer, exact MPN, package,
-  body, datasheet link, where it was seen on sale and how JLCPCB draws it (`sourcing.py`).
+  body, datasheet link, where it was seen on sale and what may replace it (`sourcing.py`).
   The package registry enumerates them. `kit.py` counts the loose parts that one board takes.
 - `electronics/` names the pins of the chips, the connectors and the surge clamp. `references.py`
   has the references of the parts that are addressed one by one, and `sk9822.py` the figures

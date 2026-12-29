@@ -25,8 +25,8 @@ POWER_SUPPLY = part(
             Source(Distributor.ADAFRUIT, "4298", None),
         ),
         (
-            "Raspberry Pi 27 W supply, see `POWER_SUPPLY_27W`",
-            "the same supply with another mains plug has another number",
+            "Raspberry Pi 27 W supply (SC1158): see `POWER_SUPPLY_27W`",
+            "the same supply with another mains plug: it has another number",
         ),
     ),
 )

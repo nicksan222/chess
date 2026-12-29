@@ -47,6 +47,31 @@ class PadShape(StrEnum):
 
 
 @dataclass(frozen=True, slots=True)
+class PasteOpening:
+    """A rectangular hole in the stencil. ``center`` is measured from its pad's centre."""
+
+    center: Point
+    width_mm: float
+    height_mm: float
+
+    def __post_init__(self) -> None:
+        if not all(
+            math.isfinite(length) and length > 0
+            for length in (self.width_mm, self.height_mm)
+        ):
+            raise ValueError("paste opening needs a positive width and height")
+
+    @property
+    def corners(self) -> tuple[Point, ...]:
+        """Measured from the pad's centre as well."""
+        x, y = self.width_mm / 2, self.height_mm / 2
+        return tuple(
+            Point(self.center.x_mm + across, self.center.y_mm + along)
+            for across, along in ((-x, -y), (x, -y), (x, y), (-x, y))
+        )
+
+
+@dataclass(frozen=True, slots=True)
 class Pad[Pin: StrEnum]:
     """Describe one solderable copper land in package-local coordinates.
 
@@ -59,10 +84,12 @@ class Pad[Pin: StrEnum]:
     oblong hole of that width and height. ``plated=False`` makes a bare hole for
     a peg: it has the size of its hole, no copper and therefore no net, and its
     ``pin`` only names the contact it stands beside. ``paste=False`` leaves a
-    surface pad free of solder paste, for bare copper that receives no part. The
-    renderer turns these choices into KiCad pad shape, layers, size, drill,
-    number and (when connected) net. Valid values do not prove they match the
-    component's manufacturer drawing.
+    surface pad free of solder paste, for bare copper that receives no part.
+    Paste covers the whole pad, unless ``paste_openings`` lists smaller rectangles
+    from the maker's stencil drawing; where two of them overlap, they are one
+    opening. The renderer turns these choices into KiCad pad shape, layers, size,
+    drill, number and (when connected) net. Valid values do not prove they match
+    the component's manufacturer drawing.
     """
 
     pin: Pin
@@ -80,6 +107,7 @@ class Pad[Pin: StrEnum]:
     slot_mm: tuple[float, float] | None = None
     plated: bool = True
     paste: bool = True
+    paste_openings: tuple[PasteOpening, ...] = ()
 
     def __post_init__(self) -> None:
         """Reject values that could produce ambiguous or unmanufacturable pads.
@@ -112,6 +140,7 @@ class Pad[Pin: StrEnum]:
             raise ValueError("pad drill must be finite and nonnegative")
         self._validate_geometry()
         self._validate_polygon()
+        self._validate_paste_openings()
         margin = self.solder_mask_margin_mm
         if margin is not None and (not math.isfinite(margin) or margin < 0):
             raise ValueError("pad mask margin must be finite and nonnegative")
@@ -160,6 +189,29 @@ class Pad[Pin: StrEnum]:
                 raise ValueError("custom pad polygon needs nonzero area")
         elif self.polygon:
             raise ValueError("polygon requires a custom pad")
+
+    def _validate_paste_openings(self) -> None:
+        """Paste beside the copper would run to the next contact."""
+        if not self.paste_openings:
+            return
+        if self.kind is not PadKind.SURFACE or not self.paste:
+            raise ValueError("only a surface pad with solder paste has paste openings")
+        copper = (
+            Point(-self.width_mm / 2, -self.height_mm / 2),
+            Point(self.width_mm / 2, self.height_mm / 2),
+            *self.polygon,
+        )
+        across = [point.x_mm for point in copper]
+        along = [point.y_mm for point in copper]
+        # The rounding of a sum such as 0.075 + 0.65 / 2 is not a mistake.
+        rounding = 1e-9
+        if not all(
+            min(across) - rounding <= corner.x_mm <= max(across) + rounding
+            and min(along) - rounding <= corner.y_mm <= max(along) + rounding
+            for opening in self.paste_openings
+            for corner in opening.corners
+        ):
+            raise ValueError("paste opening must lie on its pad")
 
     @property
     def hole_mm(self) -> tuple[float, float]:

@@ -6,7 +6,7 @@ diameter +0.5, length +1.5 at most, 3.5 mm lead pitch, 945 mA ripple.
 
 from datetime import date
 
-from shared.sourcing import Distributor, LibraryTurn, Lifecycle, Source, Sourcing
+from shared.sourcing import Distributor, Lifecycle, Source, Sourcing
 
 from .spec import part
 
@@ -23,9 +23,7 @@ CAP_470U = part(
         date(2026, 12, 24),
         Lifecycle.ACTIVE,
         (
-            Source(
-                Distributor.LCSC, "C109066", 88_719, LibraryTurn(0, date(2026, 12, 27))
-            ),
+            Source(Distributor.LCSC, "C109066", 88_719),
             Source(Distributor.DIGIKEY, "1189-1859-ND", 19_539),
         ),
     ),

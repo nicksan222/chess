@@ -156,18 +156,19 @@ HEADER_NETS: Mapping[RaspberryPiHeaderPin, str | None] = MappingProxyType(
 # --- LED chain --------------------------------------------------------------
 # The Pi drives 3.3 V SPI into a buffer; the chain itself runs at 5 V from LED_5V, which
 # the LED switch derives from +5V when the Pi drives LED_EN high. The names follow the
-# signal: LED_DATA (Pi), LED_DATA_R (behind its resistor), LED_DATA_BUF (buffer output),
-# LED_DATA_5V (first LED).
+# signal: LED_DATA (Pi), LED_DATA_R (behind its resistor), LED_DATA_IN (behind the next one,
+# at the buffer input), LED_DATA_BUF (buffer output), LED_DATA_5V (first LED).
 LED_SUPPLY_NET = "LED_5V"
+LED_DATA_INPUT_NET = "LED_DATA_IN"
+LED_CLOCK_INPUT_NET = "LED_CLK_IN"
 LED_DATA_BUFFER_NET = "LED_DATA_BUF"
 LED_CLOCK_BUFFER_NET = "LED_CLK_BUF"
 LED_DATA_NET = "LED_DATA_5V"
 LED_CLOCK_NET = "LED_CLK_5V"
 
-# Signals with a series resistor. The fast ones have it at the Pi: 56 ohm for the screen,
-# 33 ohm for the LEDs. The console input has 1 kohm at its pad, because a serial adapter
-# keeps its output high while the Pi has no supply. LED_EN has one as well, but its far side
-# is the board's own net LED_SWITCH_EN.
+# Signals with a series resistor. The fast ones have 33 ohm at the Pi. The console input has
+# 1 kohm at its pad, because a serial adapter keeps its output high while the Pi has no supply.
+# LED_EN has one as well, but its far side is the board's own net LED_SWITCH_EN.
 SIGNALS_WITH_SERIES_RESISTOR = (
     HostSignal.LCD_SCLK,
     HostSignal.LCD_MOSI,
@@ -175,6 +176,9 @@ SIGNALS_WITH_SERIES_RESISTOR = (
     HostSignal.LED_DATA,
     HostSignal.UART_RX,
 )
+# These have another one where their track meets the cable of the screen: 56 ohm for the clock
+# and 33 ohm for the data.
+SIGNALS_WITH_CABLE_RESISTOR = (HostSignal.LCD_SCLK, HostSignal.LCD_MOSI)
 
 
 def behind_series_resistor(signal: HostSignal) -> str:
@@ -182,6 +186,13 @@ def behind_series_resistor(signal: HostSignal) -> str:
     if signal not in SIGNALS_WITH_SERIES_RESISTOR:
         raise ValueError(f"{signal} has no net behind a series resistor")
     return f"{signal}_R"
+
+
+def behind_cable_resistor(signal: HostSignal) -> str:
+    """Net from a signal's second resistor to the cable of the screen."""
+    if signal not in SIGNALS_WITH_CABLE_RESISTOR:
+        raise ValueError(f"{signal} has no resistor at the cable")
+    return f"{signal}_CABLE"
 
 
 def led_link_nets(left: SquarePosition, right: SquarePosition) -> tuple[str, str]:

@@ -115,11 +115,11 @@ With the brightest LED frame that the firmware allows:
 
 | Supply case | Pi held to 0.75 A | 3B typical, 0.40 A | 3B peak, 1.34 A, no limit | 4B peak, 1.25 A, no limit |
 |---|---|---|---|---|
-| 5.10 V nominal, cable loss | 4.892 / 4.859 | 4.952 / 4.911 | 4.791 / 4.772 | 4.807 / 4.786 |
-| 4.845 V at the plug | 4.723 / 4.691 | 4.759 / 4.719 | 4.663 / 4.644 | 4.672 / 4.651 |
-| 4.845 V, cable loss on top | 4.637 / 4.604 | 4.697 / 4.656 | 4.536 / 4.517 | 4.552 / 4.531 |
-| 4.743 V, cable loss on top | 4.535 / 4.502 | 4.595 / 4.554 | 4.434 / 4.415 | 4.450 / 4.429 |
-| Same, 27 W supply | 4.567 / 4.534 | 4.618 / 4.577 | 4.481 / 4.462 | 4.494 / 4.473 |
+| 5.10 V nominal, cable loss | 4.899 / 4.863 | 4.956 / 4.914 | 4.802 / 4.776 | 4.817 / 4.790 |
+| 4.845 V at the plug | 4.730 / 4.694 | 4.764 / 4.721 | 4.674 / 4.648 | 4.682 / 4.655 |
+| 4.845 V, cable loss on top | 4.644 / 4.608 | 4.701 / 4.659 | 4.547 / 4.521 | 4.562 / 4.535 |
+| 4.743 V, cable loss on top | 4.542 / 4.506 | 4.599 / 4.557 | 4.445 / 4.419 | 4.460 / 4.433 |
+| Same, 27 W supply | 4.573 / 4.537 | 4.622 / 4.580 | 4.492 / 4.466 | 4.504 / 4.477 |
 
 Each cell holds two values: the voltage at the Pi, and at the LED that is farthest from the
 supply. Rows are supplies, columns are the load of the Pi. The boot settings hold a Pi to the
@@ -152,8 +152,8 @@ assumed inductance of 1 µH.
 | Supply runs away, LEDs on | **5.74 V** on `LED_5V` | 5.5 V, LEDs |
 | Supply jumps faster than USB allows | **6.61 V** on `+5V` | 6.0 V, Raspberry Pi 4B; 7 V, chips on `+5V` |
 | Dark LEDs, highest supply | 5.435 V, with ripple 5.495 V | 5.5 V, recommended 5.3 V |
-| Farthest LED, lowest 15 W supply with ripple | **4.442 V** | 4.5 V |
-| Farthest LED, lowest 27 W supply with ripple | **4.474 V** | 4.5 V |
+| Farthest LED, lowest 15 W supply with ripple | **4.446 V** | 4.5 V |
+| Farthest LED, lowest 27 W supply with ripple | **4.477 V** | 4.5 V |
 | Short at the LEDs | `+5V` below 4.40 V for 81 µs | 100 µs, assumed |
 | Short on `+5V` | 10.0 V at the eFuse, then 2.82 A from the supply | 28 V, 3 A |
 | Live source of 20 V plugged in | 25.5 V at the eFuse | 28 V |

@@ -37,6 +37,7 @@ from .strip_fixture import (
     BOARD,
     courtyard_margin_mm,
     native_lands,
+    paste_openings,
     pin_one_mark,
     strip_placement,
 )
@@ -55,8 +56,8 @@ class Nets(Net):
     THREE_VOLTS_THREE = "+3V3"
     GROUND = "GND"
     BACKLIGHT = "LCD_BL_PWM"
-    CLOCK = "LCD_SCLK_R"
-    DATA_TO_DISPLAY = "LCD_MOSI_R"
+    CLOCK = "LCD_SCLK_CABLE"
+    DATA_TO_DISPLAY = "LCD_MOSI_CABLE"
     DATA_FROM_DISPLAY = "LCD_MISO"
     DATA_OR_COMMAND = "LCD_DC"
     DISPLAY_RESET_N = "LCD_RST_N"
@@ -152,6 +153,25 @@ class DisplayConnector18PinTest(unittest.TestCase):
         # From the ends of the contact lands to the ends of the tabs.
         self.assertAlmostEqual((56.5 + 0.40) - (tabs[0].x_mm - 0.40), 3.30)
 
+    def test_paste_matches_both_makers_drawings(self) -> None:
+        """HCTL sheet 1, "Metal mask", and Hirose FH34 page 8: 0.25 x 0.65 mm for each
+        contact, beginning at the outer end of its land. The tabs are covered all over.
+        """
+        circuit = Circuit(Nets, outline=BOARD)
+        place_connector(circuit)
+        openings = sorted(paste_openings(circuit, J5), key=lambda opening: opening.y_mm)
+        self.assertEqual(
+            [opening.place for opening in openings],
+            [(56.575, round(-204.25 + 0.5 * index, 4)) for index in range(18)],
+        )
+        self.assertEqual({opening.size for opening in openings}, {(0.65, 0.25)})
+        pattern = DISPLAY_CONNECTOR_DEFINITION.land_pattern
+        assert pattern is not None
+        self.assertEqual(
+            [pad.physical_number for pad in pattern.pads if not pad.paste_openings],
+            ["MP1", "MP2"],
+        )
+
     def test_tabs_are_grounded_and_unused_contacts_explained(self) -> None:
         circuit = Circuit(Nets, outline=BOARD)
         part = place_connector(circuit)
@@ -197,7 +217,7 @@ class DisplayConnector18PinTest(unittest.TestCase):
                 area.via_diameter_mm,
                 area.via_drill_mm,
             ),
-            (0.15, 0.15, 0.50, 0.30),
+            (0.15, 0.16, 0.50, 0.20),
         )
         left, bottom, right, top = area.area
         for copper in planned_escapes():
@@ -240,8 +260,8 @@ class DisplayEscapeTest(unittest.TestCase):
                 )
         rules = DesignRules(
             RoutingSettings(),
-            process_clearance_mm=0.15,
-            process_annular_ring_mm=0.10,
+            process_clearance_mm=0.16,
+            process_annular_ring_mm=0.15,
             areas=areas,
         )
         return dict(copper_findings(circuit, rules))
@@ -259,6 +279,6 @@ class DisplayEscapeTest(unittest.TestCase):
         self.assertGreater(self.findings(turned, area).get("shorting_items", 0), 0)
 
     def test_the_boards_usual_gap_is_too_large_here(self) -> None:
-        elsewhere = RuleArea("Elsewhere", (0, 0, 9, 9), 0.15, 0.15, 0.5, 0.3)
+        elsewhere = RuleArea("Elsewhere", (0, 0, 9, 9), 0.15, 0.16, 0.5, 0.2)
         with self.assertRaisesRegex(ValueError, "copper conflict"):
             self.findings(area=elsewhere)

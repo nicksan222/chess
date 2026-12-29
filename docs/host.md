@@ -67,11 +67,11 @@ A name that ends in `_N` is active when it is low.
 | Signal | Resistors on the board |
 |---|---|
 | `TOUCH_SDA`, `TOUCH_SCL` | 10 kΩ each to `+3V3` |
-| `LCD_MOSI`, `LCD_SCLK` | 56 Ω in series, at the Pi |
+| `LCD_MOSI`, `LCD_SCLK` | 33 Ω in series at the Pi. At the connector of the screen cable another 33 Ω for the data and 56 Ω for the clock |
 | `LCD_BL_PWM` | 1 kΩ to `GND` |
 | `LED_FAULT_N` | 10 kΩ to `+3V3`. The firmware adds the Pi's internal pull-up |
 | `LED_EN` | 1 kΩ in series, 47 kΩ to `GND` |
-| `LED_DATA`, `LED_CLK` | 33 Ω in series, at the Pi |
+| `LED_DATA`, `LED_CLK` | 33 Ω in series at the Pi, 1 kΩ at the LED buffer |
 | `UART_RX` | 1 kΩ in series, at the console holes |
 
 `I2C_SDA` and `I2C_SCL` have 1.8 kΩ on the Pi itself, and `TOUCH_INT_N` uses the Pi's internal
@@ -84,7 +84,7 @@ there: they would leave 2.24 V, which is not a reset.
 |---|---|---|
 | `/dev/i2c-1` | Eight sensor expanders, nothing else | 100 kHz |
 | `/dev/i2c-7` | The touch controller, nothing else | At most 83 kHz, software bus |
-| `/dev/spidev0.0` | The screen | 13.9 MHz write (15 MHz asked for), 4 MHz read |
+| `/dev/spidev0.0` | The screen | 12.5 MHz write, 4 MHz read |
 | `/dev/spidev1.0` | The LED chain, through the 5 V buffer | 2 MHz |
 | `/dev/gpiochip0` | Reset, interrupt, enable and fault lines | |
 | PWM channel 1 under `/sys/class/pwm` | The backlight | 1 kHz |
@@ -98,10 +98,10 @@ sensors. The touch bus has number 7 because the 4 Model B already uses 3 to 6.
 
 **The screen depends on the serial console.** The Pi divides the SPI clocks from its core
 clock, which stands still at 250 MHz only while the console is on (`ENABLE_UART`). The screen
-then gets 13.9 MHz instead of the 15 MHz asked for. Without the console the core clock moves,
-and the clock of the screen could rise to 22 MHz, on a 4 Model B to 36 MHz. The screen allows
-15.15 MHz. A [test](../hardware/shared/tests/test_spi_clocks.py) calculates this for every
-model.
+then gets exactly the 12.5 MHz that the firmware asks for. Without the console the core clock
+moves, and the clock of the screen could rise to 20 MHz, on a 4 Model B to 31 MHz. The screen
+allows 15.15 MHz. A [test](../hardware/shared/tests/test_spi_clocks.py) calculates this for
+every model.
 
 ## Boot settings
 
@@ -173,10 +173,10 @@ cable.
 
 | Part | Chip | Notes |
 |---|---|---|
-| Panel | ST7796S | Its shortest write cycle allows 15.15 MHz, so the firmware asks for 15 MHz |
+| Panel | ST7796S | Its shortest write cycle allows 15.15 MHz. The firmware asks for 12.5 MHz, so that the data comes early enough |
 | Touch | FT6336U at address 0x38 | The firmware polls the interrupt line, then reads the position |
 
-- The firmware sends only the rows that changed. A full picture takes about 0.17 s
+- The firmware sends only the rows that changed. A full picture takes about 0.2 s
   (calculated).
 - Every 2 s the firmware checks the panel's settings and sends a tenth of the picture again.
   Wrong pixels after a disturbed transfer are therefore gone within 20 s.

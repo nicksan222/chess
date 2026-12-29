@@ -127,10 +127,10 @@ def _add_buffer(board: Board) -> None:
         Ref.LED_LEVEL_SHIFTER,
         purpose="Raises LED data and clock from 3.3 V to 5 V",
         buffer_1_output_enable=BoardNet.GROUND,
-        buffer_1_input=BoardNet.LED_DATA_R,
+        buffer_1_input=BoardNet.LED_DATA_IN,
         buffer_1_output=BoardNet.LED_DATA_BUF,
         buffer_2_output_enable=BoardNet.GROUND,
-        buffer_2_input=BoardNet.LED_CLK_R,
+        buffer_2_input=BoardNet.LED_CLK_IN,
         buffer_2_output=BoardNet.LED_CLK_BUF,
         ground=BoardNet.GROUND,
         buffer_3_output=UNUSED,
@@ -152,7 +152,10 @@ def _add_buffer(board: Board) -> None:
 
 
 def _add_series_resistors(board: Board) -> None:
-    """Each line has one at its driver: the Pi first, then the buffer."""
+    """One at each driver, the Pi and the buffer, and one in front of each buffer input.
+
+    `signals/clock_edges.py` shows what each of them does.
+    """
     for constructor, reference, purpose, source, line in (
         (
             Resistor33Ohm,
@@ -167,6 +170,20 @@ def _add_series_resistors(board: Board) -> None:
             "Series resistor of the LED clock at the Pi",
             BoardNet.LED_CLK,
             BoardNet.LED_CLK_R,
+        ),
+        (
+            Resistor1Kilohm,
+            Ref.LED_DATA_BUFFER_SERIES,
+            "Smooths the LED data in front of the buffer",
+            BoardNet.LED_DATA_R,
+            BoardNet.LED_DATA_IN,
+        ),
+        (
+            Resistor1Kilohm,
+            Ref.LED_CLOCK_BUFFER_SERIES,
+            "Smooths the LED clock in front of the buffer",
+            BoardNet.LED_CLK_R,
+            BoardNet.LED_CLK_IN,
         ),
         (
             Resistor56Ohm,

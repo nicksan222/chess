@@ -18,7 +18,7 @@ ACCEPTED = {"HALL_SENSOR": Acceptance("Spares are bought.", date(2027, 1, 2))}
 
 def _demand(lifecycle: Lifecycle) -> Demand:
     sourcing = replace(HALL_SENSOR.sourcing, lifecycle=lifecycle)
-    return Demand(replace(HALL_SENSOR, sourcing=sourcing), 64, assembled=True)
+    return Demand(replace(HALL_SENSOR, sourcing=sourcing), 64)
 
 
 class AcceptanceTest(unittest.TestCase):

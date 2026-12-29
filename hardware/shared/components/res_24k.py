@@ -6,7 +6,7 @@ at 3.82 to 4.11 V (calculated).
 
 from datetime import date
 
-from shared.sourcing import Distributor, LibraryTurn, Lifecycle, Source, Sourcing
+from shared.sourcing import Distributor, Lifecycle, Source, Sourcing
 
 from .chips import RESISTOR_0603, YAGEO_RC_RESISTORS, lcsc_datasheet
 from .spec import part
@@ -24,14 +24,12 @@ RES_24K = part(
         date(2026, 12, 27),
         Lifecycle.ACTIVE,  # DigiKey says so.
         (
-            Source(
-                Distributor.LCSC, "C137760", 844_100, LibraryTurn(0, date(2026, 12, 27))
-            ),
+            Source(Distributor.LCSC, "C137760", 844_100),
             Source(Distributor.DIGIKEY, "311-24.0KHRCT-ND", 285_489),
         ),
         (
             "UNI-ROYAL 0603WAF2402T5E (C23352): 1 % 0.1 W 0603",
-            "Yageo AC0603FR-0724KL (C144677, DigiKey 58,956), marked active: 1 % 0.1 W 0603",
+            "Yageo AC0603FR-0724KL (C144677): 1 % 0.1 W 0603, marked active, 58,956 at DigiKey",
             "any 24 kohm 1 % 0603",
         ),
     ),

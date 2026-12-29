@@ -17,6 +17,7 @@ from pcb.board.signals.clock_edges import FastLine, edge_programs, track
 from pcb.board.signals.led_links import LINKS, led_link_nets, led_links
 from pcb.harness.base.spice.render.program import run_program
 from pcb.harness.checks.pcbnew.net_routes import NetRoute, net_routes
+from shared.electronics.sk9822 import CLOCK_HZ_MAX
 from shared.tests.test_firmware_leds import LEDS, firmware_constant
 
 FIRMWARE_HZ = firmware_constant((LEDS / "chain.rs").read_text(), "SPI_HERTZ")
@@ -40,9 +41,7 @@ def lines(routes: dict[str, NetRoute], routed_board: Board) -> dict[BoardNet, Fa
 
 @cache
 def run_all(line: FastLine) -> tuple[dict[str, float], ...]:
-    results = tuple(map(run_program, edge_programs(line, SIMULATED_HZ)))
-    assert len(results) == 8
-    return results
+    return tuple(map(run_program, edge_programs(line, SIMULATED_HZ)))
 
 
 def pulse_loss_seconds(line: FastLine) -> float:
@@ -63,8 +62,8 @@ def test_the_clock_of_the_firmware_survives_every_link(
     losses = {line: pulse_loss_seconds(line) for line in set(lines.values())}
     for net, line in lines.items():
         assert losses[line] < loss_allowed_seconds(FIRMWARE_HZ), net.label
-        # Up to the first LED 10 MHz would do, but not from LED to LED.
-        assert losses[line] > loss_allowed_seconds(10e6), net.label
+        # The clock that the first LED could take is too fast from LED to LED.
+        assert losses[line] > loss_allowed_seconds(CLOCK_HZ_MAX), net.label
 
 
 def test_data_reaches_every_led_before_its_clock(
@@ -74,9 +73,9 @@ def test_data_reaches_every_led_before_its_clock(
     results = {line: run_all(line) for line in set(lines.values())}
     for link in LINKS:
         data, clock = (results[lines[net]] for net in led_link(*link))
-        latest_data = max(result["result_latest"] for result in data)
-        earliest_clock = min(result["result_earliest"] for result in clock)
-        setup = 0.5 / FIRMWARE_HZ + earliest_clock - latest_data
+        arrives = max(max(each["result_high"], each["result_low"]) for each in data)
+        rises = min(each["result_left_low"] for each in clock)
+        setup = 0.5 / FIRMWARE_HZ + rises - arrives
         assert setup > SETUP_SECONDS, link
 
 
@@ -87,10 +86,10 @@ def test_a_wrong_resistor_at_a_turn_is_noticed(routes: dict[str, NetRoute]) -> N
     assert pulse_loss_seconds(line) > loss_allowed_seconds(FIRMWARE_HZ)
 
 
-def test_a_link_of_100_millimetres_rings_back(
+def test_a_link_of_250_millimetres_rings_back(
     lines: dict[BoardNet, FastLine],
 ) -> None:
     line = lines[BoardNet("LED_DATA_H1_TO_H2")]
-    longer = replace(line, lines=(track(100.0, 0.31),))
-    with pytest.raises(ValueError, match="result_(high_dip below|low_bump above)"):
+    longer = replace(line, lines=(track(250.0, 0.31),))
+    with pytest.raises(ValueError, match="result_(high|low)_again above"):
         run_all(longer)

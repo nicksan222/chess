@@ -15,12 +15,14 @@ from build_support import staged_output
 from pcb.board.assembly import PcbSnapshot
 from pcb.board.board import Board
 from pcb.board.copper_checks import check_limits, copper_limits
+from pcb.board.markings import PRINT_NOTE
 from pcb.board.order_file_checks import compare_order_files
 from pcb.harness import Side
 from pcb.harness.base.pcbnew.design_rules import write_rules
 from pcb.harness.base.pcbnew.ignored_checks import require_explained_checks
 from pcb.harness.base.pcbnew.model_export import source_digest
 from pcb.harness.base.pcbnew.render.assembly import write_assembly
+from pcb.harness.base.pcbnew.render.assembly_drawing import write_assembly_drawings
 from pcb.harness.base.pcbnew.render.bom import write_bom
 from pcb.harness.base.pcbnew.render.connections import write_connections
 from pcb.harness.base.pcbnew.render.fabrication import (
@@ -52,8 +54,9 @@ NAME = "chess-board"
 TESTS = Path(__file__).resolve().parent / "tests"
 # Every other finding of KiCad's electrical rules stops the export.
 ERC_ALLOWANCES: tuple[ErcAllowance, ...] = (GENERATED_FOOTPRINTS,)
-# JLCPCB's name of the layers that `stackup.py` declares.
-STACK_NAME = "JLC06161H-7628"
+# How a person at PCBWay finds the layers of `stackup.py` in PCBWay's table: number of
+# layers, thickness, number of the row, and what is in it. PCBWay has no shorter name.
+STACK_NAME = "PCBWay 6 layers, 1.6 mm, No. 1 (1 oz inside, 2116 / 7628 / 2116)"
 
 
 def run(directory: Path, *arguments: str) -> None:
@@ -258,12 +261,15 @@ def generate(destination: Path = GENERATED) -> Path:
             str(stage / "positions.csv"),
             str(board_path),
         )
-        write_assembly(declaration, stage)
+        write_assembly(declaration, stage, PRINT_NOTE)
+        write_assembly_drawings(declaration, board_path, stage, PRINT_NOTE, run)
         write_fabrication(
             declaration,
             board_path,
             stage,
-            FabricationPackage(NAME, declaration.fabrication_pending, STACK_NAME),
+            FabricationPackage(
+                NAME, declaration.fabrication_pending, STACK_NAME, PRINT_NOTE
+            ),
             run,
         )
         check_order_files(stage, declaration)
