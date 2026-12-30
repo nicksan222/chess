@@ -28,25 +28,24 @@ class ShopLimit:
 # KiCad's rule check holds these on the whole board, see `design_rules.py`. For the ring of a
 # via the general table asks for more than the 5 mil and 4 mil of the advanced one.
 OUTSIDE_TRACK = ShopLimit(0.127, 0.127, 0.127)
-OUTSIDE_GAP = ShopLimit(0.1524, 0.127, 0.16)
+OUTSIDE_GAP = ShopLimit(0.1524, 0.127, 0.20)
 # No track runs inside, so this is the narrowest web of a plane.
 INSIDE_TRACK = ShopLimit(0.1016, 0.1016, 0.20)
-INSIDE_GAP = ShopLimit(0.127, 0.1016, 0.16)
+INSIDE_GAP = ShopLimit(0.127, 0.1016, 0.20)
 VIA_RING = ShopLimit(0.15, 0.1016, 0.15)
 VIA_TO_VIA = ShopLimit(0.2794, 0.2794, 0.28)
 # From any hole to the copper of another net on an inner layer.
 HOLE_TO_COPPER = ShopLimit(0.2032, 0.1651, 0.25)
 # A finer drill costs extra.
-DRILL = ShopLimit(0.20, 0.15, 0.20)
+DRILL = ShopLimit(0.20, 0.15, 0.30)
 EDGE = ShopLimit(0.25, 0.20, 0.50)
 
 # The rule check does not know these, so tests measure them on the routed board.
 PART_RING = ShopLimit(0.254, 0.2032, 0.254)
 PART_HOLE_TO_HOLE = ShopLimit(0.4064, 0.3556, 0.835)
 PLATED_SLOT = ShopLimit(0.50, 0.50, 0.60)
-# The narrowest pad for soldering, "SMT width" on the page. The eFuse has the only advanced size
-# of the board: its four middle pads and the arms of its four corner pads. TI draws them like this.
-SMT_PAD_WIDTH = ShopLimit(0.30, 0.2286, 0.25)
+# The narrowest pad for soldering, "SMT width" on the page: the contacts of J6.
+SMT_PAD_WIDTH = ShopLimit(0.30, 0.2286, 0.30)
 # How far the opening of the solder mask reaches past a pad, and the bridge of green mask that
 # has to stay between two openings.
 MASK_OPENING = ShopLimit(0.05, 0.0381, 0.05)
@@ -56,7 +55,7 @@ PRINT_HEIGHT = ShopLimit(0.80, 0.80, 1.00)
 
 # No track is made any finer than this, whatever it costs.
 NARROWEST_TRACK_MM = 0.10
-# The thickest board that a drill of 0.2 mm goes through.
+# The thickest board that the finest regular drill goes through.
 THICKEST_BOARD_MM = 1.6
 LARGEST_BOARD_MM = (560.0, 1150.0)
 # How much longer than wide a slot has to be.

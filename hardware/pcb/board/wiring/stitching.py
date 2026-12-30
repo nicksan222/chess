@@ -10,13 +10,12 @@ from pcb.board.nets import BoardNet
 from pcb.board.wiring.copper import POWER_COPPER, via
 from pcb.harness import RouteStage
 
-# One beside each layer change of the display clock and of the LED clock. Those are behind
-# and in front of the Pi opening, and at both ends of the LED lanes. At the cable of the
-# screen the via of the connector's own ground contact does it.
+# One beside each layer change of the display clock and of the LED clock. Those are in front
+# of the Pi opening and beside the header of the ribbon, and at both ends of the LED lanes.
 CLOCK_GROUND_VIAS = (
-    (97.3, -179.5),
     (97.2, -220.0),
-    (-48.6, -166.0),
+    (65.0, -197.46),
+    (-53.5, -166.0),
     (-129.7, -164.6),
 )
 

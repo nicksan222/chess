@@ -1,4 +1,4 @@
-"""Yageo RC0603FR-0756RL: 56 ohm 1 % in 0603, in the LED lines and the screen clock."""
+"""Yageo RC0603FR-0756RL: 56 ohm 1 % in 0603, in the fast lines to the LEDs and the screen."""
 
 from pcb.components.resistors.chip_resistor import (
     ChipResistor,

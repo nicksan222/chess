@@ -30,7 +30,8 @@ class Distributor(StrEnum):
     THREE_D_JAKE = "3DJake"
     SUPERMAGNETE = "supermagnete"
     HQONLINE = "HQonline"
-    WAVESHARE = "Waveshare"
+    PROTOSUPPLIES = "ProtoSupplies"
+    ELECROW = "Elecrow"
     LITTLE_BIRD = "Little Bird Electronics"
     RUTHEX = "ruthex"
 
@@ -40,7 +41,8 @@ _ORDER_CODES = {
     Distributor.LCSC: re.compile(r"C\d+"),
     Distributor.DIGIKEY: re.compile(r"\S+-ND"),
     Distributor.HQONLINE: re.compile(r"[A-Z]{2}\d+"),
-    Distributor.WAVESHARE: re.compile(r"\d+"),
+    Distributor.PROTOSUPPLIES: re.compile(r"[A-Z]{3}-\d+"),
+    Distributor.ELECROW: re.compile(r"[A-Z]{3}\d+[A-Z]"),
     Distributor.LITTLE_BIRD: re.compile(r"[A-Z]+-\S+"),  # The maker's initials first.
     Distributor.RUTHEX: re.compile(r"(\d+x)?GE-\S+"),  # "50x": fifty bags at once.
 }
@@ -73,9 +75,12 @@ class Sourcing:
     checked: date  # The day the pages were read.
     lifecycle: Lifecycle
     sources: tuple[Source, ...]
-    # Accepted replacements in order of preference, each with its condition. A
-    # substitute is never fitted without the check its text asks for. What follows a colon
-    # gives reasons and evidence, and is left out of the parts list for the assembler.
+    # What may replace the part, the best one first. This is the rule, and every other text only
+    # points to it: a substitute that is named here without a condition fits by its data sheet
+    # and may be fitted. One with a condition needs that check first. "any" begins a description:
+    # a part that meets all of it fits. "never" begins a warning. A condition stands before the
+    # colon. What follows the colon gives reasons and evidence, and is left out of the parts list
+    # for the assembler.
     substitutes: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:

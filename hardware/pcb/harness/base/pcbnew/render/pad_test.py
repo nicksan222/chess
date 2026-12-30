@@ -12,7 +12,7 @@ from enum import StrEnum
 from pcb.harness import Net
 from pcb.harness.base.connections import NetConnection, NoConnect
 from pcb.harness.base.pcbnew.outline import BoardOutline
-from pcb.harness.base.pcbnew.pad import Pad, PadKind, PadShape, PasteOpening
+from pcb.harness.base.pcbnew.pad import Pad, PadKind, PadShape
 from pcb.harness.base.pcbnew.point import Point
 from pcb.harness.base.pcbnew.render.pad import PadPlacement
 
@@ -70,46 +70,6 @@ class RenderPadTest(unittest.TestCase):
         self.assertEqual(native.GetAttribute(), pcbnew.PAD_ATTRIB_PTH)
         self.assertEqual(native.GetDrillSize().x, pcbnew.FromMM(0.8))
         self.assertEqual(native.GetNetCode(), 0)
-
-    def test_paste_openings_print_paste_in_place_of_the_pad(self) -> None:
-        """They have no number, net, copper or mask, so nothing takes them for a contact."""
-        import pcbnew
-
-        from pcb.harness.base.pcbnew.render.pad import render_pad
-
-        footprint = pcbnew.FOOTPRINT(pcbnew.BOARD())
-        openings = (
-            PasteOpening(Point(-0.2, 0.1), 0.3, 0.4),
-            PasteOpening(Point(0.2, 0), 0.4, 0.5),
-        )
-        copper = render_pad(
-            footprint,
-            Pad(Pin.A, Point(1, 2), 1, 0.8, paste_openings=openings),
-            NoConnect("test pad"),
-            PadPlacement(BoardOutline(20, 10), Point(0, 0)),
-            None,
-        )
-        layers = (pcbnew.F_Cu, pcbnew.F_Mask, pcbnew.F_Paste)
-        self.assertEqual(
-            [copper.IsOnLayer(layer) for layer in layers], [True, True, False]
-        )
-        printed = [pad for pad in footprint.Pads() if not pad.GetNumber()]
-        self.assertCountEqual(
-            [
-                tuple(
-                    pcbnew.ToMM(length)
-                    for pair in (pad.GetPosition(), pad.GetSize())
-                    for length in (pair.x, pair.y)
-                )
-                for pad in printed
-            ],
-            [(10.8, 2.9, 0.3, 0.4), (11.2, 3.0, 0.4, 0.5)],
-        )
-        for pad in printed:
-            self.assertEqual(
-                [pad.IsOnLayer(layer) for layer in layers], [False, False, True]
-            )
-            self.assertEqual(pad.GetNetname(), "")
 
     def test_connection_requires_matching_native_net(self) -> None:
         """A connected logical pin requires its matching native net object."""

@@ -36,8 +36,7 @@ from pcb.harness.base.pcbnew.render.bom_test import (
 from shared.components import (
     BOARD_COMPONENTS,
     CAP_470U,
-    DISPLAY_CONNECTOR,
-    EFUSE,
+    INPUT_TRANSISTOR,
     RES_1K,
     SK9822,
     TCA9554,
@@ -212,14 +211,11 @@ class AssemblyTest(unittest.TestCase):
         self.assertIn("Moisture level 5a", notes["U1"])
         # A warning is no substitute, and its reason stays in the contract.
         self.assertTrue(
-            notes["U2"].endswith('NXP PCA9554PW,118 (C17230). Never an "A" version.'),
+            notes["U2"].endswith(
+                'Diodes PI4IOE5V9554LEX (C780882). Never an "A" version.'
+            ),
             notes["U2"],
         )
-
-    def test_stencil_notes_repeat_nothing_that_the_paste_layers_show(self) -> None:
-        """Someone who reads sizes here would look for them on the wrong pads."""
-        for spec in (DISPLAY_CONNECTOR, EFUSE):
-            self.assertEqual(HANDLING[spec.key], "Stencil: 0.1 mm thick.")
 
     def test_handling_notes_belong_to_parts_of_the_board(self) -> None:
         self.assertLessEqual(set(HANDLING), {spec.key for spec in BOARD_COMPONENTS})
@@ -310,8 +306,8 @@ class AssemblyTest(unittest.TestCase):
         }
         circuit = Circuit(Nets, outline=order_board().outline)
         for reference, product, place_at in (
-            ("J5", DISPLAY_CONNECTOR, Placement(0, 0, 90, Side.BOTTOM)),
-            ("U1", EFUSE, Placement(0, 20)),
+            ("J5", USB_C_RECEPTACLE, Placement(0, 0, 90, Side.BOTTOM)),
+            ("U1", INPUT_TRANSISTOR, Placement(0, 20)),
         ):
             part = replace(definition(product), model_3d=bodies[reference])
             place(circuit, reference, part, place_at)

@@ -50,7 +50,7 @@ def _screw(thread: float, length: float, height: float, head: Section) -> Sectio
 
 
 def ring(outer: float, inner: float, thickness: float) -> Section:
-    """A washer, shim, insert or tube standing on z 0."""
+    """A washer or insert standing on z 0."""
     return (
         (inner / 2.0, 0.0),
         (outer / 2.0, 0.0),

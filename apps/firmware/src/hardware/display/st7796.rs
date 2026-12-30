@@ -1,8 +1,12 @@
-//! The ST7796S panel controller on its four-wire serial interface.
+//! The ST7796 panel controller on its four-wire serial interface.
+//!
+//! The maker of the screen module calls it ST7796S in the manual and ST7796U in
+//! the drawing. No data sheet of the ST7796U is public (searched 2026-12-30), so
+//! all limits here are those of the ST7796S (V1.0).
 //!
 //! `mipidsi` supplies the power-up sequence and the standard commands. This
-//! module supplies the wire: a byte is a command while D/C is low and a
-//! parameter or pixel while it is high.
+//! module supplies the settings of the glass and the wire: a byte is a command
+//! while D/C is low and a parameter or pixel while it is high.
 
 use embedded_graphics::pixelcolor::{Rgb565, raw::ToBytes};
 use embedded_hal::{
@@ -25,19 +29,56 @@ use super::{DisplayError, HEIGHT, WIDTH};
 use crate::hardware::{orientation::Orientation, spi::ClockedSpi};
 
 /// The clock for commands and pixels. The controller's shortest write cycle is
-/// 66 ns, which is 15.15 MHz. The level shifter on the module and the way from
-/// a weak Pi take a share of it.
-pub const WRITE_HERTZ: u32 = 12_500_000;
+/// 66 ns, which is 15.15 MHz. The ribbon, its resistors and the buffer on the
+/// module take a share of it, because they shorten the pulses of the clock.
+pub const WRITE_HERTZ: u32 = 9_000_000;
 /// The clock for reading status back. The shortest read cycle is 150 ns, which
-/// is 6.67 MHz; the module's cable takes a share of it.
-const READ_HERTZ: u32 = 4_000_000;
+/// is 6.67 MHz. The answer comes back through a kilohm, which limits what a
+/// wrongly plugged ribbon sends into the Pi, and makes slow edges.
+const READ_HERTZ: u32 = 2_000_000;
 
 /// The kernel's `spidev` accepts 4096 bytes in one message by default.
 const MESSAGE_BYTES: usize = 4096;
 
-// The module's own colour wiring, as its maker's example program sets it.
+// The module's own colour wiring, as its maker's example program sets it: 0x48
+// for the address mode, which also holds the mirroring below, and 0x21.
 const COLOUR_ORDER: ColorOrder = ColorOrder::Bgr;
 const COLOUR_INVERSION: ColorInversion = ColorInversion::Inverted;
+
+/// What the same program sets for this glass: commands with their parameters.
+/// Without them the controller keeps defaults that know nothing of the glass.
+const GLASS_SETTINGS: [(u8, &[u8]); 13] = [
+    // Opens the second set of commands, in two parts.
+    (0xF0, &[0xC3]),
+    (0xF0, &[0x96]),
+    // The polarity changes after every second dot, against flicker.
+    (0xB4, &[0x02]),
+    // How 16 bits of colour are stretched to 18.
+    (0xB7, &[0xC6]),
+    // The voltages of the glass, how strongly it is driven, and its common voltage.
+    (0xC0, &[0xC0, 0x00]),
+    (0xC1, &[0x13]),
+    (0xC2, &[0xA7]),
+    (0xC5, &[0x21]),
+    // When the drivers of the rows and columns switch.
+    (0xE8, &[0x40, 0x8A, 0x1B, 0x1B, 0x23, 0x0A, 0xAC, 0x33]),
+    // The curves from colour value to brightness, for each polarity.
+    (
+        0xE0,
+        &[
+            0xD2, 0x05, 0x08, 0x06, 0x05, 0x02, 0x2A, 0x44, 0x46, 0x39, 0x15, 0x15, 0x2D, 0x32,
+        ],
+    ),
+    (
+        0xE1,
+        &[
+            0x96, 0x08, 0x0C, 0x09, 0x09, 0x25, 0x2E, 0x43, 0x42, 0x35, 0x11, 0x11, 0x28, 0x2E,
+        ],
+    ),
+    // Closes it again.
+    (0xF0, &[0x3C]),
+    (0xF0, &[0x69]),
+];
 
 /// "Read display power mode": booster on, awake, normal mode, display on.
 const POWER_MODE: u8 = 0x0A;
@@ -71,8 +112,8 @@ where
         }
     }
 
-    /// Resets the controller and runs its power-up sequence, which takes about
-    /// 300 ms. Its memory holds noise afterwards.
+    /// Resets the controller, runs its power-up sequence, which takes about
+    /// 300 ms, and sets it up for its glass. Its memory holds noise afterwards.
     pub(super) fn start(&mut self, orientation: Orientation) -> Result<(), DisplayError> {
         // A status read that failed half-way may have left the slow clock on.
         self.wire.set_clock(WRITE_HERTZ)?;
@@ -90,7 +131,11 @@ where
                 InitError::InvalidConfiguration(cause) => {
                     DisplayError::Settings(format!("{cause:?}"))
                 }
-            })
+            })?;
+        for (command, parameters) in GLASS_SETTINGS {
+            self.wire.send_command(command, parameters)?;
+        }
+        Ok(())
     }
 
     pub(super) fn turn(&mut self, orientation: Orientation) -> Result<(), DisplayError> {
@@ -133,11 +178,14 @@ where
     }
 }
 
+/// The glass counts its columns from the right, so the picture is mirrored.
 const fn rotated(orientation: Orientation) -> Rotated {
-    Rotated::new().rotate(match orientation {
-        Orientation::FacingWhite => Rotation::Deg0,
-        Orientation::FacingBlack => Rotation::Deg180,
-    })
+    Rotated::new()
+        .rotate(match orientation {
+            Orientation::FacingWhite => Rotation::Deg0,
+            Orientation::FacingBlack => Rotation::Deg180,
+        })
+        .flip_horizontal()
 }
 
 const fn address_mode(orientation: Orientation) -> SetAddressMode {

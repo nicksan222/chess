@@ -13,9 +13,10 @@ import pytest
 from pcb.board.board import Board
 from pcb.board.nets import UNUSED, BoardNet
 from pcb.board.power.contract import resistance
-from pcb.board.power.efuse import current_limit_amps
 from pcb.board.power.supply import DISPLAY_AMPS, PI_3B_PEAK_AMPS, SENSOR_AMPS
-from pcb.board.power.wrong_supply import WRONG_SUPPLY_VOLTS
+from pcb.board.power.supply_faults import RATED_27W
+from pcb.board.power.usb_inrush import WRONG_SUPPLY_VOLTS
+from pcb.board.supply_holes import SCREEN_AMPS
 from pcb.board.tests.board_states import THREE_VOLT_BUDGET_AMPS, joined_pins
 from pcb.board.tests.reading import placed_parts, rewire
 from pcb.harness import Net
@@ -25,8 +26,9 @@ from shared.electronics.sk9822 import LED_FRAME_AMPS_MAX
 
 BOARD = Board()
 
-# The eFuse lets this much through until it limits the current.
-FAULT_AMPS = current_limit_amps(resistance(Ref.EFUSE_CURRENT_LIMIT)).maximum
+# Nothing on the board limits an overload that leaves +5V up, so the larger of the approved
+# supplies decides how much it draws.
+FAULT_AMPS = RATED_27W.amps
 PI_AMPS = PI_3B_PEAK_AMPS + DISPLAY_AMPS + SENSOR_AMPS
 BOARD_AMPS = PI_AMPS + LED_FRAME_AMPS_MAX
 # A lead of the rocker on ground, with the wrong supply on the plug.
@@ -37,8 +39,9 @@ ROCKER_AMPS = WRONG_SUPPLY_VOLTS / resistance(Ref.ROCKER_SERIES).minimum
 USB_CONTACT_AMPS = 5 / 4
 # ZHOURI 2.54-2*N drawing ZRLCGY2025-06-17-CJ. For its own pins Raspberry Pi gives nothing.
 HEADER_CONTACT_AMPS = 2.5
-# HCTL HC-FPC-05-09 drawing, note 2. The cable has the same rating.
-CABLE_CONTACT_AMPS = 0.5
+# The lowest rating among the headers that `display_connector.py` allows: the drawings of Wurth,
+# Kinghelm and XFCN. The ribbon has no rating.
+RIBBON_CONTACT_AMPS = 3.0
 # JST XH, page 1, with wire of AWG 22.
 ROCKER_CONTACT_AMPS = 3.0
 
@@ -71,8 +74,8 @@ GROUPS = {
     ("J1", BoardNet.GROUND): Group(
         "6 9 14 20 25 30 34 39", HEADER_CONTACT_AMPS, FAULT_AMPS, PI_AMPS
     ),
-    ("J5", BoardNet.THREE_VOLTS_THREE): Group("1", CABLE_CONTACT_AMPS, DISPLAY_AMPS),
-    ("J5", BoardNet.GROUND): Group("3", CABLE_CONTACT_AMPS, DISPLAY_AMPS),
+    ("J5", BoardNet.SCREEN_5V): Group("1", RIBBON_CONTACT_AMPS, SCREEN_AMPS),
+    ("J5", BoardNet.GROUND): Group("2", RIBBON_CONTACT_AMPS, SCREEN_AMPS),
     ("J7", BoardNet.ROCKER_SUPPLY): Group("1", ROCKER_CONTACT_AMPS, ROCKER_AMPS),
     ("J7", BoardNet.ROCKER_ON): Group("2", ROCKER_CONTACT_AMPS, ROCKER_AMPS),
 }

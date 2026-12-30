@@ -20,7 +20,6 @@ from pcb.harness import (
     PackageRouting,
     Pad,
     PadKind,
-    PasteOpening,
     Placement,
     Point,
     RouteStage,
@@ -118,24 +117,6 @@ class BottomSideTest(unittest.TestCase):
                 (trace,) = circuit.traces()
                 self.assertIs(trace.layer, CopperLayer.BOTTOM)
                 self.assertEqual(self.missing_joins(circuit), 1)
-
-    def test_paste_openings_are_no_pads_to_route_to(self) -> None:
-        from .run import route
-        from .settings import RoutingSettings
-
-        pieces = (
-            PasteOpening(Point(0, 0.2), 0.4, 0.2),
-            PasteOpening(Point(0, -0.2), 0.4, 0.2),
-        )
-        part = variant(
-            "PASTE_IN_PIECES",
-            Pad(Pin.A, Point(-1, 0), 0.8, 0.8, paste_openings=pieces),
-            Pad(Pin.B, Point(1, 0), 0.8, 0.8, paste_openings=pieces),
-        )
-        circuit = two_parts(Side.TOP, Side.BOTTOM, left=part, right=part)
-        route(circuit, RoutingPlan((Nets.GROUND,)), RoutingSettings())
-        self.assertEqual(len(circuit.vias()), 2)
-        self.assertEqual({via.net for via in circuit.vias()}, {Nets.GROUND})
 
     def test_a_direct_link_cannot_change_the_face(self) -> None:
         link = DirectLink(Nets.GROUND, Endpoint("U1", "2"), Endpoint("U2", "2"))

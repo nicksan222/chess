@@ -8,8 +8,8 @@ The model takes the worst of what it does not know:
 
 - All stretches that two lines run side by side count as one straight stretch, with nothing
   between them. A branch would only take some of the noise away.
-- The pins at the ends have any capacitance from a bare input of the Pi to that of the
-  screen module with its connector.
+- The pins at the ends have any capacitance from a bare input of the Pi to twice that of the
+  largest input.
 - All neighbours switch in the moment in which their noise adds up.
 """
 
@@ -56,17 +56,11 @@ class LineNoise:
 
     net: BoardNet
     level: Level
-    step_ns: float
     waves: Mapping[BoardNet, Array]
 
     @property
     def volts(self) -> float:
         return sum(wave.max().item() for wave in self.waves.values())
-
-    def quiet_after_ns(self, volts: float) -> float:
-        """When noise that starts everywhere at once last goes beyond ``volts``."""
-        beyond = np.flatnonzero(sum(self.waves.values()) > volts)
-        return (beyond.max().item() + 1) * self.step_ns if beyond.size else 0.0
 
 
 def neighbours(board: pcbnew.BOARD) -> Neighbours:
@@ -91,7 +85,7 @@ def line_noise(beside: Neighbours, nets: Iterable[BoardNet]) -> tuple[LineNoise,
         worst: Array = np.max(harm, axis=(0, 2))
         wave[case.neighbour] = np.maximum(wave.get(case.neighbour, 0), worst)
     return tuple(
-        LineNoise(net, level, found.step_ns, by_neighbour)
+        LineNoise(net, level, by_neighbour)
         for (net, level), by_neighbour in waves.items()
     )
 

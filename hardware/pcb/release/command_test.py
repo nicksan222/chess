@@ -124,6 +124,24 @@ class ReleaseCommandTest(SmallExportCase):
                 )
                 self.assertIn("then run `just pcb` again", details["Sourcing"])
 
+    def test_sourcing_gate_asks_what_replaces_soldered_and_loose_parts(self) -> None:
+        for key in ("CAP_470U", "RUBBER_FOOT"):
+            spec = COMPONENTS[key]
+            alone = replace(
+                spec,
+                sourcing=replace(spec.sourcing, substitutes=("never a cheap one",)),
+            )
+            with self.subTest(key), patch.dict(COMPONENTS, {key: alone}):
+                (sourcing,) = (
+                    gate
+                    for gate in gates(Stage.PROTOTYPE, self.case)
+                    if gate.name == "Sourcing"
+                )
+                self.assertFalse(sourcing.met)
+                self.assertIn(
+                    f"{key}: it names no part of another maker", sourcing.detail
+                )
+
     def test_part_that_no_page_calls_active_waits_for_the_owner(self) -> None:
         key, *others = self.case.accepted_parts
         accepted = {other: self.case.accepted_parts[other] for other in others}

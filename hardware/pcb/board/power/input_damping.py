@@ -1,13 +1,11 @@
 """The pulse in the damping resistor of the USB input when a live cable is plugged in.
 
-    supply --- cable ---+--- small capacitor --- GND
-                        |
-                        +--- large capacitor --- damping resistor --- GND
+    supply --- cable --- input capacitor --- damping resistor --- GND
 
 The model is harder on the resistor than the board is:
 
 - The cable has inductance but no resistance, so all of the loss is in the resistor.
-- The surge clamp and the loss of capacitance of the ceramics under voltage are left out.
+- The surge clamp and the loss of capacitance of the ceramic under voltage are left out.
   Both keep energy away from the resistor.
 """
 
@@ -63,15 +61,14 @@ def allowed_watts(curve: tuple[tuple[float, float], ...], seconds: float) -> flo
 def live_plug_pulse(usb: UsbInput, supply_volts: float, cable_henry: float) -> Pulse:
     """Touch a live cable to the socket; everything is discharged before that."""
     ohms = usb.damping.minimum
-    farads, bypass = usb.large_farads.maximum, usb.bypass_farads.maximum
+    farads = usb.farads.maximum
     # Charging a capacitor from a constant voltage turns as much into heat as it stores.
-    stored = (farads + bypass) * supply_volts**2 / 2
+    stored = farads * supply_volts**2 / 2
     program = SpiceProgram(
         "Pulse in the damping resistor",
         rows=[
             f"Vsupply supply 0 PWL(0 0 100n 0 101n {supply_volts})",
             f"Lcable supply vbus {cable_henry}",
-            f"Cbypass vbus 0 {bypass}",
             f"Cinput vbus damping {farads}",
             f"Rdamping damping 0 {ohms}",
             ".tran 2n 100u 0 2n",

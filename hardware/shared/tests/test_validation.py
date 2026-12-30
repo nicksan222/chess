@@ -12,6 +12,7 @@ from unittest.mock import patch
 from shared.dimensions import BOARD_SQUARES, PI_MODELS, validation
 from shared.dimensions.layout_bodies import CONTRACT
 from shared.dimensions.raspberry_pi import PiModel
+from shared.dimensions.shapes import Circle, Rect
 
 Fault = tuple[Callable[[], None], Mapping[str, object], str]
 
@@ -114,8 +115,23 @@ _PLATE: tuple[Fault, ...] = (
     ),
     (
         validation.validate_printable_minimums,
-        {"SCREEN_POST_DIAMETER_MM": 4.8},
+        {"SCREEN_POST_DIAMETER_MM": 7.1},
         "screen post wall",
+    ),
+    (
+        validation.validate_printable_minimums,
+        {"TILE_PLATE_SCREEN_POCKETS_MM": ((Circle(0.0, 0.0, 1.0), 2.5),)},
+        "plate over the ends of the screen",
+    ),
+    (
+        validation.validate_printable_minimums,
+        {
+            "TILE_PLATE_SCREEN_POCKETS_MM": (
+                (Circle(0.0, 0.0, 4.0), 1.0),
+                (Rect(-4.0, 4.0, 4.0, 20.0), 1.0),
+            )
+        },
+        "plate between two hollows at the screen",
     ),
     (
         validation.validate_printable_minimums,
@@ -280,23 +296,8 @@ _SCREWS: tuple[Fault, ...] = (
     ),
     (
         validation.validate_screws,
-        {"SCREEN_SCREW_ENGAGEMENT_MM": 4.2},
-        "module's standoffs",
-    ),
-    (
-        validation.validate_screws,
-        {"SCREEN_SCREW_ENGAGEMENT_MM": 2.4},
-        "module's standoffs",
-    ),
-    (
-        validation.validate_screws,
-        {"SCREEN_POST_COUNTERBORE_DEPTH_MM": 2.0},
-        "does not sink into the floor",
-    ),
-    (
-        validation.validate_screws,
-        {"SCREEN_POST_COUNTERBORE_DIAMETER_MM": 5.0},
-        "does not sink into the floor",
+        {"TOUCHSCREEN_CIRCUIT_BOARD_FRONT_Z_MM": -5.1},
+        "The screen screw catches too little thread",
     ),
     (
         validation.validate_screws,
@@ -318,7 +319,7 @@ _ROCKER: tuple[Fault, ...] = (
     (
         validation.validate_rocker,
         {"CASE_ROCKER_APERTURE_MM": (19.0, 13.0)},
-        "smaller than the panel cutout",
+        "cutout that every maker accepts",
     ),
     (
         validation.validate_rocker,
@@ -332,7 +333,7 @@ _ROCKER: tuple[Fault, ...] = (
     ),
     (
         validation.validate_rocker,
-        {"CASE_ROCKER_POCKET_Z_MM": (3.0, 18.85)},
+        {"CASE_ROCKER_POCKET_Z_MM": (3.0, 18.75)},
         "snap-in latches",
     ),
     (
@@ -369,7 +370,39 @@ _LIMITS: tuple[tuple[Callable[[], None], str, object, object], ...] = (
         7.21,
         7.19,
     ),
-    (validation.validate_printable_minimums, "SCREEN_POST_DIAMETER_MM", 5.01, 4.99),
+    (validation.validate_printable_minimums, "SCREEN_POST_DIAMETER_MM", 7.21, 7.19),
+    (
+        validation.validate_printable_minimums,
+        "TILE_PLATE_SCREEN_POCKETS_MM",
+        ((Circle(0.0, 0.0, 5.0), 1.79),),
+        ((Circle(0.0, 0.0, 5.0), 1.81),),
+    ),
+    (
+        validation.validate_printable_minimums,
+        "TILE_PLATE_SCREEN_POCKETS_MM",
+        ((Rect(0.0, 4.0, 0.0, 10.1), 1.49),),
+        ((Rect(0.0, 4.0, 0.0, 10.1), 1.51),),
+    ),
+    # A rib of up to 10 mm needs 1.2 mm, a longer one 1.5 mm.
+    (
+        validation.validate_printable_minimums,
+        "TILE_PLATE_SCREEN_POCKETS_MM",
+        ((Circle(0.0, 0.0, 4.0), 1.0), (Rect(5.21, 9.0, -20.0, 20.0), 1.0)),
+        ((Circle(0.0, 0.0, 4.0), 1.0), (Rect(5.19, 9.0, -20.0, 20.0), 1.0)),
+    ),
+    (
+        validation.validate_printable_minimums,
+        "TILE_PLATE_SCREEN_POCKETS_MM",
+        ((Rect(-49.2, -44.61, -218.7, -181.3), 1.4),),
+        ((Rect(-49.2, -44.59, -218.7, -181.3), 1.4),),
+    ),
+    # Two hollows that share some space are one, and no rib stands between them.
+    (
+        validation.validate_printable_minimums,
+        "TILE_PLATE_SCREEN_POCKETS_MM",
+        ((Rect(-49.2, -43.09, -218.7, -181.3), 1.4),),
+        ((Rect(-49.2, -43.11, -218.7, -181.3), 1.4),),
+    ),
     (validation.validate_plate, "TILE_PLATE_LED_WINDOW_MM", (4.11, 4.11), (4.09, 4.09)),
     (validation.validate_plate, "TILE_PLATE_LED_WINDOW_MM", (4.59, 4.59), (4.61, 4.61)),
     (
@@ -396,7 +429,10 @@ _LIMITS: tuple[tuple[Callable[[], None], str, object, object], ...] = (
     (validation.validate_large_part_gaps, "PCB_MOUNTING_HOLE_DIAMETER_MM", 3.87, 3.85),
     (validation.validate_screws, "PCB_SCREW_LENGTH_MM", 5.36, 5.34),
     (validation.validate_screws, "PCB_SCREW_LENGTH_MM", 9.34, 9.36),
-    (validation.validate_rocker, "CASE_ROCKER_APERTURE_MM", (19.4, 13.0), (19.3, 13.0)),
+    (validation.validate_rocker, "CASE_ROCKER_APERTURE_MM", (19.4, 12.9), (19.3, 12.9)),
+    (validation.validate_rocker, "CASE_ROCKER_APERTURE_MM", (19.4, 12.9), (19.4, 12.8)),
+    (validation.validate_rocker, "CASE_ROCKER_APERTURE_MM", (19.5, 13.0), (19.6, 13.0)),
+    (validation.validate_rocker, "CASE_ROCKER_APERTURE_MM", (19.5, 13.0), (19.5, 13.1)),
 )
 
 
@@ -449,7 +485,11 @@ class ValidationTest(unittest.TestCase):
 
         def record(model: PiModel) -> tuple[str, ...]:
             seen.append(model.name)
-            return ("boss (1, 2) to the Pi: 0.10 mm",) if len(seen) == 5 else ()
+            return (
+                ("boss (1, 2) to the Pi: 0.10 mm",)
+                if len(seen) == len(PI_MODELS)
+                else ()
+            )
 
         with (
             patch.object(validation, "violations", record),

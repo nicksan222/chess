@@ -39,7 +39,7 @@ Each square holds:
 
 - **A Hall sensor** (DRV5032FA) in its centre. It pulls its output low while either pole of
   a magnet is near.
-- **An LED** (SK9822-A) towards one corner.
+- **An LED** (SK9822) towards one corner.
 - A small capacitor beside each of them.
 
 Eight sensors share one **expander** (TCA9554), a chip that the Pi reads over I²C. Each
@@ -55,9 +55,9 @@ strip raises them to 5 V.
 
 | Part | What it does | More |
 |---|---|---|
-| USB-C socket, eFuse, rocker header | Power input and its protection | [Power](power.md) |
+| USB-C socket, input switch, rocker header | Power input and its protection | [Power](power.md) |
 | LED switch and LED buffer | Supply and signals of the LED chain | [Power](power.md#led-rail-switch) |
-| Screen connector | One flat cable for picture, touch and backlight | [Host](host.md#screen-and-touch) |
+| Screen connector | One ribbon for picture, touch and backlight | [Host](host.md#screen-and-touch) |
 | Pi socket | 40 pins, from below | [Host](host.md#header-pins) |
 | Console pads | Serial console of the Pi, 3.3 V | [Host](host.md#serial-console) |
 | Test pads | Bare copper to measure supplies and switching nodes | [`probe_pads.py`](../hardware/pcb/board/probe_pads.py) |
@@ -87,21 +87,21 @@ Six layers are enough because the routed board meets four conditions. Every gene
 them:
 
 - KiCad finds no rule error and no open connection.
-- `+5V` loses at most 50 mV between the eFuse and the Pi at the largest current.
+- `+5V` loses at most 50 mV between the input switch and the Pi at the largest current.
 - The sensor bus rises within 500 ns.
 - The ground under the screen clock and the LED clock has no gap.
 
 A board that cannot meet them needs eight layers.
 
 The finest tracks are the clock and the data of the screen, then the sensor bus below the
-squares and the contacts of the screen connector. The widths and gaps are in
+squares. The widths and gaps are in
 [`design_rules.py`](../hardware/pcb/board/design_rules.py).
 
 ## Fast lines
 
 | Line | Clock | How it is kept clean |
 |---|---|---|
-| Screen | 12.5 MHz | 33 Ω in series at the Pi, a track of 0.127 mm with ground beside all of it, and a second resistor where the cable begins: 56 Ω for the clock, 33 Ω for the data |
+| Screen | 9 MHz | 56 Ω in series at the Pi, a track of 0.127 mm with ground beside all of it, and 330 Ω where the ribbon begins. They slow the edges down, because the 14 wires of the ribbon share a single ground wire |
 | LEDs, Pi to buffer | 2 MHz; up to the first LED, 8 MHz would do | 33 Ω in series at the Pi, 1 kΩ in front of the buffer |
 | LEDs, buffer to first LED | As above | 56 Ω in series at the buffer |
 | LEDs, at three turns of the chain | 2 MHz; the chain cannot run at 8 MHz | 56 Ω in the data line, which takes a longer way there |
@@ -111,14 +111,19 @@ between two LEDs, and the noise that lines put on their neighbours. Some of the 
 estimates. The files in [`signals`](../hardware/pcb/board/signals) list them.
 
 The two I²C buses are slow. The sensor bus uses the pull-ups of the Pi, and the touch bus
-has its own on the board. Their rise times are calculated from the routed copper, and their
+has its own on the board. The screen pulls its side of the touch bus up to 5 V, so a transistor in
+each line keeps the two sides apart. The rise times are calculated from the routed copper, and the
 falling edges are simulated on it.
+
+The ribbon has no key. [`wrong_plug.py`](../hardware/pcb/board/signals/wrong_plug.py) calculates
+what flows if somebody plugs it one pin off or the wrong way round. Two of the three mistakes harm
+nothing. The third can destroy the screen, and the Pi too if the board stays on.
 
 ## What is checked
 
 | Check | When | What it covers |
 |---|---|---|
-| Collisions and fits | On every import of the shared dimensions | Parts, openings, case and all five Pi models |
+| Collisions and fits | On every import of the shared dimensions | Parts, openings, case and all six Pi models |
 | KiCad rule check | Every generation | Gaps, widths, holes, open connections |
 | KiCad electrical check | Every generation | Pins that must not share a net |
 | Copper checks | Every generation | Voltage loss, warm vias, I²C rise time, ground beside the clocks, whole planes |

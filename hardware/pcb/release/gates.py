@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import cast
 
 from pcb.harness.checks.pcbnew.reports import ErcAllowance
+from shared.swapping import swap_findings
 
 from .accepted_parts import Acceptance, acceptance_findings, acceptance_notes
 from .bench import (
@@ -98,8 +99,8 @@ def _prototype_gates(case: ReleaseCase) -> tuple[Gate, ...]:
             "Sourcing",
             lambda: _part_findings(case),
             met=f"every part can be bought for {BOARDS} boards, "
-            f"by pages of the last {MAX_AGE.days} days; screws and other standard "
-            "hardware were not looked up",
+            f"by pages of the last {MAX_AGE.days} days, and says what replaces it; "
+            "screws and other standard hardware were not looked up",
             remedy="read the shop's page again and update the part's file in "
             "hardware/shared/components, or choose another part; then run `just pcb` "
             "again, because the lists are made from these files. Only the owner may "
@@ -133,8 +134,10 @@ def _part_findings(case: ReleaseCase) -> Iterator[str]:
     """The loose parts first: their list needs no export that can be read."""
     loose = kit_demands()
     yield from sourcing_findings(loose, case.today, case.accepted_parts)
+    yield from swap_findings(demand.spec for demand in loose)
     soldered = board_demands(placed_products(case.generated).values())
     yield from sourcing_findings(soldered, case.today, case.accepted_parts)
+    yield from swap_findings(demand.spec for demand in soldered)
     yield from acceptance_findings(case.accepted_parts, loose + soldered)
 
 

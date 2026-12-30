@@ -1,16 +1,17 @@
-"""Planned copper of the strip: 26 nets between the Pi and the rest of the strip.
+"""Planned copper of the strip: the nets between the Pi and the rest of the strip.
 
 Seen from above, with the board's front edge at the bottom:
 
     LED switch <--- rear --+                             +----- rear -----+
     and buffer             |  +---------------+          |  +----------+  |
-                           |  |    screen     |   cable  |  |    Pi    |  |
-                           |  |    opening    |  contact +  |  sockets |  +-- front --+
+                           |  |    screen     |  ribbon  |  |    Pi    |  |
+                           |  |    opening    |  header  +  |  sockets |  +-- front --+
                            |  +---------------+             +----------+              |
                            +------------------------ front ------------------------ header
 
-- Screen and touch, eleven lines: west in front of the antenna areas, back between the
-  header and the Pi opening, west behind that opening, then forward to the cable contact.
+- Screen and touch, eleven lines: on top west in front of the antenna areas, then on the
+  underside back between the header and the Pi opening, west behind that opening and forward
+  beside the header of the ribbon. There each line comes up to its resistor.
 - LED data, clock, enable and fault: west along the front edge, back beside the screen.
 - Sensor bus and console: straight back, between the header pins and the antenna areas.
 
@@ -35,31 +36,25 @@ from pcb.board.wiring.copper import (
     track,
     via,
 )
-from pcb.components.connectors.display_connector_18_pin import (
-    ESCAPE_TRACK_MM,
-    ESCAPE_VIA_DRILL_MM,
-    ESCAPE_VIA_MM,
-)
 from pcb.harness import RouteStage
 from shared import dimensions
-from shared.components.display_connector import (
-    DISPLAY_CONTACT_COUNT,
-    DISPLAY_CONTACT_PITCH_MM,
-)
+from shared.components.touchscreen import TOUCHSCREEN_PIN_PITCH_MM
 from shared.dimensions.raspberry_pi import PI_HEADER_CENTER_MM, PI_HEADER_PITCH_MM
+from shared.dimensions.strip import (
+    DISPLAY_CONNECTOR_HOLES_ON_BOARD_X_MM,
+    display_pin_y,
+)
 from shared.electronics.display_connector import DisplayConnectorPin
 from shared.electronics.references import ComponentReference
 from shared.wiring import (
     HEADER_NETS,
     SIGNALS_WITH_CABLE_RESISTOR,
+    SIGNALS_WITH_LEVEL_SHIFTER,
     SIGNALS_WITH_SERIES_RESISTOR,
     HostSignal,
     behind_cable_resistor,
     behind_series_resistor,
 )
-
-# At the cable contact of the screen, where 0.20 mm tracks do not fit between two pads.
-CONTACT_COPPER = CopperSize(ESCAPE_TRACK_MM, ESCAPE_VIA_MM, ESCAPE_VIA_DRILL_MM)
 
 
 @dataclass(frozen=True)
@@ -83,12 +78,10 @@ HEADER_CENTER_Y_MM = PI_HEADER_CENTER_MM[1]
 
 # Half the distance between the two track ends at an 0603 resistor, inside its pads.
 RESISTOR_REACH_MM = 0.75
-# From the middle of the cable connector to its row of pads, on the side of the Pi.
-CONTACT_REACH_MM = 2.0
 
 # --- Screen and touch --------------------------------------------------------
 # One lane each, in the order in which the lines leave the header, from the west. Lane 0
-# is the inner one on the whole way round the Pi opening, so no two lines ever cross.
+# is the inner one on the whole way round the Pi opening, so no two lines cross there.
 SCREEN_LINES = (
     (HostSignal.LCD_BL_PWM, DisplayConnectorPin.BACKLIGHT),
     (HostSignal.LCD_SCLK, DisplayConnectorPin.CLOCK),
@@ -111,10 +104,20 @@ FRONT_LANES_Y = Lanes(
 # Beside the brass spacers of the Pi, which touch the underside.
 EAST_COLUMNS_X = Lanes(PI_SPACER_COLUMN_X_MM + 4.0, BUNDLE_STEP_MM)
 REAR_LANES_Y = Lanes(PI_SOCKETS.y1 + 1.2, BUNDLE_STEP_MM)
-WEST_COLUMNS_X = Lanes(PI_SOCKETS.x0 - 1.4, -BUNDLE_STEP_MM)
-# Between the second resistors and the cable contacts. The two contacts are neighbours, so
-# their vias stand in two columns. The first one is that of the supply vias of the connector.
-CABLE_VIAS_X = MappingProxyType({HostSignal.LCD_MOSI: 57.6, HostSignal.LCD_SCLK: 58.1})
+WEST_COLUMNS_X = Lanes(PI_SOCKETS.x0 - 2.0, -BUNDLE_STEP_MM)
+# A line comes up between the rows of two resistors, half a pitch behind the row of its own
+# pin (+1) or in front of it (-1).
+LANDING_ROW = MappingProxyType(
+    {signal: 1 for signal in SIGNALS_WITH_CABLE_RESISTOR}
+    | {
+        signal: -1
+        for signal in (
+            HostSignal.TOUCH_RST_N,
+            HostSignal.TOUCH_SDA,
+            HostSignal.TOUCH_INT_N,
+        )
+    }
+)
 
 # --- LED lines ---------------------------------------------------------------
 
@@ -182,62 +185,69 @@ def strip_copper() -> RouteStage:
 # --- Lines -------------------------------------------------------------------
 
 
-def _screen_line(
-    lane: int, signal: HostSignal, contact: DisplayConnectorPin
-) -> RouteStage:
-    """Round the Pi opening in one lane, then down the column to the cable contact."""
+def _screen_line(lane: int, signal: HostSignal, pin: DisplayConnectorPin) -> RouteStage:
+    """Round the Pi opening in one lane, then down the column to the header of the ribbon.
+
+    From the front lane on it stays on the underside, so the return current changes its
+    plane only twice.
+    """
     front, rear = FRONT_LANES_Y.at(lane), REAR_LANES_Y.at(lane)
     east, west = EAST_COLUMNS_X.at(lane), WEST_COLUMNS_X.at(lane)
-    pad = _contact(contact)
     net = _net_after_resistor(signal)
     size = _screen_copper(signal)
     way_out, start = _to_front_lane(signal, front)
-    if signal in SIGNALS_WITH_CABLE_RESISTOR:
-        corner = (west, _cable_resistor_ends(signal)[0][1])
-        last_piece = _through_cable_resistor(signal, corner, pad)
-    else:
-        corner = (west, pad[1])
-        last_piece = _to_contact(net, corner, pad)
+    landing = landing_of(signal, pin, west)
+    on_the_underside = ((east, front), (east, rear), (west, rear), landing)
     return joined(
         (
             way_out,
             RouteStage(
                 paths=(
                     track(net, TOP, start, (east, front), size=size),
-                    track(net, BOTTOM, (east, front), (east, rear), size=size),
-                    track(net, TOP, (east, rear), (west, rear), corner, size=size),
+                    track(net, BOTTOM, *on_the_underside, size=size),
                 ),
-                vias=(via(net, (east, front)), via(net, (east, rear))),
+                vias=(via(net, (east, front)), via(net, landing)),
             ),
-            last_piece,
+            _through_cable_resistor(signal, landing, pin),
         )
     )
 
 
-def _to_contact(net: BoardNet, landing: Position, pad: Position) -> RouteStage:
-    """Through the board, and on the underside straight to the contact."""
-    return RouteStage(
-        paths=(track(net, BOTTOM, landing, pad, size=CONTACT_COPPER),),
-        vias=(via(net, landing, size=CONTACT_COPPER),),
-    )
+def landing_of(
+    signal: HostSignal, pin: DisplayConnectorPin, column_x_mm: float
+) -> Position:
+    """Where a line comes up beside the header of the ribbon."""
+    half_pitch = TOUCHSCREEN_PIN_PITCH_MM / 2
+    return column_x_mm, display_pin_y(pin) + LANDING_ROW[signal] * half_pitch
 
 
 def _through_cable_resistor(
-    signal: HostSignal, start: Position, pad: Position
+    signal: HostSignal, landing: Position, pin: DisplayConnectorPin
 ) -> RouteStage:
-    """Behind the resistor as short as it can be, with a via right beside it."""
-    before, behind = (
+    """Along the free row to the resistor, and behind it straight to the pin.
+
+    The two lines of the touch bus pass a MOSFET before their pin: see `display.py`.
+    """
+    at_track, at_ribbon = cable_resistor_ends(signal)
+    size = _screen_copper(signal)
+    to_resistor = track(
         _net_after_resistor(signal),
+        TOP,
+        landing,
+        (at_track[0], landing[1]),
+        at_track,
+        size=size,
+    )
+    if signal in SIGNALS_WITH_LEVEL_SHIFTER:
+        return RouteStage((to_resistor,))
+    to_pin = track(
         BoardNet(behind_cable_resistor(signal)),
+        TOP,
+        at_ribbon,
+        (DISPLAY_CONNECTOR_HOLES_ON_BOARD_X_MM, display_pin_y(pin)),
+        size=size,
     )
-    at_track, at_cable = _cable_resistor_ends(signal)
-    landing = (CABLE_VIAS_X[signal], pad[1])
-    corner = (landing[0] + abs(at_cable[1] - pad[1]), at_cable[1])
-    on_top = (
-        track(before, TOP, start, at_track, size=CONTACT_COPPER),
-        track(behind, TOP, at_cable, corner, landing, size=CONTACT_COPPER),
-    )
-    return joined((RouteStage(on_top), _to_contact(behind, landing, pad)))
+    return RouteStage((to_resistor, to_pin))
 
 
 def _screen_copper(signal: HostSignal) -> CopperSize:
@@ -420,6 +430,15 @@ _CABLE_RESISTORS = MappingProxyType(
     {
         HostSignal.LCD_SCLK: ComponentReference.DISPLAY_CLOCK_CABLE_SERIES,
         HostSignal.LCD_MOSI: ComponentReference.DISPLAY_DATA_CABLE_SERIES,
+        HostSignal.LCD_CS_N: ComponentReference.DISPLAY_SELECT_SERIES,
+        HostSignal.LCD_DC: ComponentReference.DISPLAY_COMMAND_SERIES,
+        HostSignal.LCD_RST_N: ComponentReference.DISPLAY_RESET_SERIES,
+        HostSignal.LCD_MISO: ComponentReference.DISPLAY_ANSWER_SERIES,
+        HostSignal.LCD_BL_PWM: ComponentReference.BACKLIGHT_SERIES,
+        HostSignal.TOUCH_SCL: ComponentReference.TOUCH_SCL_SERIES,
+        HostSignal.TOUCH_SDA: ComponentReference.TOUCH_SDA_SERIES,
+        HostSignal.TOUCH_RST_N: ComponentReference.TOUCH_RESET_SERIES,
+        HostSignal.TOUCH_INT_N: ComponentReference.TOUCH_INTERRUPT_SERIES,
     }
 )
 
@@ -432,17 +451,10 @@ def _resistor_ends(signal: HostSignal) -> tuple[Position, Position]:
     return (x, y - away), (x, y + away)
 
 
-def _cable_resistor_ends(signal: HostSignal) -> tuple[Position, Position]:
-    """The two ends of a resistor that lies beside the cable contact, the Pi's end first."""
+def cable_resistor_ends(signal: HostSignal) -> tuple[Position, Position]:
+    """The two ends of a resistor that lies beside the header of the ribbon, the Pi's first."""
     x, y = dimensions.STRIP_PLACEMENTS[_CABLE_RESISTORS[signal]].centre_mm
     return (x + RESISTOR_REACH_MM, y), (x - RESISTOR_REACH_MM, y)
-
-
-def _contact(pin: DisplayConnectorPin) -> Position:
-    """The pad of a cable contact. Contact 1 is the one nearest to the front edge."""
-    x, y = dimensions.STRIP_PLACEMENTS[ComponentReference.DISPLAY_CONNECTOR].centre_mm
-    from_middle = int(pin.value) - (DISPLAY_CONTACT_COUNT + 1) / 2
-    return (x + CONTACT_REACH_MM, y + from_middle * DISPLAY_CONTACT_PITCH_MM)
 
 
 def _net_after_resistor(signal: HostSignal) -> BoardNet:

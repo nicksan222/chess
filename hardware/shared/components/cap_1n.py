@@ -1,8 +1,8 @@
-"""Approved product: Yageo 1 nF 0603 MLCC (eFuse overload timer and over-voltage filter).
+"""Approved product: Yageo 1 nF 0603 MLCC (over-voltage filter and backlight line).
 
-1 nF on ITIMER lets a short overload pass before the eFuse trips (TI SLVSFC9C).
-1 nF on the over-voltage divider ignores the spikes of a hot plug, which last some
-microseconds. A larger one would let a runaway supply lift `+5V` above the limit of the Pi.
+On the over-voltage divider it hides spikes of a microsecond. A larger one would let a runaway
+supply lift `+5V` above the limit of the Pi. On the backlight line it slows the edges down before
+they reach the ribbon of the screen.
 """
 
 from datetime import date

@@ -14,6 +14,7 @@ All of it is calculated from the board file. Nothing here was measured on a real
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 from itertools import pairwise
@@ -24,23 +25,25 @@ import pcbnew
 
 from pcb.board.nets import BoardNet, led_link
 from pcb.board.power.contract import resistance
-from pcb.board.power.efuse import current_limit_amps
 from pcb.board.power.spread import Spread
 from pcb.board.power.supply import (
-    DISPLAY_AMPS,
     FIVE_VOLT_PLANE_OHMS,
     GROUND_PLANE_OHMS,
     INPUT_COPPER_OHMS,
     LED_COPPER_OHMS,
+    PATH_AMPS,
     SENSOR_AMPS,
     SHARED_COPPER_OHMS,
 )
 from pcb.board.shop_limits import OUTSIDE_GAP
+from pcb.board.signals.levels.attached import MODULE_PULL_UP
+from pcb.board.signals.levels.chips import BSS138_DRAIN_PF, BSS138_GATE_PF
+from pcb.board.signals.levels.raspberry_pi import PI_BUS_PULL_UP
 from pcb.board.stackup import COPPER_MM, OUTER_DIELECTRIC
 from pcb.board.supply_holes import hole_limits
 from pcb.harness import Endpoint
 from pcb.harness.checks.pcbnew.ampacity import RailModel
-from pcb.harness.checks.pcbnew.bus_timing import rise_time_ns
+from pcb.harness.checks.pcbnew.bus_timing import BusLoad, rise_time_ns
 from pcb.harness.checks.pcbnew.clock_ground import (
     check_clock_return,
     check_ground_beside,
@@ -62,9 +65,11 @@ SUPPLIES = (
     BoardNet.FIVE_VOLTS,
     BoardNet.LED_5V,
     BoardNet.THREE_VOLTS_THREE,
+    BoardNet.SCREEN_5V,
 )
 
-# Limits that six layers have to meet, see `docs/hardware.md`. The first covers +5V alone, without its ground.
+# Limits that six layers have to meet, see `docs/hardware.md`. The first covers +5V alone,
+# without its ground.
 FIVE_VOLT_DROP_MV = 50.0
 SENSOR_BUS_RISE_NS = 500.0
 # The touch bus is software I2C (`i2c-gpio`). The image sets its delay to 6 us: at most 83 kHz.
@@ -73,11 +78,11 @@ TOUCH_BUS_RISE_NS = 1000.0
 # A third of a percent of the supply, which no part on it can notice.
 THREE_VOLT_DROP_MV = 10.0
 
-# The Pi's own pull-ups on its I2C1. Assumed: their tolerance.
-PI_PULL_UP = Spread.within(1800.0, 0.05)
 # TCA9554 (SCPS233E, table 6.5): at most 9.5 pF on SDA and 8 pF on SCL. The Pi, the clamps of the
-# touch bus and the resistors are below that. The touch module and its cable are left out.
+# touch bus and the resistors are below that.
 PIN_PF = 9.5
+# Assumed: what the wire of the ribbon and the tracks of the module add to a line.
+RIBBON_PF = 25.0
 
 # Cells of the copper model. Half of this moves the +5V drop by less than 1 % and that of
 # the ground planes by 2 to 3 %, in both cases without a change of verdict.
@@ -138,10 +143,11 @@ class RiseLimit:
     net: BoardNet
     pull_up: Spread
     most_ns: float
+    load: BusLoad
 
     def check(self, board: pcbnew.BOARD) -> str:
         rise_ns = rise_time_ns(
-            board, self.net, self.pull_up.maximum, PIN_PF, OUTER_DIELECTRIC
+            board, self.net, self.pull_up.maximum, self.load, OUTER_DIELECTRIC
         )
         text = f"{self.net.label} rises in {rise_ns:.0f} ns of {self.most_ns:.0f} ns allowed"
         return _judge(text, holds=rise_ns <= self.most_ns)
@@ -197,20 +203,38 @@ def copper_limits(board: Board) -> tuple[CopperLimit, ...]:
         *_supply_limits(board),
         *hole_limits(board),
         *(
-            RiseLimit(net, PI_PULL_UP, SENSOR_BUS_RISE_NS)
+            RiseLimit(net, PI_BUS_PULL_UP, SENSOR_BUS_RISE_NS, BusLoad(PIN_PF))
             for net in (BoardNet.I2C_SDA, BoardNet.I2C_SCL)
         ),
-        RiseLimit(
-            BoardNet.TOUCH_SDA, resistance(Ref.TOUCH_SDA_PULL_UP), TOUCH_BUS_RISE_NS
-        ),
-        RiseLimit(
-            BoardNet.TOUCH_SCL, resistance(Ref.TOUCH_SCL_PULL_UP), TOUCH_BUS_RISE_NS
-        ),
+        *_touch_bus_limits(),
         ClockGround(clock_nets()),
         SignalGround(other_signals()),
         WholePlanes(),
         PlaneGaps(FINEST_PLANE_GAP_MM),
     )
+
+
+def _touch_bus_limits() -> Iterator[RiseLimit]:
+    """Each side of a level shifter alone. While it joins them, no line rises more slowly."""
+    for pi_side, pull_up, screen_side in (
+        (BoardNet.TOUCH_SDA, Ref.TOUCH_SDA_PULL_UP, BoardNet.TOUCH_SDA_5V),
+        (BoardNet.TOUCH_SCL, Ref.TOUCH_SCL_PULL_UP, BoardNet.TOUCH_SCL_5V),
+    ):
+        yield RiseLimit(
+            pi_side,
+            resistance(pull_up),
+            TOUCH_BUS_RISE_NS,
+            # Behind the resistor: the source of the MOSFET with its gate, and a few millimetres
+            # of track.
+            BusLoad(PIN_PF, BSS138_GATE_PF + PIN_PF),
+        )
+        yield RiseLimit(
+            screen_side,
+            MODULE_PULL_UP,
+            TOUCH_BUS_RISE_NS,
+            # The module has the same MOSFET at the other end of the ribbon.
+            BusLoad(PIN_PF, 2 * BSS138_DRAIN_PF + RIBBON_PF),
+        )
 
 
 def clock_nets() -> tuple[BoardNet, ...]:
@@ -242,12 +266,11 @@ def _supply_limits(board: Board) -> tuple[DropLimit, ...]:
     A ground current enters by one of the four contacts of the socket, and 3.3 V by one of
     the two pins of the header. Both make the drop come out too large.
     """
-    header, screen = board.host_header.reference, Ref.DISPLAY_CONNECTOR
+    header = board.host_header.reference
     leds = {led.reference for led in board.leds.values()}
     three_volts = BoardNet.THREE_VOLTS_THREE
     sensing = {pin.reference for pin in board.net_members(three_volts)}
-    sensing -= {header, screen}
-    most_amps = current_limit_amps(resistance(Ref.EFUSE_CURRENT_LIMIT)).maximum
+    sensing -= {header}
 
     def leg(
         net: BoardNet,
@@ -264,28 +287,28 @@ def _supply_limits(board: Board) -> tuple[DropLimit, ...]:
         return Leg(net, _pins(board, net, {source})[0], tuple(shares), watched)
 
     return (
-        # Backwards, from the eFuse to the contacts: they share the current like loads.
+        # Backwards, from the input switch to the contacts: they share the current like loads.
         DropLimit(
-            "VBUS from the socket to the eFuse",
-            (leg(BoardNet.VBUS, Ref.INPUT_EFUSE, ({Ref.POWER_INPUT}, most_amps)),),
-            1000 * INPUT_COPPER_OHMS * most_amps,
+            "VBUS from the socket to the input switch",
+            (leg(BoardNet.VBUS, Ref.INPUT_SWITCH, ({Ref.POWER_INPUT}, PATH_AMPS)),),
+            1000 * INPUT_COPPER_OHMS * PATH_AMPS,
         ),
         DropLimit(
-            "+5V from the eFuse to the Pi",
-            (leg(BoardNet.FIVE_VOLTS, Ref.INPUT_EFUSE, ({header}, most_amps)),),
-            min(FIVE_VOLT_DROP_MV, 1000 * FIVE_VOLT_PLANE_OHMS * most_amps),
+            "+5V from the input switch to the Pi",
+            (leg(BoardNet.FIVE_VOLTS, Ref.INPUT_SWITCH, ({header}, PATH_AMPS)),),
+            min(FIVE_VOLT_DROP_MV, 1000 * FIVE_VOLT_PLANE_OHMS * PATH_AMPS),
         ),
         DropLimit(
             "ground from the Pi to the socket",
-            (leg(BoardNet.GROUND, Ref.POWER_INPUT, ({header}, most_amps)),),
-            1000 * GROUND_PLANE_OHMS * most_amps,
+            (leg(BoardNet.GROUND, Ref.POWER_INPUT, ({header}, PATH_AMPS)),),
+            1000 * GROUND_PLANE_OHMS * PATH_AMPS,
         ),
         DropLimit(
-            "the way from the eFuse to the farthest LED and back",
+            "the way from the input switch to the farthest LED and back",
             (
                 leg(
                     BoardNet.FIVE_VOLTS,
-                    Ref.INPUT_EFUSE,
+                    Ref.INPUT_SWITCH,
                     ({Ref.LED_SWITCH}, LED_FRAME_AMPS_MAX),
                 ),
                 leg(BoardNet.LED_5V, Ref.LED_SWITCH, (leds, LED_FRAME_AMPS_MAX)),
@@ -299,24 +322,17 @@ def _supply_limits(board: Board) -> tuple[DropLimit, ...]:
             (
                 leg(
                     BoardNet.FIVE_VOLTS,
-                    Ref.INPUT_EFUSE,
-                    ({header}, most_amps),
+                    Ref.INPUT_SWITCH,
+                    ({header}, PATH_AMPS),
                     at={Ref.LED_SWITCH},
                 ),
-                leg(BoardNet.GROUND, Ref.POWER_INPUT, ({header}, most_amps), at=leds),
+                leg(BoardNet.GROUND, Ref.POWER_INPUT, ({header}, PATH_AMPS), at=leds),
             ),
-            1000 * SHARED_COPPER_OHMS * most_amps,
+            1000 * SHARED_COPPER_OHMS * PATH_AMPS,
         ),
         DropLimit(
             "+3V3 from the Pi to the farthest part",
-            (
-                leg(
-                    three_volts,
-                    header,
-                    ({screen}, DISPLAY_AMPS),
-                    (sensing, SENSOR_AMPS),
-                ),
-            ),
+            (leg(three_volts, header, (sensing, SENSOR_AMPS)),),
             THREE_VOLT_DROP_MV,
         ),
     )

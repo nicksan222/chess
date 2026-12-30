@@ -1,4 +1,4 @@
-"""The two pages that somebody follows with a probe name the nets that the board has."""
+"""The pages that somebody follows with a probe name the nets and values that the board has."""
 
 import re
 from pathlib import Path
@@ -6,11 +6,13 @@ from pathlib import Path
 from pcb.board.board import Board
 from pcb.board.tests.printed_names_test import PROMISED_NETS
 from pcb.board.tests.reading import OPEN, nets_of, placed_parts
+from shared.components.screen_fuse import SCREEN_FUSE_OHMS
 from shared.electronics.raspberry_pi_header import RaspberryPiHeaderPin
 
 DOCS = Path(__file__).resolve().parents[4] / "docs"
 HOST = (DOCS / "host.md").read_text(encoding="utf-8")
 BRING_UP = (DOCS / "bring-up.md").read_text(encoding="utf-8")
+ASSEMBLY = (DOCS / "assembly.md").read_text(encoding="utf-8")
 BOARD = Board()
 SOCKET = nets_of(BOARD, "J1")
 TEST_PADS = {
@@ -98,3 +100,14 @@ def test_step_2_measures_between_points_of_one_net() -> None:
     # The other end of the series resistor behind the console hole RX.
     assert "| J8 `RX` | J1 pin 10 | 1 kΩ | " in BRING_UP
     assert SOCKET["10"] == "UART_RX"
+
+
+def test_the_pages_accept_every_fuse_that_the_screen_may_have() -> None:
+    reading = "0.3 to 3.5 Ω"
+    assert f"| TP10 `+5V` | J5 pin 1 | {reading}, " in BRING_UP
+    assert f"first one, reads {reading} to TP10" in BRING_UP
+    assert f"The one of `VCC`, the first, reads {reading}\n   to TP10" in ASSEMBLY
+    least, most = (float(value) for value in reading.removesuffix(" Ω").split(" to "))
+    # Two contacts and a wire of the ribbon add at most 0.2 ohm (assumed).
+    assert least < SCREEN_FUSE_OHMS[0]
+    assert SCREEN_FUSE_OHMS[1] + 0.2 <= most

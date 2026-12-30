@@ -27,8 +27,14 @@ PI_SOCKET = part(
         Lifecycle.NOT_STATED,
         (Source(Distributor.LCSC, "C2977589", 23_970),),
         (
-            "Megastar ZX-PM2.54-2-20PY (C7499354)",
             "Sullins PPPC202LFBN-RC (C3322233): marked active, 47,349 at DigiKey",
+            "Megastar ZX-PM2.54-2-20PY (C7499354)",
+            "Harwin M20-7832042: marked active, 63 at DigiKey",
+            "any 2 x 20 socket with gold contacts, 2.54 mm pitch, straight pins, 8.5 mm high",
+            (
+                "never one with tin contacts, such as Harwin M20-7832046: two contacts carry the "
+                "whole supply of the Pi"
+            ),
         ),
     ),
 )

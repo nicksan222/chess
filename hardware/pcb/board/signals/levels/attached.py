@@ -4,56 +4,91 @@ Their pins are described as in `chips`, numbered as on the board's connector. Wh
 their documents states is an estimate and says so.
 """
 
-from dataclasses import replace
+from pcb.board.nets import BoardNet
+from pcb.board.power.spread import Spread
 
-from .pins import Chip, Drive, Level, Pin, Pull, Reads, within
+from .pins import Chip, Drive, Level, Pin, Pull, Reads, ends
 
-# Waveshare 29318, schematic of the 3.5 inch capacitive touch module. A TXS0108E (TI SCES642L)
-# stands between the cable and both controllers: ratings 5.1, levels 5.3 and 5.5. Its pull-ups
-# (7.3.5) are 4 kohm, and 40 kohm while the line is low, without a tolerance: 50 % is assumed.
-_TRANSLATOR_PULL_UP = Pull(while_low=within(40e3, 0.5), while_high=within(4e3, 0.5))
-_TO_SCREEN = Pin(
-    reads=Reads(Level(0.15), Level(-0.4, of_supply=1)),
-    pulls=(_TRANSLATOR_PULL_UP,),
-    leakage_amps=2e-6,
-    survives_volts=Level(6.5),
+# MSP3526, schematic of 2023-03-27. A regulator on the module makes 3.3 V from the 5 V of the
+# board, and all chips on it run from that. The comments call the parts of the module by their
+# names in that schematic. This board uses some of the same names for other parts.
+SCREEN_SUPPLY = "screen 3.3 V"
+_SCREEN_5V = BoardNet.SCREEN_5V.label
+# Each pull-up on the lines of the module. Assumed: its tolerance.
+MODULE_PULL_UP = Spread.within(10e3, 0.05)
+_PULL_UP_OHMS = ends(MODULE_PULL_UP)
+
+# U2 of the module, a 74LVC245A: Nexperia Rev. 13, ratings page 4, levels page 5 and leakage
+# page 6, for a supply of 2.7 to 3.6 V. Its inputs take the same voltage without a supply.
+MODULE_BUFFER_LEVELS = Reads(Level(0.8), Level(2.0))
+MODULE_BUFFER_MOST_VOLTS = 6.5
+_BUFFER_INPUT = Pin(
+    reads=MODULE_BUFFER_LEVELS,
+    leakage_amps=10e-6,
+    survives_volts=Level(MODULE_BUFFER_MOST_VOLTS),
 )
-# Behind the translator the module pulls the chip select down with 10 kohm.
-_SELECT_PULL_DOWN = Pull(within(10e3, 0.05), within(10e3, 0.05), up=False)
-_SCREEN_SELECT = replace(_TO_SCREEN, pulls=(_TRANSLATOR_PULL_UP, _SELECT_PULL_DOWN))
-# Towards the Pi the translator pulls low by itself, and high with its pull-up.
-_TOUCH_BUS = replace(_TO_SCREEN, drives_low=Drive(0.55, 400e-6))
-_FROM_SCREEN = replace(_TOUCH_BUS, reads=None)
-# Both resets pass a transistor that conducts while the line is low, so the pull-ups on its two
-# sides, 4.7 kohm each, then act together. The controllers read 0.3 and 0.7 of their supply:
-# ST7796S page 48, and the FT6x36 family sheet, table 3-2. 5 % for the resistors is assumed.
-_SCREEN_RESET = Pin(
-    reads=Reads(Level(of_supply=0.3), Level(of_supply=0.7)),
-    pulls=(Pull(while_low=within(4.7e3 / 2, 0.05), while_high=within(4.7e3, 0.05)),),
-)
-# 1 kohm into the base of a transistor. Assumed: dark up to 0.4 V, where a silicon transistor
-# does not conduct yet, so that the line gets no help to stay low; and fully lit from 2 V,
-# which gives it more than 1 mA. While it is lit, the resistor counts as if it ended at ground.
-BACKLIGHT_LEVELS = Reads(Level(0.4), Level(2.0))
+# Q1 of the module, a BSS138 with a pull-up at its gate, switches the backlight. onsemi
+# BSS138LT1/D: its gate survives 20 V (page 1). It starts to conduct at 0.5 to 1.5 V, and at
+# 2.75 V it is sure to carry 0.2 A with 10 ohm (page 2). By the square law of a MOSFET, both
+# together make it carry the 95 mA of the backlight from 2.3 V on.
+BACKLIGHT_LEVELS = Reads(Level(0.5), Level(2.3))
 _BACKLIGHT = Pin(
     reads=BACKLIGHT_LEVELS,
-    pulls=(Pull(while_low=None, while_high=within(1e3, 0.05), up=False),),
+    pulls=(Pull(_PULL_UP_OHMS, _PULL_UP_OHMS),),
+    survives_volts=Level(20.0),
+)
+# Two outputs come straight from the chips. The panel is an ST7796S or an ST7796U, and only the
+# first has a public sheet: it survives 0.5 V beyond its supply (ST7796S V1.0, page 46). The
+# FT6336U has no rating for its pins, so 0.3 V is assumed for both. Chosen: what may flow into
+# them without a supply.
+_CHIP_SURVIVES = Level(0.3, of_supply=1)
+_CHIP_ABSORBS_AMPS = 1e-3
+# ST7796S V1.0, page 48: 0.8 and 0.2 of the supply at 1 mA.
+_PANEL_ANSWER = Pin(
+    drives_low=Drive(0.2 * 3.3, 1e-3),
+    drives_high=Drive(0.2 * 3.3, 1e-3),
+    survives_volts=_CHIP_SURVIVES,
+    absorbs_amps=_CHIP_ABSORBS_AMPS,
+)
+# The sheet of the FT6336U promises its levels only at 0.1 mA (table 3-2), less than the module
+# itself takes from its touch bus. Assumed: the chip pulls the bus low as the I2C standard asks,
+# 0.4 V at 3 mA (UM10204, table 10), and its interrupt a third as strongly in both directions.
+TOUCH_BUS_SINK = Drive(0.4, 3e-3)
+TOUCH_INTERRUPT_SINK = Drive(0.4, 1e-3)
+_TOUCH_INTERRUPT = Pin(
+    drives_low=TOUCH_INTERRUPT_SINK,
+    drives_high=Drive(0.4, 1e-3),
+    survives_volts=_CHIP_SURVIVES,
+    absorbs_amps=_CHIP_ABSORBS_AMPS,
+)
+# Q2 and Q3 of the module are BSS138 too, with a pull-up to 5 V before and one to 3.3 V behind.
+# While the line is low they join both sides, and the chip reads what the header has. While it
+# is high, the pull-up on the chip's own side lifts it. The ratings are those of the drain.
+TOUCH_BUS_LEVELS = Reads(Level(of_supply=0.3), Level(of_supply=0.7))
+_TOUCH_BUS = Pin(
+    reads=TOUCH_BUS_LEVELS,
+    drives_low=TOUCH_BUS_SINK,
+    pulls=(
+        Pull(_PULL_UP_OHMS, _PULL_UP_OHMS, rail=_SCREEN_5V),
+        Pull(_PULL_UP_OHMS, None),
+    ),
+    survives_volts=Level(50.0),
 )
 
 SCREEN = Chip(
-    "1",
+    SCREEN_SUPPLY,
     {
-        "2": _BACKLIGHT,
-        "4": _TO_SCREEN,  # Clock.
-        "5": _TO_SCREEN,  # Data to the panel.
-        "6": _FROM_SCREEN,  # Data from the panel.
-        "7": _TO_SCREEN,  # Data or command.
-        "8": _SCREEN_RESET,
-        "9": _SCREEN_SELECT,
-        "12": _SCREEN_RESET,
-        "13": _TOUCH_BUS,  # Clock. The controller may hold it low to gain time.
-        "14": _TOUCH_BUS,
-        "15": _FROM_SCREEN,  # Touch interrupt.
+        "3": _BUFFER_INPUT,  # Chip select.
+        "4": _BUFFER_INPUT,  # Reset of the panel.
+        "5": _BUFFER_INPUT,  # Data or command.
+        "6": _BUFFER_INPUT,  # Data to the panel.
+        "7": _BUFFER_INPUT,  # Clock.
+        "8": _BACKLIGHT,
+        "9": _PANEL_ANSWER,
+        "10": _TOUCH_BUS,  # Clock. The controller may hold it low to gain time.
+        "11": _BUFFER_INPUT,  # Reset of the touch controller.
+        "12": _TOUCH_BUS,
+        "13": _TOUCH_INTERRUPT,
     },
 )
 

@@ -19,16 +19,21 @@ from unittest.mock import patch
 from cad.board.assembly_order import (
     CARD,
     CIRCUIT_BOARD,
+    RIBBON_FREE_MM,
+    SCREEN,
     Move,
     assembly_steps,
     bundle_of,
     moves,
 )
 from cad.components import solids
+from cad.components.electronics import references as names
 from cad.components.electronics.host_board import HostBoard
 from cad.components.electronics.pi_mounting import PiMounting
 from cad.components.printable.board_case import BoardCase
+from cad.harness.base.path import Offset
 from shared import dimensions as d
+from shared.components.touchscreen import TOUCHSCREEN_PIN_PITCH_MM
 
 if TYPE_CHECKING:
     import bpy
@@ -114,6 +119,16 @@ def starts_apart(move: Move, parts: Bundles) -> bool:
     )
 
 
+@contextmanager
+def shifted(part: bpy.types.Object, by: Offset) -> Generator[None]:
+    """One part beside its place, for as long as the test looks at it."""
+    try:
+        part.delta_location = by
+        yield
+    finally:
+        part.delta_location = (0.0, 0.0, 0.0)
+
+
 def step(name: str) -> Move:
     return next(m for m in moves(assembly_steps()) if m.step.bundle.name == name)
 
@@ -147,6 +162,26 @@ class AssemblyTest(unittest.TestCase):
         self.assertIn(
             ("Proxy_Host_Board_card", "Printable_Hatch_Cover"), met(closed, seated())
         )
+
+    def test_the_ribbon_leaves_through_the_opening_of_the_seated_board(self) -> None:
+        """For service: only plate and screen are off, and the wires bend out of the way."""
+        from cad.harness.base.blender.motion import contacts
+
+        parts = seated()
+        plug = next(p for p in parts["ribbon"] if p.name == names.RIBBON_PLUG_AT_BOARD)
+        off = {"plate", "plate screws", "diffusers", SCREEN.name, "screen screws"}
+        standing = [
+            part
+            for bundle, group in parts.items()
+            if bundle not in off | {"ribbon"}
+            for part in group
+        ]
+        aside = (-RIBBON_FREE_MM, 0.0, 0.0)
+        self.assertEqual(
+            contacts([plug], standing, ((-RIBBON_FREE_MM, 0.0, 45.0), aside)), ()
+        )
+        straight_up = contacts([plug], standing, ((0.0, 0.0, 45.0),))
+        self.assertIn("PCB_Substrate", [hit.fixed for hit in straight_up])
 
     def test_other_pi_models_go_in_the_same_way(self) -> None:
         for model in d.PI_MODELS:
@@ -203,12 +238,27 @@ class BrokenAssemblyTest(unittest.TestCase):
             parts["case"] = [case]
             self.assertIn(pair, met(step(name), parts))
 
-    def test_a_post_moved_under_the_cable_stops_the_circuit_board(self) -> None:
+    def test_a_ribbon_plugged_one_pin_off_stops_the_screen_or_the_board(self) -> None:
+        """Then 5 V would meet a wrong pin. The feet of the posts stand in the way."""
+        parts = seated()
+        plugs = {part.name: part for part in (*parts["ribbon"], *parts[SCREEN.name])}
+        for plug, bundle in (
+            (names.RIBBON_PLUG_AT_SCREEN, SCREEN),
+            (names.RIBBON_PLUG_AT_BOARD, CIRCUIT_BOARD),
+        ):
+            for pins_off in (-1, 1):
+                by = (0.0, pins_off * TOUCHSCREEN_PIN_PITCH_MM, 0.0)
+                with self.subTest(plug=plug, by=by), shifted(plugs[plug], by):
+                    self.assertEqual(
+                        met(step(bundle.name), parts), {(plug, "Printable_Board_Case")}
+                    )
+
+    def test_a_post_moved_under_the_ribbon_stops_the_circuit_board(self) -> None:
         reserve = d.SCREEN_CABLE_RESERVE_MM.centre_mm
         self.assert_stopped(
             (*d.SCREEN_POST_POSITIONS_MM[:-1], reserve),
             CIRCUIT_BOARD.name,
-            ("Proxy_Display_Cable", "Printable_Board_Case"),
+            (names.DISPLAY_RIBBON, "Printable_Board_Case"),
         )
 
     def test_a_post_moved_a_little_stops_the_screw_of_the_screen(self) -> None:

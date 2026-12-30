@@ -13,15 +13,15 @@ simulated devices, and the image recipes. What the firmware cannot do yet is in
 
 ## Supported Raspberry Pi models
 
-Five models fit the same socket, the same case and the same image.
+Six models fit the same socket, the same case and the same image.
 
 | Model | Where it differs |
 |---|---|
-| 3 Model B | The reference, used in the parts list and the pictures. Its USB and Ethernet sockets reach up through an opening in the board |
-| 3 Model B+ | As the 3 Model B |
-| 4 Model B | As the 3 Model B. It draws less than a 3 Model B at full load and has its own processor limit |
+| 4 Model B | The reference, used in the parts list and the pictures. Any memory size and any revision will do. Its USB and Ethernet sockets reach up through an opening in the board |
+| 3 Model B, 3 Model B+ | As the 4 Model B, with a processor limit of their own |
 | 3 Model A+ | Shorter, without the tall sockets |
 | Zero 2 W | Much smaller. It needs a header soldered on; the "WH" version has one. It cannot report low voltage |
+| 5 | Prepared on paper only, see [below](#raspberry-pi-5). It needs a low heat sink |
 
 Three things on the board exist because of these differences:
 
@@ -43,7 +43,7 @@ file and the table below with it. To move a pin, change all three.
 
 | Pin | GPIO | Signal | Use |
 |---|---|---|---|
-| 1, 17 | | `+3V3` | From the Pi: screen, sensors, expanders |
+| 1, 17 | | `+3V3` | From the Pi: sensors, expanders, level shifters of the touch bus, pull-ups |
 | 2, 4 | | `+5V` | To the Pi |
 | 6, 9, 14, 20, 25, 30, 34, 39 | | `GND` | |
 | 3, 5 | 2, 3 | `I2C_SDA`, `I2C_SCL` | Sensors |
@@ -66,17 +66,21 @@ A name that ends in `_N` is active when it is low.
 
 | Signal | Resistors on the board |
 |---|---|
-| `TOUCH_SDA`, `TOUCH_SCL` | 10 kΩ each to `+3V3` |
-| `LCD_MOSI`, `LCD_SCLK` | 33 Ω in series at the Pi. At the connector of the screen cable another 33 Ω for the data and 56 Ω for the clock |
-| `LCD_BL_PWM` | 1 kΩ to `GND` |
+| `TOUCH_SDA`, `TOUCH_SCL` | 330 Ω in series, 10 kΩ each to `+3V3` |
+| `TOUCH_RST_N`, `LCD_RST_N` | 330 Ω in series, 5.1 kΩ each to `+3V3` |
+| `LCD_MOSI`, `LCD_SCLK` | 56 Ω in series at the Pi, 330 Ω at the ribbon of the screen |
+| `LCD_CS_N`, `LCD_DC` | 330 Ω in series |
+| `LCD_BL_PWM` | 330 Ω in series, 1 kΩ to `GND` |
+| `LCD_MISO`, `TOUCH_INT_N` | 1 kΩ in series |
 | `LED_FAULT_N` | 10 kΩ to `+3V3`. The firmware adds the Pi's internal pull-up |
 | `LED_EN` | 1 kΩ in series, 47 kΩ to `GND` |
 | `LED_DATA`, `LED_CLK` | 33 Ω in series at the Pi, 1 kΩ at the LED buffer |
 | `UART_RX` | 1 kΩ in series, at the console holes |
 
 `I2C_SDA` and `I2C_SCL` have 1.8 kΩ on the Pi itself, and `TOUCH_INT_N` uses the Pi's internal
-pull-up. The screen module holds both reset lines high with 4.7 kΩ. Do not add pull-downs
-there: they would leave 2.24 V, which is not a reset.
+pull-up. Until the firmware runs, the Pi pulls both reset lines down, a 4 Model B with only 18 kΩ.
+Against that a pull-up of 10 kΩ would be too weak: it could leave less than the 2.0 V that the
+screen needs. The 5.1 kΩ leave 2.4 V.
 
 ## Buses and devices
 
@@ -84,7 +88,7 @@ there: they would leave 2.24 V, which is not a reset.
 |---|---|---|
 | `/dev/i2c-1` | Eight sensor expanders, nothing else | 100 kHz |
 | `/dev/i2c-7` | The touch controller, nothing else | At most 83 kHz, software bus |
-| `/dev/spidev0.0` | The screen | 12.5 MHz write, 4 MHz read |
+| `/dev/spidev0.0` | The screen | 9 MHz write, 2 MHz read |
 | `/dev/spidev1.0` | The LED chain, through the 5 V buffer | 2 MHz |
 | `/dev/gpiochip0` | Reset, interrupt, enable and fault lines | |
 | PWM channel 1 under `/sys/class/pwm` | The backlight | 1 kHz |
@@ -97,11 +101,11 @@ Sensors and touch have separate buses, so a touch chip that hangs cannot stop th
 sensors. The touch bus has number 7 because the 4 Model B already uses 3 to 6.
 
 **The screen depends on the serial console.** The Pi divides the SPI clocks from its core
-clock, which stands still at 250 MHz only while the console is on (`ENABLE_UART`). The screen
-then gets exactly the 12.5 MHz that the firmware asks for. Without the console the core clock
-moves, and the clock of the screen could rise to 20 MHz, on a 4 Model B to 31 MHz. The screen
-allows 15.15 MHz. A [test](../hardware/shared/tests/test_spi_clocks.py) calculates this for
-every model.
+clock, which stands still at 250 MHz only while the console is on (`ENABLE_UART`). The firmware
+asks for 9 MHz, and the screen then gets 8.93 MHz. Without the console the core clock moves, and
+the clock of the screen could rise to 14.3 MHz, on a 4 Model B to 20.8 MHz. The ribbon is made for
+9 MHz. The Pi 5 divides a clock of 200 MHz that no setting moves, and the screen gets 8.33 MHz. A
+[test](../hardware/shared/tests/test_spi_clocks.py) calculates this for every model.
 
 ## Boot settings
 
@@ -122,10 +126,48 @@ pin the function that the board wires.
 | `dtparam=audio=off` | Analogue sound would use the same PWM as the backlight |
 | `gpio=23,24=pu` | Holds the touch bus high until its driver runs |
 | `arm_64bit=1` | The kernel is 64-bit |
-| `arm_freq` under `[pi3]`, `[pi02]` and `[pi4]` | Limits the processor, so that a weak supply holds. The Zero 2 W has the processor of the 3 Model B but reads only its own section. The values are starting points until a prototype confirms them |
+| `arm_freq` under `[pi3]`, `[pi02]`, `[pi4]` and `[pi5]` | Limits the processor, so that a weak supply holds. The Zero 2 W has the processor of the 3 Model B but reads only its own section. The values are starting points until a prototype confirms them |
+| `dtparam=uart0_console` under `[pi5]` | Keeps the serial console of a Pi 5 on the header. Without it the console is there only while nothing is plugged into its own small socket, which is between the two HDMI sockets |
 
 An empty `dtoverlay=` before a `dtparam` line is needed. Without it the line would belong
 to the overlay above it.
+
+## Raspberry Pi 5
+
+**Nobody has tried a Pi 5 on this board.** Its maker's drawings, data sheets and kernel sources
+say that it fits, and the tests check the board, the case, the image and the firmware against
+them.
+
+- **Heat sink.** Stick a passive one of at most 8 mm onto the processor. The official Active
+  Cooler does not fit: there are 8.6 mm between the processor and the circuit board. Without any
+  heat sink the processor slows itself down when it gets hot.
+- **Power.** It gets its 5 V through the header, as every other model does. There it cannot ask
+  the supply how much it may take, so it assumes 3 A and allows 0.6 A for its USB sockets.
+  Nothing on this board needs them. What it takes is in [power](power.md#raspberry-pi-5).
+- **Bootloader.** Two settings are in a chip on the Pi 5, not on the memory card, so the image
+  cannot make them. Change them with `sudo rpi-eeprom-config --edit` on the
+  [bench card](bring-up.md#the-bench-card):
+
+| Setting | What it does | Needed |
+|---|---|---|
+| `PSU_MAX_CURRENT=3000` | The Pi 5 skips the question to the supply, which it cannot ask through the header | Only if it complains about the supply or does not start |
+| `POWER_OFF_ON_HALT=1` | After `sudo halt` it takes 0.12 W and not 1.39 W. The 5 V stay on, the 3.3 V go off | No. The rocker switches everything off |
+
+The firmware needs no setting. The kernel calls the pins, buses and lines by the same names as on
+the other models. Only the chip of the backlight has another number, and the firmware finds it by
+its place in the device tree of the running Pi.
+
+Repeat these steps of [bring-up](bring-up.md) with the first Pi 5:
+
+| Step | What is different |
+|---|---|
+| [Step 5](bring-up.md#step-5-the-pi), the Pi | Whether it starts at all on a 5 V supply that rises slowly, its current at rest, and `LED_5V` at 0 V during the whole boot |
+| [Step 6](bring-up.md#step-6-sensors), sensors | It pulls the bus down harder than the others. Look at the falling edge at the last expander |
+| [Step 7](bring-up.md#step-7-leds), LEDs | Another chip sends their data |
+| [Step 8](bring-up.md#step-8-screen-and-touch), screen and touch | The same, with stronger outputs. The backlight must go up and down with the setting |
+| [`pi-fit`](bring-up.md#pi-fit) | With the heat sink on: nothing may touch the circuit board |
+| [`wifi-copper`](bring-up.md#wifi-copper) and [`wifi-range`](bring-up.md#wifi-range) | Its radio is at the same corner as that of the 4 Model B |
+| [`heat`](bring-up.md#heat) and [`processor-load`](bring-up.md#processor-load) | It takes the most power of all models. A lower `arm_freq` is no remedy: 1500 MHz is the lowest clock that Raspberry Pi supports on it |
 
 ## Reading the board
 
@@ -168,15 +210,18 @@ The only pull-ups on this bus are those of the Pi. The board adds none.
 
 ## Screen and touch
 
-The screen is a 3.5 inch touchscreen module with 320 × 480 pixels, connected by one flat
-cable.
+The screen is an MSP3526, a 3.5 inch touchscreen module with 320 × 480 pixels. Several factories
+build it. A ribbon with 14 wires joins it to J5 on the board, pin 1 to pin 1. The order of the
+pins is in [`display_connector.py`](../hardware/shared/electronics/display_connector.py).
 
 | Part | Chip | Notes |
 |---|---|---|
-| Panel | ST7796S | Its shortest write cycle allows 15.15 MHz. The firmware asks for 12.5 MHz, so that the data comes early enough |
+| Panel | ST7796S or ST7796U, the maker uses both names | Its shortest write cycle allows 15.15 MHz. The firmware asks for 9 MHz, because the ribbon has a single ground wire |
 | Touch | FT6336U at address 0x38 | The firmware polls the interrupt line, then reads the position |
 
-- The firmware sends only the rows that changed. A full picture takes about 0.2 s
+- The module runs from 5 V and makes its own 3.3 V. Its touch bus rests at 5 V, so the board has
+  a level shifter in each of the two lines (Q10, Q11).
+- The firmware sends only the rows that changed. A full picture takes about 0.3 s
   (calculated).
 - Every 2 s the firmware checks the panel's settings and sends a tenth of the picture again.
   Wrong pixels after a disturbed transfer are therefore gone within 20 s.
@@ -185,8 +230,8 @@ cable.
 - "Turn Screen" in the settings turns the picture and the touch positions for the other
   player.
 
-The firmware has a driver for this touch chip only. The substitute module in the data
-sheet has another one, a GT911, and needs its own driver first.
+**Not every 3.5 inch module with 14 pins fits.** The firmware has drivers for these two chips
+only, and the MSP3525, which looks the same, has no touch panel.
 
 ## LEDs
 
@@ -204,13 +249,13 @@ above the limit:
 | The Pi reports low voltage | 175 mA, a fully white board a tenth below brightness 1 of 31 |
 
 The limits are in [`current.rs`](../apps/firmware/src/hardware/leds/current.rs). They
-rest on the largest values of the LED data sheet. The full limit returns after the
+rest on the largest values in the data sheets of the LED. The full limit returns after the
 warning has stayed away for a while.
 
-**Colour order.** Each LED takes red first, then blue, then green, as the data sheet of the
-ordered LED says (SK9822-A-000 Rev B/0, page 7). An older sheet of the same maker says green,
-red, blue. The order is therefore a setting, `FIRMWARE_LED_COLOUR_ORDER`. The first lit LED
-shows whether it is right.
+**Colour order.** Each LED takes blue first, then green, then red, as the data sheet of the
+ordered LED draws it (SK9822-001 Rev B/1, page 7). The SK9822-A of the same maker takes red,
+blue, green. The order is therefore a setting, `FIRMWARE_LED_COLOUR_ORDER`, one for the whole
+chain. The first lit LED shows whether it is right.
 
 **Power.** The chain has power only while something is lit. The order of switching is in
 [power](power.md#led-rail-switch).
@@ -219,7 +264,8 @@ shows whether it is right.
 
 Three plated holes beside the opening of the Pi sockets carry the console of the Pi: GND,
 TX, RX. TX is what the Pi sends. The kernel writes its messages there at 115200 baud, and
-the firmware its log. The image has no login, so this is the only place to read them.
+the firmware its log. The image has no login, so this is the only place to read them. A Pi 5
+sends its first messages, those of its bootloader, to its own small socket.
 
 **The pads carry 3.3 V.** Use a 3.3 V serial adapter: a 5 V adapter exceeds what the Pi allows
 while it runs. Do not connect the supply wire of the adapter. To read the messages, connect only

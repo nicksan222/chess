@@ -69,13 +69,14 @@ local_conf_header:
     # download on top of that page and reports a changed checksum.
     PREMIRRORS:prepend = "https?://.*/.* https://downloads.yoctoproject.org/mirror/sources/ "
 
-    # One image for the Pi 3B, 3B+, 3A+, 4B and Zero 2 W. None of their processors
-    # has the optional crypto instructions.
+    # One image for the Pi 3B, 3B+, 3A+, 4B, Zero 2 W and 5. The first five have no
+    # crypto instructions, so nothing may use them.
     DEFAULTTUNE = "cortexa53-nocrypto"
 
     # Kernel messages on the board's UART pads. This line also holds the core clock at
     # 250 MHz, from which the SPI clocks are divided. With a core clock that moves, the
-    # screen's clock could rise to more than twice its limit.
+    # screen's clock could rise to more than twice its limit. On the Pi 5 the SPI blocks
+    # have a clock of their own that does not move, and [pi5] below sets the pads.
     ENABLE_UART = "1"
 
     # Sensors on I2C 1, screen on SPI 0.
@@ -87,15 +88,18 @@ local_conf_header:
 
     # Every overlay config.txt names, and no others. The boot firmware skips one it
     # does not find; the kernel build stops on one it cannot make. "overlay_map"
-    # sends the 4B to its own display driver.
+    # sends the 4B and the 5 to their own display drivers. The firmware of a Pi 5
+    # adds "bcm2712d0" itself when its processor has the newer stepping.
     RPI_KERNEL_DEVICETREE_OVERLAYS = " \
         overlays/overlay_map.dtb \
+        overlays/bcm2712d0.dtbo \
         overlays/i2c-gpio.dtbo \
         overlays/pwm.dtbo \
         overlays/spi0-1cs.dtbo \
         overlays/spi1-1cs.dtbo \
         overlays/vc4-kms-v3d.dtbo \
         overlays/vc4-kms-v3d-pi4.dtbo \
+        overlays/vc4-kms-v3d-pi5.dtbo \
     "
 
     # End of config.txt, in the order the boot firmware reads it. An empty
@@ -127,17 +131,23 @@ local_conf_header:
     RPI_EXTRA_CONFIG .= "[pi3]\narm_freq=800\n"
     RPI_EXTRA_CONFIG .= "[pi02]\narm_freq=800\n"
     RPI_EXTRA_CONFIG .= "[pi4]\narm_freq=1000\n"
+    # 1500 MHz is the lowest clock that Raspberry Pi supports on the 5. Its console has
+    # a socket of its own and moves to header pins 8 and 10, where the pads are, only
+    # while nothing is plugged in there. uart0_console makes it certain.
+    RPI_EXTRA_CONFIG .= "[pi5]\narm_freq=1500\ndtparam=uart0_console\n"
     RPI_EXTRA_CONFIG .= "[all]\n"
 
     # Load the board's drivers before any service starts, so that their devices
-    # exist when the firmware opens them.
+    # exist when the firmware opens them. The Pi 5 has its own I2C and SPI blocks.
     KERNEL_MODULE_AUTOLOAD:rpi += " \
+        i2c-designware-platform \
         i2c-dev \
         i2c-gpio \
         pwm-bcm2835 \
         raspberrypi-hwmon \
         spi-bcm2835 \
         spi-bcm2835aux \
+        spi-dw-mmio \
         spidev \
     "
 

@@ -1,4 +1,4 @@
-"""Yageo RC0603FR-075K1L: 5.1 kohm 1 % in 0603, USB-C sink resistor per CC pin."""
+"""Yageo RC0603FR-075K1L: 5.1 kohm 1 % in 0603, at the CC pins and the resets of the screen."""
 
 from pcb.components.resistors.chip_resistor import (
     ChipResistor,

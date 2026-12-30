@@ -1,4 +1,4 @@
-"""Simulations of plugging the USB cable in, and of the eFuse starting the +5V rail.
+"""Simulations of plugging the USB cable in, and of the input switch starting +5V.
 
 The model does not know:
 
@@ -6,68 +6,41 @@ The model does not know:
   so the real ringing dies down sooner.
 - The series resistance of the ceramics, and how their loss under voltage varies between
   parts. The curves of the maker are typical ones.
-- The input capacitors of the Pi, which Raspberry Pi does not publish. They add to the
-  start-up current in proportion.
+- What a Pi draws in its first milliseconds. Raspberry Pi publishes neither that nor the
+  capacitors at its input, so both are assumptions.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from pcb.harness.base.spice.render.program import SpiceProgram
 from shared.electronics.references import ComponentReference as Ref
 
-from .contract import capacitance, resistance
-from .efuse import ON_RESISTANCE_OHMS_MAX, current_limit_amps, output_slew
+from .contract import capacitance
 from .led_startup import BULK_SERIES_OHMS
+from .running_board import CABLE_HENRY, BulkCapacitor, RunningBoard, Supply
 from .spread import Spread, total
 from .supply import CABLE_15W_OHMS, INPUT_COPPER_OHMS, SOCKET_OHMS, SupplyCase
+from .switch_model import SwitchCorner
 from .usb_input import InputCorner
 
-# Assumed: 0.7 uH per metre of wire pair. The longest cable of an approved supply has 1.5 m.
-CABLE_HENRY = 1e-6
-APPROVED_CABLES_HENRY = (0.2e-6, 0.5e-6, CABLE_HENRY)
-# About 3 m. On a cable shorter than about 20 cm a source of 20 V lets VBUS rise and fall
-# faster than the eFuse allows.
-LONG_CABLE_HENRY = 2e-6
-CABLES_HENRY = (*APPROVED_CABLES_HENRY, LONG_CABLE_HENRY)
-
-
-def plug_program(
-    usb: InputCorner, supply_volts: float, cable_henry: float = CABLE_HENRY
-) -> SpiceProgram:
-    """Touch a live cable to the socket: the hardest case, a USB-A to C cable or adapter.
-
-    A USB-C supply waits for the board's 5.1 kohm resistors and raises VBUS slowly.
-    Results in volts: the peaks ``vbus`` and ``overvoltage_pin``. ``rise`` and ``fall`` are
-    the steepest changes of VBUS, in volts per microsecond.
-    """
-    return SpiceProgram(
-        "Hot plug of the USB cable",
-        rows=[
-            f"Vsupply supply 0 PWL(0 0 1u 0 1.01u {supply_volts})",
-            f"Rcable supply wire {CABLE_15W_OHMS + SOCKET_OHMS}",
-            f"Lcable wire vbus {cable_henry}",
-            *usb.rows(),
-            ".tran 20n 1m 0 20n",
-        ],
-        controls=[
-            "meas tran result_vbus max v(vbus)",
-            "meas tran result_overvoltage_pin max v(ovlo)",
-            "let rise = deriv(v(vbus))*1e-6",
-            "meas tran result_rise max rise",
-            "let fall = -rise",
-            "meas tran result_fall max fall",
-        ],
-    )
+# The highest fixed voltage that a USB-C supply can put on the plug by mistake.
+WRONG_SUPPLY_VOLTS = 20.0
+# Assumed: the input capacitors of a Pi and what hangs on it, and the current it starts with.
+PI_FARADS = 400e-6
+PI_START_AMPS = 1.0
+# From the plug, or from the rocker, until the switch closes.
+START_SECONDS_MAX = 1.2
+# In this time the supply of a simulated plug comes up. ngspice cannot follow a sudden one
+# through its current limit; `plug_program` has the sudden plug.
+PLUG_SECONDS = 100e-6
 
 
 @dataclass(frozen=True)
 class FiveVoltRail:
-    """The capacitors on +5V, and what limits the current into them."""
+    """The capacitors on +5V."""
 
-    slew_volts_per_second: Spread
-    limit_amps: Spread
     bulk_farads: Spread
     ceramic_farads: Spread
 
@@ -75,46 +48,166 @@ class FiveVoltRail:
     def approved(cls) -> FiveVoltRail:
         """The parts that the shared contract places."""
         return cls(
-            slew_volts_per_second=output_slew(capacitance(Ref.EFUSE_SLEW_RATE)),
-            limit_amps=current_limit_amps(resistance(Ref.EFUSE_CURRENT_LIMIT)),
             bulk_farads=capacitance(Ref.FIVE_VOLT_BULK),
             ceramic_farads=total(
-                capacitance(Ref.EFUSE_OUTPUT_1),
-                capacitance(Ref.EFUSE_OUTPUT_2),
-                capacitance(Ref.EFUSE_OUTPUT_3),
+                capacitance(Ref.FIVE_VOLT_CERAMIC_1),
+                capacitance(Ref.FIVE_VOLT_CERAMIC_2),
+                capacitance(Ref.FIVE_VOLT_CERAMIC_3),
                 capacitance(Ref.LED_SWITCH_INPUT),
             ),
         )
 
 
-def start_program(rail: FiveVoltRail, case: SupplyCase) -> SpiceProgram:
-    """The fastest ramp into the largest capacitors, with the Pi still idle.
+def source_ohms(case: SupplyCase) -> float:
+    """From the supply to the input switch."""
+    return case.cable_ohms + SOCKET_OHMS + INPUT_COPPER_OHMS
 
-    The eFuse output follows the ramp of its dVdt pin through its on-resistance, up to the
-    current limit. Results: ``amps``, the peak from the supply, and ``seconds``, the time
-    until +5V reaches 95 % of the supply.
+
+def plug_program(
+    usb: InputCorner,
+    switch: SwitchCorner,
+    supply_volts: float,
+    cable_henry: float = CABLE_HENRY,
+) -> SpiceProgram:
+    """Touch a live cable to the socket: the hardest case, a USB-A to C cable or adapter.
+
+    A USB-C supply waits for the board's 5.1 kohm resistors and raises VBUS slowly.
     """
-    slew, limit = rail.slew_volts_per_second.maximum, rail.limit_amps.maximum
-    ohms = ON_RESISTANCE_OHMS_MAX
-    ramp_seconds = 1.2 * case.volts / slew
-    end = 2 * ramp_seconds + 0.01
+    supply = Supply(
+        f"PWL(0 0 1u 0 1.01u {supply_volts})",
+        CABLE_15W_OHMS + SOCKET_OHMS,
+        henry=cable_henry,
+    )
+    return _plug_peaks(
+        [*_empty_board(usb, switch, supply).rows(), ".tran 20n 1m 0 50n uic"]
+    )
+
+
+def bouncing_plug_program(
+    usb: InputCorner,
+    switch: SwitchCorner,
+    supply_volts: float,
+    gone_seconds: float,
+    cable_henry: float = CABLE_HENRY,
+) -> SpiceProgram:
+    """The same supply loses contact for ``gone_seconds`` after it has been there for long."""
+    supply = Supply(
+        f"DC {supply_volts}", CABLE_15W_OHMS + SOCKET_OHMS, henry=cable_henry, plug=True
+    )
+    back = 1e-6 + gone_seconds
+    moves = f"PWL(0 1 1u 1 1.01u 0 {back} 0 {back + 1e-8} 1)"
+    end = back + 0.3e-3
+    return _plug_peaks(
+        [
+            *_empty_board(usb, switch, supply).rows(),
+            f"Vplug plugged 0 {moves}",
+            f".tran {end / 5000} {end} 0 {max(50e-9, end / 40000)}",
+        ]
+    )
+
+
+def shorted_supply_program(
+    usb: InputCorner,
+    switch: SwitchCorner,
+    supply_volts: float,
+    cable_henry: float = CABLE_HENRY,
+) -> SpiceProgram:
+    """A supply becomes a short after it has been there for long, with the rocker open.
+
+    The capacitor behind the rocker is charged to the supply then. It pulls ROCKER_ON and,
+    through the divider, a pin of the comparators below ground. Results: ``rocker_on`` and
+    ``low_sense``, the lowest of both in volts. The pin is taken for one that lets nothing out.
+    """
+    supply = Supply(
+        f"PWL(0 {supply_volts} 10u {supply_volts} 10.1u 0)",
+        CABLE_15W_OHMS + SOCKET_OHMS,
+        henry=cable_henry,
+    )
+    board = replace(_empty_board(usb, switch, supply), contact="DC 0")
     return SpiceProgram(
-        "eFuse starting the +5V rail",
-        rows=[
-            f"Vsupply supply 0 {case.volts}",
-            f"Rcable supply in {case.cable_ohms + SOCKET_OHMS + INPUT_COPPER_OHMS}",
-            f"Cinput in damping {capacitance(Ref.INPUT_CAPACITOR).typical}",
-            f"Rdamping damping 0 {resistance(Ref.INPUT_DAMPING).typical}",
-            f"Vramp ramp 0 PWL(0 0 {ramp_seconds} {1.2 * case.volts})",
-            f"Befuse in five I=max(0, min({limit}, (min(v(ramp), v(in))-v(five))/{ohms}))",
-            f"Rbulk five bulk {BULK_SERIES_OHMS}",
-            f"Cbulk bulk 0 {rail.bulk_farads.maximum}",
-            f"Cceramic five 0 {rail.ceramic_farads.maximum}",
-            f".tran {end / 5000} {end} 0 {end / 5000}",
-        ],
+        "Supply that becomes a short",
+        rows=[*board.rows(), ".tran 50n 1m 0 100n"],
         controls=[
-            "let input = -i(vsupply)",
-            "meas tran result_amps max input",
-            f"meas tran result_seconds when v(five)={0.95 * case.volts} rise=1",
+            "meas tran result_rocker_on min v(rocker_on)",
+            "meas tran result_low_sense min v(low_sense)",
+        ],
+    )
+
+
+def _empty_board(
+    usb: InputCorner, switch: SwitchCorner, supply: Supply
+) -> RunningBoard:
+    """Without a Pi and without the ceramics, which would only hold +5V down."""
+    return RunningBoard(
+        supply=supply,
+        usb=usb,
+        switch=switch,
+        five_volt_bulk=BulkCapacitor(
+            capacitance(Ref.FIVE_VOLT_BULK).minimum, BULK_SERIES_OHMS
+        ),
+        five_volt_ceramic_farads=1e-9,
+    )
+
+
+def _plug_peaks(rows: list[str]) -> SpiceProgram:
+    """The peaks ``vbus``, ``five`` and ``gate`` and the lowest ``low_sense``, all in volts.
+
+    ``gate`` is between gate and source.
+    """
+    return SpiceProgram(
+        "Hot plug of the USB cable",
+        rows=rows,
+        controls=[
+            "meas tran result_vbus max v(vbus)",
+            "meas tran result_five max v(five)",
+            "let gate_source = abs(v(vbus)-v(gate))",
+            "meas tran result_gate max gate_source",
+            "meas tran result_low_sense min v(low_sense)",
+        ],
+    )
+
+
+def start_program(
+    rail: FiveVoltRail,
+    switch: SwitchCorner,
+    case: SupplyCase,
+    limit_amps: float,
+    *,
+    with_pi: bool = True,
+) -> SpiceProgram:
+    """Plug in a supply with a closed rocker and a Pi that starts as soon as it can.
+
+    Results: ``amps``, the peak from the supply, ``lowest``, VBUS while +5V rises, ``rise``,
+    the time that +5V takes from 0.5 to 4.5 V, ``five``, +5V at the end, ``seconds``, the time
+    until +5V reaches 90 % of the supply, and ``restarts``, the time between the first and the
+    last such moment.
+    """
+    pi_farads, pi_amps = (PI_FARADS, PI_START_AMPS) if with_pi else (0.0, 0.0)
+    bulk = BulkCapacitor(rail.bulk_farads.maximum + pi_farads, BULK_SERIES_OHMS)
+    board = RunningBoard(
+        supply=Supply(
+            f"PWL(0 0 {PLUG_SECONDS} {case.volts})", source_ohms(case), limit_amps
+        ),
+        usb=InputCorner(capacitance(Ref.INPUT_CAPACITOR).typical, 1.0),
+        switch=switch,
+        five_volt_bulk=bulk,
+        five_volt_ceramic_farads=rail.ceramic_farads.maximum,
+        header_amps=pi_amps,
+    )
+    end = START_SECONDS_MAX
+    return SpiceProgram(
+        "Input switch starting the +5V supply",
+        rows=[*board.rows(), f".tran {end / 5000} {end} 0 20u uic"],
+        controls=[
+            # Only after the plug, whose own rush lasts some microseconds.
+            "meas tran result_amps max i(lsupply) from=0.05",
+            "meas tran result_lowest min v(vbus) from=0.05",
+            "meas tran begun when v(five)=0.5 rise=1",
+            "meas tran risen when v(five)=4.5 rise=1",
+            "let result_rise = risen - begun",
+            f"meas tran result_five find v(five) at={0.99 * end}",
+            f"meas tran result_seconds when v(five)={0.9 * case.volts} rise=1",
+            f"meas tran last_up when v(five)={0.9 * case.volts} rise=last",
+            "let result_restarts = last_up - result_seconds",
         ],
     )

@@ -13,6 +13,19 @@ from dataclasses import dataclass, field
 from shared.sourcing import Sourcing
 
 
+@dataclass(frozen=True, slots=True)
+class HardToSwap:
+    """Why no part of another maker simply fits, and what to do when this one is gone."""
+
+    why: str
+    instead: str
+
+    def __post_init__(self) -> None:
+        """Refuse half an answer."""
+        if not self.why.strip() or not self.instead.strip():
+            raise ValueError("say why the part is hard to swap and what to do instead")
+
+
 @dataclass(frozen=True)
 class ComponentSpec:
     """Approved-part identity, nominal body, largest envelope and sourcing."""
@@ -32,6 +45,8 @@ class ComponentSpec:
     # packages with two pin rows have them at -X and +X with pin 1 at the upper left.
     # Clearance checks use this; body_mm is what drawings and labels quote.
     envelope_mm: tuple[float, float, float] | None = field(default=None, kw_only=True)
+    # Only for a part that breaks the rule of `shared/swapping.py`.
+    hard_to_swap: HardToSwap | None = field(default=None, kw_only=True)
 
     def __post_init__(self) -> None:
         """Keep invalid purchasing and envelope data out of every domain."""

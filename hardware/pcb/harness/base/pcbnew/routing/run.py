@@ -81,20 +81,8 @@ def _route_package_paths(circuit: Circuit[Net], ctx: RoutingContext) -> None:
     for placed in circuit.components():
         component = cast(BoardComponent[StrEnum], placed)
         face = pcbnew.B_Cu if component.placement.side is Side.BOTTOM else pcbnew.F_Cu
-
-        def add_via(
-            pin: StrEnum,
-            at: pcbnew.VECTOR2I,
-            component: BoardComponent[StrEnum] = component,
-        ) -> None:
-            ctx.copper.via(
-                f"package via of {component.reference}/{pin}",
-                ctx.nets_by_name[component.net(pin).label],
-                at,
-                ctx.rules.for_via(at),
-            )
-
         for path in component.definition.routing.paths:
+            net = ctx.nets_by_name[component.net(path.pin).label]
             points = tuple(
                 native_point(component.local_point(point.x_mm, point.y_mm), ctx.outline)
                 for point in path.points
@@ -102,17 +90,19 @@ def _route_package_paths(circuit: Circuit[Net], ctx: RoutingContext) -> None:
             for start, end in pairwise(points):
                 ctx.copper.trace(
                     f"package path of {component.reference}/{path.pin}",
-                    ctx.nets_by_name[component.net(path.pin).label],
+                    net,
                     start,
                     end,
                     layer=face,
                     width=path.width_mm,
                 )
             if path.via:
-                add_via(path.pin, points[-1])
-        for via in component.definition.routing.vias:
-            at = component.local_point(via.center.x_mm, via.center.y_mm)
-            add_via(via.pin, native_point(at, ctx.outline))
+                ctx.copper.via(
+                    f"package via of {component.reference}/{path.pin}",
+                    net,
+                    points[-1],
+                    ctx.rules.for_via(points[-1]),
+                )
 
 
 def _direct_link(ctx: RoutingContext, link: DirectLink) -> None:

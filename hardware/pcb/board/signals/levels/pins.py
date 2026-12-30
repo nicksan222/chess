@@ -2,6 +2,8 @@
 
 from dataclasses import dataclass
 
+from pcb.board.power.spread import Spread
+
 type Range = tuple[float, float]  # The smallest and the largest value.
 
 # The strongest output that is assumed, so that no output counts as perfect.
@@ -11,6 +13,11 @@ _STRONGEST_OUTPUT_OHMS = 1.0
 def within(nominal: float, tolerance: float) -> Range:
     """A nominal value that may be off by a fraction of itself, 0.01 for 1 %."""
     return nominal * (1 - tolerance), nominal * (1 + tolerance)
+
+
+def ends(quantity: Spread) -> Range:
+    """The limits of a quantity, without its typical value."""
+    return quantity.minimum, quantity.maximum
 
 
 @dataclass(frozen=True, slots=True)
@@ -49,6 +56,9 @@ class Pull:
     while_low: Range | None
     while_high: Range | None
     up: bool = True
+    # The rail that it ends at, for a part with a second supply. Without its voltage, the rail
+    # counts as ground.
+    rail: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -78,6 +88,22 @@ class Pin:
     # Without its supply a pin survives a higher voltage too, as long as the resistors of the
     # line let no more than this current into its protection.
     absorbs_amps: float | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class LevelShifter:
+    """An N-channel MOSFET between two sides of a line, by pin number.
+
+    It joins them while one side pulls the other low, and keeps the higher voltage of the
+    drain from the source otherwise.
+    """
+
+    gate: str
+    source: str
+    drain: str
+    # It may conduct from here on, the lowest of its kind.
+    threshold_volts: float
+    ohms: Range
 
 
 @dataclass(frozen=True, slots=True)

@@ -7,6 +7,9 @@ from dataclasses import replace
 from pathlib import Path
 
 from pcb.components.capacitors.capacitor_1_nanofarad import Capacitor1Nanofarad
+from pcb.components.capacitors.capacitor_3_3_nanofarad import (
+    Capacitor3Point3Nanofarad,
+)
 from pcb.components.capacitors.capacitor_4_7_microfarad import (
     Capacitor4Point7Microfarad,
 )
@@ -39,6 +42,7 @@ SAMSUNG_0805 = DrawnLand((0.81, 0.91), (0.9, 1.0), (1.3, 1.4), (2.61, 2.91))
 
 CAPACITORS: tuple[tuple[type[ChipCapacitor], str, float, float, DrawnLand], ...] = (
     (Capacitor1Nanofarad, "CC0603KRX7R9BB102", 1e-9, 50, YAGEO_0603),
+    (Capacitor3Point3Nanofarad, "CC0603KRX7R9BB332", 3.3e-9, 50, YAGEO_0603),
     (Capacitor10Nanofarad, "CC0603KRX7R9BB103", 10e-9, 50, YAGEO_0603),
     (Capacitor100Nanofarad, "CC0603KRX7R9BB104", 100e-9, 50, YAGEO_0603),
     (Capacitor4Point7Microfarad, "CL21A475KAQNNNE", 4.7e-6, 25, SAMSUNG_0805),
@@ -64,9 +68,11 @@ ORDER_CODES = (
     r"CC0603KRX7R(?P<volts>9)BB(?P<value>\d{3})",  # Yageo.
     r"CL(?:10B|21A)(?P<value>\d{3})K(?P<volts>[AB])\w{5}",  # Samsung.
     r"C2012X5R(?P<volts>1E)(?P<value>\d{3})K125AB",  # TDK.
+    r"GRM21BR6(?P<volts>1E)(?P<value>\d{3})KA73L",  # Murata, where R6 stands for X5R.
+    r"(?P<volts>T)MK212BBJ(?P<value>\d{3})KG-T",  # Taiyo Yuden, where BJ stands for X5R.
     r"0603B(?P<value>\d{3})K(?P<volts>500)[CN]T",  # Walsin and Fenghua.
 )
-VOLTS = {"9": 50, "A": 25, "B": 50, "1E": 25, "500": 50}
+VOLTS = {"9": 50, "A": 25, "B": 50, "1E": 25, "T": 25, "500": 50}
 
 
 def read_part_number(part_number: str) -> tuple[float, float]:
@@ -108,8 +114,8 @@ class ChipCapacitorTest(unittest.TestCase):
     def test_every_named_substitute_has_the_same_value(self) -> None:
         for kind, _, farads, volts, _ in CAPACITORS:
             for text in COMPONENTS[kind.DEFINITION.product.key].sourcing.substitutes:
-                maker, part_number, *_ = text.split()
-                if maker != "any":
+                *maker, part_number = re.split(r" \(|: ", text)[0].split()
+                if maker[0] not in ("any", "never"):
                     with self.subTest(substitute=text):
                         self.assertEqual(read_part_number(part_number), (farads, volts))
 

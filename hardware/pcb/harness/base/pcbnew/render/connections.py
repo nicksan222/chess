@@ -65,8 +65,6 @@ def write_connections[BoardNet: Net](
             f'<text x="{x:.3f}" y="{y - 2:.3f}">{escape(footprint.GetReference())}</text>'
         )
         for pad in footprint.Pads():
-            if pad.IsAperturePad():
-                continue  # It opens the stencil and has no copper.
             position = pad.GetPosition()
             x, y = pcbnew.ToMM(position.x), pcbnew.ToMM(position.y)
             if pad.GetNetname() in connected_nets:

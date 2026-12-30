@@ -131,23 +131,18 @@ SOLDER_FAULTS: Faults = {
         replaced(PASTE, r"X\d+Y-\d+D03\*", ""),
         "F_Paste.gbr: nothing at R1.1",
     ),
-    "piece of paste is missing": (
-        # The first of the two openings on R1.1. It is 0.4 x 0.3 mm, and R1 is turned.
-        replaced(PASTE, r"X9250000Y-11200000D03\*", ""),
-        "F_Paste.gbr: nothing at R1.1",
-    ),
-    "paste covers the whole pad": (
-        replaced(PASTE, r"R,0\.300000X0\.400000", "R,1.000000X1.000000"),
-        "F_Paste.gbr: R1.1 is 1.000 x 1.000 mm, not 0.300 x 0.400 mm",
+    "paste covers a part of the pad": (
+        replaced(PASTE, r"R,1\.000000X1\.000000", "R,0.300000X0.400000"),
+        "F_Paste.gbr: R1.1 is 0.300 x 0.400 mm, not 1.000 x 1.000 mm",
     ),
     "paste lies on a leg": (
         replaced(PASTE, "M02", "X30000000Y-43750000D03*M02"),
         r"F_Paste.gbr: nobody wants what is at \(30.000, 43.750\) mm",
     ),
     "paste is round where a rectangle is wanted": (
-        # It fits into the same rectangle, and has 13 % less paste.
-        replaced(PASTE, r"R,(0\.300000X0\.400000)", r"O,\1"),
-        r"F_Paste.gbr: R1.1 has another shape in its 0.300 x 0.400 mm",
+        # It fits into the same square, and has 21 % less paste.
+        replaced(PASTE, r"R,(1\.000000X1\.000000)", r"O,\1"),
+        r"F_Paste.gbr: R1.1 has another shape in its 1.000 x 1.000 mm",
     ),
     "paste runs across a whole part": (
         replaced(PASTE, "M02", f"{_area(8, 8, 12, 12)}M02"),

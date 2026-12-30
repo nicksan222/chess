@@ -18,15 +18,15 @@ const LED_MARK: u8 = 0b1110_0000;
 const FRAME_BYTES: usize = START.len() + LED_COUNT * 4 + END.len();
 
 /// Which colour each LED takes first, second and third. The default is the order
-/// in the data sheet of the ordered LED, SK9822-A-000 Rev B/0. An older sheet of
-/// the same maker names another one, so every order can be chosen without a new
+/// in the data sheet of the ordered LED, SK9822-001 Rev B/1. The SK9822-A of the
+/// same maker takes red, blue, green, so every order can be chosen without a new
 /// build and the first lit board decides.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum ColourOrder {
     GreenRedBlue,
+    #[default]
     BlueGreenRed,
     RedGreenBlue,
-    #[default]
     RedBlueGreen,
     GreenBlueRed,
     BlueRedGreen,

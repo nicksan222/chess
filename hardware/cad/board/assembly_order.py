@@ -18,6 +18,13 @@ from shared import dimensions as d
 # Higher than anything stands in the case, so a part starts free of it.
 _FROM_ABOVE: tuple[Offset, ...] = ((0.0, 0.0, 45.0),)
 _FROM_BELOW: tuple[Offset, ...] = ((0.0, 0.0, -45.0),)
+# From below, clear of the pins, and then onto them. They point to the left, and their free
+# ends are at most 6.3 mm long.
+RIBBON_FREE_MM = 7.0
+_ONTO_THE_PINS: tuple[Offset, ...] = (
+    (-RIBBON_FREE_MM, 0.0, -45.0),
+    (-RIBBON_FREE_MM, 0.0, 0.0),
+)
 # The body of the rocker and its frame, and the plug with its cable.
 _FROM_THE_FRONT: tuple[Offset, ...] = ((0.0, -45.0, 0.0),)
 # The card must not rub along the wall of its pocket.
@@ -43,10 +50,18 @@ class Step:
 
 # The threaded inserts are melted into the case before anything else happens.
 CASE = Bundle(
-    "case", ("Printable_Board_Case", "Board_Insert", "Plate_Insert", "Hatch_Insert")
+    "case",
+    (
+        "Printable_Board_Case",
+        "Board_Insert",
+        "Screen_Insert",
+        "Plate_Insert",
+        "Hatch_Insert",
+    ),
 )
 PLATE = Bundle("plate", ("Printable_Tile_Plate",))
 CIRCUIT_BOARD = Bundle("circuit board", ("PCB_",))
+SCREEN = Bundle("screen", (names.DISPLAY_MODULE, names.RIBBON_PLUG_AT_SCREEN))
 CARD = Bundle("memory card", (f"{names.HOST_BOARD}_card",))
 
 
@@ -66,9 +81,7 @@ def assembly_steps(model: d.PiModel = d.PI_REFERENCE_MODEL) -> tuple[Step, ...]:
         Step(Bundle("diffusers", ("LED_Diffuser",)), "plate", _FROM_BELOW),
         # 2. The circuit board with the Pi, still without its card.
         Step(
-            Bundle("display cable", (names.DISPLAY_CABLE,)),
-            "circuit board",
-            _FROM_BELOW,
+            Bundle("ribbon", (names.DISPLAY_RIBBON,)), "circuit board", _ONTO_THE_PINS
         ),
         Step(Bundle("Pi spacers", ("Pi_Spacer",)), "circuit board", _FROM_BELOW),
         Step(Bundle("upper Pi screws", ("Pi_Upper",)), "circuit board", _FROM_ABOVE),
@@ -82,14 +95,9 @@ def assembly_steps(model: d.PiModel = d.PI_REFERENCE_MODEL) -> tuple[Step, ...]:
         Step(
             Bundle("board screws", ("Board_Screw", "Board_Washer")), "case", _FROM_ABOVE
         ),
-        # 4. The screen, held from below.
-        Step(Bundle("shims", ("Screen_Shims",)), "case", _FROM_ABOVE),
-        Step(Bundle("screen", (names.DISPLAY_MODULE,)), "case", _FROM_ABOVE),
-        Step(
-            Bundle("screen screws", ("Screen_Screw", "Screen_Washer")),
-            "case",
-            _FROM_BELOW,
-        ),
+        # 4. The screen, with the other plug of the ribbon already on its pins.
+        Step(SCREEN, "case", _FROM_ABOVE),
+        Step(Bundle("screen screws", ("Screen_Screw",)), "case", _FROM_ABOVE),
         # 5. The plate.
         Step(PLATE, "case", _FROM_ABOVE),
         Step(Bundle("plate screws", ("Plate_Screw",)), "case", _FROM_ABOVE),

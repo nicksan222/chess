@@ -27,6 +27,11 @@ ROCKER_HEADER = part(
             Source(Distributor.LCSC, "C158012", 240_644),
             Source(Distributor.DIGIKEY, "455-B2B-XH-A-ND", 149_127),
         ),
+        (
+            "Megastar ZX-XH2.54-2PZZ (C7429632): the same plug, its pitch is 2.5 mm",
+            "XUNPU WAFER-XH2.54-2PZZ (C5359631): the same plug, its pitch is 2.5 mm",
+            "never a 2.0 mm PH header",
+        ),
     ),
 )
 

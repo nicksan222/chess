@@ -44,6 +44,14 @@ class DualRowLandTest(unittest.TestCase):
             self.assertEqual((pad.width_mm, pad.height_mm), (1.1, 0.6))
             self.assertEqual(pad.solder_mask_margin_mm, 0.05)
 
+    def test_a_copper_area_joins_only_the_named_pins_all_round(self) -> None:
+        pattern = LAND.pattern(SixPins, whole_edge=(SixPins.B, SixPins.F))
+        whole = {str(pad.pin) for pad in pattern.pads if pad.solid_zone_connection}
+        self.assertEqual(whole, {"2", "6"})
+        self.assertFalse(
+            any(pad.solid_zone_connection for pad in LAND.pattern(SixPins).pads)
+        )
+
     def test_courtyard_holds_the_pads_and_the_largest_body(self) -> None:
         pads_decide = LAND.courtyard((3.0, 2.0, 1.0), pins=6)
         self.assertAlmostEqual(pads_decide.width_mm, 1.1 + 2.6 + 0.5)

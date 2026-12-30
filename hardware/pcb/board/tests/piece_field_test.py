@@ -6,7 +6,7 @@ leaves out. Real magnets and sensors are measured in the bench checks `sensor-ma
 `all-squares`.
 """
 
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from math import cos, hypot, isclose, pi, sqrt, tau
 
 import pytest
@@ -15,6 +15,8 @@ from pcb.board.board import Board
 from pcb.board.piece_field import (
     COLDEST_CELSIUS,
     EARTH_FIELD_MILLITESLA,
+    ELEMENT_ABOVE_BOARD_MM,
+    ELEMENT_OFF_CENTRE_MM,
     DiscMagnet,
     MagnetType,
     SeatedPieces,
@@ -115,6 +117,57 @@ def test_a_less_sensitive_sensor_would_miss_the_pieces() -> None:
     for part_number in ("DRV5032AJDBZR", "DRV5032ZEDBZR"):
         _, needed, _ = THRESHOLDS[part_number]
         assert strongest < needed
+
+
+@dataclass(frozen=True)
+class SubstituteSensor:
+    """A sensor that `hall_sensor.py` names, with its element in another place."""
+
+    surely_switches: float
+    surely_releases: float
+    element_above_board_mm: tuple[float, float] = ELEMENT_ABOVE_BOARD_MM
+    element_off_centre_mm: float = ELEMENT_OFF_CENTRE_MM
+
+    def seated(self) -> SeatedPieces:
+        low, high = ELEMENT_ABOVE_BOARD_MM
+        lowest, highest = self.element_above_board_mm
+        aside = self.element_off_centre_mm - ELEMENT_OFF_CENTRE_MM
+        return replace(
+            SEATED,
+            lowest_mm=SEATED.lowest_mm + high - highest,
+            highest_mm=SEATED.highest_mm + low - lowest,
+            plate_play_mm=SEATED.plate_play_mm + aside,
+        )
+
+    def weakest_piece(self) -> float:
+        return min(occupied_square_fields(BOARD, APPROVED, self.seated()).values())
+
+    def strongest_crowd(self) -> float:
+        return max(empty_square_fields(BOARD, APPROVED, self.seated()).values())
+
+
+# TI SLYS042D 7.6, stated at 25 °C only; figure 8-6 puts the element where the approved
+# sensor has it.
+TMAG5231 = SubstituteSensor(4.0, 1.2)
+# Diodes DS41112 rev. 3-2, page 4, over -40 to 85 °C. Page 7: the body is 1.0 to 1.3 mm high
+# and stands 0.013 to 0.1 mm off the board; the element lies 0.595 to 0.715 mm below its top.
+AH1912 = SubstituteSensor(4.2, 1.2, (1.013 - 0.715, 1.4 - 0.595), 0.25)
+# Toshiba TCS40DPR, 2015-04-03, page 3 at 25 °C. Pages 5 and 6: the body is 0.75 to 0.88 mm
+# high, the element lies 0.4 +-0.1 mm below its top and 0.25 +-0.15 mm off its middle.
+TCS40 = SubstituteSensor(4.4, 0.9, (0.75 - 0.5, 0.88 - 0.3), 0.4)
+
+
+@pytest.mark.parametrize("sensor", [TMAG5231, AH1912], ids=["TMAG5231C1D", "AH1912"])
+def test_two_substitute_sensors_see_every_piece_on_paper(
+    sensor: SubstituteSensor,
+) -> None:
+    assert sensor.weakest_piece() > sensor.surely_switches
+    assert sensor.strongest_crowd() < sensor.surely_releases
+
+
+def test_the_third_substitute_sensor_needs_a_magnet_test() -> None:
+    assert MAY_SWITCH < TCS40.weakest_piece() < TCS40.surely_switches
+    assert TCS40.strongest_crowd() < TCS40.surely_releases
 
 
 def test_a_sensor_beside_the_middle_of_its_square_would_miss_its_piece() -> None:

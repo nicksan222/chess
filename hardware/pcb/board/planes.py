@@ -32,26 +32,24 @@ VBUS_BELOW = (
     (-75.4, -224.2),
     (-80.2, -224.2),
 )
-# Round the surge clamp to both ends of the eFuse's input, past the input capacitors. The
-# notch leaves the settings of the eFuse their vias.
+# Round the surge clamp to the sources of the transistor and to the input capacitor.
 VBUS_ON_TOP = (
     (-80.0, -230.6),
     (-75.2, -230.6),
-    (-75.2, -222.9),
-    (-78.9, -222.9),
-    (-78.9, -218.5),
-    (-75.5, -218.5),
-    (-75.5, -217.65),
-    (-84.3, -217.65),
+    (-75.2, -219.2),
+    (-84.3, -219.2),
     (-84.3, -227.0),
     (-80.0, -227.0),
 )
-# From the eFuse's output to its three capacitors.
+# From the drains to the capacitors behind them. It also carries the heat of the transistor
+# away, so it takes all the room there is.
 FIVE_VOLTS_ON_TOP = (
-    (-71.2, -221.0),
-    (-63.2, -221.0),
-    (-63.2, -217.65),
-    (-71.2, -217.65),
+    (-84.3, -218.4),
+    (-73.4, -218.4),
+    (-73.4, -217.4),
+    (-63.4, -217.4),
+    (-63.4, -209.0),
+    (-84.3, -209.0),
 )
 # The way of the Pi's current round the openings, in the empty space behind them and beside
 # the Pi. It takes a part of that current off the plane below.
@@ -82,7 +80,6 @@ def _pour(
     net: BoardNet,
     layer: CopperLayer,
     *corners: tuple[float, float],
-    priority: int = 0,
 ) -> Plane[BoardNet]:
     return Plane(
         net,
@@ -90,7 +87,6 @@ def _pour(
         clearance_mm=PLANE_GAP_MM,
         minimum_width_mm=PLANE_LEAST_WIDTH_MM,
         polygon=tuple(board_point(*corner) for corner in corners),
-        priority=priority,
     )
 
 

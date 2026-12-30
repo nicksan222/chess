@@ -233,7 +233,6 @@ class CaseShellTest(unittest.TestCase):
             + hatch
             + len(shared.CASE_OUTLET_SLOTS_X_MM)
             + len(shared.CASE_VENTS_MM)
-            + len(shared.SCREEN_POST_POSITIONS_MM)
         )
         self.assertEqual(self.case.ways_through, openings)
         stray = Prism(Circle(PLAIN_X_MM, PLAIN_Y_MM, 1.0), (-1.0, FLOOR[1] + 1.0))

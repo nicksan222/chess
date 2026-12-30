@@ -16,13 +16,20 @@ from itertools import product
 from pcb.board.nets import BoardNet
 
 from .lines import Line, Wiring
-from .network import Branch, Network, solve
+from .network import Branch, Network, Transistor, joined, solve
 from .power_states import PowerState
 from .raspberry_pi import Processor
 
 # These nets rest low, so that the LEDs and the screen are dark until the firmware asks for
 # them. Every other net rests high.
-_RESTS_LOW = frozenset({BoardNet.LED_SWITCH_EN.label, BoardNet.LCD_BL_PWM.label})
+_RESTS_LOW = frozenset(
+    net.label
+    for net in (
+        BoardNet.LED_SWITCH_EN,
+        BoardNet.LCD_BL_PWM,
+        BoardNet.LCD_BL_PWM_CABLE,
+    )
+)
 
 # The resistance of a protection that conducts, in ohms. It is small beside any on the board.
 _CONDUCTS = 0.01
@@ -156,17 +163,29 @@ def _network(line: Line, volts: Mapping[str, float], moment: _Moment) -> Network
     leakage = [0.0] * line.nodes
     for seat in line.seats:
         leakage[seat.node] += seat.pin.leakage_amps
-        if seat.rail not in volts:
-            continue
         held_low = moment.levels[seat.node] is _Level.LOW
         for pull in seat.pin.pulls:
+            if pull.rail is None and seat.rail not in volts:
+                continue
             if ohms := pull.while_low if held_low else pull.while_high:
-                source = volts[seat.rail] if pull.up else 0.0
+                rail_volts = volts.get(pull.rail or seat.rail, 0.0)
+                source = rail_volts if pull.up else 0.0
                 pulls.append(Branch(seat.node, source, ohms))
     to_rails = [
         Branch(node, volts.get(rail, 0.0), ohms) for node, rail, ohms in line.to_rails
     ]
-    return Network((*moment.driver, *pulls, *to_rails), line.links, tuple(leakage))
+    network = Network((*moment.driver, *pulls, *to_rails), line.links, tuple(leakage))
+    transistors = [
+        Transistor(
+            shift.source,
+            shift.drain,
+            volts.get(shift.rail, 0.0),
+            shift.threshold_volts,
+            shift.ohms,
+        )
+        for shift in line.shifts
+    ]
+    return joined(network, transistors)
 
 
 def _judge(

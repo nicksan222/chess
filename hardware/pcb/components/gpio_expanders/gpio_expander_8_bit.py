@@ -47,11 +47,12 @@ _CHANNELS = (
 )
 
 # --- Fan-out ---------------------------------------------------------------
-_TRACK_MM, _GAP_MM = 0.2, 0.16
+# As wide as the gap between two of its pads.
+_TRACK_MM, _GAP_MM = 0.2, 0.2
 # Two vias side by side would touch, so every second pin gets a longer stub that passes
 # between the vias of its neighbours.
 _STUBS_MM = tuple((str(pin), 2.4 if int(pin) % 2 else 1.3) for pin in Tca9554Pin)
-_AREA_VIA_MM, _AREA_DRILL_MM, _AREA_GAP_MM = 0.6, 0.3, 0.2
+_AREA_VIA_MM, _AREA_DRILL_MM = 0.6, 0.3
 _AREA_HALF_WIDTH_MM, AREA_HALF_HEIGHT_MM = 8.0, 4.0
 
 
@@ -71,7 +72,7 @@ def escape_area(name: str, placement: Placement) -> RuleArea:
             placement.y_mm + AREA_HALF_HEIGHT_MM,
         ),
         track_width_mm=_TRACK_MM,
-        clearance_mm=_AREA_GAP_MM,
+        clearance_mm=_GAP_MM,
         via_diameter_mm=_AREA_VIA_MM,
         via_drill_mm=_AREA_DRILL_MM,
     )

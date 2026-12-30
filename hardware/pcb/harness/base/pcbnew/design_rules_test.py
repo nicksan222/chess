@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import re
 import shutil
 import tempfile
 import unittest
@@ -58,10 +59,17 @@ class DesignRulesTest(unittest.TestCase):
             )
             write_rules(circuit, DesignRules(RoutingSettings()), destination, "test")
             text = (destination / "test.kicad_dru").read_text()
-            self.assertIn("memberOfFootprint('Protection')", text)
-            self.assertIn("intersectsCourtyard('Protection')", text)
+            named = re.findall(
+                r"(memberOfFootprint|intersectsCourtyard)\('(.*?)'\)", text
+            )
+            self.assertEqual(
+                set(named),
+                {
+                    ("memberOfFootprint", "Protection"),
+                    ("intersectsCourtyard", "Protection"),
+                },
+            )
             self.assertIn('(layer "B.Cu")', text)
-            self.assertNotIn("U74", text)
             self.assertNotIn('(layer "F.Cu")', text)
             self.assertEqual(
                 DesignRules(RoutingSettings()).minimums(circuit), (0.16, 0.2)

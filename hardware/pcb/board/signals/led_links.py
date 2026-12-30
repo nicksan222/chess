@@ -2,7 +2,11 @@
 
 The chain is meant for the 2 MHz of the firmware, not for the 8 MHz that the lines up to
 the first LED would carry. Every LED sends the clock on anew, and each link takes a little
-off the length of its pulses. The last LED must still see pulses of 17 ns.
+off the length of its pulses. The last LED must still see pulses of 33 ns.
+
+Data does not wear down like that. An LED takes each bit over with its clock and sends it on
+with the next edge of it, so what one link does to a bit ends at the next LED. There it only
+has to stand before the clock rises.
 
 Assumed: how strong and how fast the outputs of an LED are, because no sheet of the SK9822
 says it. An LED is also taken to pass a pulse on as long as it saw it.
@@ -32,7 +36,7 @@ if TYPE_CHECKING:
 
 # Assumed as a whole: from as strong as the buffer in front of the chain to half as strong.
 LED_OUTPUT = Driver(volts=5.0, ohms=(15.0, 130.0), edge_seconds=(1e-9, 3e-9))
-# The maker joins LEDs without resistors (SK9822-A Rev B/0, page 10). How far such a line
+# The maker joins LEDs without resistors (SK9822-001 Rev B/1, page 10). How far such a line
 # rings depends on the assumed output alone, so its peaks are not judged.
 CHAINED_INPUT = replace(LED_INPUT, rating_volts=(-10.0, 10.0))
 

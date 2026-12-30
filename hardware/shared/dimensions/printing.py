@@ -23,6 +23,9 @@ PRINT_BED_EDGE_MARGIN_MM = 5.0
 FDM_REFERENCE_NOZZLE_MM = 0.4
 FDM_MIN_FEATURE_MM = 2.0 * FDM_REFERENCE_NOZZLE_MM
 FDM_MIN_FLOOR_MM = 1.0
+# The longest side of a small face, and the wall it needs: the FDM row of PCBWay's table
+# (help centre, "Wall thickness issue", 2026-12-30). SLS, MJF and resin may be thinner.
+_PRINT_SERVICE_WALLS_MM = ((10.0, 1.2), (50.0, 1.5))
 # Gap per side between small parts that locate each other. The case, board and plate are
 # too long for it: their gaps follow from `PRINT_SERVICE_TOLERANCE`.
 FDM_MIN_FIT_CLEARANCE_MM = 0.2
@@ -48,6 +51,14 @@ def meets(value: float, minimum: float) -> bool:
     comparison rejects geometry that is on the limit by one part in 10^16.
     """
     return value > minimum or isclose(value, minimum, abs_tol=1e-9)
+
+
+def thinnest_service_wall(longest_side_mm: float) -> float:
+    """The thinnest wall that the print service takes over a small hollow."""
+    for side, wall in _PRINT_SERVICE_WALLS_MM:
+        if longest_side_mm <= side:
+            return wall
+    raise ValueError(f"a face {longest_side_mm:g} mm long is no small hollow")
 
 
 def usable_build_volume(

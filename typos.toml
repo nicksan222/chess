@@ -12,8 +12,8 @@ extend-exclude = [
 ]
 
 [default]
-# DigiKey ends every order code with "-ND", as in "296-24272-1-ND".
-extend-ignore-re = ['\b[0-9A-Za-z][0-9A-Za-z.+-]*-ND\b']
+# DigiKey ends every order code with "-ND", as in "2648-SC0193(13)-ND".
+extend-ignore-re = ['\b[0-9A-Za-z][0-9A-Za-z.+()-]*-ND\b']
 
 [default.extend-words]
 # Through-hole technology, the component mounting style.

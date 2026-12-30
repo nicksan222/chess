@@ -1,4 +1,4 @@
-//! A fake ST7796S panel that decodes the wire like the real one: it keeps the
+//! A fake ST7796 panel that decodes the wire like the real one: it keeps the
 //! registers and picture memory the driver wrote, and answers status reads.
 
 use std::sync::{Arc, Mutex, MutexGuard};
@@ -276,12 +276,13 @@ impl FakePanel {
         windows
     }
 
-    /// The picture as the player it faces sees it.
+    /// The picture as the player it faces sees it. This glass shows the first
+    /// column of the memory at its right-hand edge.
     pub(crate) fn picture(&self, orientation: Orientation) -> SimulatorDisplay<Rgb565> {
         let state = self.state();
         assert!(state.inverted, "this glass shows a negative by default");
         let mut picture = SimulatorDisplay::new(Size::new(WIDTH.into(), HEIGHT.into()));
-        let last = state.memory.len() - 1;
+        let (width, last) = (usize::from(WIDTH), state.memory.len() - 1);
         let pixels = picture
             .bounding_box()
             .points()
@@ -291,7 +292,8 @@ impl FakePanel {
                     Orientation::FacingWhite => index,
                     Orientation::FacingBlack => last - index,
                 };
-                let raw = embedded_graphics::pixelcolor::raw::RawU16::new(state.memory[index]);
+                let mirrored = index - index % width + (width - 1 - index % width);
+                let raw = embedded_graphics::pixelcolor::raw::RawU16::new(state.memory[mirrored]);
                 Pixel(point, Rgb565::from(raw))
             })
             .collect::<Vec<_>>();

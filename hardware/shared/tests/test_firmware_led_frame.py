@@ -61,13 +61,14 @@ class FirmwareLedFrameTest(unittest.TestCase):
             for row, words in enumerate(rows)
             for word in (words[::-1] if row % 2 else words)
         ]
-        green_first = [
+        # The order of the SK9822-A, the sister of the approved LED.
+        red_blue_green = [
             Word(led.name, bytes((led.data[0], led.data[3], *led.data[1:3])))
             for led in leds
         ]
         for fault, words, wrong in (
             ("without turns", without_turns, 32),
-            ("green, red, blue", green_first, 64),
+            ("red, blue, green", red_blue_green, 64),
         ):
             with self.subTest(fault=fault):
                 frame = (start, *words, end, end, end)

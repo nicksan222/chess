@@ -17,6 +17,11 @@ from enum import Enum, auto
 
 from shared.components import CAP_100N, HALL_SENSOR, TCA9554, ComponentSpec
 from shared.components.cap_470u import CAP_470U_TAILS_MM
+from shared.components.display_connector import (
+    DISPLAY_CONNECTOR_HOLES_X_MM,
+    DISPLAY_CONNECTOR_TAILS_MM,
+)
+from shared.components.display_ribbon import DISPLAY_RIBBON_HOUSING_MM
 from shared.components.pcb_screw import PCB_SCREW_HEAD_HEIGHT_MM
 from shared.components.pcb_washer import PCB_WASHER_THICKNESS_MM
 from shared.components.pi_socket import PI_SOCKET_TAILS_MM
@@ -25,16 +30,24 @@ from shared.components.pi_spacer_screw import (
     PI_SPACER_SCREW_HEAD_DIAMETER_MM,
     PI_SPACER_SCREW_HEAD_HEIGHT_MM,
 )
+from shared.components.plate_screw import (
+    PLATE_SCREW_HEAD_DIAMETER_MM,
+    PLATE_SCREW_HEAD_HEIGHT_MM,
+)
 from shared.components.power_supply import USB_C_PLUG_BODY_MM
 from shared.components.power_switch import ROCKER_BODY_MM
 from shared.components.rocker_header import ROCKER_HEADER_TAILS_MM
 from shared.components.touchscreen import (
-    TOUCHSCREEN_BODY,
-    TOUCHSCREEN_CABLE_SLOT,
+    TOUCHSCREEN_CIRCUIT_BOARD,
+    TOUCHSCREEN_CIRCUIT_BOARD_FRONT_Z_MM,
     TOUCHSCREEN_GLASS,
+    TOUCHSCREEN_HEADER,
+    TOUCHSCREEN_HEADER_JOINTS,
+    TOUCHSCREEN_HOLES_MM,
+    TOUCHSCREEN_PANEL,
+    TOUCHSCREEN_PANEL_CABLES,
     TOUCHSCREEN_REAR_PARTS,
-    TOUCHSCREEN_STANDOFF_DIAMETER_MM,
-    TOUCHSCREEN_STANDOFFS_MM,
+    TOUCHSCREEN_TOUCH_FLEX,
 )
 from shared.components.usb_c_receptacle import USB_C_TAILS_MM, USB_C_TAILS_OFFSET_MM
 from shared.electronics.references import ComponentReference
@@ -91,12 +104,11 @@ from .screen import (
     SCREEN_POST_DIAMETER_MM,
     SCREEN_POST_POSITIONS_MM,
     SCREEN_POST_TOP_Z_MM,
-    SCREEN_STANDOFF_END_Z_MM,
     screen_on_board_rect,
     screen_on_board_xy,
     screen_on_board_z,
 )
-from .shapes import Circle, Point, Rect, Shape, Span, outline
+from .shapes import Circle, Point, Rect, Shape, Span, outline, turned
 from .stack import CASE_FLOOR_MM, PCB_TOP_Z_MM, PCB_UNDERSIDE_Z_MM
 from .strip import (
     FIDUCIAL_MASK_OPENING_MM,
@@ -113,6 +125,7 @@ from .tile_plate import (
     TILE_PLATE_PI_RELIEF_DEPTH_MM,
     TILE_PLATE_PI_RELIEF_MM,
     TILE_PLATE_SCREEN_OPENING_MM,
+    TILE_PLATE_SCREEN_POCKETS_MM,
     TILE_PLATE_SCREW_POSITIONS_MM,
 )
 
@@ -142,7 +155,8 @@ class Joint(Enum):
 
     CASE = auto()  # Bosses and posts grow from the same floor.
     SCREEN = auto()  # One bought module.
-    DISPLAY_CABLE = auto()  # Cable in the module's slot and in the board's connector.
+    SCREEN_MOUNTING = auto()  # Its circuit board between the posts and the screw heads.
+    RIBBON = auto()  # Ribbon on the module's pins and on those of our board.
     PI = auto()  # One bought computer.
     PI_HEADER = auto()  # Socket on the board, pins on the Pi.
     PI_MOUNTING = auto()  # Spacers on the Pi's own mounting holes.
@@ -183,6 +197,7 @@ class Layout:
     # Plate
     plate: Rect = TILE_PLATE_OUTLINE_MM
     plate_screen_opening: Rect = TILE_PLATE_SCREEN_OPENING_MM
+    plate_pockets: tuple[tuple[Shape, float], ...] = TILE_PLATE_SCREEN_POCKETS_MM
     plate_relief: Rect = TILE_PLATE_PI_RELIEF_MM
     plate_relief_depth_mm: float = TILE_PLATE_PI_RELIEF_DEPTH_MM
     plate_screws: tuple[Point, ...] = TILE_PLATE_SCREW_POSITIONS_MM
@@ -223,11 +238,21 @@ def fixed_bodies(layout: Layout) -> tuple[Body, ...]:
     return (
         *_supports(layout),
         *_screen(layout),
+        *ribbon_plugs(layout),
         *_rocker_and_plug(layout),
         *_strip_parts(layout),
         *_strip_copper(layout),
         *_playing_area(),
     )
+
+
+# The joints of the screen module beyond those among its own parts.
+_SCREEN_JOINTS = {
+    TOUCHSCREEN_CIRCUIT_BOARD.name: frozenset({Joint.SCREEN_MOUNTING}),
+    TOUCHSCREEN_HEADER.name: frozenset({Joint.RIBBON}),
+}
+# The middle of what the makers of J5 draw: 4.04 to 4.65 mm.
+_HOLES_TO_PLASTIC_FRONT_MM = 4.4
 
 
 def _supports(layout: Layout) -> Iterator[Body]:
@@ -258,35 +283,79 @@ def _supports(layout: Layout) -> Iterator[Body]:
                 BodyKind.CASE,
                 Circle(x, y, diameter / 2.0),
                 (CASE_FLOOR_MM, top),
-                joints,
+                joints | {Joint.SCREEN_MOUNTING},
             )
 
 
 def _screen(layout: Layout) -> Iterator[Body]:
     module = frozenset({Joint.SCREEN})
-    for box in (TOUCHSCREEN_GLASS, TOUCHSCREEN_BODY, *TOUCHSCREEN_REAR_PARTS):
+    for box in (
+        TOUCHSCREEN_GLASS,
+        TOUCHSCREEN_PANEL,
+        TOUCHSCREEN_CIRCUIT_BOARD,
+        TOUCHSCREEN_HEADER,
+        TOUCHSCREEN_HEADER_JOINTS,
+        TOUCHSCREEN_TOUCH_FLEX,
+        *TOUCHSCREEN_PANEL_CABLES,
+        *TOUCHSCREEN_REAR_PARTS,
+    ):
         yield Body(
             f"screen {box.name}",
             BodyKind.SCREEN,
             screen_on_board_rect(box),
             screen_on_board_z(box),
-            module | {Joint.DISPLAY_CABLE} if box is TOUCHSCREEN_CABLE_SLOT else module,
+            module | _SCREEN_JOINTS.get(box.name, frozenset()),
         )
-    for standoff in TOUCHSCREEN_STANDOFFS_MM:
-        x, y = screen_on_board_xy(standoff)
+    front = SCREEN_MODULE_BACK_Z_MM - TOUCHSCREEN_CIRCUIT_BOARD_FRONT_Z_MM
+    for hole in TOUCHSCREEN_HOLES_MM:
+        x, y = screen_on_board_xy(hole)
         yield Body(
-            f"screen standoff ({x:.3f}, {y:.3f})",
+            f"screen screw ({x:g}, {y:g})",
             BodyKind.SCREEN,
-            Circle(x, y, TOUCHSCREEN_STANDOFF_DIAMETER_MM / 2.0),
-            (SCREEN_STANDOFF_END_Z_MM, SCREEN_MODULE_BACK_Z_MM),
-            module,
+            Circle(x, y, PLATE_SCREW_HEAD_DIAMETER_MM / 2.0),
+            (front, front + PLATE_SCREW_HEAD_HEIGHT_MM),
+            module | {Joint.SCREEN_MOUNTING},
         )
     yield Body(
-        "display cable",
+        "ribbon slack",
         BodyKind.CABLE,
         layout.cable_reserve,
         SCREEN_CABLE_RESERVE_Z_MM,
-        frozenset({Joint.DISPLAY_CABLE}),
+        frozenset({Joint.RIBBON}),
+    )
+
+
+def ribbon_plugs(layout: Layout) -> tuple[Body, Body]:
+    """The two housings of the ribbon, each pushed home against the plastic of its pins."""
+    length, thickness, depth = DISPLAY_RIBBON_HOUSING_MM
+    joint = frozenset({Joint.RIBBON})
+    header = screen_on_board_rect(TOUCHSCREEN_HEADER)
+    header_end = screen_on_board_z(TOUCHSCREEN_HEADER)[0]
+    connector = layout.placements[ComponentReference.DISPLAY_CONNECTOR]
+    # The free ends of J5 point along +X in its land pattern, which the underside mirrors.
+    front_x = connector.x_mm - (
+        DISPLAY_CONNECTOR_HOLES_X_MM + _HOLES_TO_PLASTIC_FRONT_MM
+    )
+    return (
+        Body(
+            "ribbon plug at the screen",
+            BodyKind.CABLE,
+            Rect.centred(header.centre_mm, (thickness, length)),
+            (header_end - depth, header_end),
+            joint,
+        ),
+        Body(
+            "ribbon plug at J5",
+            BodyKind.CABLE,
+            Rect(
+                front_x - depth,
+                front_x,
+                connector.y_mm - length / 2.0,
+                connector.y_mm + length / 2.0,
+            ),
+            (PCB_UNDERSIDE_Z_MM - thickness, PCB_UNDERSIDE_Z_MM),
+            joint,
+        ),
     )
 
 
@@ -340,15 +409,21 @@ def _rocker_and_plug(layout: Layout) -> Iterator[Body]:
 # along X, along Y and height, in the land pattern's own direction.
 _PART_JOINTS = {
     ComponentReference.HOST_GPIO_HEADER: frozenset({Joint.PI_HEADER}),
-    ComponentReference.DISPLAY_CONNECTOR: frozenset({Joint.DISPLAY_CABLE}),
+    ComponentReference.DISPLAY_CONNECTOR: frozenset({Joint.RIBBON}),
     ComponentReference.POWER_INPUT: frozenset({Joint.USB}),
 }
 _TAILS_MM = {
     ComponentReference.HOST_GPIO_HEADER: PI_SOCKET_TAILS_MM,
     ComponentReference.ROCKER_HEADER: ROCKER_HEADER_TAILS_MM,
     ComponentReference.POWER_INPUT: USB_C_TAILS_MM,
+    ComponentReference.DISPLAY_CONNECTOR: DISPLAY_CONNECTOR_TAILS_MM,
     ComponentReference.FIVE_VOLT_BULK: CAP_470U_TAILS_MM,
     ComponentReference.LED_BULK: CAP_470U_TAILS_MM,
+}
+# Where these tails are not in the middle: from the centre of the part, seen from below.
+_TAILS_OFFSET_MM = {
+    ComponentReference.POWER_INPUT: (0.0, USB_C_TAILS_OFFSET_MM),
+    ComponentReference.DISPLAY_CONNECTOR: (DISPLAY_CONNECTOR_HOLES_X_MM, 0.0),
 }
 _ROUND_PARTS = frozenset(
     {ComponentReference.FIVE_VOLT_BULK, ComponentReference.LED_BULK}
@@ -373,9 +448,10 @@ def _strip_parts(layout: Layout) -> Iterator[Body]:
         )
         tails = _TAILS_MM.get(reference)
         if tails is not None:
-            x, y = placement.centre_mm
-            if reference is ComponentReference.POWER_INPUT:
-                y += USB_C_TAILS_OFFSET_MM
+            dx, dy = turned(
+                _TAILS_OFFSET_MM.get(reference, (0.0, 0.0)), placement.rotation_degrees
+            )
+            x, y = placement.x_mm - dx, placement.y_mm + dy
             yield Body(
                 f"{name} tails",
                 BodyKind.BOARD_PART,

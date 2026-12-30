@@ -26,7 +26,6 @@ from shared.components import (
     CAP_470U,
     COMPONENTS,
     DISPLAY_CONNECTOR,
-    EFUSE,
     PI_SOCKET,
     ROCKER_HEADER,
     SK9822,
@@ -39,18 +38,16 @@ from .reading import read_object, read_rows
 # The parts with legs in holes. The USB-C socket has surface contacts as well.
 _TYPES = {
     CAP_470U.key: "THT",
+    DISPLAY_CONNECTOR.key: "THT",
     PI_SOCKET.key: "THT",
     ROCKER_HEADER.key: "THT",
     USB_C_RECEPTACLE.key: "Hybrid",
 }
 # What its component file does not say, and the people who solder a part must read.
 _HANDLING = {
-    # Opsco SK9822-A, "MSL: 5a", which JEDEC J-STD-033 allows a day in the open.
+    # Opsco SK9822-001 Rev B/1, page 3, "MSL: 5a", which JEDEC J-STD-033 allows a day in the open.
     SK9822.key: "Moisture level 5a: solder within 24 hours",
     USB_C_RECEPTACLE.key: "legs in holes: solder both",
-    # HCTL and TI draw the openings of these two for a stencil of this thickness.
-    DISPLAY_CONNECTOR.key: "Stencil: 0.1 mm thick",
-    EFUSE.key: "Stencil: 0.1 mm thick",
 }
 _NOTES = "Your Instructions / Notes"
 _GERBER_POINT = re.compile(r"X(-?\d+)Y(-?\d+)")

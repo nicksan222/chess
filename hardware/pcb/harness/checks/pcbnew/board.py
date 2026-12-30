@@ -19,7 +19,7 @@ from pcb.harness.base.geometry import Side
 from pcb.harness.base.pcbnew.copper_limits import CopperLimits
 from pcb.harness.base.pcbnew.land_pattern import LandPattern
 from pcb.harness.base.pcbnew.layout import Fiducial, MountingHole
-from pcb.harness.base.pcbnew.pad import Pad, PadKind, PasteOpening
+from pcb.harness.base.pcbnew.pad import Pad, PadKind
 from pcb.harness.base.pcbnew.point import Point
 from pcb.harness.base.pcbnew.render.units import drawing_point, native_point
 from pcb.harness.base.pcbnew.route import CopperLayer
@@ -96,8 +96,8 @@ def _check_pads(
 
 
 def _has_copper(pad: pcbnew.PAD) -> bool:
-    """Whether it is a contact, and neither the hole of a peg nor a paste opening."""
-    return pad.GetAttribute() != pcbnew.PAD_ATTRIB_NPTH and not pad.IsAperturePad()
+    """Whether it is a contact, and not the hole of a peg."""
+    return pad.GetAttribute() != pcbnew.PAD_ATTRIB_NPTH
 
 
 def _has_declared_layers(pad: Pad[StrEnum], side: Side, native: pcbnew.PAD) -> bool:
@@ -108,45 +108,7 @@ def _has_declared_layers(pad: Pad[StrEnum], side: Side, native: pcbnew.PAD) -> b
     return (
         list(native.GetLayerSet().CuStack()) == [copper]
         and native.IsOnLayer(mask)
-        and native.IsOnLayer(paste) == (pad.paste and not pad.paste_openings)
-    )
-
-
-def _check_paste_openings(
-    part: BoardComponent[StrEnum],
-    pattern: LandPattern[StrEnum],
-    footprint: pcbnew.FOOTPRINT,
-) -> None:
-    """KiCad gives paste openings no number, so they are matched by place and size."""
-    declared = [
-        (pad, opening) for pad in pattern.pads for opening in pad.paste_openings
-    ]
-    printed = [pad for pad in footprint.Pads() if pad.IsAperturePad()]
-    paste = _FACES[part.placement.side][2]
-    if (
-        len(printed) != len(declared)
-        or not all(opening.IsOnLayer(paste) for opening in printed)
-        or not all(
-            any(_is_opening_of(part, pad, opening, native) for native in printed)
-            for pad, opening in declared
-        )
-    ):
-        raise ValueError(f"{part.reference}: paste openings differ from declaration")
-
-
-def _is_opening_of(
-    part: BoardComponent[StrEnum],
-    pad: Pad[StrEnum],
-    opening: PasteOpening,
-    native: pcbnew.PAD,
-) -> bool:
-    centre = Point(
-        pad.center.x_mm + opening.center.x_mm, pad.center.y_mm + opening.center.y_mm
-    )
-    return (
-        _lies_at(part, centre, native)
-        and native.GetSize().x == pcbnew.FromMM(opening.width_mm)
-        and native.GetSize().y == pcbnew.FromMM(opening.height_mm)
+        and native.IsOnLayer(paste) == pad.paste
     )
 
 
@@ -290,16 +252,14 @@ def _check_land_limits(
                 layers = tuple(CopperLayer)
             else:
                 layers = (CopperLayer.TOP if on_top else CopperLayer.BOTTOM,)
-            # The polygon of a custom pad may lie apart from its anchor.
-            for island in range(copper.OutlineCount()):
-                chain = copper.Outline(island)
-                corners = tuple(
-                    drawing_point(chain.CPoint(index), outline)
-                    for index in range(chain.PointCount())
-                )
-                limits.check_land(
-                    f"{footprint.GetReference()}/{pad.GetNumber()}", corners, layers
-                )
+            chain = copper.Outline(0)
+            corners = tuple(
+                drawing_point(chain.CPoint(index), outline)
+                for index in range(chain.PointCount())
+            )
+            limits.check_land(
+                f"{footprint.GetReference()}/{pad.GetNumber()}", corners, layers
+            )
 
 
 def _check_references_on_board(board: pcbnew.BOARD, outline: BoardOutline) -> None:
@@ -377,7 +337,6 @@ def _check_component(component: object, native: dict[str, pcbnew.FOOTPRINT]) -> 
     pads = list(footprint.Pads())
     _check_pads(part, pattern, pads)
     _check_bare_holes(part, pattern, footprint)
-    _check_paste_openings(part, pattern, footprint)
     courtyard = _check_courtyard(part, footprint)
     _check_copper_in_courtyard(part, pads, courtyard)
 

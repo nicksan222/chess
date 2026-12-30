@@ -59,10 +59,11 @@ class InsertHole(NamedTuple):
 
 
 def insert_holes() -> dict[str, InsertHole]:
-    """Bosses and shelf take their inserts from above, the hatch from below."""
+    """Only the hatch takes its inserts from below."""
     holes: dict[str, InsertHole] = {}
     for kind, points, opening in (
         ("board", shared.PCB_SUPPORT_POSITIONS_MM, shared.PCB_UNDERSIDE_Z_MM),
+        ("screen", shared.SCREEN_POST_POSITIONS_MM, shared.SCREEN_POST_TOP_Z_MM),
         (
             "plate",
             shared.TILE_PLATE_SCREW_POSITIONS_MM,
@@ -96,29 +97,24 @@ def insert_sections() -> Iterator[Section]:
 
 
 def post_sections() -> Iterator[Section]:
-    """Each screen post: wide base, slender post, screw hole and sunk head from below."""
+    """Each screen post: wide base, slender post and, from above, the hole of its insert."""
     floor, base_top = (0.0, FLOOR_TOP_MM), (0.0, shared.SCREEN_POST_BASE_TOP_Z_MM)
     top = shared.SCREEN_POST_TOP_Z_MM
-    post, above_head = (0.0, top), (shared.SCREEN_POST_COUNTERBORE_DEPTH_MM, top)
+    post, under_hole = (0.0, top), (0.0, top - INSERT_DEPTH_MM)
     # From the outside in: what a line meets between one diameter and the next.
     steps = (
         (shared.SCREEN_POST_BASE_DIAMETER_MM, floor, base_top),
         (shared.SCREEN_POST_DIAMETER_MM, base_top, post),
-        (shared.SCREEN_POST_COUNTERBORE_DIAMETER_MM, post, above_head),
-        (shared.SCREEN_POST_HOLE_DIAMETER_MM, above_head, None),
+        (shared.CASE_INSERT_HOLE_DIAMETER_MM, post, under_hole),
     )
     for x, y in shared.SCREEN_POST_POSITIONS_MM:
         name = f"screen post ({x:.1f}, {y:.1f})"
         for diameter, outside, inside in steps:
             edge = Circle(x, y, diameter / 2.0)
             yield from lines(name, Axis.Z, outer_points(edge), (outside,))
-            yield from lines(
-                name,
-                Axis.Z,
-                # Only the innermost circle is the same up to its middle.
-                inner_points(edge) if inside is None else inner_points(edge)[1:],
-                () if inside is None else (inside,),
-            )
+            # The middle lies inside the innermost circle only.
+            within = inner_points(edge)[0 if inside is under_hole else 1 :]
+            yield from lines(name, Axis.Z, within, (inside,))
 
 
 @unittest.skipUnless("bpy" in sys.modules, "Executed by the Blender generation worker")
@@ -155,12 +151,13 @@ class CaseSupportsTest(unittest.TestCase):
         self.assertEqual(
             len(holes),
             len(shared.PCB_SUPPORT_POSITIONS_MM)
+            + len(shared.SCREEN_POST_POSITIONS_MM)
             + len(shared.TILE_PLATE_SCREW_POSITIONS_MM)
             + len(shared.CASE_HATCH_SCREW_POSITIONS_MM),
         )
         sections = tuple(insert_sections())
         self.assertEqual(self.case.faults(sections), {})
-        for kind in ("board", "plate", "hatch"):
+        for kind in ("board", "screen", "plate", "hatch"):
             name = next(name for name in holes if name.startswith(kind))
             x, y, z_mm, closed_end = holes[name]
             with self.subTest(kind=kind):
@@ -174,25 +171,25 @@ class CaseSupportsTest(unittest.TestCase):
                 with self.case.with_hole(moved) as broken:
                     self.assertEqual(set(broken.faults(sections)), {name})
 
-    def test_every_screen_post_carries_its_screw_from_below(self) -> None:
+    def test_every_screen_post_is_closed_below_and_takes_its_screw_from_above(
+        self,
+    ) -> None:
         from cad.harness.base.blender.modeling import Prism
 
         sections = tuple(post_sections())
         self.assertEqual(self.case.faults(sections), {})
         x, y = shared.SCREEN_POST_POSITIONS_MM[0]
         name = f"screen post ({x:.1f}, {y:.1f})"
+        top = shared.SCREEN_POST_TOP_Z_MM
+        blocked = Prism(Circle(x, y, 2.5), (18.0, 18.5))
+        with self.case.with_lump(blocked) as broken:
+            self.assertEqual(set(broken.faults(sections)), {name})
         for fault, damage in (
-            ("blocked", Prism(Circle(x, y, 2.0), (10.0, 10.5))),
-            ("shallow head", Prism(Circle(x, y, 4.0), (2.5, 4.0))),
+            ("a hole through the floor", Prism(Circle(x, y, 1.6), (-1.0, 17.0))),
+            ("too short", Prism(Circle(x, y, 5.0), (top - 0.2, top + 1.0))),
         ):
             with (
                 self.subTest(fault=fault),
-                self.case.with_lump(damage) as broken,
+                self.case.with_hole(damage) as broken,
             ):
                 self.assertEqual(set(broken.faults(sections)), {name})
-        short = Prism(
-            Circle(x, y, 5.0),
-            (shared.SCREEN_POST_TOP_Z_MM - 0.2, shared.SCREEN_POST_TOP_Z_MM + 1.0),
-        )
-        with self.case.with_hole(short) as broken:
-            self.assertEqual(set(broken.faults(sections)), {name})

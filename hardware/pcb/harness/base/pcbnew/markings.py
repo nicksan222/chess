@@ -79,16 +79,12 @@ def body_outline[Pin: StrEnum](
 def _keep_clear[Pin: StrEnum](pad: Pad[Pin], reach_mm: float) -> _Box:
     """The box around a mask opening that ink reaching this far must not enter."""
     margin = (pad.solder_mask_margin_mm or 0.0) + SILK_CLEARANCE_MM + reach_mm
-    outline = (
-        Point(-pad.width_mm / 2, -pad.height_mm / 2),
-        Point(pad.width_mm / 2, pad.height_mm / 2),
-        *pad.polygon,
-    )
+    across, along = pad.width_mm / 2 + margin, pad.height_mm / 2 + margin
     return (
-        pad.center.x_mm + min(point.x_mm for point in outline) - margin,
-        pad.center.y_mm + min(point.y_mm for point in outline) - margin,
-        pad.center.x_mm + max(point.x_mm for point in outline) + margin,
-        pad.center.y_mm + max(point.y_mm for point in outline) + margin,
+        pad.center.x_mm - across,
+        pad.center.y_mm - along,
+        pad.center.x_mm + across,
+        pad.center.y_mm + along,
     )
 
 

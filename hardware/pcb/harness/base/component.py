@@ -89,10 +89,7 @@ class ComponentDefinition[Pin: StrEnum]:
             or self.product.body_mm[1] > self.courtyard.height_mm
         ):
             raise ValueError("product body must fit inside its courtyard")
-        if any(
-            not isinstance(path.pin, self.pin_type)
-            for path in (*self.routing.paths, *self.routing.vias)
-        ):
+        if any(not isinstance(path.pin, self.pin_type) for path in self.routing.paths):
             raise ValueError("package paths must use component pins")
         self._validate_pin_roles()
         if self.spice_model is not None and any(
@@ -114,13 +111,6 @@ class ComponentDefinition[Pin: StrEnum]:
             for pad in self.land_pattern.pads
         ):
             raise ValueError("land pattern copper must fit inside the courtyard")
-        if self.land_pattern is not None and any(
-            abs(pad.center.x_mm + point.x_mm) > self.courtyard.width_mm / 2
-            or abs(pad.center.y_mm + point.y_mm) > self.courtyard.height_mm / 2
-            for pad in self.land_pattern.pads
-            for point in pad.polygon
-        ):
-            raise ValueError("custom pad copper must fit inside the courtyard")
         if not math.isfinite(self.edge_overhang_mm) or self.edge_overhang_mm < 0:
             raise ValueError("edge overhang must be finite and nonnegative")
         if self.land_pattern is not None:

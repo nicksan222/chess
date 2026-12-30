@@ -10,7 +10,7 @@ from pcb.harness.base.pcbnew.render.feature_board_test import feature_board
 
 @unittest.skipUnless(importlib.util.find_spec("pcbnew"), "KiCad Python module required")
 class ConnectionsTest(unittest.TestCase):
-    def test_openings_of_the_stencil_are_no_contacts(self) -> None:
+    def test_every_pad_and_every_hole_gets_one_dot(self) -> None:
         from .connections import write_connections
 
         circuit = feature_board()

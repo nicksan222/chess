@@ -1,8 +1,8 @@
-"""The 3.3 V pins of the Pi feed the screen, the sensors and the expanders.
+"""The 3.3 V pins of the Pi feed the sensors, the expanders and some pull-ups.
 
-The sums come from the largest currents in the makers' sheets; that of the screen is an
-estimate. They are compared with what the board plans to take. No document of Raspberry Pi
-says what the pins may give, so only a measurement can show that the rail holds.
+The sums come from the largest currents in the makers' sheets. They are compared with what the
+board plans to take. No document of Raspberry Pi says what the pins may give, so only a
+measurement can show that the rail holds.
 """
 
 from dataclasses import dataclass
@@ -11,7 +11,7 @@ import pytest
 
 from pcb.board.board import Board
 from pcb.board.nets import BoardNet
-from pcb.board.power.supply import DISPLAY_AMPS, SENSOR_AMPS
+from pcb.board.power.supply import SENSOR_AMPS
 from pcb.board.tests.board_states import (
     THREE_VOLT_BUDGET_AMPS,
     THREE_VOLTS_MAX,
@@ -44,10 +44,8 @@ LOADS = {
     "DRV5032FADBZR": Load(3.5e-6, 2.7e-3),
     # TI SCPS233E, section 6.5: ICC at 3.6 V with every input low, a magnet on each square.
     "TCA9554PWR": Load(0.6e-3, 0.6e-3),
-    # ProTek 05150.R16, page 2: the leakage.
-    "SRV05-4-P-T7": Load(5e-6, 5e-6),
-    # The screen module behind its connector: the estimate of the voltage table.
-    "HC-FPC-05-09-18RLTAG": Load(DISPLAY_AMPS, DISPLAY_AMPS),
+    # onsemi BSS138LT1/D, page 2: the leakage of the gate.
+    "BSS138LT1G": Load(0.1e-6, 0.1e-6),
     # Capacitors, bare copper, and the Pi socket, which is the source.
     "CC0603KRX7R9BB104": NOTHING,
     "CL21A106KAYNNNE": NOTHING,
@@ -77,13 +75,13 @@ def rail_load(board: Board) -> Load:
 
 
 def test_the_loads_stay_below_what_the_voltage_table_counts_for_them() -> None:
-    assert rail_load(BOARD).average < DISPLAY_AMPS + SENSOR_AMPS
+    assert rail_load(BOARD).average < SENSOR_AMPS
 
 
 def test_the_moment_in_which_all_sensors_sample_stays_inside_the_budget() -> None:
     # All 64 sensors wake together when the 3.3 V appear, and drift apart later.
     load = rail_load(BOARD)
-    assert round(load.sampling, 2) == 0.28
+    assert round(load.sampling, 2) == 0.18
     assert load.sampling < THREE_VOLT_BUDGET_AMPS
 
 
@@ -94,7 +92,7 @@ def test_a_resistor_across_the_rail_is_found() -> None:
         {ResistorPin.TERMINAL_A: BoardNet.THREE_VOLTS_THREE},
     )
     load = rail_load(board)
-    assert load.average > DISPLAY_AMPS + SENSOR_AMPS
+    assert load.average > SENSOR_AMPS
     assert load.sampling > THREE_VOLT_BUDGET_AMPS
 
 

@@ -17,8 +17,9 @@ not check whether the design works.**
 3. Compare the answer with [this list](#read-the-answer). PCBWay has to say yes to the size of the
    board before anything else counts.
 4. Pay for a small batch: five circuit boards, two or three of them finished.
-5. PCBWay measures the screen before it makes the boards, and sends photos of the first soldered
-   one. [Compare them](#compare-the-photos) before you let it go on.
+5. PCBWay measures the screen before it makes the boards and prints the case and the plate. Then it
+   sends photos of the first soldered board. [Compare them](#compare-the-photos) before you let it
+   go on.
 6. When the first prototype is here, do the [bench checks](bring-up.md#the-twelve-bench-checks),
    then run `just pcb-release proven`. Order more only when it is met.
 
@@ -51,7 +52,7 @@ ignores.
 | KiCad electrical check | Does every finding have a written reason? |
 | Board checks | Did every circuit test pass, and is the result in the output? |
 | Declared work | Is the board's list of open work empty? |
-| Sourcing | Is every part marked as active or accepted by the owner, and seen on a shop page that was read recently? Did one shop show enough for five boards, and did a second one as well, or is a substitute named? |
+| Sourcing | Is every part marked as active or accepted by the owner, and seen on a shop page that was read recently? Did one shop show enough for five boards, and did a second one as well, or is a substitute named? Is the package a standard one and a part of another maker offered, or does the part's file say why not? |
 | Order files | Are they complete, and do they all describe the same board? Does their copper, read back from the Gerber and drill files, join exactly the pins that the circuit joins? Has the stencil every opening, and no other? Does the print show every dot at pin 1 and every plus sign? Do the lists say what the part files say, and the order note what the board declares? |
 | Printed parts | Were the print files made from this source and around this board, and are they unchanged since? |
 
@@ -86,11 +87,17 @@ An entry changes the source, so run `just pcb` and `just cad` again.
 ### The shop pages
 
 Read them again when the Sourcing gate is open, on the day you order, and before you accept a
-substitute. The part's file states the check that a substitute needs.
+substitute. A substitute that the part's file names without a condition may be fitted. One with a
+condition needs that check first.
 
 Write what you read, with the date, into the part's file in `hardware/shared/components/`, then
 run `just pcb` and `just cad` again. The lists are made from those files, and the release command
 wants both outputs from the same source.
+
+A new part goes into a package that several makers build. Its file names a part of another maker
+that fits, some only after the test named there. `hard_to_swap` in the file is only for a part where
+that cannot be: it says why, and what to do then. The rule and the list of packages are in
+[`swapping.py`](../hardware/shared/swapping.py).
 
 ## The order files
 
@@ -119,9 +126,12 @@ decides everything: PCBWay's pages disagree about the largest board it can solde
 > Hello, I would like a quote for finished prototypes of an electronic chess board.
 >
 > - 5 circuit boards, 3 of them assembled. If you assemble no fewer than 5, please say so.
-> - 3 complete products: you buy all parts, print the case, assemble and test.
+> - 3 complete products: you buy all parts, print the case, assemble and test. The computer in
+>   each is a Raspberry Pi 4 Model B, with any size of memory.
+> - Spares for me: the LEDs that are left over, and one more screen (`TOUCHSCREEN`) with its
+>   ribbon (`DISPLAY_RIBBON`).
 > - The quantities in `assembly-bom.csv` are for one board, those in `loose-parts.csv` for one
->   complete product.
+>   complete product, both without spares.
 >
 > **Please answer these questions first.**
 >
@@ -134,12 +144,25 @@ decides everything: PCBWay's pages disagree about the largest board it can solde
 >    each, in ASA, flat within 1 mm? The plate changes its colour at one height, see "Printed
 >    parts" below.
 >
-> **Before you make the circuit boards**, please buy one screen (`TOUCHSCREEN`) and one cable
-> (`DISPLAY_CABLE`) and check one thing with a multimeter. Lay the screen on its glass, with the
-> 18-pin slot opening to the right, lock the cable in the slot and lay it flat to the right. The
-> **third contact from the top** at the free end must be connected to ground, which is the metal
-> shell of the card socket. The third contact from the bottom must not be. Please send me a photo
-> and the readings. If it is the other way round, please stop and tell me.
+> **Before you make the circuit boards and print the case and the plate**, please buy one of the
+> four screens and one ribbon as a sample. Several factories build this screen, so please compare it
+> with these values:
+>
+> - The names beside its 14 pins, in this order: VCC, GND, LCD_CS, LCD_RST, LCD_RS, SDI, SCK, LED,
+>   SDO, CTP_SCL, CTP_RST, CTP_SDA, CTP_INT, SD_CS.
+> - The four holes: 92.0 x 49.5 mm from middle to middle. The glass: 85.0 x 55.5 mm. From the
+>   glass to the back of the circuit board, without the parts on it: 5.9 mm. Each within 0.2 mm.
+> - From the middle of the holes to the edge of the glass: 3.5 mm at both short ends, 3.0 mm at both
+>   long sides. Each within 0.2 mm.
+> - At the end with the pins, on the glass side. Above the circuit board of the screen: solder
+>   joints at most 2.6 mm, cable of the touch panel at most 3.0 mm, cables of the display at most
+>   2.7 mm. Past the edge of the glass: cable of the touch panel at most 1.9 mm, cables of the
+>   display at most 1.0 mm.
+> - The ribbon: each wire joins the two contacts of the same number, and no others. Each of its two
+>   housings is at most 14.5 mm deep, from the opening to the wires. About 14 mm is usual.
+>
+> Please send me the readings and a photo of both sides. If something is different, please stop
+> and tell me.
 >
 > **Circuit board**
 >
@@ -148,9 +171,12 @@ decides everything: PCBWay's pages disagree about the largest board it can solde
 > - The USB-C socket J6 reaches 0.3 mm past the lower edge. This is intended.
 > - Please keep the solder mask between the contacts of the parts that `order-note.txt` lists.
 > - Stencil 0.1 mm. The paste layers are final: please cut them 1:1.
-> - The LEDs (SK9822-A) are moisture level 5a: solder them within 24 hours after opening the bag,
+> - The LEDs (SK9822) are moisture level 5a: solder them within 24 hours after opening the bag,
 >   or bake them first.
-> - Please ask me before you use any substitute. Some substitutes are listed with a condition.
+> - Please buy 64 LEDs for each board that you assemble, and about 100 spares. All of one lot, in
+>   the sealed dry bag. The spares go to me, sealed again.
+> - Please ask me before you use any substitute, unless the list says that it needs no question.
+>   Some substitutes are listed with a condition.
 > - Please send photos of both sides of the first soldered board, and wait for my answer.
 >
 > **Test of every soldered board**, before the Raspberry Pi is fitted: steps 1 to 3 of the test
@@ -162,10 +188,13 @@ decides everything: PCBWay's pages disagree about the largest board it can solde
 > - Case and hatch cover: black or dark grey. Plate: the same dark colour first, then white or
 >   off-white from 2.6 mm above the bed. 0.2 mm layers. Any stock colour is fine.
 > - Tolerance as on your FDM page: +-0.2 mm below 100 mm, +-0.2 % above.
-> - Two places are thinner than 1.5 mm on purpose: the plate under its 12 screw heads and the
->   hatch cover beside its two holes, 1.3 mm each. Please tell me if you cannot print that.
+> - Some places are thinner than 1.5 mm on purpose: the plate under its 12 screw heads and the
+>   hatch cover beside its two holes, 1.3 mm each, and the plate beside the left end of the
+>   screen, 1.2 mm in one small spot. Please tell me if you cannot print that.
+> - Please also print a small ASA block with a few 4.0 mm holes, to try the threaded inserts.
 >
-> **Final assembly:** see the assembly guide. The power supply needs the mains plug of the country
+> **Final assembly:** see the assembly guide. The ribbon of the screen has no key: please make sure
+> that no pin stays visible beside its plugs. The power supply needs the mains plug of the country
 > you ship to. Please pack the 32 magnets loose: they go into the chess pieces, which I get
 > myself. I send the file for the memory cards before the final test. With it, the screen shows a
 > menu that reacts to a finger.
@@ -188,13 +217,13 @@ the rest from `loose-parts.csv`, and do the [assembly](assembly.md) yourself.
 |---|---|
 | It cannot solder a board of this size | Stop. Another assembler, or a board in two halves: the design has to change |
 | Another layer stack | Do not accept it silently. Copper and distances go into [`stackup.py`](../hardware/pcb/board/stackup.py), then generate again and read the result |
-| A substitute for a part | Only one that the part's file names, after the check that stands there |
+| A substitute for a part | Only one that the part's file names. One with a condition needs that check first |
 | A question about J6 at the edge | It stays where it is |
 | A change of a hole, a pad or a track | Ask which one and why. Change the source, not the files |
 
 [`shop_limits.py`](../hardware/pcb/board/shop_limits.py) holds the limits of PCBWay's pages beside
-the sizes of this board. Expect a question about the eFuse U74: eight of its pads are 0.25 mm wide
-and need PCBWay's advanced process. All other sizes are regular ones, some exactly on the limit.
+the sizes of this board. All of them are regular ones, some exactly on the limit, so nothing here
+needs PCBWay's advanced process.
 
 ## Compare the photos
 
@@ -208,7 +237,7 @@ of parts.
 | Every chip and LED, on top | Pin 1 is at the printed dot. Every second row of LEDs is turned by half a turn, so look at one LED in each of the eight rows |
 | D1, surge clamp, on top | The end with the band is at the dot. Turned around, it shorts the USB-C input |
 | J1, Pi socket, underside | Its body stays inside the printed outline, beside the text `PIN 1` |
-| J5, display connector, underside | The cable goes in from the side of the screen opening |
+| J5, pins for the ribbon of the screen, underside | The 14 pins point into the screen opening and end inside it |
 | J6, USB-C socket, underside | Its mouth faces the front edge and stands slightly over it |
 | J7, rocker header, underside | Its outline equals the printed one |
 | C1 and C140, large capacitors, underside | The plus leg is at the printed plus sign. A reversed one can burst |
@@ -227,7 +256,7 @@ common desktop printer. One service has to print them together, so that their si
 | Process and material | FDM, ASA. Case and hatch cover black or dark grey |
 | Position | As the files lie: every part on its flat side, not turned, not cut into pieces |
 | Tolerance | ±0.2 mm below 100 mm and ±0.2 % above, as PCBWay's page says. With ±0.4 % the board or the plate may not go in |
-| Thin places | 1.3 mm, in the plate under its 12 screw heads and in the hatch cover beside its two holes. PCBWay's page asks for 1.5 mm |
+| Thin places | 1.3 mm, in the plate under its 12 screw heads and in the hatch cover beside its two holes. Beside the left end of the screen the plate has 1.2 mm in a spot of 2 x 6 mm. PCBWay's page asks for 1.5 mm |
 | Flatness | 1 mm over the full length of case and plate, confirmed in writing |
 | Colours of the plate | Dark first, then light for the top layers. `manifest.json` gives the height of the change above the bed under `colour_changes`. The layers must meet that height, as 0.2 mm layers do |
 
@@ -245,5 +274,5 @@ If the service cannot change the filament at a height, there are two other ways:
 
 - [ ] `just pcb-release prototype` says that all gates are met.
 - [ ] PCBWay said yes to the size of the board, the layer stack and the size of the prints.
-- [ ] Every substitute was checked.
+- [ ] Every substitute is one that the part's file names, and its condition, if it has one, is met.
 - [ ] The total price, with shipping and customs, is fine with you.

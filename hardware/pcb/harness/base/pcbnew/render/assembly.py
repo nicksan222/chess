@@ -28,8 +28,6 @@ from pathlib import Path
 
 from shared.components import (
     COMPONENTS,
-    DISPLAY_CONNECTOR,
-    EFUSE,
     SK9822,
     ComponentSpec,
 )
@@ -49,7 +47,6 @@ from .bom import (
     loose_part_rows,
     write_table,
 )
-from .fabrication import STENCIL_MM
 
 PLACEMENT_COLUMNS = (
     "Designator",
@@ -62,12 +59,10 @@ PLACEMENT_COLUMNS = (
 )
 # What the people at the machine must know about a part beyond its place.
 HANDLING = {
-    # Opsco SK9822-A, "MSL: 5a". JEDEC J-STD-033 gives this level one day in the open.
+    # Opsco SK9822-001 Rev B/1, page 3: "MSL: 5a". JEDEC J-STD-033 gives this level one day
+    # in the open.
     SK9822.key: "Moisture level 5a: solder within 24 hours of opening the bag, or bake "
     "first.",
-    # Their makers draw smaller openings than the pads, for a stencil of this thickness.
-    DISPLAY_CONNECTOR.key: f"Stencil: {STENCIL_MM} mm thick.",
-    EFUSE.key: f"Stencil: {STENCIL_MM} mm thick.",
 }
 # In millimetres and degrees: finer than any machine places a part.
 _TOLERANCE = 0.01

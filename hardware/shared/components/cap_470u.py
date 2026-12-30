@@ -26,6 +26,18 @@ CAP_470U = part(
             Source(Distributor.LCSC, "C109066", 88_719),
             Source(Distributor.DIGIKEY, "1189-1859-ND", 19_539),
         ),
+        (
+            (
+                "Panasonic EEU-FR1C471 (the taped EEU-FR1C471B has its leads 5 mm apart, bend "
+                "them back to 3.5 mm): the same can and 56 mohm"
+            ),
+            "Chinsan RF1C471MP308B5E: the same can and 56 mohm",
+            (
+                "any 470 uF 16 V electrolytic for 105 C, 8 x 11.5 mm, leads 3.5 mm apart, at most "
+                "56 mohm at 100 kHz"
+            ),
+            "never a general-purpose type: it has several times the resistance",
+        ),
     ),
 )
 

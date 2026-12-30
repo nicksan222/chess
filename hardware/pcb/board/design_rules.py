@@ -13,13 +13,11 @@ from pcb.board.shop_limits import (
     VIA_RING,
     VIA_TO_VIA,
 )
-from pcb.components.connectors.display_connector_18_pin import DisplayConnector18Pin
 from pcb.components.gpio_expanders import gpio_expander_8_bit
 from pcb.harness import Net, Point, Via
 from pcb.harness.base.pcbnew.design_rules import DesignRules, RuleArea
 from pcb.harness.base.pcbnew.routing.settings import RoutingSettings
 from shared import dimensions
-from shared.electronics.references import ComponentReference
 
 if TYPE_CHECKING:
     from pcb.board.board import Board
@@ -32,7 +30,7 @@ BOARD_COPPER = RoutingSettings(
     edge_clearance_mm=dimensions.PCB_COPPER_EDGE_CLEARANCE_MM,
 )
 # The clock and the data of the screen, the finest tracks of the board. A wider one, this
-# close to its ground plane, would match the cable of the screen less (`clock_edges.py`).
+# close to its ground plane, would match the resistors at its ends less (`signals/ribbon.py`).
 # Every net of the strip may have it, so `design_rules_test` holds the others to 0.20 mm.
 SCREEN_CLOCK_TRACK_MM = OUTSIDE_TRACK.board_mm
 # The I2C bus below the squares. A chip has to pull the whole line low, and a wider track
@@ -92,12 +90,9 @@ def _bus_areas(board: Board) -> tuple[RuleArea, ...]:
 
 def design_rules(board: Board) -> DesignRules:
     """The limits for the router and for KiCad, once the parts have their places."""
-    display = board.strip_parts[ComponentReference.DISPLAY_CONNECTOR]
-    assert isinstance(display, DisplayConnector18Pin)
     return DesignRules(
         BOARD_COPPER,
-        # The finest sizes of the board. Its smallest gap and ring are at the cable of the
-        # screen, and `shop_limits.py` says who makes that.
+        # The finest sizes of the board, for the rule check. `shop_limits.py` says who makes them.
         hole_clearance_mm=HOLE_TO_COPPER.board_mm,
         hole_to_hole_mm=VIA_TO_VIA.board_mm,
         minimum_drill_mm=DRILL.board_mm,
@@ -112,7 +107,6 @@ def design_rules(board: Board) -> DesignRules:
                 gpio_expander_8_bit.escape_area(f"Expander {bank}", expander.placement)
                 for bank, expander in board.sensor_banks.items()
             ),
-            display.escape_area(),
         ),
     )
 

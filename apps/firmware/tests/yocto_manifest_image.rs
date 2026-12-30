@@ -8,8 +8,8 @@ use std::path::Path;
 
 use firmware::{
     board::{
-        BACKLIGHT_PWM_CHANNEL, BACKLIGHT_PWM_DEVICE, DISPLAY_SPI, GPIO_CHIP, HWMON_CLASS, LED_SPI,
-        PWM_CLASS, SENSOR_BUS, TOUCH_BUS,
+        BACKLIGHT_PWM_CHANNEL, BACKLIGHT_PWM_LABEL, DEVICE_TREE, DISPLAY_SPI, GPIO_CHIP,
+        HWMON_CLASS, LED_SPI, PWM_CLASS, SENSOR_BUS, TOUCH_BUS,
     },
     hardware::pins::{BoardPins, GPIO},
 };
@@ -23,19 +23,29 @@ const SERVICE: &str = "yocto/meta-firmware/recipes-firmware/firmware/files/firmw
 const SYSTEM_RECIPE: &str = "yocto/meta-firmware/recipes-core/firmware-system/firmware-system.bb";
 const SYSTEM_SETTINGS: &str = "yocto/meta-firmware/recipes-core/firmware-system/files";
 
-/// Modules behind the devices the firmware opens: installed, and loaded at boot.
-const DRIVERS: [&str; 7] = [
+/// Modules behind the devices the firmware opens: installed, and loaded at boot. The Pi 5
+/// has two of its own, for the I2C and SPI blocks of its RP1 chip.
+const DRIVERS: [&str; 9] = [
+    "i2c-designware-platform",
     "i2c-dev",
     "i2c-gpio",
     "pwm-bcm2835",
     "raspberrypi-hwmon",
     "spi-bcm2835",
     "spi-bcm2835aux",
+    "spi-dw-mmio",
     "spidev",
 ];
 
-/// Drivers without a module: the watchdog, the file system and the sensors' bus.
-const BUILT_IN_DRIVERS: [&str; 3] = ["CONFIG_BCM2835_WDT", "CONFIG_EXT4_FS", "CONFIG_I2C_BCM2835"];
+/// Drivers without a module: the watchdog, the file system and the sensors' bus, and the
+/// RP1 chip of the Pi 5 with its PWM.
+const BUILT_IN_DRIVERS: [&str; 5] = [
+    "CONFIG_BCM2835_WDT",
+    "CONFIG_EXT4_FS",
+    "CONFIG_I2C_BCM2835",
+    "CONFIG_MFD_RP1",
+    "CONFIG_PWM_RP1",
+];
 
 /// Installed besides the drivers.
 const PACKAGES: [&str; 21] = [
@@ -62,19 +72,23 @@ const PACKAGES: [&str; 21] = [
     "wpa-supplicant",
 ];
 
-const OVERLAYS: [&str; 7] = [
+/// `overlay_map` replaces `vc4-kms-v3d` on the 4B and the 5. The boot firmware of a Pi 5
+/// adds `bcm2712d0` by itself.
+const OVERLAYS: [&str; 9] = [
     "overlays/overlay_map.dtb",
+    "overlays/bcm2712d0.dtbo",
     "overlays/i2c-gpio.dtbo",
     "overlays/pwm.dtbo",
     "overlays/spi0-1cs.dtbo",
     "overlays/spi1-1cs.dtbo",
     "overlays/vc4-kms-v3d.dtbo",
     "overlays/vc4-kms-v3d-pi4.dtbo",
+    "overlays/vc4-kms-v3d-pi5.dtbo",
 ];
 
 /// The end of `config.txt`. Each line acts on the ones before it, so the order
 /// counts.
-const BOOT_LINES: [&str; 18] = [
+const BOOT_LINES: [&str; 21] = [
     "dtoverlay=",
     "dtparam=strict_gpiod",
     "force_eeprom_read=0",
@@ -92,15 +106,19 @@ const BOOT_LINES: [&str; 18] = [
     "arm_freq=800",
     "[pi4]",
     "arm_freq=1000",
+    "[pi5]",
+    "arm_freq=1500",
+    "dtparam=uart0_console",
     "[all]",
 ];
 
 /// The device behind a header line that the Pi's processor wires to one of its own
-/// blocks, by BCM number: I2C1, SPI0, PWM and SPI1.
+/// blocks, by BCM number: I2C1, SPI0, PWM and SPI1. The PWM chip is the one that the
+/// `pwm` overlay of the boot lines switches on, under the same label.
 const PROCESSOR_DEVICES: [(u8, &str); 4] = [
     (3, "/dev/i2c-1"),
     (11, "/dev/spidev0.0"),
-    (13, "20c000.pwm"),
+    (13, "pwm"),
     (21, "/dev/spidev1.0"),
 ];
 
@@ -206,8 +224,7 @@ fn every_driver_is_installed_and_loaded() {
 
 #[test]
 fn a_kernel_without_a_built_in_driver_does_not_build() {
-    let checked = assigned(&read(KERNEL), "BUILT_IN_DRIVERS");
-    assert_eq!(missing(&BUILT_IN_DRIVERS, &checked), [""; 0]);
+    assert_lists(KERNEL, "BUILT_IN_DRIVERS", &BUILT_IN_DRIVERS);
 }
 
 #[test]
@@ -260,7 +277,7 @@ fn every_device_is_the_one_behind_its_pins() {
     let devices = [
         (pins.sensors.clock.gpio(), SENSOR_BUS),
         (pins.display.clock.gpio(), DISPLAY_SPI),
-        (pins.display.backlight.gpio(), BACKLIGHT_PWM_DEVICE),
+        (pins.display.backlight.gpio(), BACKLIGHT_PWM_LABEL),
         (pins.leds.clock.gpio(), LED_SPI),
     ];
     assert_eq!(
@@ -275,8 +292,13 @@ fn every_device_is_the_one_behind_its_pins() {
 #[test]
 fn the_lines_the_backlight_and_the_supply_monitor_are_where_the_kernel_puts_them() {
     assert_eq!(
-        [GPIO_CHIP, PWM_CLASS, HWMON_CLASS],
-        ["/dev/gpiochip0", "/sys/class/pwm", "/sys/class/hwmon"]
+        [GPIO_CHIP, PWM_CLASS, DEVICE_TREE, HWMON_CLASS],
+        [
+            "/dev/gpiochip0",
+            "/sys/class/pwm",
+            "/proc/device-tree",
+            "/sys/class/hwmon"
+        ]
     );
 }
 

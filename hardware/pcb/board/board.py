@@ -49,6 +49,8 @@ SUPPLIED_FROM_OUTSIDE = (
     BoardNet.VBUS,  # USB-C socket.
     BoardNet.THREE_VOLTS_THREE,  # Raspberry Pi.
 )
+# From VBUS through a resistor and a diode, which KiCad does not take for a source either.
+SUPPLIED_THROUGH_A_DIODE = (BoardNet.COMPARATOR_SUPPLY,)
 
 
 class Board(Circuit[BoardNet]):
@@ -74,8 +76,8 @@ class Board(Circuit[BoardNet]):
 
     def __init__(self) -> None:
         super().__init__(BoardNet, outline=OUTLINE)
-        self.power_flags = SUPPLIED_FROM_OUTSIDE
-        power = self._sheet("USB-C input, eFuse and rocker switch", add_power_entry)
+        self.power_flags = SUPPLIED_FROM_OUTSIDE + SUPPLIED_THROUGH_A_DIODE
+        power = self._sheet("USB-C input, input switch and rocker", add_power_entry)
         host = self._sheet("Raspberry Pi and its serial console", add_host)
         screen = self._sheet("Screen and touch", add_display)
         led_rail = self._sheet("LED supply switch and LED data buffer", add_led_rail)

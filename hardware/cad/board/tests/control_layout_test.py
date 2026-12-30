@@ -17,7 +17,9 @@ class ScreenPlaceTest(unittest.TestCase):
     ) -> None:
         """Both players see and reach it equally well."""
         opening = d.TILE_PLATE_SCREEN_OPENING_MM
-        self.assertAlmostEqual(opening.centre_mm[0], 0.0)
+        self.assertAlmostEqual(d.SCREEN_CENTER_MM[0], 0.0)
+        # The maker's drawing puts the glass this far beside the middle of the module.
+        self.assertAlmostEqual(opening.centre_mm[0], -0.02)
         self.assertAlmostEqual(
             opening.centre_mm[1], -(d.PLAYING_SPAN_MM + d.PANEL_STRIP_DEPTH_MM) / 2.0
         )

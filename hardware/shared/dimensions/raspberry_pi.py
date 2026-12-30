@@ -1,4 +1,4 @@
-"""The five supported Raspberry Pi models, and how a Pi hangs under the board.
+"""The six supported Raspberry Pi models, and how a Pi hangs under the board.
 
 Role: one place for the Pi. Every model plugs up into the same socket on the underside of
 the circuit board, component side up, its long side along X and its card end towards +X.
@@ -7,8 +7,9 @@ mirrored. Drawing frame: origin at the lower left corner of the Pi, header along
 edge, microSD at the left; heights from the Pi's top face, positive upwards.
 
 Outlines and connector heights come from the official drawings (RP-008358 Zero 2 W,
-RP-008330 3A+, RP-008335 3B, RP-008337 3B+, RP-008343 4B). The drawings give no height for
-the underside and no card position for the 3B and 4B: `UNVERIFIED_DIMENSIONS` says so.
+RP-008330 3A+, RP-008335 3B, RP-008337 3B+, RP-008343 4B) and, for the Pi 5, from the
+maker's drawing and STEP file. The drawings give no height for the underside and no card
+position for the 3B and 4B: `UNVERIFIED_DIMENSIONS` says so.
 """
 
 from __future__ import annotations
@@ -125,9 +126,24 @@ PI_ZERO_2W = PiModel(
     (PiBox("connectors and processor", (3.0, 62.0), (-1.0, 24.5), (0.0, 3.5)),),
     PiBox("card", (-2.5, 12.0), (11.35, 22.35), (0.0, 1.6)),
 )
-PI_MODELS = (PI_3B, PI_3B_PLUS, PI_4B, PI_3A_PLUS, PI_ZERO_2W)
+# The network socket sits at the lower corner here, and the plug of a fan beside the
+# header. Without a cooler: the maker's own one is too tall for the space under the board.
+PI_5 = PiModel(
+    "Raspberry Pi 5",
+    (85.0, _FULL_DEPTH_MM),
+    _UNDERSIDE_DEPTH_MM,
+    (
+        PiBox("edge connectors", (3.0, 60.0), (-1.7, 17.0), (0.0, 4.4)),
+        PiBox("processor area", (3.0, 65.0), (17.0, 50.0), (0.0, 4.4)),
+        PiBox("USB and Ethernet sockets", (66.45, 88.05), (2.28, 54.25), (0.0, 16.2)),
+        PiBox("fan plug", (65.3, 68.2), (49.0, 55.0), (0.0, 4.4)),
+        PiBox("PoE pins", (58.9, 64.1), (6.9, 12.1), (0.0, 8.6)),
+    ),
+    _CARD_UNDER_THE_BOARD,
+)
+PI_MODELS = (PI_3B, PI_3B_PLUS, PI_4B, PI_3A_PLUS, PI_ZERO_2W, PI_5)
 # The model in the kit and in the renders.
-PI_REFERENCE_MODEL = PI_3B
+PI_REFERENCE_MODEL = PI_4B
 
 PI_HEADER_ON_PI_MM = PI_REFERENCE_MODEL.header_on_pi_mm
 PI_HEADER_PITCH_MM = 2.54

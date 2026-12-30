@@ -64,15 +64,19 @@ Heights from the outside of the case floor, from
 | 23.0 | 27.0 mm | Gap for the LEDs and the screw heads |
 | 27.0 | 30.0 mm | Plate. Its top is level with the rim of the case |
 
-The glass of the screen lies 0.1 mm below the top of the plate.
+The glass of the screen lies 0.2 mm below the top of the plate. The sizes of the screen decide
+that, and nothing adjusts it.
 
 ## The case
 
 - **Circuit board:** its edge lies on a ledge, and 20 posts under it take its screws. A board of
   this size would bend without them.
-- **Screen:** stands on four posts. Thin rings under it set its height, and screws from below hold
-  it. Its cable hangs down in a loop.
-- **Pi:** hangs under the circuit board, not in the case. All five supported models fit.
+- **Screen:** its circuit board lies on four posts that reach up through the opening of ours.
+  Screws from above hold it. The feet of the posts are so wide that a ribbon plugged one pin off
+  stands on one of them, and the screen or the circuit board then does not go down.
+- **Ribbon:** its slack folds under the screen. With the plate and the screen off, it comes out
+  upwards through the opening of the circuit board, which can stay in place.
+- **Pi:** hangs under the circuit board, not in the case. All six supported models fit.
 - **Power switch:** clips into the front wall. The wall is only 1.6 mm thick there, as the clips
   need.
 - **USB-C:** an opening in the front wall, wide enough for the body of the plug.
@@ -94,10 +98,18 @@ the hatch. The pocket is as deep as a side wall of 2.0 mm allows. That leaves th
   `manifest.json` beside the print files states the height.
 - **Light:** each square has a window of 4.6 x 4.6 mm above its LED. Below it is a pocket of 6.2 x
   6.2 x 1.0 mm for a piece of diffuser film.
+- **Screen:** the opening leaves 0.6 mm around the glass. The plate covers both ends of the
+  screen. From below it is hollowed out there, over the four screw heads and over the end with the
+  pins. At that end stand the solder joints, and the thin cables of the display and of the touch
+  panel bend round the edge of the glass. They stand out further than 0.6 mm, so this hollow is
+  open towards the glass.
 - **Screws:** twelve, all on the rim of the case. Their holes are slots that point to the middle,
   so the plate can grow with warmth without bending.
 - **Removal:** two finger notches in the front of the case.
-- **Thinnest places:** 1.3 mm under the screw heads, and 1.6 mm under the groove of a dark square.
+- **Thinnest places:** 1.2 mm in a spot of 2 x 6 mm over the touch cable, 1.3 mm under the heads
+  of the plate screws, and 1.6 mm over the end of the screen with the pins and under the groove of
+  a dark square. PCBWay's [table of walls][walls] asks for 1.2 mm in faces of up to 10 mm and for
+  1.5 mm in faces of up to 50 mm.
 
 ## Pieces
 
@@ -129,6 +141,7 @@ pieces that sit in their groove. Beside it a piece stands 0.6 mm higher and can 
 
 The repository has no model of a piece. Try one piece before you make 32.
 
+[walls]: https://www.pcbway.com/helpcenter/3d_engineering_questions/Wall_thickness_issue.html
 [fide]: https://handbook.fide.com/chapter/ChessEquipmentWithoutElectronicComponenets032026
 
 ## What the checks cover

@@ -19,7 +19,7 @@ chess and the board's own software exist, but nothing joins them so far.
 ```
 
 A Raspberry Pi reads the sensors, draws the screen and drives the LEDs directly. It plugs
-into a socket under the circuit board. Five models fit.
+into a socket under the circuit board. Six models fit.
 
 There is no microcontroller. A second processor would need its own tools, its own way of
 being programmed and a protocol that both sides have to agree on. Without it, there is one

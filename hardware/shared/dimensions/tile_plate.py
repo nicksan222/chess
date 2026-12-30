@@ -8,10 +8,20 @@ chosen for FDM printing (nozzle widths, minimum walls), not for appearance.
 """
 
 from shared.components.plate_screw import PLATE_SCREW_HEAD_HEIGHT_MM
+from shared.components.touchscreen import (
+    TOUCHSCREEN_HEADER_JOINTS,
+    TOUCHSCREEN_PANEL_CABLES,
+    TOUCHSCREEN_TOUCH_FLEX,
+    ModuleBox,
+)
 
 from .board import PCB_OUTLINE_MM, PCB_SIZE_MM
-from .screen import SCREEN_CENTER_MM
-from .shapes import Rect
+from .screen import (
+    SCREEN_GLASS_MM,
+    SCREEN_POST_POSITIONS_MM,
+    screen_on_board_rect,
+)
+from .shapes import Circle, Rect, Shape
 from .stack import TILE_PLATE_THICKNESS_MM
 
 # --- Outline ----------------------------------------------------------------
@@ -29,8 +39,33 @@ TILE_PLATE_SIZE_MM = (
 TILE_PLATE_CENTER_Y_MM = TILE_PLATE_OUTLINE_MM.centre_mm[1]
 
 # --- Control strip ----------------------------------------------------------
-TILE_PLATE_SCREEN_OPENING_MM = Rect.centred(SCREEN_CENTER_MM, (93.64, 62.20))
-TILE_PLATE_SCREEN_OPENING_RADIUS_MM = 6.6
+# 0.6 mm around the glass, whose corners are square.
+TILE_PLATE_SCREEN_OPENING_MM = SCREEN_GLASS_MM.grown(0.6)
+TILE_PLATE_SCREEN_OPENING_RADIUS_MM = 0.5
+
+
+def _around(*boxes: ModuleBox) -> Rect:
+    """The smallest rectangle around several features of the screen."""
+    rects = [screen_on_board_rect(box) for box in boxes]
+    return Rect(
+        min(rect.x0 for rect in rects),
+        max(rect.x1 for rect in rects),
+        min(rect.y0 for rect in rects),
+        max(rect.y1 for rect in rects),
+    )
+
+
+# The plate covers both ends of the module. From below it is hollowed out over whatever stands
+# up there: the four screw heads, everything at the end with the pins, and deeper over the
+# cable of the touch panel. The hollow at the pins is open towards the glass, because the
+# cables that bend round the edge of the panel stand out further than the gap beside the glass.
+# Shape seen from above, and depth. Every depth is a multiple of a 0.2 mm layer and leaves the
+# wall that `validate_printable_minimums` asks for: 2.0, 1.6 and 1.2 mm.
+TILE_PLATE_SCREEN_POCKETS_MM: tuple[tuple[Shape, float], ...] = (
+    *((Circle(x, y, 4.0), 1.0) for x, y in SCREEN_POST_POSITIONS_MM),
+    (_around(TOUCHSCREEN_HEADER_JOINTS, *TOUCHSCREEN_PANEL_CABLES).grown(1.1), 1.4),
+    (screen_on_board_rect(TOUCHSCREEN_TOUCH_FLEX).grown(1.0), 1.8),
+)
 # The plate is thinner from below here, over the tall sockets of the full-size Pi models.
 TILE_PLATE_PI_RELIEF_MM = Rect(65.4, 91.9, -235.5, -179.1)
 TILE_PLATE_PI_RELIEF_DEPTH_MM = 1.0

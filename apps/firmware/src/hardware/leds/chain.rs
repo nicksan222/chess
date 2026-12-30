@@ -18,13 +18,14 @@ pub const SPI_HERTZ: u32 = 2_000_000;
 
 /// How long blank frames are streamed once the switch is on. It also feeds the
 /// buffer in the chain's data lines, so a frame sent before the LED supply has
-/// risen is lost. The board's checks hold that rise to this time.
-const BLANKING_MS: u32 = 10;
+/// risen is lost. The board's checks hold that rise to this time, with either
+/// switch that fits the board.
+const BLANKING_MS: u32 = 25;
 /// How long a fault is ignored after the switch was turned on: it first charges
 /// the LED capacitors at its current limit and reports that as a fault.
 // Not a `tuning!` value: the board's data sheet sets it.
 // ast-grep-ignore: no-hardcoded-timing
-const FAULT_BLANKING: Duration = Duration::from_millis(20);
+const FAULT_BLANKING: Duration = Duration::from_millis(50);
 
 /// Why the LEDs could not be driven.
 #[derive(Clone, Debug, Eq, PartialEq)]

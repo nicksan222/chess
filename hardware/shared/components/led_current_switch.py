@@ -25,7 +25,10 @@ LED_CURRENT_SWITCH = part(
         Lifecycle.ACTIVE,
         (Source(Distributor.LCSC, "C55266", 24_579),),
         (
-            "Diodes AP22653W6-7, only after a start-up test into 470 uF: 109,634 at DigiKey",
+            (
+                "Diodes AP22653W6-7, only after a start-up test into 470 uF: stands 6.0 V instead of "
+                "7 V, recommended up to 5.5 V; 109,634 at DigiKey"
+            ),
             "never TPS2552, TPS2553-1 or AP22653A: wrong enable polarity, or they stay off after a fault",
         ),
     ),

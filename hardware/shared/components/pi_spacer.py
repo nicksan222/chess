@@ -22,7 +22,11 @@ PI_SPACER = part(
         date(2026, 12, 24),
         Lifecycle.ACTIVE,
         (Source(Distributor.DIGIKEY, "R25-1001102-ND", 4_249),),
-        ("any M2.5 x 11 mm female-female spacer of at most 5.0 mm across flats",),
+        (
+            "Wuerth 970110151: steel, 5.0 mm across flats",
+            "RAF M1258-2545-SS: stainless steel, 4.5 mm across flats",
+            "any M2.5 x 11 mm female-female spacer of at most 5.0 mm across flats",
+        ),
     ),
 )
 

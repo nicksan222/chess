@@ -46,7 +46,7 @@ agrees.
 | **Sense** | 64 Hall sensors, one per square, read through eight I²C expanders |
 | **Glow** | 64 RGB LEDs, one per square |
 | **Touch** | A 3.5 inch touchscreen, 320 × 480 pixels |
-| **Think** | A Raspberry Pi 3 Model B. The 3B+, 3A+, 4B and Zero 2 W fit as well |
+| **Think** | A Raspberry Pi 4 Model B. The 3B, 3B+, 3A+ and Zero 2 W fit as well. The 5 is [prepared on paper](docs/host.md#raspberry-pi-5) |
 | **Power** | USB-C, 5 V, with a rocker switch |
 | **Build** | One 320 × 400 mm circuit board, and a printed case, plate and hatch cover |
 

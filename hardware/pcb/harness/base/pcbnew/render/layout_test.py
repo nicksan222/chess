@@ -4,7 +4,7 @@ import importlib.util
 import unittest
 from dataclasses import replace
 
-from pcb.harness import BoardComponent, Circuit, Courtyard, Placement
+from pcb.harness import BoardComponent, Circuit, Placement
 from pcb.harness.base.geometry import Side
 from pcb.harness.base.pcbnew.layout import (
     BoardLayout,
@@ -13,9 +13,7 @@ from pcb.harness.base.pcbnew.layout import (
     MountingHole,
     Plane,
 )
-from pcb.harness.base.pcbnew.markings import PackageMarkings
 from pcb.harness.base.pcbnew.outline import BoardOutline
-from pcb.harness.base.pcbnew.pad import PadShape
 from pcb.harness.base.pcbnew.point import Point
 from pcb.harness.base.pcbnew.render.feature_board_test import (
     CAPACITOR,
@@ -77,33 +75,6 @@ class RejectedFeatureTest(unittest.TestCase):
         quiet = Keepout("Quiet", (26, -6, 27, -4), (CopperLayer.INNER_3,))
         layout = replace(LAYOUT, keepouts=(quiet,))
         self.assert_rejected("J1/SH1.*Quiet", feature_board(layout))
-
-    def test_far_island_of_a_custom_land_under_a_screw_head(self) -> None:
-        """Copper drawn apart from its anchor still belongs to the land."""
-        pattern = CAPACITOR.land_pattern
-        assert pattern is not None
-        anchor, other = pattern.pads
-        island = (Point(4, -0.5), Point(5, -0.5), Point(5, 0.5), Point(4, 0.5))
-        definition = replace(
-            CAPACITOR,
-            product=replace(CAPACITOR.product, key="ISLAND", part_number="ISLAND"),
-            courtyard=Courtyard(9, 5),
-            land_pattern=replace(
-                pattern,
-                pads=(replace(anchor, shape=PadShape.CUSTOM, polygon=island), other),
-            ),
-            markings=PackageMarkings(),
-        )
-        circuit = feature_board()
-        circuit.place(
-            BoardComponent,
-            reference="C2",
-            definition=definition,
-            placement=Placement(16, 15.3),
-            purpose="only its island reaches under the washer",
-            pins={Pin.A: Nets.POWER, Pin.B: Nets.GROUND},
-        )
-        self.assert_rejected("C2/1.*H1 screw head", circuit)
 
     def test_planes_that_leave_the_board_or_collide(self) -> None:
         ground = Plane(Nets.GROUND, CopperLayer.INNER_3)

@@ -5,9 +5,9 @@ The noise that a receiver takes is the distance from the level it is given to th
 where it may see the other state.
 
 Assumed, because no sheet says it: the strongest output and the fastest edge of every
-driver, as in `clock_edges.py`. The level shifter on the screen module is taken for a wire.
-A disturbance on one side then counts for the input on the other side, and the module
-drives its own lines like the Pi. Its pull-ups, which would help, are left out.
+driver, as in `clock_edges.py`. What the lines to the screen do to each other on the ribbon is
+in `ribbon.py`. The MOSFETs in the touch bus are taken for resistors, so a disturbance on one
+side counts for the input on the other side.
 """
 
 from __future__ import annotations
@@ -18,7 +18,6 @@ from enum import Enum, auto
 from shared.dimensions import BOARD_SQUARES
 from shared.electronics.references import ComponentReference as Ref
 
-from ..copper_checks import PI_PULL_UP
 from ..nets import BoardNet, square_net
 from ..power.contract import resistance
 from ..power.spread import Spread, total
@@ -26,15 +25,23 @@ from .clock_edges import (
     BUFFER_INPUT,
     BUFFER_OUTPUT,
     LED_INPUT,
+    MODULE_INPUT,
+    PI_5_STRONG_OUTPUT,
     PI_INPUT,
     PI_OUTPUT,
-    SHIFTER_OUTPUT,
+    SCREEN_OUTPUT,
     Driver,
     Range,
     Receiver,
 )
 from .led_links import LED_OUTPUT, led_link_nets
-from .levels.attached import BACKLIGHT_LEVELS
+from .levels.attached import (
+    BACKLIGHT_LEVELS,
+    MODULE_PULL_UP,
+    TOUCH_BUS_LEVELS,
+    TOUCH_BUS_SINK,
+    TOUCH_INTERRUPT_SINK,
+)
 from .levels.chips import (
     BUS_LEVELS,
     EXPANDER_INPUT_LEVELS,
@@ -42,9 +49,14 @@ from .levels.chips import (
     HALL_SENSOR_HIGH,
     LED_FAULT_SINK,
     LED_SWITCH_LEVELS,
+    TOUCH_SHIFTER,
 )
+from .levels.lines import POWER_SETTINGS
+from .levels.pins import ends
+from .levels.raspberry_pi import PI_BUS_PULL_UP, PI_PULL_UP_OHMS
 
 LOGIC_VOLTS = 3.3
+SCREEN_VOLTS = 5.0
 
 
 class End(Enum):
@@ -74,7 +86,10 @@ class Level:
 
 @dataclass(frozen=True)
 class Signal:
-    """A line of the board. One without ``edges`` only moves while the board starts."""
+    """A line of the board. One without ``edges`` disturbs nobody.
+
+    It moves only while the board starts, or far too slowly.
+    """
 
     volts: float
     strongest_ohms: float
@@ -96,24 +111,26 @@ class Sink:
 # The tables in `levels` name the source of each value.
 
 _PI_LEVELS = PI_INPUT.low_volts, PI_INPUT.high_volts
-# SDA and SCL of the TCA9554. The ST7796S reads the same levels (V1.0, page 48).
+# SDA and SCL of the TCA9554.
 _BUS_LEVELS = BUS_LEVELS.at(LOGIC_VOLTS)
 _SENSOR_LEVELS = EXPANDER_INPUT_LEVELS.at(LOGIC_VOLTS)
 _LED_SWITCH_LEVELS = LED_SWITCH_LEVELS.at(LOGIC_VOLTS)
 _BACKLIGHT_LEVELS = BACKLIGHT_LEVELS.at(LOGIC_VOLTS)
+_MODULE_LEVELS = MODULE_INPUT.low_volts, MODULE_INPUT.high_volts
 
 # --- Outputs ---------------------------------------------------------------------
 
+# Clock and data of the screen and the sensor bus: a Pi 5 drives them hardest, and an older
+# model holds them weakest.
+_PI_FAST_OUTPUT = replace(
+    PI_OUTPUT, ohms=(PI_5_STRONG_OUTPUT.ohms[0], PI_OUTPUT.ohms[1])
+)
 # A Hall sensor drives high a little weaker than low.
 _SENSOR_OUTPUT = replace(PI_OUTPUT, ohms=(PI_OUTPUT.ohms[0], HALL_SENSOR_HIGH.ohms[1]))
 _EXPANDER_SINK = Sink(End.FAR, EXPANDER_SINK.ohms[1], PI_INPUT.low_volts)
-# Raspberry Pi 4B, the weakest model, online documentation: 0.4 V at 4 mA. `clock_edges.py`
-# says what its data sheet has.
-_PI_SINK = Sink(End.PI, 0.4 / 4e-3, _BUS_LEVELS[0])
-_MODULE_SINK = Sink(End.FAR, SHIFTER_OUTPUT.ohms[1], PI_INPUT.low_volts)
+_PI_SINK = Sink(End.PI, PI_OUTPUT.ohms[1], _BUS_LEVELS[0])
+_INTERRUPT_SINK = Sink(End.FAR, TOUCH_INTERRUPT_SINK.ohms[1], PI_INPUT.low_volts)
 _LED_FAULT_SINK = Sink(End.FAR, LED_FAULT_SINK.ohms[1], PI_INPUT.low_volts)
-# What the Pi 4B switches on inside its inputs, the widest range of all models.
-_PI_WEAK_PULL_UP = Spread(18e3, 47e3, 73e3)
 
 
 def _driven(
@@ -122,7 +139,7 @@ def _driven(
     *,
     series: Spread | None = None,
     end: End = End.PI,
-    starts_only: bool = False,
+    quiet: bool = False,
 ) -> Signal:
     """A line whose output drives it both high and low, behind its series resistor."""
     series = series or Spread.exactly(0.0)
@@ -132,7 +149,7 @@ def _driven(
         driver.volts,
         driver.ohms[0] + series.minimum,
         (end,),
-        () if starts_only else (Edge.RISING, Edge.FALLING),
+        () if quiet else (Edge.RISING, Edge.FALLING),
         (
             Level(end, held, Edge.RISING, low),
             Level(end, held, Edge.FALLING, driver.volts - high),
@@ -141,28 +158,30 @@ def _driven(
 
 
 def _pulled_up(
-    pull_up: Spread,
+    pull_up_ohms: Range,
     pull_up_at: End,
     high_volts: float,
     *sinks: Sink,
-    starts_only: bool = False,
+    strongest: Driver = PI_OUTPUT,
+    quiet: bool = False,
 ) -> Signal:
     """A line that rises through a resistor, far too slowly to disturb another one."""
+    strongest_ohms, weakest_ohms = pull_up_ohms
     lows = tuple(
         Level(
             sink.end,
             sink.weakest_ohms,
             Edge.RISING,
-            sink.low_volts - LOGIC_VOLTS * sink.weakest_ohms / pull_up.minimum,
+            sink.low_volts - LOGIC_VOLTS * sink.weakest_ohms / strongest_ohms,
         )
         for sink in sinks
     )
-    high = Level(pull_up_at, pull_up.maximum, Edge.FALLING, LOGIC_VOLTS - high_volts)
+    high = Level(pull_up_at, weakest_ohms, Edge.FALLING, LOGIC_VOLTS - high_volts)
     return Signal(
         LOGIC_VOLTS,
-        PI_OUTPUT.ohms[0],
+        strongest.ohms[0],
         tuple(sink.end for sink in sinks),
-        () if starts_only else (Edge.FALLING,),
+        () if quiet else (Edge.FALLING,),
         (*lows, high),
     )
 
@@ -171,63 +190,160 @@ def _levels(receiver: Receiver) -> Range:
     return receiver.low_volts, receiver.high_volts
 
 
+def _touch_bus(
+    pi_side: BoardNet,
+    between: BoardNet,
+    screen_side: BoardNet,
+    pull_up: Spread,
+    series: Spread,
+) -> dict[BoardNet, Signal]:
+    """One line of the touch bus: before its resistor, behind it, and behind its MOSFET.
+
+    The Pi or the touch controller pulls it low through everything between them. The board has
+    one of the three pull-ups, and the module has the others, to 3.3 V and to 5 V.
+    """
+    low_volts, high_volts = TOUCH_BUS_LEVELS.at(LOGIC_VOLTS)
+    way = series.maximum + TOUCH_SHIFTER.ohms[1]
+    lift = LOGIC_VOLTS / pull_up.minimum
+    module_lift = (LOGIC_VOLTS + SCREEN_VOLTS) / MODULE_PULL_UP.minimum
+    pi, screen = _PI_SINK.weakest_ohms, TOUCH_BUS_SINK.ohms[1]
+    # What the pull-ups leave of the level that the listener at the other end accepts.
+    from_pi = low_volts - (lift + module_lift) * pi - module_lift * way
+    from_screen = PI_INPUT.low_volts - (lift + module_lift) * screen - lift * way
+
+    def signal(
+        to_pi: float, to_screen: float, volts: float, most_volts: float
+    ) -> Signal:
+        return Signal(
+            volts,
+            PI_OUTPUT.ohms[0],
+            (End.PI, End.FAR),
+            (Edge.FALLING,),
+            (
+                Level(End.PI, pi + to_pi, Edge.RISING, from_pi),
+                Level(End.FAR, screen + to_screen, Edge.RISING, from_screen),
+                Level(End.FAR, pull_up.maximum, Edge.FALLING, volts - most_volts),
+            ),
+        )
+
+    return {
+        pi_side: signal(0.0, way, LOGIC_VOLTS, _PI_LEVELS[1]),
+        between: signal(
+            series.maximum, TOUCH_SHIFTER.ohms[1], LOGIC_VOLTS, _PI_LEVELS[1]
+        ),
+        screen_side: signal(way, 0.0, SCREEN_VOLTS, high_volts),
+    }
+
+
 # --- The lines of this board --------------------------------------------------
 
-_TOUCH_PULL_UP = resistance(Ref.TOUCH_SDA_PULL_UP)
-_SCREEN = _driven(PI_OUTPUT, _BUS_LEVELS)
-_SCREEN_RESET = _driven(PI_OUTPUT, _BUS_LEVELS, starts_only=True)
+_SCREEN = _driven(PI_OUTPUT, _MODULE_LEVELS)
+_SCREEN_PICTURE = _driven(_PI_FAST_OUTPUT, _MODULE_LEVELS)
+_SCREEN_RESET = _driven(PI_OUTPUT, _MODULE_LEVELS, quiet=True)
+
+
+def _at_the_ribbon(
+    *resistors: Ref,
+    driver: Driver = PI_OUTPUT,
+    levels: Range = _MODULE_LEVELS,
+    quiet: bool = False,
+) -> Signal:
+    """A line to the screen behind its last resistor."""
+    series = total(*map(resistance, resistors))
+    return _driven(driver, levels, series=series, quiet=quiet)
+
+
 _LED_BUFFER = _driven(PI_OUTPUT, _levels(BUFFER_INPUT))
 _FIRST_LED = _driven(BUFFER_OUTPUT, _levels(LED_INPUT))
 
 SIGNALS: dict[BoardNet, Signal] = {
     BoardNet.I2C_SDA: _pulled_up(
-        PI_PULL_UP, End.PI, _BUS_LEVELS[1], _PI_SINK, _EXPANDER_SINK
+        ends(PI_BUS_PULL_UP),
+        End.PI,
+        _BUS_LEVELS[1],
+        _PI_SINK,
+        _EXPANDER_SINK,
+        strongest=_PI_FAST_OUTPUT,
     ),
-    BoardNet.I2C_SCL: _pulled_up(PI_PULL_UP, End.PI, _BUS_LEVELS[1], _PI_SINK),
-    BoardNet.TOUCH_SDA: _pulled_up(
-        _TOUCH_PULL_UP, End.FAR, _BUS_LEVELS[1], _PI_SINK, _MODULE_SINK
+    BoardNet.I2C_SCL: _pulled_up(
+        ends(PI_BUS_PULL_UP),
+        End.PI,
+        _BUS_LEVELS[1],
+        _PI_SINK,
+        strongest=_PI_FAST_OUTPUT,
     ),
-    BoardNet.TOUCH_SCL: _pulled_up(_TOUCH_PULL_UP, End.FAR, _BUS_LEVELS[1], _PI_SINK),
+    **_touch_bus(
+        BoardNet.TOUCH_SDA,
+        BoardNet.TOUCH_SDA_CABLE,
+        BoardNet.TOUCH_SDA_5V,
+        resistance(Ref.TOUCH_SDA_PULL_UP),
+        resistance(Ref.TOUCH_SDA_SERIES),
+    ),
+    **_touch_bus(
+        BoardNet.TOUCH_SCL,
+        BoardNet.TOUCH_SCL_CABLE,
+        BoardNet.TOUCH_SCL_5V,
+        resistance(Ref.TOUCH_SCL_PULL_UP),
+        resistance(Ref.TOUCH_SCL_SERIES),
+    ),
     BoardNet.TOUCH_INT_N: _pulled_up(
-        _PI_WEAK_PULL_UP, End.PI, _PI_LEVELS[1], _MODULE_SINK
+        PI_PULL_UP_OHMS,
+        End.PI,
+        _PI_LEVELS[1],
+        replace(
+            _INTERRUPT_SINK,
+            weakest_ohms=_INTERRUPT_SINK.weakest_ohms
+            + resistance(Ref.TOUCH_INTERRUPT_SERIES).maximum,
+        ),
+    ),
+    BoardNet.TOUCH_INT_N_CABLE: _pulled_up(
+        PI_PULL_UP_OHMS, End.PI, _PI_LEVELS[1], _INTERRUPT_SINK
     ),
     BoardNet.TOUCH_RST_N: _SCREEN_RESET,
+    BoardNet.TOUCH_RST_N_CABLE: _at_the_ribbon(Ref.TOUCH_RESET_SERIES, quiet=True),
     BoardNet.LCD_RST_N: _SCREEN_RESET,
+    BoardNet.LCD_RST_N_CABLE: _at_the_ribbon(Ref.DISPLAY_RESET_SERIES, quiet=True),
     BoardNet.LCD_CS_N: _SCREEN,
+    BoardNet.LCD_CS_N_CABLE: _at_the_ribbon(Ref.DISPLAY_SELECT_SERIES),
     BoardNet.LCD_DC: _SCREEN,
-    BoardNet.LCD_SCLK: _SCREEN,
-    BoardNet.LCD_SCLK_R: _driven(
-        PI_OUTPUT, _BUS_LEVELS, series=resistance(Ref.DISPLAY_CLOCK_SERIES)
+    BoardNet.LCD_DC_CABLE: _at_the_ribbon(Ref.DISPLAY_COMMAND_SERIES),
+    BoardNet.LCD_SCLK: _SCREEN_PICTURE,
+    BoardNet.LCD_SCLK_R: _at_the_ribbon(
+        Ref.DISPLAY_CLOCK_SERIES, driver=_PI_FAST_OUTPUT
     ),
-    BoardNet.LCD_SCLK_CABLE: _driven(
-        PI_OUTPUT,
-        _BUS_LEVELS,
-        series=total(
-            resistance(Ref.DISPLAY_CLOCK_SERIES),
-            resistance(Ref.DISPLAY_CLOCK_CABLE_SERIES),
-        ),
+    BoardNet.LCD_SCLK_CABLE: _at_the_ribbon(
+        Ref.DISPLAY_CLOCK_SERIES,
+        Ref.DISPLAY_CLOCK_CABLE_SERIES,
+        driver=_PI_FAST_OUTPUT,
     ),
-    BoardNet.LCD_MOSI: _SCREEN,
-    BoardNet.LCD_MOSI_R: _driven(
-        PI_OUTPUT, _BUS_LEVELS, series=resistance(Ref.DISPLAY_DATA_SERIES)
+    BoardNet.LCD_MOSI: _SCREEN_PICTURE,
+    BoardNet.LCD_MOSI_R: _at_the_ribbon(
+        Ref.DISPLAY_DATA_SERIES, driver=_PI_FAST_OUTPUT
     ),
-    BoardNet.LCD_MOSI_CABLE: _driven(
-        PI_OUTPUT,
-        _BUS_LEVELS,
-        series=total(
-            resistance(Ref.DISPLAY_DATA_SERIES),
-            resistance(Ref.DISPLAY_DATA_CABLE_SERIES),
-        ),
+    BoardNet.LCD_MOSI_CABLE: _at_the_ribbon(
+        Ref.DISPLAY_DATA_SERIES,
+        Ref.DISPLAY_DATA_CABLE_SERIES,
+        driver=_PI_FAST_OUTPUT,
     ),
-    BoardNet.LCD_MISO: _driven(SHIFTER_OUTPUT, _PI_LEVELS, end=End.FAR),
+    BoardNet.LCD_MISO: _driven(
+        SCREEN_OUTPUT,
+        _PI_LEVELS,
+        series=resistance(Ref.DISPLAY_ANSWER_SERIES),
+        end=End.FAR,
+    ),
+    BoardNet.LCD_MISO_CABLE: _driven(SCREEN_OUTPUT, _PI_LEVELS, end=End.FAR),
     BoardNet.LCD_BL_PWM: _driven(PI_OUTPUT, _BACKLIGHT_LEVELS),
-    BoardNet.LED_EN: _driven(PI_OUTPUT, _LED_SWITCH_LEVELS, starts_only=True),
+    # Its capacitor makes it too slow to disturb another line.
+    BoardNet.LCD_BL_PWM_CABLE: _at_the_ribbon(
+        Ref.BACKLIGHT_SERIES, levels=_BACKLIGHT_LEVELS, quiet=True
+    ),
+    BoardNet.LED_EN: _driven(PI_OUTPUT, _LED_SWITCH_LEVELS, quiet=True),
     BoardNet.LED_FAULT_N: _pulled_up(
-        resistance(Ref.LED_FAULT_PULL_UP),
+        ends(resistance(Ref.LED_FAULT_PULL_UP)),
         End.FAR,
         _PI_LEVELS[1],
         _LED_FAULT_SINK,
-        starts_only=True,
+        quiet=True,
     ),
     BoardNet.LED_CLK: _LED_BUFFER,
     BoardNet.LED_CLK_R: _driven(
@@ -281,31 +397,26 @@ SIGNALS: dict[BoardNet, Signal] = {
     **{net: _driven(LED_OUTPUT, _levels(LED_INPUT)) for net in led_link_nets()},
 }
 
-# These set how the power parts work or tell their state, and none of them moves fast. The
-# first one moves only while a cable is plugged in.
-SETTINGS = (
-    BoardNet.INPUT_DAMPING,
-    BoardNet.USB_CC1,
-    BoardNet.USB_CC2,
-    BoardNet.ROCKER_SUPPLY,
-    BoardNet.ROCKER_ON,
-    BoardNet.EFUSE_EN,
-    BoardNet.EFUSE_OVLO,
-    BoardNet.EFUSE_FAULT_N,
-    BoardNet.EFUSE_DVDT,
-    BoardNet.EFUSE_ILM,
-    BoardNet.EFUSE_ITIMER,
-    BoardNet.LED_SWITCH_EN,
-    BoardNet.LED_SWITCH_ILIM,
-)
+# The enable pin of the LED switch has logic levels, but it moves as rarely as the others.
+SETTINGS = (*POWER_SETTINGS, BoardNet.LED_SWITCH_EN)
 
 # Neighbours that stand still whenever a line is read. The select lines of the screen move
 # only between transfers. Data of an I2C bus is read long before its clock falls, and the
 # expanders ignore what lasts less than 50 ns after that (SCPS233E 5.6).
+_SCREEN_SELECTS = (
+    BoardNet.LCD_CS_N,
+    BoardNet.LCD_CS_N_CABLE,
+    BoardNet.LCD_DC,
+    BoardNet.LCD_DC_CABLE,
+)
+_TOUCH_CLOCK = (BoardNet.TOUCH_SCL, BoardNet.TOUCH_SCL_CABLE, BoardNet.TOUCH_SCL_5V)
 STILL_WHILE_READ = {
-    BoardNet.LCD_MOSI_R: (BoardNet.LCD_CS_N, BoardNet.LCD_DC),
-    BoardNet.LCD_MOSI_CABLE: (BoardNet.LCD_CS_N, BoardNet.LCD_DC),
-    BoardNet.LCD_MISO: (BoardNet.LCD_CS_N, BoardNet.LCD_DC),
+    BoardNet.LCD_MOSI_R: _SCREEN_SELECTS,
+    BoardNet.LCD_MOSI_CABLE: _SCREEN_SELECTS,
+    BoardNet.LCD_MISO: _SCREEN_SELECTS,
+    BoardNet.LCD_MISO_CABLE: _SCREEN_SELECTS,
     BoardNet.I2C_SDA: (BoardNet.I2C_SCL,),
-    BoardNet.TOUCH_SDA: (BoardNet.TOUCH_SCL,),
+    BoardNet.TOUCH_SDA: _TOUCH_CLOCK,
+    BoardNet.TOUCH_SDA_CABLE: _TOUCH_CLOCK,
+    BoardNet.TOUCH_SDA_5V: _TOUCH_CLOCK,
 }

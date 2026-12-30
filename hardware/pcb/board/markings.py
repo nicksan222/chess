@@ -13,9 +13,14 @@ from pcb.harness import Side
 from pcb.harness.base.pcbnew.layout import Label, Line
 from pcb.harness.base.pcbnew.stackup import BoardIdentity
 from shared import dimensions
+from shared.dimensions.strip import (
+    DISPLAY_CONNECTOR_HOLES_ON_BOARD_X_MM,
+    display_pin_y,
+)
+from shared.electronics.display_connector import DisplayConnectorPin
 from shared.electronics.references import ComponentReference as Ref
 
-IDENTITY = BoardIdentity("CHESS BOARD", "A", "2026-12-29")
+IDENTITY = BoardIdentity("CHESS BOARD", "A", "2026-12-31")
 SQUARE_NAME_OFFSET_MM = 12
 # For the people who solder: D1 is a square of the board and a diode too.
 PRINT_NOTE = "A1 to H8 beside the sensors are names of chess squares, not of parts."
@@ -51,8 +56,7 @@ class Legend:
 LEGENDS = (
     Legend(Ref.POWER_INPUT, "USB-C 5 V", -16.0, 1.6),
     Legend(Ref.ROCKER_HEADER, "ROCKER SWITCH", 0.0, -6.0),
-    Legend(Ref.DISPLAY_CONNECTOR, "SCREEN", -7.0, -13.0),
-    Legend(Ref.DISPLAY_CONNECTOR, "VCC", 6.2, -6.6, height_mm=SMALL_MM),
+    Legend(Ref.DISPLAY_CONNECTOR, "SCREEN", 1.7, 21.5),
     Legend(Ref.HOST_GPIO_HEADER, "RASPBERRY PI", 0.0, 37.0),
     Legend(Ref.HOST_GPIO_HEADER, "PIN 1", 24.1, 4.6, height_mm=SMALL_MM),
     *(
@@ -60,7 +64,7 @@ LEGENDS = (
         for side in Side
         for legend in (
             # Moved left, so that it stands nearer to J8 than to the resistor beside it.
-            Legend(Ref.UART_PADS, "PI CONSOLE 3.3 V", -1.5, 3.7, side),
+            Legend(Ref.UART_PADS, "PI CONSOLE 3.3 V", -1.5, 4.4, side),
             Legend(Ref.UART_PADS, "GND", -2.7, -2.2, side, SMALL_MM),
             Legend(Ref.UART_PADS, "TX", 0.0, -2.2, side, SMALL_MM),
             Legend(Ref.UART_PADS, "RX", 2.54, -2.2, side, SMALL_MM),
@@ -68,11 +72,32 @@ LEGENDS = (
     ),
 )
 
+# The words that the module has beside its own pins, so that both ends of the ribbon can be
+# compared (LCDWIKI MSP3526). Only the supply says more: the module takes 5 V.
+RIBBON_NAMES = {
+    DisplayConnectorPin.FIVE_VOLTS: "VCC 5V",
+    DisplayConnectorPin.GROUND: "GND",
+    DisplayConnectorPin.DISPLAY_SELECT_N: "LCD_CS",
+    DisplayConnectorPin.DISPLAY_RESET_N: "LCD_RST",
+    DisplayConnectorPin.DATA_OR_COMMAND: "LCD_RS",
+    DisplayConnectorPin.DATA_TO_DISPLAY: "SDI",
+    DisplayConnectorPin.CLOCK: "SCK",
+    DisplayConnectorPin.BACKLIGHT: "LED",
+    DisplayConnectorPin.DATA_FROM_DISPLAY: "SDO",
+    DisplayConnectorPin.TOUCH_CLOCK: "CTP_SCL",
+    DisplayConnectorPin.TOUCH_RESET_N: "CTP_RST",
+    DisplayConnectorPin.TOUCH_DATA: "CTP_SDA",
+    DisplayConnectorPin.TOUCH_INTERRUPT_N: "CTP_INT",
+    DisplayConnectorPin.CARD_SELECT_N: "SD_CS",
+}
+# From the middle of a pin to its name, behind the land and the outline of the housing.
+RIBBON_NAME_GAP_MM = 1.4
+
 # Shorter than the net where the name would not fit beside its pad.
 PAD_NAMES = {
     BoardNet.ROCKER_SUPPLY: "ROCKER IN",
     BoardNet.ROCKER_ON: "ROCKER ON",
-    BoardNet.EFUSE_FAULT_N: "FAULT",
+    BoardNet.SWITCH_GATE: "GATE",
 }
 # The pads of the front row are too close for text side by side: theirs is upright.
 PAD_NAME_GAP_MM = 1.6
@@ -81,7 +106,7 @@ FRONT_ROW_Y_MM = min(y for _, y in dimensions.TEST_PAD_POSITIONS_MM)
 
 def labels() -> tuple[Label, ...]:
     title = _label(IDENTITY.legend(), TITLE_AT_MM, LARGE_MM)
-    return (title, *_square_names(), *_legends(), *_pad_names())
+    return (title, *_square_names(), *_legends(), *_ribbon_names(), *_pad_names())
 
 
 def text_width_mm(text: str, height_mm: float) -> float:
@@ -110,6 +135,24 @@ def _legends() -> tuple[Label, ...]:
         )
         for legend in LEGENDS
         for place in (dimensions.STRIP_PLACEMENTS[legend.part],)
+    )
+
+
+def _ribbon_names() -> tuple[Label, ...]:
+    """The name of each pin of the ribbon, on the side from which it is plugged."""
+    return tuple(
+        _label(
+            text,
+            (
+                DISPLAY_CONNECTOR_HOLES_ON_BOARD_X_MM
+                + RIBBON_NAME_GAP_MM
+                + text_width_mm(text, SMALL_MM) / 2,
+                display_pin_y(pin),
+            ),
+            SMALL_MM,
+            Side.BOTTOM,
+        )
+        for pin, text in RIBBON_NAMES.items()
     )
 
 

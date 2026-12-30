@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Check that a built image holds what its recipes name: every package and driver, every
-# overlay, and the boot settings at the end of config.txt.
+# overlay, and the boot settings at the end of config.txt. Its boot files must know the
+# newest board of the Raspberry Pi 4 Model B.
 #
 # Usage: check-image.sh DEPLOY_FOLDER IMAGE
 #
@@ -18,6 +19,9 @@ boot_settings="$deploy/bootfiles/config.txt"
 recipes="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 image_recipe="$recipes/meta-firmware/recipes-core/images/firmware-image.bb"
 configuration="$recipes/kas/firmware.yml"
+# The 4B of revision 1.5 needs boot files from this day on: Raspberry Pi PCN 45, release 3
+# (6 November 2026), page 4.
+oldest_boot_files=20260517
 complaints=0
 
 complain() {
@@ -61,6 +65,12 @@ done
 for overlay in $overlays; do
     [[ -s "$deploy/${overlay##*/}" ]] || complain "the image has no $overlay"
 done
+# The layer leaves a stamp named after the day of its boot files.
+boot_files=$(cd "$deploy/bootfiles" && compgen -G 'rpi-bootfiles-*.stamp' | sort | head -n 1) ||
+    complain "the image has no stamp of its boot files"
+boot_files=${boot_files//[!0-9]/}
+[[ -z "$boot_files" || "$boot_files" -ge $oldest_boot_files ]] ||
+    complain "the boot files of $boot_files are older than $oldest_boot_files"
 [[ $'\n'"$(< "$boot_settings")" == *$'\n'"$settings" ]] ||
     complain "config.txt does not end with RPI_EXTRA_CONFIG of kas/firmware.yml"
 

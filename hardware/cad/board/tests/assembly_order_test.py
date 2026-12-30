@@ -11,9 +11,9 @@ from shared import dimensions as d
 # The assembly order of the data sheet, by the numbers it has there.
 DATA_SHEET = (
     ("feet", "rocker", "diffusers"),
-    ("display cable", "Pi spacers", "upper Pi screws", "Pi", "lower Pi screws"),
+    ("ribbon", "Pi spacers", "upper Pi screws", "Pi", "lower Pi screws"),
     ("rocker lead", "circuit board", "board screws"),
-    ("shims", "screen", "screen screws"),
+    ("screen", "screen screws"),
     ("plate", "plate screws"),
     ("memory card", "hatch cover", "hatch screws", "power plug"),
 )
@@ -43,6 +43,9 @@ class AssemblyOrderTest(unittest.TestCase):
             ("POWER_SWITCH_Lead_Reserve", "rocker lead"),
             ("POWER_SWITCH_Body", "rocker"),
             ("PCB_J1_Body", "circuit board"),
+            ("Proxy_Display_Ribbon", "ribbon"),
+            ("Proxy_Display_Ribbon_Plug_At_Board", "ribbon"),
+            ("Proxy_Display_Ribbon_Plug_At_Screen", "screen"),
         ):
             with self.subTest(name=name):
                 self.assertEqual(bundle_of(name), bundle)
@@ -61,7 +64,7 @@ class AssemblyOrderTest(unittest.TestCase):
     def test_the_board_comes_down_with_the_pi_and_without_the_card(self) -> None:
         by_name = {move.step.bundle.name: move for move in moves(assembly_steps())}
         board = by_name["circuit board"]
-        self.assertLessEqual({"Pi", "Pi spacers", "display cable"}, board.moving)
+        self.assertLessEqual({"Pi", "Pi spacers", "ribbon"}, board.moving)
         self.assertNotIn("memory card", board.moving | board.standing)
         self.assertLessEqual({"case", "rocker", "rocker lead"}, board.standing)
 
@@ -73,7 +76,7 @@ class AssemblyOrderTest(unittest.TestCase):
         )
         self.assertEqual(too_early(names), [])
         names.remove("plate")
-        names.insert(names.index("shims"), "plate")
+        names.insert(names.index("screen"), "plate")
         self.assertEqual(too_early(names), ["plate"])
 
     def test_the_card_is_the_last_part_before_its_cover(self) -> None:

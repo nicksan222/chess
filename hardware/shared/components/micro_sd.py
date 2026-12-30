@@ -1,23 +1,31 @@
 """Approved product: the Pi's microSD card, bought by specification.
 
-Any genuine 32 GB or larger, Class 10, endurance-grade card will do; the named one is
-an example. Endurance grade matters because the board is switched off by its rocker.
+Any genuine card of 32 GB or more and Class 10 will do. The named one is the example that is
+easy to buy, from the maker of the Pi. Its brief of October 2024 promises no endurance. The board
+is switched off by its rocker, so a card of an endurance grade is the safer choice.
 """
 
 from datetime import date
 
-from shared.sourcing import Lifecycle, Sourcing
+from shared.sourcing import Distributor, Lifecycle, Source, Sourcing
 
 from .spec import part
 
 MICRO_SD = part(
     "MICRO_SD",
-    "32 GB or larger Class 10 high-endurance microSD card",
+    "Class 10 microSD card, 32 GB or more",
     "microSD",
-    "SanDisk or any genuine maker",
-    "SDSQQNR-032G-GN6IA",
-    datasheet="https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/sandisk/product/memory-cards/high-endurance-uhs-i-microsd/data-sheet-high-endurance-uhs-i-microsd.pdf",
+    "Raspberry Pi Ltd or any genuine maker",
+    "SC1629",
+    datasheet="https://datasheets.raspberrypi.com/sd-card/sd-card-product-brief.pdf",
     sourcing=Sourcing(
-        date(2026, 12, 24), Lifecycle.STANDARD, (), ("Samsung PRO Endurance 64 GB",)
+        date(2026, 12, 30),
+        Lifecycle.STANDARD,
+        (Source(Distributor.DIGIKEY, "2648-SC1629-ND", 5_603),),
+        (
+            "Kingston High-Endurance SDCE/32GB or SDCE/64GB: 267 of the smaller at DigiKey",
+            "Samsung PRO Endurance 64 GB",
+            "SanDisk High Endurance SDSQQNR-032G-GN6IA",
+        ),
     ),
 )

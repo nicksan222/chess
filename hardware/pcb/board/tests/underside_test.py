@@ -1,7 +1,7 @@
 """Pin 1 of every part on the underside, seen from above.
 
 A part under the board is mirrored for anyone who looks from the top. With pin 1 at the
-wrong end the cable, the Pi or the capacitor is connected back to front.
+wrong end the ribbon, the Pi or the capacitor is connected back to front.
 """
 
 import pytest
@@ -17,8 +17,8 @@ BOARD = Board()
 FIRST_PIN_MM = {
     # Pin n of the socket: x = 147.13 - 2.54 * ((n - 1) div 2), odd pins at y -230.73.
     Ref.HOST_GPIO_HEADER: (147.13, -230.73),
-    # Contact 1 is the front one: 8.5 steps of 0.5 mm before the middle, y -200.
-    Ref.DISPLAY_CONNECTOR: (56.5, -204.25),
+    # Pin 1 is the rear one: 6.5 steps of 2.54 mm behind the middle, y -200.
+    Ref.DISPLAY_CONNECTOR: (56.7, -183.49),
     # A1 is 3.2 mm from the middle, x -75. Seen from above, row A counts towards -X.
     Ref.POWER_INPUT: (-71.8, -232.925),
     # The posts stand 1.25 mm from the middle, x -131; the supply towards +X.

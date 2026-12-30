@@ -4,6 +4,7 @@ The drawings of these packages give four sizes. Pin 1 is at the upper left; the 
 run down the left row and back up the right one.
 """
 
+from collections.abc import Collection
 from dataclasses import dataclass
 from enum import StrEnum
 
@@ -20,8 +21,13 @@ class DualRowLand:
     row_distance_mm: float
     pin_pitch_mm: float
 
-    def pattern[Pin: StrEnum](self, pin_type: type[Pin]) -> LandPattern[Pin]:
-        """One pad for each pin, in the order of the pin numbers."""
+    def pattern[Pin: StrEnum](
+        self, pin_type: type[Pin], *, whole_edge: Collection[Pin] = ()
+    ) -> LandPattern[Pin]:
+        """One pad for each pin, in the order of the pin numbers.
+
+        A copper area joins the pads of ``whole_edge`` all round, and the others by spokes.
+        """
         pins = sorted(pin_type, key=int)
         if len(pins) % 2:
             raise ValueError("a package with two equal rows has an even number of pins")
@@ -34,6 +40,7 @@ class DualRowLand:
                     self.pad_length_mm,
                     self.pad_width_mm,
                     solder_mask_margin_mm=SOLDER_MASK_MARGIN_MM,
+                    solid_zone_connection=pin in whole_edge,
                 )
                 for index, pin in enumerate(pins)
             ),

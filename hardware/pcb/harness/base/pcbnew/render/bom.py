@@ -12,9 +12,10 @@ from typing import cast
 
 from shared.components import (
     COMPONENTS,
+    DISPLAY_RIBBON,
     PIECE_MAGNET,
     POWER_SUPPLY,
-    SCREEN_SHIM,
+    RASPBERRY_PI,
     TOUCHSCREEN,
     ComponentSpec,
 )
@@ -36,12 +37,31 @@ BOM_COLUMNS = (
     "Type",
     "Your Instructions / Notes",
 )
+# The substitutes that this order accepts, by the first words of their text in the part's file.
+# Every other one needs an answer from us.
+NEEDS_NO_QUESTION = {
+    RASPBERRY_PI.key: ("Raspberry Pi 4 Model B",),
+    POWER_SUPPLY.key: (
+        "Raspberry Pi SC0218",
+        "the same supply with another mains plug",
+    ),
+    DISPLAY_RIBBON.key: ("Adafruit 4943",),
+}
 # What a buyer has to know about a loose part beyond what its data says.
 NOTES = {
+    RASPBERRY_PI.key: (
+        "We want the 4 Model B: please ask about another model only if nobody can deliver it."
+    ),
     POWER_SUPPLY.key: "With the mains plug of the country of delivery.",
-    TOUCHSCREEN.key: "Buy one spare for the whole order.",
-    SCREEN_SHIM.key: "Each post takes one of 0.5 mm, two of 0.2 mm and one of 0.1 mm. "
-    "Buy extra: the glass height is set with them.",
+    TOUCHSCREEN.key: (
+        "Elecrow DLS30035B is called DLS30035B1 in its specification. "
+        "Buy one spare for the whole order."
+    ),
+    DISPLAY_RIBBON.key: (
+        "Adafruit 4943 is the usual type, for example from The Pi Hut (105619): please measure "
+        "the first one as the request says. Or have the ribbon made to this description. Buy one "
+        "spare for the whole order."
+    ),
     PIECE_MAGNET.key: "For the chess pieces: pack them loose.",
 }
 
@@ -92,7 +112,12 @@ def buying_notes(spec: ComponentSpec) -> Iterator[str]:
     # After a colon the contract gives its reasons, which nobody needs for buying.
     texts = [text.partition(":")[0] for text in spec.sourcing.substitutes]
     warnings = [text for text in texts if text.startswith("never ")]
-    if substitutes := [text for text in texts if text not in warnings]:
+    accepted = [
+        text for text in texts if text.startswith(NEEDS_NO_QUESTION.get(spec.key, ()))
+    ]
+    if accepted:
+        yield f"Needs no question: {' / '.join(accepted)}."
+    if substitutes := [text for text in texts if text not in warnings + accepted]:
         yield f"Substitutes, ask us first: {' / '.join(substitutes)}."
     yield from (f"N{warning[1:]}." for warning in warnings)
 

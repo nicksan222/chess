@@ -4,11 +4,25 @@ Each fault below is a mistake that was made or considered during the design. A m
 misses one of them has a hole, so every test names the message it expects.
 """
 
+import re
 import unittest
 from dataclasses import replace
 from itertools import combinations
+from pathlib import Path
+from unittest.mock import patch
 
-from shared.dimensions import PI_3A_PLUS, PI_3B, PI_4B, PI_MODELS, PI_ZERO_2W, Rect
+from shared.components import touchscreen
+from shared.components.touchscreen import ModuleBox
+from shared.dimensions import (
+    PI_3A_PLUS,
+    PI_3B,
+    PI_4B,
+    PI_5,
+    PI_MODELS,
+    PI_ZERO_2W,
+    Rect,
+    layout_bodies,
+)
 from shared.dimensions.layout_bodies import (
     CONTRACT,
     Body,
@@ -19,7 +33,7 @@ from shared.dimensions.layout_bodies import (
 )
 from shared.dimensions.layout_model import checks, violations
 from shared.dimensions.raspberry_pi import PI_TOP_FACE_Z_MM, PiBox, PiModel
-from shared.dimensions.shapes import Point
+from shared.dimensions.shapes import Point, outline
 from shared.electronics.references import ComponentReference
 
 # Subject | distance | smallest distance allowed. One line for each rule of the model, and
@@ -32,26 +46,30 @@ Hall sensor H8 to Hall bypass H8                                       | 0.405  
 spacer screw (94, -183) to spacer screw (94, -232) | 44.0 | 0.5
 spacer (94, -232) to J1 PI_SOCKET                                      | 0.46   | 0.4
 USB-C plug to D1 TVS_20V                                               | 10.825 | 0.5
-rocker to C140 CAP_470U                                                | 46.85  | 0.5
+rocker to C140 CAP_470U                                                | 48.15  | 0.5
 rocker lead to C140 CAP_470U                                           | 16.25  | 0.5
-board screw (-40, -120) to screen circuit board and LCD                | 47.225 | 1.0
+screen circuit board to board screw (-40, -120)                        | 47.05  | 1.0
 Raspberry Pi 3 Model B edge connectors to boss (110, -170)             | 3.2    | 1.0
 Raspberry Pi 3 Model B USB and Ethernet sockets to UART pad 1 on top   | 13.2   | 0.9
-screen post (34.225, -177.225) to display cable                        | 13.725 | 1.0
+screen post (-46.000, -175.250) to ribbon slack                        | 2.95   | 1.0
+screen post base (-46.000, -175.250) to ribbon slack                   | 1.65   | 1.0
+ribbon plug at J5 to screen post base (46.000, -224.750)               | 1.67   | 1.0
 R28 RES_33 to the board edge                                           | 2.8    | 2.5
-C152 CAP_100N to the screen opening                                    | 7.525  | 1.0
+J5 DISPLAY_CONNECTOR to the screen opening                             | 1.05   | 1.0
+Q11 TOUCH_BUS_MOSFET to J5 DISPLAY_CONNECTOR tails                     | 0.73   | 0.5
 J1 PI_SOCKET to the Pi opening                                         | 6.35   | 1.0
 J1 PI_SOCKET to the antenna area (151.5, -220.5)                       | 0.45   | 0.0
-board screw (58, -215) to the Pi opening                               | 2.8    | 0.4
+board screw (58.5, -169) to the screen opening                         | 2.366  | 0.4
 spacer screw (94, -183) to the Pi opening                              | 0.5    | 0.4
 Raspberry Pi 3 Model B USB and Ethernet sockets inside its board opening | 1.1  | 1.0
-screen SD card socket inside its board opening                         | 2.045  | 1.0
-screw hole (58, -215) to an opening                                    | 5.9    | 2.0
+screen pin header inside its board opening                             | 2.73   | 1.0
+screen post (46.000, -224.750) inside its board opening                | 1.0    | 1.0
+screw hole (58.5, -169) to an opening                                  | 5.466  | 2.0
 spacer hole (94, -232) to an opening                                   | 1.65   | 1.5
-board between the openings                                             | 25.0   | 8.0
-board in front of the screen                                           | 10.9   | 8.0
+board between the openings                                             | 15.0   | 8.0
+board in front of the screen                                           | 10.0   | 8.0
 board in front of the Pi                                               | 5.0    | 4.0
-+5V path above the screen opening                                      | 21.725 | 20.0
++5V path above the screen opening                                      | 20.825 | 20.0
 +5V path past the screw (110, -170)                                    | 21.025 | 20.0
 +5V path beside the screw (110, -170)                                  | 25.2   | 20.0
 signals between the Pi opening and UART pad 1 on top                   | 11.1   | 6.0
@@ -59,26 +77,35 @@ J1 PI_SOCKET to the case ledge                                         | 2.95   
 C1 CAP_470U above the floor                                            | 5.45   | 0.8
 Raspberry Pi 3 Model B board and underside to the case ledge           | 2.0    | 1.0
 Raspberry Pi 3 Model B board and underside above the floor             | 4.01   | 0.8
-display cable to the case ledge                                        | 32.7   | 1.0
-rocker lead above the floor                                            | 1.4    | 0.8
-screen screw (34.225, -222.785) to the hole in its post                | 0.45   | 0.4
+ribbon slack to the case ledge                                         | 19.7   | 1.0
+ribbon slack above the floor                                           | 0.8    | 0.8
+rocker lead above the floor                                            | 1.5    | 0.8
+screen hole (46, -224.75) to the screw in its post                     | 0.1    | 0.1
+screen screw (46, -224.75) to the panel                                | 0.69   | 0.5
+screen screw (46, -224.75) under the plate                             | 0.85   | 0.15
+screen header joints under the plate                                   | 0.32   | 0.15
+screen touch cable under the plate                                     | 0.3    | 0.15
+screen panel cable under the plate                                     | 0.23   | 0.15
+screen backlight cable under the plate                                 | 0.23   | 0.15
+ribbon plug at J5, one pin too far to the rear, onto a post            | 0.87   | 0.4
+ribbon plug at the screen, one pin too far to the front, onto a post   | 0.87   | 0.4
 board screw (-120, -120) under the plate                               | 0.2    | 0.15
-screen glass inside the plate opening                                  | 0.595  | 0.55
+screen glass inside the plate opening                                  | 0.6    | 0.55
 D1 TVS_20V under the plate                                             | 1.55   | 0.15
 Raspberry Pi 3 Model B USB and Ethernet sockets under the plate        | 1.59   | 1.0
 USB-C plug beside its opening                                          | 1.5    | 1.0
 USB-C plug above and below its opening                                 | 1.13   | 1.0
 case above the USB-C opening                                           | 2.55   | 1.5
 ledge above the rocker pocket                                          | 2.5    | 2.0
-front wall from the side wall to the rocker pocket                     | 35.2   | 0.0
-front wall from the rocker pocket to the USB-C opening                 | 15.2   | 2.0
+front wall from the side wall to the rocker pocket                     | 35.25  | 0.0
+front wall from the rocker pocket to the USB-C opening                 | 15.25  | 2.0
 front wall from the USB-C opening to an air outlet                     | 115.5  | 2.0
 front wall from an air outlet to the side wall                         | 0.5    | 0.0
 ledge above the air outlets                                            | 3.45   | 2.0
 plate screw (0, -244.4): insert to the board pocket                    | 1.7    | 1.6
 plate screw (0, -244.4): recess to the plate edge                      | 1.5    | 1.5
-plate screw (0, -244.4): recess to the screen opening                  | 9.4    | 2.0
-plate screw (-164.4, -244.4): insert to the rocker pocket              | 40.1   | 2.0
+plate screw (0, -244.4): recess to the screen opening                  | 12.15  | 2.0
+plate screw (-164.4, -244.4): insert to the rocker pocket              | 40.15  | 2.0
 plate screw (0, -244.4): insert to the USB-C opening                   | 65.5   | 2.0
 plate screw (164.4, -244.4): insert to the air outlet at x 150         | 5.4    | 2.0
 rim beside the plate                                                   | 2.3    | 2.0
@@ -88,7 +115,6 @@ finger notch at x -40 to the plate screw (0, -244.4)                   | 30.699 
 finger notch at x 40 to the opening at x 48                            | 7.0    | 2.0
 foot (-161, -244) to the case edge                                     | 3.41   | 2.0
 foot (161, -244) to the hatch cover                                    | 1.41   | 1.0
-foot (20, -200) to the screen screw (34.225, -222.785)                 | 17.971 | 1.5
 foot (161, -244) to the vent at -230                                   | 23.063 | 1.5
 vent at -230 to the hatch cover                                        | 2.0    | 2.0
 vent at -190 to the boss (110, -170)                                   | 13.4   | 0.0
@@ -106,6 +132,31 @@ card beside its pocket                                                 | 1.5    
 card tip to the end of the ledge cut                                   | 2.2    | 1.0
 card beside the ledge cut                                              | 2.0    | 1.0
 """
+
+
+# The limits of the bench check `screen`, in the order of its sentence.
+_BENCH_LIMITS = re.compile(
+    r"solder joints stand at most (\S+) mm above the circuit board, the cable of the touch "
+    r"panel at most (\S+) mm and those of the display at most (\S+) mm\. Past the glass the "
+    r"cable of the touch panel stands out at most (\S+) mm, those of the display at most "
+    r"(\S+) mm\."
+)
+# The same limits in the request to the shop that buys the first screen.
+_REQUEST_LIMITS = re.compile(
+    r"solder joints at most (\S+) mm, cable of the touch panel at most (\S+) mm, cables of the "
+    r"display at most (\S+) mm\. Past the edge of the glass: cable of the touch panel at most "
+    r"(\S+) mm, cables of the display at most (\S+) mm\."
+)
+_DOCS = Path(__file__).resolve().parents[3] / "docs"
+
+
+def _screen_limits(page: str, sentence: re.Pattern[str]) -> tuple[float, ...]:
+    """The limits (mm) that a page of the documents gives for the end with the pins."""
+    # A quotation has a mark at the start of every line.
+    words = (_DOCS / page).read_text("utf-8").replace("\n>", "\n").split()
+    limits = sentence.search(" ".join(words))
+    assert limits is not None, page
+    return tuple(map(float, limits.groups()))
 
 
 def _moved(
@@ -165,11 +216,12 @@ class ContractLayoutTest(unittest.TestCase):
             "board screw": 20,
             "screen post (": 4,
             "screen post base": 4,
-            "screen standoff": 4,
+            "screen screw": 4,
             "UART pad": 6,
             "alignment mark": 6,
             "test pad": 12,
-            "display cable": 1,
+            "ribbon plug": 2,
+            "ribbon slack": 1,
             "rocker": 2,
             "USB-C plug": 1,
         }.items():
@@ -190,6 +242,46 @@ class ContractLayoutTest(unittest.TestCase):
             bodies: tuple[Body, ...] = (*fixed_bodies(CONTRACT), *pi_bodies(model))
             names = [body.name for body in bodies]
             self.assertEqual(len(names), len(set(names)), model.name)
+
+    def test_a_screen_at_the_limits_of_its_bench_check_fits(self) -> None:
+        """Nobody prints a plate that presses on a screen which passed the check."""
+        joints, touch, display, touch_out, display_out = _screen_limits(
+            "bring-up.md", _BENCH_LIMITS
+        )
+        front = touchscreen.TOUCHSCREEN_CIRCUIT_BOARD_FRONT_Z_MM
+
+        def largest(box: ModuleBox, height: float, past_glass: float) -> ModuleBox:
+            passed = replace(
+                box,
+                x_mm=(box.x_mm[1] - past_glass, box.x_mm[1]),
+                z_mm=(front - height, front),
+            )
+            # The part of the contract passes the check too.
+            self.assertGreaterEqual(box.x_mm[0], passed.x_mm[0] - 1e-9, box.name)
+            self.assertGreaterEqual(box.z_mm[0], passed.z_mm[0] - 1e-9, box.name)
+            return passed
+
+        solder = touchscreen.TOUCHSCREEN_HEADER_JOINTS
+        with patch.multiple(
+            layout_bodies,
+            TOUCHSCREEN_HEADER_JOINTS=largest(
+                solder, joints, solder.x_mm[1] - solder.x_mm[0]
+            ),
+            TOUCHSCREEN_TOUCH_FLEX=largest(
+                touchscreen.TOUCHSCREEN_TOUCH_FLEX, touch, touch_out
+            ),
+            TOUCHSCREEN_PANEL_CABLES=tuple(
+                largest(cable, display, display_out)
+                for cable in touchscreen.TOUCHSCREEN_PANEL_CABLES
+            ),
+        ):
+            self.assertEqual(violations(PI_4B), ())
+
+    def test_the_shop_measures_the_first_screen_against_the_same_limits(self) -> None:
+        self.assertEqual(
+            _screen_limits("fabrication.md", _REQUEST_LIMITS),
+            _screen_limits("bring-up.md", _BENCH_LIMITS),
+        )
 
     def test_the_skipped_pairs_are_far_apart(self) -> None:
         """The model leaves out pairs by their distance along X, never by mistake."""
@@ -226,20 +318,20 @@ class BoardFaultTest(LayoutTestCase):
 
     def test_a_boss_in_the_screen_opening(self) -> None:
         self.assert_caught(
-            _screw_moved((58.0, -215.0), (43.0, -200.0)),
+            _screw_moved((58.5, -169.0), (43.0, -200.0)),
             "screw hole (43, -200) to an opening",
         )
 
-    def test_a_boss_under_the_display_cable(self) -> None:
+    def test_a_boss_under_the_ribbon(self) -> None:
         self.assert_caught(
-            _screw_moved((58.0, -215.0), (48.0, -200.0)),
-            "display cable to boss (48, -200)",
+            _screw_moved((58.5, -169.0), (41.0, -200.0)),
+            "ribbon slack to boss (41, -200)",
         )
 
     def test_a_boss_at_the_edge_of_the_screen_opening(self) -> None:
         self.assert_caught(
-            _screw_moved((-62.0, -196.0), (-48.0, -200.0)),
-            "board screw (-48, -200) to the screen opening",
+            _screw_moved((-62.0, -196.0), (-55.0, -200.0)),
+            "board screw (-55, -200) to the screen opening",
         )
 
     def test_a_boss_in_the_five_volt_path(self) -> None:
@@ -379,6 +471,34 @@ class PlateFaultTest(LayoutTestCase):
             replace(CONTRACT, plate_screen_opening=opening), "inside the plate opening"
         )
 
+    def test_a_plate_that_presses_on_the_ends_of_the_screen(self) -> None:
+        """Each pocket is there for a part: without it that part carries the plate."""
+        pockets = CONTRACT.plate_pockets
+        pin_end, touch = len(pockets) - 2, len(pockets) - 1
+        for index, message in (
+            (0, "screen screw (-46, -224.75) under the plate"),
+            (pin_end, "screen header joints under the plate"),
+            (pin_end, "screen panel cable under the plate"),
+            (pin_end, "screen backlight cable under the plate"),
+            (touch, "screen touch cable under the plate"),
+        ):
+            with self.subTest(message):
+                fewer = tuple(p for i, p in enumerate(pockets) if i != index)
+                self.assert_caught(replace(CONTRACT, plate_pockets=fewer), message)
+
+    def test_a_rib_beside_the_glass_presses_on_the_cable_of_the_panel(self) -> None:
+        """The plate opening alone leaves 0.6 mm, and the cable stands out 0.8 mm."""
+        *heads, (pin_end, depth), touch = CONTRACT.plate_pockets
+        for name, rib in (("panel cable", 1.7), ("backlight cable", 0.1)):
+            closed = replace(
+                outline(pin_end), x1=CONTRACT.plate_screen_opening.x0 - rib
+            )
+            with self.subTest(name):
+                self.assert_caught(
+                    replace(CONTRACT, plate_pockets=(*heads, (closed, depth), touch)),
+                    f"screen {name} under the plate: -1.17 mm",
+                )
+
     def test_a_screw_head_that_touches_the_plate(self) -> None:
         self.assert_caught(
             replace(CONTRACT, screw_head_height_mm=4.0),
@@ -410,7 +530,7 @@ class PlateFaultTest(LayoutTestCase):
         )
 
     def test_a_plate_screw_beside_the_screen(self) -> None:
-        screws = (*CONTRACT.plate_screws, (0.0, -236.0))
+        screws = (*CONTRACT.plate_screws, (0.0, -234.0))
         self.assert_caught(
             replace(CONTRACT, plate_screws=screws), "recess to the screen opening"
         )
@@ -476,10 +596,9 @@ class CaseFaultTest(LayoutTestCase):
             "finger notch at x 0 to the plate screw (0, -244.4)",
         )
 
-    def test_a_foot_on_a_vent_a_screw_or_the_hatch(self) -> None:
+    def test_a_foot_on_a_vent_or_the_hatch(self) -> None:
         for foot, message in (
             ((116.0, -210.0), "to the vent at"),
-            ((-39.0, -220.0), "to the screen screw"),
             ((145.0, -215.0), "to the hatch cover"),
             ((170.0, 100.0), "to the case edge"),
         ):
@@ -494,15 +613,27 @@ class CaseFaultTest(LayoutTestCase):
         rear = (*CONTRACT.vents, Rect(96.0, 136.0, -171.5, -168.5))
         self.assert_caught(replace(CONTRACT, vents=rear), "to the boss (110, -170)")
 
-    def test_a_screen_post_away_from_its_standoff(self) -> None:
-        posts = tuple((x + 0.4, y) for x, y in CONTRACT.screen_posts)
+    def test_a_screen_post_away_from_its_hole(self) -> None:
+        posts = tuple((x + 0.2, y) for x, y in CONTRACT.screen_posts)
         self.assert_caught(
-            replace(CONTRACT, screen_posts=posts), "to the hole in its post"
+            replace(CONTRACT, screen_posts=posts), "to the screw in its post"
         )
 
-    def test_cable_slack_that_reaches_the_pi(self) -> None:
+    def test_posts_that_let_a_plug_sit_one_pin_off(self) -> None:
+        """Only a post beside each end of the plugs keeps 5 V from the ground pin."""
+        for side, sign in (("rear", 1), ("front", -1)):
+            posts = tuple(
+                (x, y + sign * 3.0 if (y > -200.0) == (sign > 0) else y)
+                for x, y in CONTRACT.screen_posts
+            )
+            found = self.assert_caught(
+                replace(CONTRACT, screen_posts=posts), f"one pin too far to the {side}"
+            )
+            self.assertEqual(sum("onto a post" in line for line in found), 2)
+
+    def test_a_ribbon_that_reaches_the_pi(self) -> None:
         cable = replace(CONTRACT.cable_reserve, x1=80.0)
-        self.assert_caught(replace(CONTRACT, cable_reserve=cable), "display cable")
+        self.assert_caught(replace(CONTRACT, cable_reserve=cable), "ribbon slack")
 
     def test_a_card_without_room_to_leave(self) -> None:
         self.assert_caught(
@@ -569,6 +700,18 @@ class PiModelTest(LayoutTestCase):
                     "tall part",
                     replace(model, parts=(*model.parts, tall)),
                 )
+
+    def test_the_pi_5_takes_a_low_heat_sink_but_not_the_makers_cooler(self) -> None:
+        """Both stand on the processor, 2.4 mm above the Pi (maker's STEP file).
+
+        The cooler is 9.4 mm from its foot to the top of its fan, measured in the 1:1
+        drawing of its product brief (January 2026, page 5).
+        """
+        for height, fits in ((8.0, True), (9.4, False)):
+            on_top = PiBox("cooler", (13.0, 53.0), (8.0, 38.0), (2.4, 2.4 + height))
+            found = violations(replace(PI_5, parts=(*PI_5.parts, on_top)))
+            with self.subTest(height=height):
+                self.assertEqual(not found, fits)
 
     def test_parts_pass_each_other_only_with_room_between_their_heights(self) -> None:
         """The console pads hang down to z 21.4; the box below them ends short of it."""

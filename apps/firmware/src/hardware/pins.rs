@@ -79,7 +79,7 @@ pub struct TouchPins {
     pub clock: Pin<24, InputOutput>,
     /// Net `TOUCH_INT_N`. Low while touched; relies on the Pi's pull-up.
     pub interrupt: Pin<4, Input>,
-    /// Net `TOUCH_RST_N`. Active low; the module pulls it up.
+    /// Net `TOUCH_RST_N`. Active low; the board pulls it up.
     pub reset: Pin<17, Output>,
 }
 
@@ -96,7 +96,7 @@ pub struct DisplayPins {
     pub select: Pin<8, Output>,
     /// Net `LCD_DC`. Low for a command byte, high for its parameters and pixels.
     pub data_command: Pin<25, Output>,
-    /// Net `LCD_RST_N`. Active low; the module pulls it up.
+    /// Net `LCD_RST_N`. Active low; the board pulls it up.
     pub reset: Pin<27, Output>,
     /// Net `LCD_BL_PWM`. The board pulls it down, so the backlight starts dark.
     pub backlight: Pin<13, Output>,

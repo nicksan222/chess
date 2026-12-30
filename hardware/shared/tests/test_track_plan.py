@@ -23,13 +23,14 @@ PLAN_FILE = ROOT / "docs/superpowers/specs/2026-12-24-final-hardware-strip-track
 # out from the coordinates in the file and the data sheet.
 _MEASURED = """
 LED_DATA_R track at (101.41, -238) to R28 RES_33                    | 0.7   | 0.2
-TOUCH_INT_N track at (104, -172.8) to the board screw (110, -170)   | 1.021 | 0.0
-TOUCH_INT_N via at (104, -172.8) to the board screw (110, -170)     | 0.821 | 0.0
+LCD_MOSI_R via at (61, -194.92) to R65 RES_330                      | 0.52  | 0.2
+LED_DATA_R track at (-56, -238) to the board screw (-62, -196)      | 0.4   | 0.0
+LCD_CS_N via at (62.8, -187.3) to the board screw (58.5, -169)      | 12.998 | 0.0
 LCD_BL_PWM track at (98, -221.5) to the Pi spacer (94, -209)        | 1.01  | 0.2
-LCD_BL_PWM track at (98, -178.8) to the Pi spacer (94, -183)        | 1.6   | 0.2
+LCD_BL_PWM track at (98, -178.8) to the Pi spacer (94, -183)        | 1.21  | 0.2
 TOUCH_SCL track at (128.08, -232) to header pin 15                  | 0.32  | 0.2
 LED_DATA_R track at (101.41, -238) to the board edge                | 1.9   | 0.5
-LED_CLK_R track at (-50, -237.1) to the screen opening              | 3.9   | 0.5
+LED_CLK_R track at (-55, -237.1) to the screen opening              | 3.9   | 0.5
 LED_EN track at (102.68, -236) to the Pi opening                    | 0.9   | 0.5
 I2C_SDA track at (144.59, -230.73) to the antenna area (151.5, -220.5) | 0.25 | 0.0
 """
@@ -74,7 +75,7 @@ class CommittedPlanTest(unittest.TestCase):
 
     def test_every_track_and_via_is_read(self) -> None:
         vias = [copper for copper in self.plan if len(copper.sides) == 2]
-        self.assertEqual((len(self.plan), len(vias)), (157, 45))
+        self.assertEqual((len(self.plan), len(vias)), (160, 34))
 
     def test_every_pi_signal_is_planned_and_starts_at_its_header_pin(self) -> None:
         planned = {copper.net for copper in self.plan}
@@ -115,7 +116,9 @@ class TrackFaultTest(unittest.TestCase):
         )
 
     def test_a_track_under_a_foreign_part(self) -> None:
-        self.assert_caught(_track((-90.0, -220.0), (-60.0, -220.0)), "to U74 EFUSE")
+        self.assert_caught(
+            _track((-90.0, -220.0), (-60.0, -220.0)), "to Q3 INPUT_TRANSISTOR"
+        )
         self.assert_caught(
             _track((-104.0, -190.0), (-104.0, -174.0), _BOTTOM), "to C140 CAP_470U"
         )
@@ -125,10 +128,10 @@ class TrackFaultTest(unittest.TestCase):
             check.subject
             for check in track_checks(_track((-90.0, -220.0), (-60.0, -220.0), _BOTTOM))
         }
-        self.assertFalse(any("U74 EFUSE" in subject for subject in checked))
+        self.assertFalse(any("Q3" in subject for subject in checked))
 
     def test_a_via_counts_on_both_sides(self) -> None:
-        for point, part in (((-75.0, -220.0), "U74"), ((-104.0, -182.0), "C140")):
+        for point, part in (((-75.0, -220.0), "Q3"), ((-104.0, -182.0), "C140")):
             with self.subTest(part=part):
                 self.assert_caught(_track(point, point, _BOTH), f"to {part}")
 

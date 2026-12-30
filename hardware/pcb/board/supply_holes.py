@@ -4,8 +4,9 @@
 loses. That voltage hardly changes when some of several vias are missing, but the ones that
 are left then carry far more.
 
-A hole may get 25 K warmer than the board. No sheet says so: it is a choice between the 22 K
-of the warmest via of this board and the 68 K of the same via without the two beside it.
+A hole may get 25 K warmer than the board. No sheet says so: it is a choice between the 19 K
+of the warmest hole of this board, at the socket, and the 42 K that the vias behind the input
+switch reach when two of the eight are left.
 """
 
 from __future__ import annotations
@@ -18,13 +19,13 @@ import pcbnew
 from pcb.components.connectors.usb_c_receptacle_16_pin import UsbCReceptaclePin
 from pcb.harness import Endpoint
 from pcb.harness.checks.pcbnew.hole_currents import hole_currents
+from shared.components.screen_fuse import SCREEN_FUSE_TRIP_AMPS
 from shared.electronics.references import ComponentReference as Ref
 
 from .nets import BoardNet
 from .power.contract import resistance
-from .power.efuse import current_limit_amps
 from .power.led_supply import led_limit_amps
-from .power.supply import DISPLAY_AMPS, SENSOR_AMPS
+from .power.supply import PATH_AMPS, SENSOR_AMPS
 from .stackup import COPPER_MM
 
 if TYPE_CHECKING:
@@ -33,6 +34,8 @@ if TYPE_CHECKING:
 MOST_RISE_KELVIN = 25.0
 # Half of this makes the warmest via 1 K cooler.
 CELL_MM = 1.0
+# What the fuse of the screen carries before it is sure to trip.
+SCREEN_AMPS = SCREEN_FUSE_TRIP_AMPS
 
 
 @dataclass(frozen=True)
@@ -57,35 +60,34 @@ class HoleLimit:
 
 def hole_limits(board: Board) -> tuple[HoleLimit, ...]:
     """Every supply at the most that its fuse, its switch or its parts let through."""
-    header, screen = board.host_header.reference, Ref.DISPLAY_CONNECTOR
+    header = board.host_header.reference
     leds = {led.reference for led in board.leds.values()}
     three_volts = BoardNet.THREE_VOLTS_THREE
     sensing = {pin.reference for pin in board.net_members(three_volts)}
-    sensing -= {header, screen}
-    input_amps = current_limit_amps(resistance(Ref.EFUSE_CURRENT_LIMIT)).maximum
+    sensing -= {header}
     led_amps = led_limit_amps(resistance(Ref.LED_SWITCH_LIMIT)).maximum
     return (
         HoleLimit(
-            "VBUS from the socket to the eFuse",
+            "VBUS from the socket to the input switch",
             BoardNet.VBUS,
             (
-                *_shares(board, BoardNet.VBUS, {Ref.POWER_INPUT}, input_amps),
-                *_shares(board, BoardNet.VBUS, {Ref.INPUT_EFUSE}, -input_amps),
+                *_shares(board, BoardNet.VBUS, {Ref.POWER_INPUT}, PATH_AMPS),
+                *_shares(board, BoardNet.VBUS, {Ref.INPUT_SWITCH}, -PATH_AMPS),
             ),
         ),
         HoleLimit(
-            "+5V from the eFuse to the Pi",
+            "+5V from the input switch to the Pi",
             BoardNet.FIVE_VOLTS,
             (
-                *_shares(board, BoardNet.FIVE_VOLTS, {Ref.INPUT_EFUSE}, input_amps),
-                *_shares(board, BoardNet.FIVE_VOLTS, {header}, -input_amps),
+                *_shares(board, BoardNet.FIVE_VOLTS, {Ref.INPUT_SWITCH}, PATH_AMPS),
+                *_shares(board, BoardNet.FIVE_VOLTS, {header}, -PATH_AMPS),
             ),
         ),
         HoleLimit(
-            "+5V from the eFuse to the LED switch",
+            "+5V from the input switch to the LED switch",
             BoardNet.FIVE_VOLTS,
             (
-                *_shares(board, BoardNet.FIVE_VOLTS, {Ref.INPUT_EFUSE}, led_amps),
+                *_shares(board, BoardNet.FIVE_VOLTS, {Ref.INPUT_SWITCH}, led_amps),
                 *_shares(board, BoardNet.FIVE_VOLTS, {Ref.LED_SWITCH}, -led_amps),
             ),
         ),
@@ -98,11 +100,28 @@ def hole_limits(board: Board) -> tuple[HoleLimit, ...]:
             ),
         ),
         HoleLimit(
-            "+3V3 from the Pi to the screen and the sensors",
+            "+5V from the input switch to the screen",
+            BoardNet.FIVE_VOLTS,
+            (
+                *_shares(board, BoardNet.FIVE_VOLTS, {Ref.INPUT_SWITCH}, SCREEN_AMPS),
+                *_shares(board, BoardNet.FIVE_VOLTS, {Ref.DISPLAY_FUSE}, -SCREEN_AMPS),
+            ),
+        ),
+        HoleLimit(
+            "the 5 V of the screen from its fuse to the ribbon",
+            BoardNet.SCREEN_5V,
+            (
+                *_shares(board, BoardNet.SCREEN_5V, {Ref.DISPLAY_FUSE}, SCREEN_AMPS),
+                *_shares(
+                    board, BoardNet.SCREEN_5V, {Ref.DISPLAY_CONNECTOR}, -SCREEN_AMPS
+                ),
+            ),
+        ),
+        HoleLimit(
+            "+3V3 from the Pi to the sensors",
             three_volts,
             (
-                *_shares(board, three_volts, {header}, DISPLAY_AMPS + SENSOR_AMPS),
-                *_shares(board, three_volts, {screen}, -DISPLAY_AMPS),
+                *_shares(board, three_volts, {header}, SENSOR_AMPS),
                 *_shares(board, three_volts, sensing, -SENSOR_AMPS),
             ),
         ),
@@ -110,8 +129,8 @@ def hole_limits(board: Board) -> tuple[HoleLimit, ...]:
             "ground from the Pi to the socket",
             BoardNet.GROUND,
             (
-                *_shares(board, BoardNet.GROUND, {header}, input_amps),
-                *_shares(board, BoardNet.GROUND, {Ref.POWER_INPUT}, -input_amps),
+                *_shares(board, BoardNet.GROUND, {header}, PATH_AMPS),
+                *_shares(board, BoardNet.GROUND, {Ref.POWER_INPUT}, -PATH_AMPS),
             ),
         ),
     )

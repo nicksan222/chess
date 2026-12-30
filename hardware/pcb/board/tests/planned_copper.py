@@ -80,12 +80,11 @@ def _pads(part: BoardComponent[StrEnum]) -> Iterable[tuple[Endpoint, Piece]]:
 
 
 def package_copper(board: Board) -> tuple[Piece, ...]:
-    """The tracks and vias that the packages bring along, such as those of the eFuse."""
+    """The tracks and vias that the packages bring along, such as those of J6."""
     pieces: list[Piece] = []
     for part in placed_parts(board):
-        routing = part.definition.routing
         face = _face(part)
-        for path in routing.paths:
+        for path in part.definition.routing.paths:
             net = part.net(path.pin).label
             corners = [_place_of(part, point) for point in path.points]
             pieces.extend(
@@ -94,10 +93,6 @@ def package_copper(board: Board) -> tuple[Piece, ...]:
             )
             if path.via:
                 pieces.append(_package_via(board, net, corners[-1]))
-        pieces.extend(
-            _package_via(board, part.net(via.pin).label, _place_of(part, via.center))
-            for via in routing.vias
-        )
     return tuple(pieces)
 
 

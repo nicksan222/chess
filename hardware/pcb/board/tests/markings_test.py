@@ -21,6 +21,7 @@ from pcb.board.tests.reading import placed_parts, square_under
 from pcb.harness import BoardComponent, PadKind, Point, Side
 from pcb.harness.base.pcbnew.layout import Label
 from shared.dimensions import BOARD_SQUARES
+from shared.electronics.references import ComponentReference as Ref
 
 BOARD = Board()
 LABELS = labels()
@@ -150,7 +151,7 @@ def texts_over_holes(board: pcbnew.BOARD) -> set[str]:
 def test_no_text_or_name_is_printed_over_a_hole(routed_file: Path) -> None:
     board = pcbnew.LoadBoard(str(routed_file))
     texts = {text.GetText() for text in printed_texts(board)}
-    assert {"J6", "U74", *(label.text for label in LABELS)} <= texts
+    assert {"J6", "U80", *(label.text for label in LABELS)} <= texts
     assert not texts_over_holes(board)
 
 
@@ -180,9 +181,9 @@ def test_a_turned_or_mirrored_text_is_found(routed_file: Path) -> None:
     board = pcbnew.LoadBoard(str(routed_file))
     texts = {text.GetText(): text for text in printed_texts(board)}
     texts["SCREEN"].Rotate(texts["SCREEN"].GetPosition(), pcbnew.EDA_ANGLE(180))
-    texts["U74"].SetMirrored(True)
+    texts["U80"].SetMirrored(True)
     texts["ROCKER SWITCH"].SetMirrored(False)
-    assert misread_texts(board) == {"SCREEN", "U74", "ROCKER SWITCH"}
+    assert misread_texts(board) == {"SCREEN", "U80", "ROCKER SWITCH"}
 
 
 def test_no_two_texts_overlap() -> None:
@@ -215,10 +216,16 @@ def test_every_square_name_stands_on_its_own_square() -> None:
     }
 
 
-def nearest_part(text: str, side: Side) -> str:
-    """The part on this side whose middle is closest to a text."""
-    (label,) = (each for each in LABELS if each.text == text and each.side is side)
-    parts = [part for part in placed_parts(BOARD) if part.placement.side is side]
+def nearest_part(label: Label) -> str:
+    """The part on the side of a text that is closest to it.
+
+    The holes for the console have their names on both sides.
+    """
+    parts = [
+        part
+        for part in placed_parts(BOARD)
+        if part.placement.side is label.side or part.reference == Ref.UART_PADS
+    ]
 
     def distance(part: BoardComponent[StrEnum]) -> float:
         body, at = body_box(part), label.center
@@ -235,23 +242,41 @@ def nearest_part(text: str, side: Side) -> str:
         ("USB-C 5 V", Side.BOTTOM, "J6"),
         ("ROCKER SWITCH", Side.BOTTOM, "J7"),
         ("SCREEN", Side.BOTTOM, "J5"),
-        ("VCC", Side.BOTTOM, "J5"),
+        ("VCC 5V", Side.BOTTOM, "J5"),
         ("PIN 1", Side.BOTTOM, "J1"),
         ("PI CONSOLE 3.3 V", Side.TOP, "J8"),
-        ("FAULT", Side.TOP, "TP17"),
+        ("GATE", Side.TOP, "TP17"),
         ("LED_5V", Side.TOP, "TP14"),
         ("VBUS", Side.TOP, "TP13"),
     ],
 )
 def test_a_legend_stands_beside_its_part(text: str, side: Side, reference: str) -> None:
-    assert nearest_part(text, side) == reference
+    (label,) = (each for each in LABELS if each.text == text and each.side is side)
+    assert nearest_part(label) == reference
 
 
-@pytest.mark.parametrize(("text", "pin"), [("VCC", "1"), ("PIN 1", "1")])
-def test_a_pin_is_named_at_its_own_end(text: str, pin: str) -> None:
-    (label,) = (each for each in LABELS if each.text == text)
-    connector = {"VCC": "J5", "PIN 1": "J1"}[text]
+# The words beside the pins of the module: LCDWIKI MSP3526, schematic of 2023-03-27, P2.
+RIBBON = """
+VCC GND LCD_CS LCD_RST LCD_RS SDI SCK LED SDO CTP_SCL CTP_RST CTP_SDA CTP_INT SD_CS
+"""
+
+
+@pytest.mark.parametrize(
+    ("connector", "text", "pin"),
+    [
+        ("J1", "PIN 1", "1"),
+        *(("J5", text, str(pin)) for pin, text in enumerate(RIBBON.split(), start=1)),
+    ],
+)
+def test_a_pin_is_named_at_its_own_end(connector: str, text: str, pin: str) -> None:
     (part,) = (each for each in placed_parts(BOARD) if each.reference == connector)
+    # The supply also says how much it is.
+    texts = {"VCC": "VCC 5V"}.get(text, text)
+    (label,) = (
+        each
+        for each in LABELS
+        if each.text == texts and nearest_part(each) == connector
+    )
     land = part.definition.land_pattern
     assert land is not None
     places = {str(pad.pin): part.drawing_point(pad.center) for pad in land.pads}

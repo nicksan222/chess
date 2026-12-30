@@ -27,8 +27,9 @@ from .electronics.raspberry_pi_header import (
 from .hall_banks import HallBank, SquarePosition
 
 # --- Supply nets ------------------------------------------------------------
-THREE_VOLT_NET = "+3V3"  # From the Pi: screen, sensors and expanders.
-FIVE_VOLT_NET = "+5V"  # Behind the eFuse: the Pi and the LED switch.
+THREE_VOLT_NET = "+3V3"  # From the Pi: sensors and expanders.
+FIVE_VOLT_NET = "+5V"  # Behind the input switch: the Pi, the LED switch and the screen.
+SCREEN_SUPPLY_NET = "SCREEN_5V"  # From +5V through the resettable fuse to the screen.
 GROUND_NET = "GND"
 
 
@@ -37,7 +38,8 @@ class HostSignal(StrEnum):
 
     The two SPI outputs of the screen and of the LEDs pass a series resistor next to the
     Pi, and the console input passes one at its pad: `behind_series_resistor` names the
-    net on the far side.
+    net on the far side. At the ribbon of the screen every line passes another resistor, and
+    the touch bus a level shifter: see `behind_cable_resistor` and `on_the_screen_side`.
     """
 
     I2C_SDA = "I2C_SDA"  # Sensors only.
@@ -166,8 +168,9 @@ LED_CLOCK_BUFFER_NET = "LED_CLK_BUF"
 LED_DATA_NET = "LED_DATA_5V"
 LED_CLOCK_NET = "LED_CLK_5V"
 
-# Signals with a series resistor. The fast ones have 33 ohm at the Pi. The console input has
-# 1 kohm at its pad, because a serial adapter keeps its output high while the Pi has no supply.
+# Signals with a series resistor. The fast ones have it at the Pi: 33 ohm for the LEDs and
+# 56 ohm for the screen. The console input has 1 kohm at its pad, because a serial adapter
+# keeps its output high while the Pi has no supply.
 # LED_EN has one as well, but its far side is the board's own net LED_SWITCH_EN.
 SIGNALS_WITH_SERIES_RESISTOR = (
     HostSignal.LCD_SCLK,
@@ -176,9 +179,26 @@ SIGNALS_WITH_SERIES_RESISTOR = (
     HostSignal.LED_DATA,
     HostSignal.UART_RX,
 )
-# These have another one where their track meets the cable of the screen: 56 ohm for the clock
-# and 33 ohm for the data.
-SIGNALS_WITH_CABLE_RESISTOR = (HostSignal.LCD_SCLK, HostSignal.LCD_MOSI)
+# These have one where their track meets the ribbon of the screen. The lines that the Pi moves
+# have 330 ohm there, which round the edges and limit what a ribbon plugged one pin off pushes
+# into the Pi. The two outputs of the screen have 1 kohm, because the module may run while the
+# Pi has no 3.3 V.
+SIGNALS_WITH_CABLE_RESISTOR = (
+    HostSignal.LCD_CS_N,
+    HostSignal.LCD_RST_N,
+    HostSignal.LCD_DC,
+    HostSignal.LCD_MOSI,
+    HostSignal.LCD_SCLK,
+    HostSignal.LCD_BL_PWM,
+    HostSignal.LCD_MISO,
+    HostSignal.TOUCH_SDA,
+    HostSignal.TOUCH_SCL,
+    HostSignal.TOUCH_RST_N,
+    HostSignal.TOUCH_INT_N,
+)
+# The screen module pulls these two up to its 5 V. Behind the resistor of each line, a MOSFET
+# keeps that from the Pi.
+SIGNALS_WITH_LEVEL_SHIFTER = (HostSignal.TOUCH_SDA, HostSignal.TOUCH_SCL)
 
 
 def behind_series_resistor(signal: HostSignal) -> str:
@@ -189,10 +209,20 @@ def behind_series_resistor(signal: HostSignal) -> str:
 
 
 def behind_cable_resistor(signal: HostSignal) -> str:
-    """Net from a signal's second resistor to the cable of the screen."""
+    """Net on the ribbon's side of a resistor at the ribbon.
+
+    It ends at the ribbon, or for the touch bus at the level shifter in front of it.
+    """
     if signal not in SIGNALS_WITH_CABLE_RESISTOR:
-        raise ValueError(f"{signal} has no resistor at the cable")
+        raise ValueError(f"{signal} has no resistor at the ribbon")
     return f"{signal}_CABLE"
+
+
+def on_the_screen_side(signal: HostSignal) -> str:
+    """Net of a touch bus line on the 5 V side of its level shifter."""
+    if signal not in SIGNALS_WITH_LEVEL_SHIFTER:
+        raise ValueError(f"{signal} has no level shifter")
+    return f"{signal}_5V"
 
 
 def led_link_nets(left: SquarePosition, right: SquarePosition) -> tuple[str, str]:

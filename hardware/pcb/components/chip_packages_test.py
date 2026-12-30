@@ -32,8 +32,8 @@ from shared.dimensions import HALL_BYPASS_OFFSET_MM
 type Definition = ComponentDefinition[StrEnum]
 
 FOLDERS = (
-    *("capacitors", "gpio_expanders", "hall_sensors", "leds"),
-    *("level_shifters", "power", "resistors", "tvs_diodes"),
+    *("capacitors", "fuses", "gpio_expanders", "hall_sensors", "leds"),
+    *("level_shifters", "power", "resistors", "transistors", "tvs_diodes"),
 )
 # A Hall sensor and its capacitor form one cell and stand closer than other parts; see
 # `BodyKind.SENSOR_CELL` in `shared.dimensions.layout_model`.

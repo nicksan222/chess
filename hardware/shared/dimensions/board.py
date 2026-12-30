@@ -31,8 +31,8 @@ GRID_COUNT = 8
 SQUARE_SIZE_MM = 40.0
 PLAYING_SPAN_MM = SQUARE_SIZE_MM * GRID_COUNT
 
-# Opsco SK9822-A 5050 addressable RGB LED (SPC/SK9822-A Rev 01): body
-# 5.4 x 5.0 x 1.6 mm, "tolerance is ±0.1 mm unless otherwise noted" (p3).
+# Opsco SK9822 5050 addressable RGB LED (SK9822-001 Rev B/1): body
+# 5.4 x 5.0 x 1.6 mm, +-0.1 mm unless otherwise noted (page 4).
 LED_PACKAGE_NOMINAL_SIZE_MM = SK9822.require_body_mm()
 LED_PACKAGE_TOLERANCE_MM = 0.1
 LED_PACKAGE_MAX_SIZE_MM = tuple(

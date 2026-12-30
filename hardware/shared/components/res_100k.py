@@ -1,4 +1,4 @@
-"""Approved product: 100 kohm 0603 resistor, pull-up of the eFuse's fault output."""
+"""Approved product: 100 kohm 0603 resistor, at the gate of the input switch and its clamp."""
 
 from datetime import date
 

@@ -1,10 +1,9 @@
 """The pad shapes that a Gerber file defines before it uses them.
 
-KiCad writes three standard shapes, one macro for rounded rectangles and one for each pad
-that is a free polygon. Any other shape stops the reader.
+KiCad writes three standard shapes and one macro for rounded rectangles. Any other shape
+stops the reader.
 """
 
-import re
 from collections.abc import Mapping
 
 from .shapes import Shape
@@ -22,8 +21,6 @@ _ROUND_RECT = (
     "20,1,$1+$1,$6,$7,$8,$9,0",
     "20,1,$1+$1,$8,$9,$2,$3,0",
 )
-# One solid outline: the number of its sides, its corners, and a turn as the parameter.
-_POLYGON = re.compile(r"4,1,(\d+),([-\d.,]+),\$1")
 
 
 def aperture_shape(
@@ -57,13 +54,6 @@ def _macro_shape(
     if primitives == _ROUND_RECT and len(values) == 10 and values[-1] == 0:
         radius, *corners = values[:-1]
         return Shape.area(_pairs(corners), radius)
-    if len(primitives) == 1 and (found := _POLYGON.fullmatch(primitives[0])):
-        corners = _pairs([float(value) for value in found[2].split(",")])
-        if values != (0,):
-            raise ValueError(f"aperture {name} is turned")
-        if len(corners) != int(found[1]) + 1 or corners[0] != corners[-1]:
-            raise ValueError(f"the outline of aperture {name} does not close")
-        return Shape.area(corners)
     raise ValueError(f"unknown macro in aperture {name}")
 
 

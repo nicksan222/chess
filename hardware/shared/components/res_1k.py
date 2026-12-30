@@ -2,7 +2,9 @@
 
 As a pull-down it holds the backlight off until the firmware drives it. In the receive
 line of the console it limits what a serial adapter can push into a Pi without a supply.
-At the two inputs of the LED buffer it rounds the edges, so that they do not step back.
+At the two inputs of the LED buffer it rounds the edges, so that they do not step back. In
+the two lines that the screen drives it holds back what a running module can push into a Pi
+without a supply.
 """
 
 from datetime import date

@@ -52,8 +52,8 @@ and copper clearances.
 Harness negative controls deliberately remove or duplicate footprints, corrupt pad
 numbers and nets, connect an intentional no-connect, erase pad copper, move pads
 outside the courtyard, break courtyard closure, size, side or edge order, add
-paste to a bare test pad, move, resize or remove a paste opening, move or resize a peg
-hole, move a screw hole or an alignment mark, and print over a pad.
+paste to a bare test pad, take it from a soldered one or print it twice, move or resize
+a peg hole, move a screw hole or an alignment mark, and print over a pad.
 `harness/base/pcbnew/render/feature_board_test.py` holds one small board that uses
 every board feature; its tests read the file back and run KiCad's own rule check.
 Local HTTP fixtures exercise redirect loops, missing redirect targets, invalid

@@ -20,60 +20,64 @@ from shared.wiring import (
 )
 
 # The manual that describes the pins of each Pi. The BCM2837 of the 3 series and the Zero 2 W
-# has the pins of the BCM2835.
+# has the pins of the BCM2835. The header of the Pi 5 hangs on a chip of its own, the RP1.
 MANUALS = {
     "Raspberry Pi 3 Model B": "BCM2835",
     "Raspberry Pi 3 Model B+": "BCM2835",
     "Raspberry Pi 3 Model A+": "BCM2835",
     "Raspberry Pi 4 Model B": "BCM2711",
     "Raspberry Pi Zero 2 W": "BCM2835",
+    "Raspberry Pi 5": "RP1",
 }
 
 # What a pin does in each alternate function: BCM2835 ARM Peripherals (2012-02-06), table
-# 6-31, page 102, and BCM2711 ARM Peripherals, section 5.3, printed pages 77 and 78.
+# 6-31, page 102, and BCM2711 ARM Peripherals, section 5.3, printed pages 77 and 78. The RP1
+# numbers its functions in another way (RP1 Peripherals, table 4, page 15), but the kernel
+# takes the old numbers and translates them: drivers/pinctrl/pinctrl-rp1.c of rpi-6.18.y,
+# `legacy_fsel_map`. SPI0_SIO[0] and [1] of that manual are MOSI and MISO.
 FUNCTIONS = """
-GPIO  function  BCM2835    BCM2711
-2     ALT0      SDA1       SDA1
-3     ALT0      SCL1       SCL1
-9     ALT0      SPI0_MISO  SPI0_MISO
-10    ALT0      SPI0_MOSI  SPI0_MOSI
-11    ALT0      SPI0_SCLK  SPI0_SCLK
-12    ALT0      PWM0       PWM0_0
-13    ALT0      PWM1       PWM0_1
-14    ALT0      TXD0       TXD0
-14    ALT5      TXD1       TXD1
-15    ALT0      RXD0       RXD0
-15    ALT5      RXD1       RXD1
-18    ALT5      PWM0       PWM0_0
-19    ALT4      SPI1_MISO  SPI1_MISO
-19    ALT5      PWM1       PWM0_1
-20    ALT4      SPI1_MOSI  SPI1_MOSI
-21    ALT4      SPI1_SCLK  SPI1_SCLK
+GPIO  function  BCM2835    BCM2711    RP1
+2     ALT0      SDA1       SDA1       I2C1_SDA
+3     ALT0      SCL1       SCL1       I2C1_SCL
+9     ALT0      SPI0_MISO  SPI0_MISO  SPI0_MISO
+10    ALT0      SPI0_MOSI  SPI0_MOSI  SPI0_MOSI
+11    ALT0      SPI0_SCLK  SPI0_SCLK  SPI0_SCLK
+12    ALT0      PWM0       PWM0_0     PWM0_0
+13    ALT0      PWM1       PWM0_1     PWM0_1
+14    ALT0      TXD0       TXD0       UART0_TX
+14    ALT5      TXD1       TXD1       none
+15    ALT0      RXD0       RXD0       UART0_RX
+15    ALT5      RXD1       RXD1       none
+18    ALT5      PWM0       PWM0_0     PWM0_2
+19    ALT4      SPI1_MISO  SPI1_MISO  SPI1_MISO
+19    ALT5      PWM1       PWM0_1     PWM0_3
+20    ALT4      SPI1_MOSI  SPI1_MOSI  SPI1_MOSI
+21    ALT4      SPI1_SCLK  SPI1_SCLK  SPI1_SCLK
 """
 
 # Who has to drive or read each signal at the Pi. Boot settings must leave the lines alone
 # that the firmware opens itself.
 SIGNALS = """
-signal       BCM2835       BCM2711
-I2C_SDA      SDA1          SDA1
-I2C_SCL      SCL1          SCL1
-TOUCH_SDA    i2c-gpio-sda  i2c-gpio-sda
-TOUCH_SCL    i2c-gpio-scl  i2c-gpio-scl
-TOUCH_INT_N  firmware      firmware
-TOUCH_RST_N  firmware      firmware
-LCD_MOSI     SPI0_MOSI     SPI0_MOSI
-LCD_MISO     SPI0_MISO     SPI0_MISO
-LCD_SCLK     SPI0_SCLK     SPI0_SCLK
-LCD_CS_N     spi0-select   spi0-select
-LCD_DC       firmware      firmware
-LCD_RST_N    firmware      firmware
-LCD_BL_PWM   PWM1          PWM0_1
-LED_DATA     SPI1_MOSI     SPI1_MOSI
-LED_CLK      SPI1_SCLK     SPI1_SCLK
-LED_EN       firmware      firmware
-LED_FAULT_N  firmware      firmware
-UART_TX      TXD1          TXD1
-UART_RX      RXD1          RXD1
+signal       BCM2835       BCM2711       RP1
+I2C_SDA      SDA1          SDA1          I2C1_SDA
+I2C_SCL      SCL1          SCL1          I2C1_SCL
+TOUCH_SDA    i2c-gpio-sda  i2c-gpio-sda  i2c-gpio-sda
+TOUCH_SCL    i2c-gpio-scl  i2c-gpio-scl  i2c-gpio-scl
+TOUCH_INT_N  firmware      firmware      firmware
+TOUCH_RST_N  firmware      firmware      firmware
+LCD_MOSI     SPI0_MOSI     SPI0_MOSI     SPI0_MOSI
+LCD_MISO     SPI0_MISO     SPI0_MISO     SPI0_MISO
+LCD_SCLK     SPI0_SCLK     SPI0_SCLK     SPI0_SCLK
+LCD_CS_N     spi0-select   spi0-select   spi0-select
+LCD_DC       firmware      firmware      firmware
+LCD_RST_N    firmware      firmware      firmware
+LCD_BL_PWM   PWM1          PWM0_1        PWM0_1
+LED_DATA     SPI1_MOSI     SPI1_MOSI     SPI1_MOSI
+LED_CLK      SPI1_SCLK     SPI1_SCLK     SPI1_SCLK
+LED_EN       firmware      firmware      firmware
+LED_FAULT_N  firmware      firmware      firmware
+UART_TX      TXD1          TXD1          UART0_TX
+UART_RX      RXD1          RXD1          UART0_RX
 """
 # The bus of the LEDs takes these too. The board leaves both pins open.
 UNUSED = {18: "spi1-select", 19: "SPI1_MISO"}
@@ -92,10 +96,13 @@ WITHOUT_PINS = {
     "arm_64bit=1",
     "arm_freq=800",
     "arm_freq=1000",
+    "arm_freq=1500",
 }
 
-# Pull resistors of the processor at reset, in the same two tables: GPIO 0 to 8 up, 9 to 27
-# down. Until the firmware runs they must agree with the idle level of these signals.
+# Pull resistors of the processor at reset, in the two older manuals: GPIO 0 to 8 up, 9 to 27
+# down. The manual of the RP1 names no level, but the maker's documentation gives every model
+# the pulls of the BCM2835 ("GPIO on Raspberry Pi", electrical specifications). Until the
+# firmware runs they must agree with the idle level of these signals.
 PULLED_UP_AT_RESET = range(9)
 IDLE_HIGH = {
     HostSignal.LED_EN: False,
@@ -144,7 +151,7 @@ def overlay_pins(overlay: str) -> dict[int, str]:
     return pins
 
 
-def pins_taken(lines: Sequence[str]) -> dict[int, str]:
+def pins_taken(lines: Sequence[str], manual: str = "BCM2835") -> dict[int, str]:
     """Function or driver of every pin that the boot settings take."""
     taken: dict[int, str] = {}
     for line in lines:
@@ -153,7 +160,11 @@ def pins_taken(lines: Sequence[str]) -> dict[int, str]:
         elif line == "dtparam=i2c1=on":
             pins = {2: "ALT0", 3: "ALT0"}
         elif line == "enable_uart=1":
-            pins = {14: "ALT5", 15: "ALT5"}
+            # The console of a Pi 5 goes to a socket of its own, and to the header only while
+            # nothing is plugged in there (Raspberry Pi documentation, UART configuration).
+            pins = {} if manual == "RP1" else {14: "ALT5", 15: "ALT5"}
+        elif line == "dtparam=uart0_console":
+            pins = {14: "ALT0", 15: "ALT0"}
         elif line in WITHOUT_PINS or line.startswith("gpio="):
             pins = {}
         else:
@@ -191,7 +202,8 @@ def wrong_pins(model: str, image: str) -> list[str]:
     manual = MANUALS[model]
     functions, signals = table(FUNCTIONS), table(SIGNALS)
     offered: dict[int, str] = {}
-    for gpio, use in pins_taken(lines_read_by(model, boot_lines(image))).items():
+    lines = lines_read_by(model, boot_lines(image))
+    for gpio, use in pins_taken(lines, manual).items():
         by_manual = functions.get(f"{gpio} {use}", {}).get(
             manual, "an unlisted function"
         )
@@ -268,6 +280,20 @@ class ImagePinsTest(unittest.TestCase):
         self.assertEqual(wrong_pins("Raspberry Pi 4 Model B", image), [])
         for model in MANUALS.keys() - {"Raspberry Pi 4 Model B"}:
             self.assertEqual(len(wrong_pins(model, image)), 4, model)
+
+    def test_only_the_pi_5_moves_its_console_to_the_header(self) -> None:
+        image = IMAGE.read_text()
+        line = "dtparam=uart0_console\\n"
+        self.assertIn(line, image)
+        self.assertEqual(
+            wrong_pins("Raspberry Pi 5", image.replace(line, "")),
+            [
+                "GPIO14 belongs to firmware, the board wants UART0_TX",
+                "GPIO15 belongs to firmware, the board wants UART0_RX",
+            ],
+        )
+        with self.assertRaisesRegex(ValueError, "GPIO14, which already is ALT5"):
+            wrong_pins("Raspberry Pi 4 Model B", image.replace("[pi5]", "[all]"))
 
     def test_a_setting_that_nobody_wrote_down_is_refused(self) -> None:
         for line, complaint in (

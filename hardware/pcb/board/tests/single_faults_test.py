@@ -1,8 +1,10 @@
-"""What the board does when one resistor or capacitor of its power circuit fails.
+"""What the board does when one resistor, capacitor or diode of its power circuit fails.
 
 The dangerous failures are those that nobody sees: the board works and a protection is
 gone. For each of them `docs/bring-up.md` needs a step that finds it. The supply of 3.3 V
 and the capacitors beside the squares are not part of this.
+
+`docs/power.md` says what a broken transistor, reference or comparator does.
 """
 
 import math
@@ -21,47 +23,66 @@ from pcb.board.power.single_faults import (
     lost,
     outcome_of,
 )
+from pcb.board.power.switch_state import Diode
 from pcb.board.tests.board_states import joined_pins
 from pcb.board.tests.reading import rewire
+from pcb.components.power.signal_diode import SignalDiode
 from pcb.harness.components.resistor import ResistorPin
 from shared.electronics.references import ComponentReference as Ref
+from shared.electronics.signal_diode import SignalDiodePin
 
 DEAD, HARMLESS, SILENT = Outcome.DEAD, Outcome.HARMLESS, Outcome.SILENT
 
-# Every resistor and capacitor of the circuit: when it is open, and when it is shorted.
+# Every resistor, capacitor and diode of the circuit: when it is open, and when it is shorted.
 FAILURES = {
     # The CC contacts: one way round, the plug brings no power.
     "R20": (DEAD, DEAD),
     "R21": (DEAD, DEAD),
-    # The divider of the over-voltage pin. At 0 V the eFuse never trips.
+    # The divider of the over-voltage comparator. At 0 V it never trips.
     "R4": (SILENT, DEAD),
     "R5": (DEAD, SILENT),
-    # Without the filter, a plug that is pushed in while the rocker is on may trip it.
+    # Without the filter a spike of the cable may trip it once.
     "C144": (HARMLESS, SILENT),
-    # The rocker and the divider of the enable pin. Too much of the supply on this pin
-    # keeps the board on far below 3.8 V, and 20 V on the plug destroy the pin.
+    # The rocker and the divider of the low-supply comparator. Too much of the supply on it
+    # keeps the board on far below 3.7 V.
     "R19": (DEAD, SILENT),
     "R8": (SILENT, DEAD),
     "R6": (DEAD, SILENT),
     "R7": (SILENT, DEAD),
-    # Without the filter, a bouncing rocker starts the board several times.
+    # Without this filter a rocker that jumps for a moment makes the board start again.
+    "C164": (HARMLESS, DEAD),
+    # Without its share of +5V the board stops at the voltage at which it starts.
+    "R48": (HARMLESS, DEAD),
+    # Without the filter a spike on the supply may open the switch once. With a shorted hold
+    # capacitor the comparator listens to itself, and the first trip lasts for ever.
     "C154": (HARMLESS, DEAD),
-    # The current limit of the eFuse. Open, it is next to nothing; shorted, the eFuse shuts
-    # down (SLVSFC9C, section 7.3.5.3).
-    "R3": (DEAD, DEAD),
-    # The slow start. Open, the start takes more current than a small supply has.
-    "C142": (SILENT, DEAD),
-    # The overload timer. In both cases the limit acts without a delay (same section).
-    "C143": (HARMLESS, HARMLESS),
-    # The fault pin of the eFuse goes to a test pad only.
-    "R24": (HARMLESS, HARMLESS),
-    # The large capacitor at the plug and its damping resistor. Without them, or with the
-    # resistor shorted, a wrong supply rings above the rating of the eFuse. A shorted C141 also
-    # overheats R33, see input_damping_test.py.
-    "C141": (SILENT, DEAD),
-    "R33": (SILENT, SILENT),
-    # Capacitors at the three supplies. The others at the same supply remain.
-    "C153": (HARMLESS, DEAD),
+    "C163": (SILENT, DEAD),
+    # The supply of the comparators and their reference. A comparator without one of them no
+    # longer keeps the switch open, or never lets it close.
+    "R47": (DEAD, SILENT),
+    "D2": (DEAD, SILENT),
+    "C160": (SILENT, DEAD),
+    "R43": (DEAD, DEAD),
+    # The base of the transistor that opens the switch.
+    "R40": (SILENT, SILENT),
+    "R41": (DEAD, SILENT),
+    "R42": (DEAD, DEAD),
+    # The wait before a start. The output of the comparator stands a shorted R44, since it
+    # limits its current by itself.
+    "C161": (SILENT, DEAD),
+    "R44": (SILENT, HARMLESS),
+    "D3": (SILENT, DEAD),
+    # The gate and its ramp. A shorted C162 ties the gate to +5V, which then never gets up.
+    # C165 only adds to the margin of the gate.
+    "R45": (DEAD, DEAD),
+    "R46": (SILENT, SILENT),
+    "C162": (SILENT, DEAD),
+    "C165": (HARMLESS, DEAD),
+    # The large capacitor at the plug and its damping resistor. What stands behind them stands
+    # the ringing without them, see wrong_supply_test.py. A shorted C141 also overheats R33.
+    "C141": (HARMLESS, DEAD),
+    "R33": (HARMLESS, HARMLESS),
+    # Capacitors at the two supplies. The others at the same supply remain.
     **dict.fromkeys(["C2", "C147", "C148", "C1", "C149"], (HARMLESS, DEAD)),
     **dict.fromkeys(["C150", "C140", "C7"], (HARMLESS, DEAD)),
     # The enable pin of the LED switch: its series resistor and its pull-down.
@@ -75,16 +96,29 @@ FAILURES = {
 }
 
 BRING_UP = Path(__file__).parents[4] / "docs/bring-up.md"
-SWITCH_OFF_ROW = "| Down from 5.1 V | Off | 3.82 to 4.11 V |"
-DAMPING_ROW = "| One end of R33 | Its other end | About 1 Ω"
-CAPACITANCE_ROW = "| TP9 `GND`, with the meter set to capacitance |"
-# The words of every step that is needed to find the loss of a duty. That the enable pin
-# survives 20 V has no step, but a circuit that loses it also switches off too late.
+SWITCH_OFF_ROW = "| Down from 5.1 V | Off | 3.73 to 3.96 V |"
+TRIP_ROW = "| Further up, **never above 5.75 V** | Off, by the over-voltage trip | 5.53 to 5.71 V |"
+WAIT_ROW = "| Down again | On, about half a second later | Just below the last value |"
+SHORT_STEP = "about three short pulses a second"
+DIODE_STEP = "D2 and D3 with the diode test"
+# The words of every step that is needed to find the loss of a duty.
 STEPS = {
-    "trips when the supply is too high": ["| Further up, **never above 5.7 V** | Off"],
+    "trips when the supply is too high": [TRIP_ROW],
     "switches off when the supply is too low": [SWITCH_OFF_ROW],
-    "+5V rises slowly": ["If the supply goes into its limit, switch off"],
-    "a wrong supply hardly rings when it is plugged in": [DAMPING_ROW, CAPACITANCE_ROW],
+    "waits after a supply that was too high": [WAIT_ROW],
+    "opens fast when the supply runs away": [
+        "| One end of R40 | Its other end | 10 kΩ |"
+    ],
+    "stays off while 20 V are plugged in": [
+        "| One end of R46 | Its other end | 24 kΩ |"
+    ],
+    "+5V rises slowly": ["`+5V` takes more than 1.3 ms to rise"],
+    "rests between two tries on a short": [SHORT_STEP],
+    "still judges while a short pulls VBUS down": [
+        "| One end of R47 | Its other end | 220 Ω |",
+        "| One end of C160 | Its other end, with the meter set to capacitance | About 5 µF |",
+        DIODE_STEP,
+    ],
     "the LEDs are off while the Pi boots": ["| J1 pin 37 | TP9 | About 48 kΩ |"],
     "the LED switch limits its current": ["| One end of R22 | Its other end | 43 kΩ |"],
     "the LED switch reports a fault": ["| TP8 `+3V3` | J1 pin 36 | 10 kΩ |"],
@@ -95,16 +129,21 @@ STEPS = {
 # of the screen.
 SIGNAL_PARTS = {
     *("R17", "R18", "R25", "R28", "R29", "R37", "R38", "R9"),
-    *("R26", "R27", "R35", "R36", "R30", "R31", "R32", "R34", "C151", "C152"),
+    *("R26", "R27", "R30", "R31", "R32", "R34", "R35", "R36"),
+    *(f"R{number}" for number in range(60, 71)),
+    *("C151", "C152", "C170"),
 }
 
 
 def power_circuit(board: Board) -> PowerCircuit:
-    """Every resistor and capacitor of the control strip that is not in a signal."""
+    """Every resistor, capacitor and signal diode of the strip that is not in a signal."""
     resistors = resistor_links(board)
-    parts: dict[str, Link] = {}
+    parts: dict[str, Link | Diode] = {}
     for reference, part in board.strip_parts.items():
-        if reference[0] in "RC" and reference not in SIGNAL_PARTS:
+        if isinstance(part, SignalDiode):
+            anode, cathode = SignalDiodePin.ANODE, SignalDiodePin.CATHODE
+            parts[reference.value] = Diode(part.net(anode), part.net(cathode))
+        elif reference[0] in "RC" and reference not in SIGNAL_PARTS:
             first, second = joined_pins(part).values()
             capacitor = Link(first, second, math.inf)
             parts[reference.value] = resistors.get(reference.value, capacitor)
@@ -152,8 +191,10 @@ def test_bring_up_finds_every_failure_that_nobody_sees() -> None:
 @pytest.mark.parametrize(
     ("row", "failures"),
     [
-        (SWITCH_OFF_ROW, {"R19 shorted", "R8 open", "R6 shorted", "R7 open"}),
-        (CAPACITANCE_ROW, {"C141 open", "R33 open", "R33 shorted"}),
+        (SWITCH_OFF_ROW, {"R19 shorted", "R8 open", "R7 open"}),
+        (WAIT_ROW, {"D3 open"}),
+        (SHORT_STEP, {"R41 shorted", "R44 open", "C161 open", "C163 open"}),
+        (DIODE_STEP, {"R47 shorted", "C160 open", "D2 shorted"}),
     ],
 )
 def test_a_step_that_is_no_longer_on_the_page_is_found(
@@ -167,7 +208,19 @@ def test_a_divider_on_the_wrong_net_is_found() -> None:
     # The lower end of the over-voltage divider hangs on the 3.3 V of the Pi.
     board = Board()
     rewire(
-        board.strip_parts[Ref.EFUSE_OVERVOLTAGE_BOTTOM],
+        board.strip_parts[Ref.OVERVOLTAGE_BOTTOM],
         {ResistorPin.TERMINAL_B: BoardNet.THREE_VOLTS_THREE},
     )
-    assert lost(SEEN, power_circuit(board)) == ["the eFuse starts the board"]
+    assert lost(SEEN, power_circuit(board)) == ["the board starts"]
+
+
+def test_a_diode_that_is_turned_round_is_found() -> None:
+    board = Board()
+    rewire(
+        board.strip_parts[Ref.OVERVOLTAGE_WAIT_DIODE],
+        {
+            SignalDiodePin.ANODE: BoardNet.OVERVOLTAGE_N,
+            SignalDiodePin.CATHODE: BoardNet.LOW_SUPPLY_SENSE,
+        },
+    )
+    assert lost(SEEN, power_circuit(board)) == ["the board starts"]

@@ -1,4 +1,4 @@
-"""Yageo RC0603FR-0733RL: 33 ohm 1 % in 0603, in the fast lines of the Pi."""
+"""Yageo RC0603FR-0733RL: 33 ohm 1 % in 0603, in the clock and the data of the LEDs."""
 
 from pcb.components.resistors.chip_resistor import (
     ChipResistor,

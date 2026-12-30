@@ -174,7 +174,8 @@ def test_a_thin_web_is_found(routed_file: Path) -> None:
     connector = board.FindFootprintByReference("J5")
     assert connector is not None
     for pad in connector.Pads():
-        pad.SetLocalSolderMaskMargin(pcbnew.FromMM(0.06))
+        # The lands lie 0.84 mm apart.
+        pad.SetLocalSolderMaskMargin(pcbnew.FromMM(0.38))
     assert ("J5.1", "J5.2") in thin_webs(board)
 
 

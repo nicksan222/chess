@@ -26,7 +26,8 @@ from .bom import bought_parts
 ORDER_NOTE = "order-note.txt"
 NOT_DECLARED = "not declared"
 DO_NOT_ORDER = "Do not order yet:"  # Heads the open work, if there is any.
-# HCTL and TI draw the paste openings of their parts for a stencil of this thickness.
+# The openings are as large as the pads, also between contacts that stand 0.5 mm apart, so the
+# stencil is a thin one.
 STENCIL_MM = 0.1
 _OUNCE_MM = 0.035
 _COPPER_WEIGHTS_OZ = (0.5, 1.0, 2.0)

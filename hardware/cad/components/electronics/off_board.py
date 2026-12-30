@@ -3,10 +3,14 @@
 from cad.harness.base.component import Component
 from shared import dimensions as d
 
-from .display_cable import DisplayCable
 from .display_module import DisplayModule
-from .display_mounting import DisplayMounting
-from .fasteners import BoardFasteners, HatchFasteners, PlateFasteners
+from .display_ribbon import DisplayRibbon
+from .fasteners import (
+    BoardFasteners,
+    HatchFasteners,
+    PlateFasteners,
+    ScreenFasteners,
+)
 from .host_board import HostBoard
 from .panel_power_switch import PanelPowerSwitch
 from .pi_mounting import PiMounting
@@ -22,11 +26,11 @@ def off_board_parts(
         HostBoard(model),
         PiMounting(model),
         DisplayModule(),
-        DisplayMounting(),
-        DisplayCable(),
+        DisplayRibbon(),
         PanelPowerSwitch(),
         PowerPlug(),
         BoardFasteners(),
+        ScreenFasteners(),
         PlateFasteners(),
         HatchFasteners(),
         RubberFeet(),

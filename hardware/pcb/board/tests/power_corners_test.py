@@ -12,6 +12,9 @@ from pcb.board.power.supply import (
     PI_3B_PEAK_AMPS,
     PI_3B_TYPICAL_AMPS,
     PI_4B_PEAK_AMPS,
+    PI_5_COOLED_AMPS,
+    PI_5_IDLE_AMPS,
+    PI_5_PEAK_AMPS,
     PI_LIMITED_AMPS,
     PI_WARNING_TOLERANCE,
     PI_WARNING_VOLTS,
@@ -21,7 +24,15 @@ from pcb.board.power.supply import (
 )
 from shared.electronics.sk9822 import LED_FRAME_AMPS_MAX, SUPPLY_MIN_VOLTS
 
-LOADS = (PI_LIMITED_AMPS, PI_3B_TYPICAL_AMPS, PI_3B_PEAK_AMPS, PI_4B_PEAK_AMPS)
+LOADS = (
+    PI_LIMITED_AMPS,
+    PI_3B_TYPICAL_AMPS,
+    PI_3B_PEAK_AMPS,
+    PI_4B_PEAK_AMPS,
+    PI_5_IDLE_AMPS,
+    PI_5_COOLED_AMPS,
+    PI_5_PEAK_AMPS,
+)
 
 
 def test_the_limited_pi_and_the_leds_work_at_the_lowest_supply() -> None:
@@ -35,7 +46,7 @@ def test_the_limited_pi_and_the_leds_work_at_the_lowest_supply() -> None:
 
 
 def test_the_pi_and_the_leds_lower_each_other() -> None:
-    """They share the supply up to the eFuse, and some of the copper behind it."""
+    """They share the supply up to the input switch, and some of the copper behind it."""
     dark = rail_voltages(NOMINAL, PI_LIMITED_AMPS, 0.0)
     without_pi_change = NOMINAL.ohms_to_five_volts * LED_FRAME_AMPS_MAX
     bright = rail_voltages(NOMINAL, PI_LIMITED_AMPS, LED_FRAME_AMPS_MAX)

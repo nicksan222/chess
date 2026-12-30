@@ -79,20 +79,28 @@ def _net(label: str) -> str:
     """Net of a row. The file names the sides of the resistors in a line in words."""
     signal_name, _, side = label.partition(" ")
     signal = HostSignal(signal_name)
-    if signal not in SIGNALS_WITH_SERIES_RESISTOR:
+    in_series = signal in SIGNALS_WITH_SERIES_RESISTOR
+    at_the_ribbon = signal in SIGNALS_WITH_CABLE_RESISTOR
+    if not in_series and not at_the_ribbon:
         if side:
             raise ValueError(f"{signal} has only one side, not {side}")
         return signal.value
     if side == "(Pi side)":
         return signal.value
-    if signal in SIGNALS_WITH_CABLE_RESISTOR:
-        if side == "(between its resistors)":
-            return behind_series_resistor(signal)
-        if side == "(cable side)":
-            return behind_cable_resistor(signal)
-    elif side in ("(buffer side)", "(pad side)"):
+    if side == "(cable side)" and at_the_ribbon:
+        return behind_cable_resistor(signal)
+    if side == "(between its resistors)" and in_series and at_the_ribbon:
+        return behind_series_resistor(signal)
+    if side in ("(buffer side)", "(pad side)") and in_series and not at_the_ribbon:
         return behind_series_resistor(signal)
     raise ValueError(f"The track plan does not say which side of {signal} it means")
+
+
+def _before_cable_resistor(signal: HostSignal) -> str:
+    """Net that reaches the resistor at the ribbon from the Pi."""
+    if signal in SIGNALS_WITH_SERIES_RESISTOR:
+        return behind_series_resistor(signal)
+    return signal.value
 
 
 def track_violations(
@@ -145,6 +153,15 @@ _BOTH_SIDES_OF_RESISTOR = {
 _BOTH_SIDES_OF_CABLE_RESISTOR = {
     _Ref.DISPLAY_CLOCK_CABLE_SERIES: HostSignal.LCD_SCLK,
     _Ref.DISPLAY_DATA_CABLE_SERIES: HostSignal.LCD_MOSI,
+    _Ref.DISPLAY_SELECT_SERIES: HostSignal.LCD_CS_N,
+    _Ref.DISPLAY_COMMAND_SERIES: HostSignal.LCD_DC,
+    _Ref.DISPLAY_RESET_SERIES: HostSignal.LCD_RST_N,
+    _Ref.DISPLAY_ANSWER_SERIES: HostSignal.LCD_MISO,
+    _Ref.BACKLIGHT_SERIES: HostSignal.LCD_BL_PWM,
+    _Ref.TOUCH_SCL_SERIES: HostSignal.TOUCH_SCL,
+    _Ref.TOUCH_SDA_SERIES: HostSignal.TOUCH_SDA,
+    _Ref.TOUCH_RESET_SERIES: HostSignal.TOUCH_RST_N,
+    _Ref.TOUCH_INTERRUPT_SERIES: HostSignal.TOUCH_INT_N,
 }
 # Nets that end on a body and may therefore run up to it, by the start of its name. The
 # console pads are, from left to right, ground, the Pi's output and the Pi's input.
@@ -155,7 +172,7 @@ _OWN_NETS = {
     },
     **{
         f"{reference.value} ": (
-            behind_series_resistor(signal),
+            _before_cable_resistor(signal),
             behind_cable_resistor(signal),
         )
         for reference, signal in _BOTH_SIDES_OF_CABLE_RESISTOR.items()
@@ -163,7 +180,7 @@ _OWN_NETS = {
     "UART pad 2 ": (HostSignal.UART_TX.value,),
     "UART pad 3 ": (behind_series_resistor(HostSignal.UART_RX),),
 }
-# Tracks run between the pads of these connectors, under or beside the plastic body.
+# Tracks run between the pins of these connectors, under or beside the plastic body.
 _BODIES_WITH_TRACKS_BELOW = (
     f"{_Ref.HOST_GPIO_HEADER.value} ",
     f"{_Ref.DISPLAY_CONNECTOR.value} ",

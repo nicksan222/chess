@@ -28,7 +28,19 @@ HALL_SENSOR = part(
             Source(Distributor.DIGIKEY, "296-47765-1-ND", 15_384),
         ),
         (
-            "Toshiba TCS40DPR (C150116), only after a magnet test; its package is SOT-23F",
+            (
+                "TI TMAG5231C1DQDBZR (C17246618): the newer type of the same maker, a weaker "
+                "magnet is enough"
+            ),
+            (
+                "Diodes AH1912-W-7 (C2152988), only after a magnet test: SC-59 on the same land, "
+                "a weak magnet passes its limit by 0.1 mT"
+            ),
+            (
+                "Toshiba TCS40DPR (C150116), only after a magnet test: SOT-23F on the same land, "
+                "may need 4.4 mT where a weak magnet gives 4.1 mT"
+            ),
+            "never DRV5032AJ or DRV5032ZE: a weak magnet would not switch the first, and no piece the second",
         ),
     ),
 )

@@ -14,12 +14,10 @@ from pcb.harness import (
     BoardComponent,
     BoardOutline,
     Circuit,
-    LandPattern,
     NoConnect,
     Pad,
     PadKind,
     PadShape,
-    PasteOpening,
     Placement,
     Point,
     Side,
@@ -108,21 +106,6 @@ _CONTACTS_AND_PEG = (
         plated=False,
     ),
 )
-# The first contact of R1 to R3 gets its paste in two pieces that lie off its middle, so
-# that a wrong turn or a missing mirror shows. The second one gets paste all over.
-_PASTE_IN_PIECES = LandPattern(
-    Pin,
-    (
-        replace(
-            LANDS[0],
-            paste_openings=(
-                PasteOpening(Point(-0.2, 0.25), 0.4, 0.3),
-                PasteOpening(Point(0.1, -0.25), 0.6, 0.3),
-            ),
-        ),
-        LANDS[1],
-    ),
-)
 # R1 to R3 get a dot at pin 1, and C1 a plus sign at its plus leg.
 _MARKS = {
     RES_1K.key: PackageMarkings(pin_one=Point(-1, -0.6)),
@@ -164,9 +147,6 @@ def sample_board(spare: Nets | None = None) -> Circuit[Nets]:
             definition=replace(
                 bought.definition,
                 markings=_MARKS.get(key, PackageMarkings()),
-                land_pattern=_PASTE_IN_PIECES
-                if key == RES_1K.key
-                else bought.definition.land_pattern,
             ),
             placement=placement,
             purpose="fixture",

@@ -1,10 +1,9 @@
-"""The tracks that `clock_edges.py` simulates are the tracks of the finished board.
+"""The tracks that `clock_edges.py` and `ribbon.py` simulate are those of the finished board.
 
 Every line is measured from the pin that drives it to the farthest pin on its net. The
 simulated length must cover it, but not by so much that it describes another board.
 """
 
-from collections import defaultdict
 from pathlib import Path
 
 import pcbnew
@@ -15,12 +14,12 @@ from pcb.board.design_rules import SCREEN_CLOCK_TRACK_MM
 from pcb.board.nets import BoardNet
 from pcb.board.signals.clock_edges import (
     BUFFER_PIECE_MM,
-    CABLE_PIECE_MM,
     DISPLAY_CLOCK_TRACK_MM,
     DISPLAY_TRACK_MM,
     FIRST_LED_TRACK_MM,
     FIRST_LED_WIDTH_MM,
     LED_BUFFER_TRACK_MM,
+    RIBBON_PIECE_MM,
     TRACK_WIDTH_MM,
 )
 from pcb.board.stackup import STACKUP
@@ -41,6 +40,7 @@ LINES = {
     BoardNet.LCD_MOSI_R: (Ref.DISPLAY_DATA_SERIES, DISPLAY_CLOCK),
     BoardNet.LCD_CS_N: (PI, DISPLAY),
     BoardNet.LCD_DC: (PI, DISPLAY),
+    BoardNet.LCD_RST_N: (PI, DISPLAY),
     BoardNet.LCD_MISO: (PI, DISPLAY),
     BoardNet.LED_CLK_R: (Ref.LED_CLOCK_HOST_SERIES, LED_BUFFER),
     BoardNet.LED_DATA_R: (Ref.LED_DATA_HOST_SERIES, LED_BUFFER),
@@ -48,17 +48,20 @@ LINES = {
     BoardNet.LED_DATA_5V: (Ref.LED_DATA_TERMINATION, FIRST_LED),
 }
 # The nets behind the second resistors, with the parts at their two ends.
-CABLE_PIECES = {
+CLOCK_PIECES = {
     BoardNet.LCD_SCLK_CABLE: {Ref.DISPLAY_CLOCK_CABLE_SERIES, Ref.DISPLAY_CONNECTOR},
     BoardNet.LCD_MOSI_CABLE: {Ref.DISPLAY_DATA_CABLE_SERIES, Ref.DISPLAY_CONNECTOR},
+}
+RIBBON_PIECES = {
+    BoardNet.LCD_CS_N_CABLE: {Ref.DISPLAY_SELECT_SERIES, Ref.DISPLAY_CONNECTOR},
+    BoardNet.LCD_RST_N_CABLE: {Ref.DISPLAY_RESET_SERIES, Ref.DISPLAY_CONNECTOR},
+    BoardNet.LCD_DC_CABLE: {Ref.DISPLAY_COMMAND_SERIES, Ref.DISPLAY_CONNECTOR},
+    BoardNet.LCD_MISO_CABLE: {Ref.DISPLAY_ANSWER_SERIES, Ref.DISPLAY_CONNECTOR},
 }
 BUFFER_PIECES = {
     BoardNet.LED_CLK_IN: {Ref.LED_CLOCK_BUFFER_SERIES, Ref.LED_LEVEL_SHIFTER},
     BoardNet.LED_DATA_IN: {Ref.LED_DATA_BUFFER_SERIES, Ref.LED_LEVEL_SHIFTER},
 }
-# Between the contacts of the display connector all lines have this width. Even the fastest
-# edge lasts twenty times longer than its way along a piece this short.
-NECK_WIDTH_MM, MOST_NECK_MM = 0.15, 8.0
 
 
 @pytest.fixture
@@ -87,12 +90,8 @@ def check_simulated_lines(board: pcbnew.BOARD) -> None:
             raise ValueError(
                 f"{label} is {routed_mm:.1f} mm long, simulated with {simulated_mm} mm"
             )
-        widths_mm: dict[float, float] = defaultdict(float)
-        for track in longest_way(net, route):
-            widths_mm[track.width_mm] += track.length_mm
-        if widths_mm.pop(NECK_WIDTH_MM, 0) > MOST_NECK_MM:
-            raise ValueError(f"{label} is {NECK_WIDTH_MM} mm wide for too long")
-        if set(widths_mm) != {simulated_width_mm}:
+        widths_mm = {track.width_mm for track in longest_way(net, route)}
+        if widths_mm != {simulated_width_mm}:
             raise ValueError(
                 f"{label} is {sorted(widths_mm)} mm wide, "
                 f"simulated with {simulated_width_mm} mm"
@@ -117,24 +116,24 @@ def test_no_simulated_track_is_much_longer_than_the_longest_routed_one(
 
 
 @pytest.mark.parametrize(
-    ("pieces", "vias", "width_mm", "simulated_mm"),
+    ("pieces", "width_mm", "simulated_mm"),
     [
-        (CABLE_PIECES, 1, NECK_WIDTH_MM, CABLE_PIECE_MM),
-        (BUFFER_PIECES, 0, TRACK_WIDTH_MM, BUFFER_PIECE_MM),
+        (CLOCK_PIECES, SCREEN_CLOCK_TRACK_MM, RIBBON_PIECE_MM),
+        (RIBBON_PIECES, TRACK_WIDTH_MM, RIBBON_PIECE_MM),
+        (BUFFER_PIECES, TRACK_WIDTH_MM, BUFFER_PIECE_MM),
     ],
-    ids=["cable", "buffer"],
+    ids=["screen clock", "ribbon", "buffer"],
 )
 def test_the_second_resistors_are_as_near_to_the_input_as_simulated(
     board: pcbnew.BOARD,
     pieces: dict[BoardNet, set[Ref]],
-    vias: int,
     width_mm: float,
     simulated_mm: float,
 ) -> None:
     lengths_mm: list[float] = []
     for label, route in net_routes(board, pieces).items():
         assert {pin.reference for pin in route.pins} == pieces[BoardNet(label)]
-        assert len(route.vias) == vias
+        assert not route.vias
         way = route.way(*route.pins)
         assert {track.width_mm for track in way} == {width_mm}
         lengths_mm.append(sum(track.length_mm for track in way))
@@ -162,9 +161,12 @@ def test_a_narrower_track_is_noticed(board: pcbnew.BOARD) -> None:
         check_simulated_lines(board)
 
 
-def test_a_long_neck_is_noticed(board: pcbnew.BOARD) -> None:
-    for track in net_tracks(board, BoardNet.LCD_SCLK_R.label):
-        if not isinstance(track, pcbnew.PCB_VIA):
-            track.SetWidth(pcbnew.FromMM(NECK_WIDTH_MM))
-    with pytest.raises(ValueError, match="LCD_SCLK_R is 0.15 mm wide for too long"):
+def test_a_screen_clock_in_two_widths_is_noticed(board: pcbnew.BOARD) -> None:
+    first, *_ = (
+        track
+        for track in net_tracks(board, BoardNet.LCD_SCLK_R.label)
+        if not isinstance(track, pcbnew.PCB_VIA)
+    )
+    first.SetWidth(pcbnew.FromMM(TRACK_WIDTH_MM))
+    with pytest.raises(ValueError, match=r"LCD_SCLK_R is \[0.127, 0.2\] mm wide"):
         check_simulated_lines(board)

@@ -60,10 +60,17 @@ def test_a_signal_continues_behind_its_series_resistor(signal: HostSignal) -> No
 
 
 @pytest.mark.parametrize("signal", wiring.SIGNALS_WITH_CABLE_RESISTOR)
-def test_a_signal_of_the_screen_continues_behind_its_resistor_at_the_cable(
+def test_a_signal_of_the_screen_continues_behind_its_resistor_at_the_ribbon(
     signal: HostSignal,
 ) -> None:
     assert wiring.behind_cable_resistor(signal) in LABELS
+
+
+@pytest.mark.parametrize("signal", wiring.SIGNALS_WITH_LEVEL_SHIFTER)
+def test_a_line_of_the_touch_bus_continues_behind_its_level_shifter(
+    signal: HostSignal,
+) -> None:
+    assert wiring.on_the_screen_side(signal) in LABELS
 
 
 def test_every_net_of_the_pi_header_exists() -> None:
@@ -73,10 +80,11 @@ def test_every_net_of_the_pi_header_exists() -> None:
 def test_the_board_adds_only_the_nodes_that_no_other_domain_names() -> None:
     shared = {
         *(wiring.THREE_VOLT_NET, wiring.FIVE_VOLT_NET, wiring.LED_SUPPLY_NET),
-        wiring.GROUND_NET,
+        *(wiring.SCREEN_SUPPLY_NET, wiring.GROUND_NET),
         *(signal.value for signal in HostSignal),
         *map(wiring.behind_series_resistor, wiring.SIGNALS_WITH_SERIES_RESISTOR),
         *map(wiring.behind_cable_resistor, wiring.SIGNALS_WITH_CABLE_RESISTOR),
+        *map(wiring.on_the_screen_side, wiring.SIGNALS_WITH_LEVEL_SHIFTER),
         *(wiring.LED_DATA_INPUT_NET, wiring.LED_CLOCK_INPUT_NET),
         *(wiring.LED_DATA_BUFFER_NET, wiring.LED_CLOCK_BUFFER_NET),
         *(wiring.LED_DATA_NET, wiring.LED_CLOCK_NET),
@@ -89,8 +97,10 @@ def test_the_board_adds_only_the_nodes_that_no_other_domain_names() -> None:
         *("USB_CC1", "USB_CC2"),
         "INPUT_DAMPING",
         *("ROCKER_SUPPLY", "ROCKER_ON"),
-        *("EFUSE_EN", "EFUSE_OVLO", "EFUSE_FAULT_N"),
-        *("EFUSE_DVDT", "EFUSE_ILM", "EFUSE_ITIMER"),
+        *("SWITCH_GATE", "SWITCH_RAMP", "SWITCH_BASE", "SWITCH_WAIT"),
+        *("COMPARATOR_FEED", "COMPARATOR_SUPPLY", "REFERENCE"),
+        *("OVERVOLTAGE_SENSE", "OVERVOLTAGE_N"),
+        *("LOW_SUPPLY_SENSE", "SUPPLY_GOOD"),
         *("LED_SWITCH_EN", "LED_SWITCH_ILIM"),
     }
 

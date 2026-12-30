@@ -1,7 +1,8 @@
 """ProTek SRV05-4-P-T7: four low-capacitance clamps for the lines of the touch panel.
 
 Each line has one diode to the supply pin and one from ground, with a clamp between the
-two. The land is always on the board; fitting the part is decided on the prototype.
+two. The supply pin may stay open: the clamp then holds it, and no line that rests at 5 V
+feeds a supply. The land is always on the board; fitting the part is decided on the prototype.
 """
 
 from pcb.components.approved_product import approved_product
@@ -12,6 +13,7 @@ from pcb.harness import (
     ComponentDefinition,
     EscapeAxis,
     Net,
+    NoConnect,
     PackageMarkings,
     PackageRouting,
     PinRole,
@@ -38,7 +40,8 @@ TOUCH_ESD_ARRAY_DEFINITION = ComponentDefinition(
         signal_axis=EscapeAxis.HORIZONTAL, power_axis=EscapeAxis.HORIZONTAL
     ),
     land_pattern=_LAND.pattern(TouchEsdArrayPin),
-    markings=PackageMarkings(pin_one=Point(-1.25, 1.75), reference_at=Point(0.8, 2.4)),
+    # In front of the package, clear of the vias of its lines.
+    markings=PackageMarkings(pin_one=Point(-1.25, 1.75), reference_at=Point(0, -3.35)),
     # Diodes only: nothing in it drives a line or takes supply current.
     pin_roles=dict.fromkeys(TouchEsdArrayPin, PinRole.PASSIVE),
 )
@@ -59,7 +62,7 @@ class TouchEsdArray(BoardComponent[TouchEsdArrayPin]):
         line_3: Net,
         line_4: Net,
         ground: Net,
-        supply: Net,
+        supply: Net | NoConnect,
     ) -> None:
         super().__init__(
             registry=registry,

@@ -93,14 +93,34 @@ class HeaderTest(unittest.TestCase):
         ):
             wiring.behind_series_resistor(HostSignal.LCD_DC)
 
-    def test_only_clock_and_data_of_the_screen_have_a_resistor_at_the_cable(
-        self,
-    ) -> None:
+    def test_every_line_to_the_screen_has_a_resistor_at_the_ribbon(self) -> None:
+        """A bare line would let a wrongly plugged ribbon put 5 V straight on the Pi."""
+        to_the_screen = {
+            signal for signal in HostSignal if signal.startswith(("LCD_", "TOUCH_"))
+        }
+        self.assertEqual(set(wiring.SIGNALS_WITH_CABLE_RESISTOR), to_the_screen)
+        # The two lines that the module pulls up to 5 V.
+        self.assertEqual(
+            set(wiring.SIGNALS_WITH_LEVEL_SHIFTER),
+            {HostSignal.TOUCH_SDA, HostSignal.TOUCH_SCL},
+        )
+
+    def test_the_nets_at_the_ribbon_have_their_own_names(self) -> None:
         self.assertEqual(
             wiring.behind_cable_resistor(HostSignal.LCD_MOSI), "LCD_MOSI_CABLE"
         )
-        with self.assertRaisesRegex(ValueError, "LED_CLK has no resistor at the cable"):
+        self.assertEqual(
+            wiring.on_the_screen_side(HostSignal.TOUCH_SDA), "TOUCH_SDA_5V"
+        )
+        self.assertEqual(
+            wiring.behind_cable_resistor(HostSignal.TOUCH_SDA), "TOUCH_SDA_CABLE"
+        )
+        with self.assertRaisesRegex(
+            ValueError, "LED_CLK has no resistor at the ribbon"
+        ):
             wiring.behind_cable_resistor(HostSignal.LED_CLK)
+        with self.assertRaisesRegex(ValueError, "I2C_SDA has no level shifter"):
+            wiring.on_the_screen_side(HostSignal.I2C_SDA)
 
 
 class WiringTest(unittest.TestCase):

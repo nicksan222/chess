@@ -14,7 +14,7 @@ from shared.components.pcb_washer import (
 )
 from shared.components.power_switch import (
     ROCKER_BODY_MM,
-    ROCKER_CUTOUT_MM,
+    ROCKER_CUTOUT_RANGE_MM,
     ROCKER_PANEL_RANGE_MM,
     ROCKER_TERMINAL_LENGTH_MM,
 )
@@ -64,7 +64,7 @@ PCB_SUPPORT_GRID_OFFSETS_MM = (-120.0, -40.0, 40.0, 120.0)
 PCB_SUPPORT_STRIP_POSITIONS_MM = (
     (-144.0, -200.0),
     (-62.0, -196.0),
-    (58.0, -215.0),
+    (58.5, -169.0),
     (110.0, -170.0),
 )
 PCB_SUPPORT_POSITIONS_MM = (
@@ -84,13 +84,13 @@ PCB_SCREW_COPPER_KEEPOUT_RADIUS_MM = 5.5
 
 # --- Front wall: rocker -----------------------------------------------------
 # The rocker snaps into a thin panel: the wall is pocketed from inside. A printed hole
-# closes up, so each side of the maker's cutout gets a small allowance.
-CASE_ROCKER_CUTOUT_MM = ROCKER_CUTOUT_MM
+# closes up, so it is drawn as large as the makers allow and no larger: a file widens a tight
+# opening, but nothing holds the latches in a wide one.
+CASE_ROCKER_CUTOUT_RANGE_MM = ROCKER_CUTOUT_RANGE_MM
 CASE_ROCKER_PANEL_RANGE_MM = ROCKER_PANEL_RANGE_MM
-CASE_ROCKER_PRINT_ALLOWANCE_MM = 0.1
 CASE_ROCKER_APERTURE_MM = (
-    CASE_ROCKER_CUTOUT_MM[0] + 2.0 * CASE_ROCKER_PRINT_ALLOWANCE_MM,
-    CASE_ROCKER_CUTOUT_MM[1] + 2.0 * CASE_ROCKER_PRINT_ALLOWANCE_MM,
+    CASE_ROCKER_CUTOUT_RANGE_MM[0][1],
+    CASE_ROCKER_CUTOUT_RANGE_MM[1][1],
 )
 CASE_ROCKER_APERTURE_CENTER_X_MM = -110.0
 CASE_ROCKER_APERTURE_CENTER_Z_MM = 11.0

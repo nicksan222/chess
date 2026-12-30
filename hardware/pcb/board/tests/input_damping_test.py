@@ -15,10 +15,10 @@ from pcb.board.power.input_damping import (
     allowed_watts,
     live_plug_pulse,
 )
+from pcb.board.power.running_board import CABLES_HENRY
 from pcb.board.power.supply import CABLE_27W_OHMS, SOCKET_OHMS
 from pcb.board.power.usb_input import UsbInput
-from pcb.board.power.usb_inrush import CABLES_HENRY
-from pcb.board.power.wrong_supply import WRONG_SUPPLY_VOLTS
+from pcb.board.power.usb_inrush import WRONG_SUPPLY_VOLTS
 from shared.components.power_supply import POWER_SUPPLY_OUTPUT_VOLTS
 from shared.electronics.references import ComponentReference as Ref
 

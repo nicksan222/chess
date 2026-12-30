@@ -1,4 +1,4 @@
-"""Yageo RC0603FR-0724KL: 24 kohm 1 % in 0603, foot of the eFuse enable divider."""
+"""Yageo RC0603FR-0724KL: 24 kohm 1 % in 0603, slows the gate of the input switch."""
 
 from pcb.components.resistors.chip_resistor import (
     ChipResistor,

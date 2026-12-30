@@ -57,12 +57,6 @@ class GerberTest(unittest.TestCase):
                 Box(4, -7.5, 6, -6.5),
                 0.75 + 4 * 0.25 + math.pi / 16,
             ),
-            (
-                "triangle",
-                "%AMFreePoly0*\n4,1,3,0,0,1,0,0,1,0,0,$1*%\n%ADD10FreePoly0,0.000000*%",
-                Box(5, -7, 6, -6),
-                0.5,
-            ),
         ):
             with self.subTest(name):
                 (pad,) = drawn(f"{aperture}\nD10*\nX5000000Y-7000000D03*\n")
@@ -161,14 +155,9 @@ class RefusalTest(unittest.TestCase):
                 "unknown macro in aperture Hole",
             ),
             (
-                "turned outline",
-                "%AMFree*\n4,1,3,0,0,1,0,0,1,0,0,$1*%\n%ADD10Free,90.0*%\n",
-                "is turned",
-            ),
-            (
-                "open outline",
-                "%AMFree*\n4,1,3,0,0,1,0,0,1,1,1,$1*%\n%ADD10Free,0*%\n",
-                "does not close",
+                "free outline",
+                "%AMFree*\n4,1,3,0,0,1,0,0,1,0,0,$1*%\n%ADD10Free,0*%\n",
+                "unknown macro in aperture Free",
             ),
             (
                 "turned rounded rectangle",

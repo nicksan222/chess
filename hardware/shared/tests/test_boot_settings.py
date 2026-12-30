@@ -16,6 +16,9 @@ PROCESSOR_LIMITS = {
     "Raspberry Pi 3 Model A+": "arm_freq=800",
     "Raspberry Pi 4 Model B": "arm_freq=1000",
     "Raspberry Pi Zero 2 W": "arm_freq=800",
+    # The lowest that the maker supports: documentation, "Overclocking options",
+    # `arm_freq_min`.
+    "Raspberry Pi 5": "arm_freq=1500",
 }
 
 
@@ -42,6 +45,7 @@ class BootSettingsTest(unittest.TestCase):
         for section, unlimited in (
             ("[pi02]", {"Raspberry Pi Zero 2 W"}),
             ("[pi4]", {"Raspberry Pi 4 Model B"}),
+            ("[pi5]", {"Raspberry Pi 5"}),
         ):
             image = IMAGE.read_text().replace(section, "[pi3+]")
             missing = set(PROCESSOR_LIMITS) - set(processor_limits(image))
@@ -76,8 +80,8 @@ class BootSettingsTest(unittest.TestCase):
                 self.assertRaisesRegex(ValueError, "nobody wrote down"),
             ):
                 boot_lines(f"    {unread}\n")
-        with self.assertRaisesRegex(ValueError, r"which Pi reads \[pi5\]"):
-            lines_read_by("Raspberry Pi 4 Model B", ("[pi5]", "arm_freq=1000"))
+        with self.assertRaisesRegex(ValueError, r"which Pi reads \[cm5\]"):
+            lines_read_by("Raspberry Pi 5", ("[cm5]", "arm_freq=1000"))
 
 
 if __name__ == "__main__":

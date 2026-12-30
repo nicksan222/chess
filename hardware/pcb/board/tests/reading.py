@@ -1,6 +1,6 @@
 """Read a circuit as plain text, the form in which the tests write it out, or break it.
 
-A pin is written as in the schematic, "U74.2": reference, dot, pin number of the package.
+A pin is written as in the schematic, "U76.2": reference, dot, pin number of the package.
 """
 
 from collections.abc import Mapping

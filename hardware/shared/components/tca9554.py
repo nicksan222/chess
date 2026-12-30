@@ -27,6 +27,7 @@ TCA9554 = part(
         ),
         (
             "NXP PCA9554PW,118 (C17230)",
+            "Diodes PI4IOE5V9554LEX (C780882): the same pins, addresses and pull-ups",
             'never an "A" version: it answers at 0x38 to 0x3F, not 0x20 to 0x27',
         ),
     ),

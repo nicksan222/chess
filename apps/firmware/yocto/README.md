@@ -18,13 +18,15 @@ It takes hours. `just --justfile apps/firmware/justfile image-check` reads the
 recipes and plans the same build without running it.
 
 A build ends with a check of what is in the image: every package, driver and overlay
-that the recipes name, and the boot settings at the end of `config.txt`. The list of
-all its packages is kept as `dist/firmware/firmware-rpi.manifest`.
+that the recipes name, and the boot settings at the end of `config.txt`. It also refuses
+boot firmware from before 17 May 2026, which cannot start the newest 4 Model B: some have
+a second memory chip. The list of all packages is kept as
+`dist/firmware/firmware-rpi.manifest`.
 
 ## The image
 
-One 64-bit image is built for the Raspberry Pi 3B (the reference), 3B+, 3A+, 4B
-and Zero 2 W.
+One 64-bit image is built for the Raspberry Pi 4B (the reference), 3B, 3B+, 3A+,
+Zero 2 W and 5. Nobody has started it on a Pi 5 yet.
 
 | Partition | Mounted at | Holds |
 | --- | --- | --- |

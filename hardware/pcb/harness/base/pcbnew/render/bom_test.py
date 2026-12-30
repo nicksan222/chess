@@ -28,20 +28,29 @@ from shared.components import (
     CAP_10N,
     CAP_470U,
     COMPONENTS,
-    DISPLAY_CABLE,
+    DISPLAY_CONNECTOR,
+    DISPLAY_RIBBON,
     PI_SOCKET,
+    POWER_SUPPLY,
+    RASPBERRY_PI,
     RES_1K,
     RES_10K,
     ROCKER_HEADER,
+    SK9822,
     TOUCHSCREEN,
     USB_C_RECEPTACLE,
     ComponentSpec,
+)
+from shared.components.display_ribbon import (
+    DISPLAY_RIBBON_HOUSING_DEEPEST_MM,
+    DISPLAY_RIBBON_HOUSING_MM,
 )
 from shared.kit import ALTERNATIVES, OFF_BOARD_QUANTITIES
 from shared.sourcing import Lifecycle
 
 from .bom import (
     BOM_COLUMNS,
+    NEEDS_NO_QUESTION,
     NOTES,
     bought_parts,
     buying_notes,
@@ -194,6 +203,25 @@ class BuyingNotesTest(unittest.TestCase):
             "Never 0603B103K500NT from DigiKey, which is another maker's part.",
         )
 
+    def test_what_is_untried_or_different_stands_before_the_colon(self) -> None:
+        """The words behind a colon are cut off, and then a hope would look like an answer."""
+        for spec, words in (
+            (
+                RASPBERRY_PI,
+                "Raspberry Pi 5 (untried on this board, only with a stick-on",
+            ),
+            (RASPBERRY_PI, "not with the official Active Cooler"),
+            (
+                POWER_SUPPLY,
+                "SC1158 (lets more current through before it stops an overload)",
+            ),
+            (POWER_SUPPLY, "Europe SC0444"),
+            (SK9822, "HD107S 5050, only after a sample"),
+            (DISPLAY_CONNECTOR, "free ends 5.8 to 6.3 mm long"),
+        ):
+            with self.subTest(part=spec.key, words=words):
+                self.assertIn(words, " ".join(buying_notes(spec)))
+
 
 class LoosePartsTest(unittest.TestCase):
     def setUp(self) -> None:
@@ -232,13 +260,75 @@ class LoosePartsTest(unittest.TestCase):
                     self.assertIn("Any shop.", row["Your Instructions / Notes"])
 
     def test_what_must_not_be_bought_is_no_substitute(self) -> None:
-        """The screen that needs other drivers, and the cable that only fits that one."""
-        for part, trap in ((TOUCHSCREEN, "DFR0669"), (DISPLAY_CABLE, "C5371216")):
+        """The module without a touch panel, and wires that can be swapped one by one."""
+        for part, trap in (
+            (TOUCHSCREEN, "MSP3525"),
+            (TOUCHSCREEN, "DLS30035B2"),
+            (DISPLAY_RIBBON, "14 single wires"),
+        ):
             notes = self.rows[part.key]["Your Instructions / Notes"]
             allowed, _, refused = notes.partition("Never ")
-            with self.subTest(part=part.key):
+            with self.subTest(part=part.key, trap=trap):
                 self.assertNotIn(trap, allowed)
                 self.assertIn(trap, refused)
+
+    def test_no_substitute_needs_a_question_and_none_at_once(self) -> None:
+        for key, beginnings in NEEDS_NO_QUESTION.items():
+            notes = self.rows[key]["Your Instructions / Notes"]
+            accepted, _, asked = notes.partition("Substitutes, ask us first: ")
+            _, _, accepted = accepted.partition("Needs no question: ")
+            asked = asked.partition(". ")[0]
+            for beginning in beginnings:
+                texts = [
+                    text.partition(":")[0]
+                    for text in COMPONENTS[key].sourcing.substitutes
+                    if text.startswith(beginning)
+                ]
+                with self.subTest(part=key, substitute=beginning):
+                    # A name that the file no longer has would leave the substitute unmarked.
+                    self.assertEqual(len(texts), 1)
+                    self.assertIn(texts[0], accepted)
+                    self.assertNotIn(texts[0], asked)
+
+    def test_the_computer_is_the_one_of_the_request(self) -> None:
+        """Other models fit the board too, so the row says which one is wanted."""
+        notes = self.rows[RASPBERRY_PI.key]["Your Instructions / Notes"]
+        self.assertIn("Needs no question: Raspberry Pi 4 Model B, any other", notes)
+        self.assertTrue(
+            notes.endswith(
+                "We want the 4 Model B: please ask about another model only if nobody can "
+                "deliver it."
+            )
+        )
+
+    def test_the_ribbon_can_be_ordered_from_its_row(self) -> None:
+        row = self.rows[DISPLAY_RIBBON.key]
+        self.assertIn(
+            f"about {DISPLAY_RIBBON_HOUSING_MM[2]:.0f} mm deep, "
+            f"at most {DISPLAY_RIBBON_HOUSING_DEEPEST_MM:g} mm",
+            row["Description / Value"],
+        )
+        notes = row["Your Instructions / Notes"]
+        self.assertIn("Needs no question: Adafruit 4943.", notes)
+        self.assertIn("for example from The Pi Hut (105619)", notes)
+        # No page gives the depth of its housings, so nobody knows yet that it fits.
+        self.assertIn("measure the first one", notes)
+        self.assertIn("200 mm, only after its housings were measured.", notes)
+        self.assertIn("have the ribbon made to this description", notes)
+
+    def test_the_screen_stands_in_its_row_once(self) -> None:
+        """Elecrow has two names for it: one in the shop and one in the specification."""
+        notes = self.rows[TOUCHSCREEN.key]["Your Instructions / Notes"]
+        _, _, substitutes = notes.partition("Substitutes, ask us first:")
+        self.assertNotIn("DLS30035B1", substitutes.partition("Never")[0])
+        self.assertIn("DLS30035B is called DLS30035B1", notes)
+
+    def test_the_screen_and_its_ribbon_have_a_spare(self) -> None:
+        """A wrong plug destroys the first, and only a sample of the second was measured."""
+        for part in (TOUCHSCREEN, DISPLAY_RIBBON):
+            notes = self.rows[part.key]["Your Instructions / Notes"]
+            with self.subTest(part=part.key):
+                self.assertIn("Buy one spare for the whole order.", notes)
 
     def test_notes_belong_to_parts_of_the_kit(self) -> None:
         self.assertLessEqual(set(NOTES), set(OFF_BOARD_QUANTITIES))

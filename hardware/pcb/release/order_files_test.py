@@ -184,7 +184,7 @@ class OrderFilesTest(SmallExportCase):
         )
 
     def test_loose_parts_must_match_the_kit(self) -> None:
-        self.edit("loose-parts.csv", "THREADED_INSERT,34,", "THREADED_INSERT,30,")
+        self.edit("loose-parts.csv", "THREADED_INSERT,38,", "THREADED_INSERT,30,")
         (finding,) = self._findings()
         self.assertIn("loose-parts.csv: differs from the kit", finding)
 

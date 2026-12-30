@@ -40,7 +40,7 @@ class TilePlate(PrintableComponent):
     colour_change = ColourChange(
         COLOUR_CHANGE_ABOVE_BED_MM, below="dark", above="light"
     )
-    # Outside the squares the seats of the screw heads are thinner on purpose.
+    # Outside the squares it is thinner on purpose under screw heads and over the screen.
     skin = Skin(
         d.Rect.centred((0.0, 0.0), (d.PLAYING_SPAN_MM, d.PLAYING_SPAN_MM)),
         d.TILE_PLATE_THINNEST_SKIN_MM,
@@ -72,8 +72,18 @@ def _cut_features(plate: bpy.types.Object, construction: bpy.types.Collection) -
     from cad.harness.base.blender import modeling
 
     c = construction
+    *screw_head_pockets, pin_end_pocket, touch_cable_pocket = (
+        control_strip.screen_pockets(c)
+    )
     steps = {
-        "Underside": [*led_windows.led_pockets(c), control_strip.pi_socket_relief(c)],
+        "Underside": [
+            *led_windows.led_pockets(c),
+            control_strip.pi_socket_relief(c),
+            *screw_head_pockets,
+        ],
+        # Each of these two reaches into the hollow before it.
+        "Pins of the screen": [pin_end_pocket],
+        "Touch cable": [touch_cable_pocket],
         "Openings": [
             *led_windows.led_windows(c),
             *screw_slots.screw_slots(c),

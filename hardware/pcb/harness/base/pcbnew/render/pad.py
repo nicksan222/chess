@@ -16,7 +16,7 @@ import pcbnew
 
 from ...connections import NetConnection, PinConnection
 from ..outline import BoardOutline
-from ..pad import Pad, PadKind, PadShape, PasteOpening
+from ..pad import Pad, PadKind, PadShape
 from ..point import Point
 from .units import native_point
 
@@ -48,8 +48,6 @@ def render_pad[Pin: StrEnum](
     connect. This creates geometry and metadata; it does not
     prove the pad fits the physical component lead, clears neighbouring
     copper, or is connected by a routed track.
-
-    Declared paste openings follow as pads of their own.
     """
     outline, centre = placement.outline, placement.centre
     if isinstance(connection, NetConnection) != (net is not None) or (
@@ -58,10 +56,14 @@ def render_pad[Pin: StrEnum](
         and net.GetNetname() != connection.net.label
     ):
         raise ValueError("native pad net must match its logical connection")
-    pad_centre = _moved(centre, pad.center)
     native = pcbnew.PAD(footprint)
     native.SetNumber(pad.physical_number)
-    native.SetPosition(native_point(pad_centre, outline))
+    native.SetPosition(
+        native_point(
+            Point(centre.x_mm + pad.center.x_mm, centre.y_mm + pad.center.y_mm),
+            outline,
+        )
+    )
     native.SetSize(
         pcbnew.VECTOR2I(pcbnew.FromMM(pad.width_mm), pcbnew.FromMM(pad.height_mm))
     )
@@ -70,17 +72,8 @@ def render_pad[Pin: StrEnum](
             PadShape.RECTANGLE: pcbnew.PAD_SHAPE_RECT,
             PadShape.CIRCLE: pcbnew.PAD_SHAPE_CIRCLE,
             PadShape.OVAL: pcbnew.PAD_SHAPE_OVAL,
-            PadShape.CUSTOM: pcbnew.PAD_SHAPE_CUSTOM,
         }[pad.shape]
     )
-    if pad.shape is PadShape.CUSTOM:
-        native.SetAnchorPadShape(pcbnew.F_Cu, pcbnew.PAD_SHAPE_RECT)
-        points = pcbnew.VECTOR_VECTOR2I()
-        for point in pad.polygon:
-            points.append(
-                pcbnew.VECTOR2I(pcbnew.FromMM(point.x_mm), pcbnew.FromMM(-point.y_mm))
-            )
-        native.AddPrimitivePoly(pcbnew.F_Cu, points, 0, True)
     if pad.solder_mask_margin_mm is not None:
         native.SetLocalSolderMaskMargin(pcbnew.FromMM(pad.solder_mask_margin_mm))
     if pad.solid_zone_connection:
@@ -88,7 +81,7 @@ def render_pad[Pin: StrEnum](
     if pad.kind is PadKind.SURFACE:
         native.SetAttribute(pcbnew.PAD_ATTRIB_SMD)
         layers = native.SMDMask()
-        if not pad.paste or pad.paste_openings:
+        if not pad.paste:
             layers.RemoveLayer(pcbnew.F_Paste)
         native.SetLayerSet(layers)
     else:
@@ -96,31 +89,7 @@ def render_pad[Pin: StrEnum](
     if net is not None and pad.plated:
         native.SetNet(net)
     footprint.Add(native)
-    for opening in pad.paste_openings:
-        at = native_point(_moved(pad_centre, opening.center), outline)
-        _render_paste_opening(footprint, opening, at)
     return native
-
-
-def _moved(point: Point, by: Point) -> Point:
-    return Point(point.x_mm + by.x_mm, point.y_mm + by.y_mm)
-
-
-def _render_paste_opening(
-    footprint: pcbnew.FOOTPRINT, opening: PasteOpening, at: pcbnew.VECTOR2I
-) -> None:
-    """Print paste alone. KiCad has pads without copper and number for this."""
-    native = pcbnew.PAD(footprint)
-    native.SetPosition(at)
-    native.SetSize(
-        pcbnew.VECTOR2I(
-            pcbnew.FromMM(opening.width_mm), pcbnew.FromMM(opening.height_mm)
-        )
-    )
-    native.SetShape(pcbnew.PAD_SHAPE_RECT)
-    native.SetAttribute(pcbnew.PAD_ATTRIB_SMD)
-    native.SetLayerSet(native.ApertureMask())
-    footprint.Add(native)
 
 
 def _render_hole[Pin: StrEnum](native: pcbnew.PAD, pad: Pad[Pin]) -> None:

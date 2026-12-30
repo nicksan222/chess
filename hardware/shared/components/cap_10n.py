@@ -1,6 +1,7 @@
-"""Approved product: Yageo 10 nF 0603 MLCC (eFuse slew rate).
+"""Approved product: Yageo 10 nF 0603 MLCC (ramp and rocker filter of the input switch).
 
-10 nF on dVdt limits the start-up current into `+5V` to 0.10 A typical (TI SLVSFC9C).
+From the gate to `+5V` it makes that voltage rise slowly, so the capacitors behind the switch
+do not overload the supply. At the low-supply divider it hides a rocker that bounces.
 """
 
 from datetime import date

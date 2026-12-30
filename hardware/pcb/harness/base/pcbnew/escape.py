@@ -4,7 +4,7 @@ import math
 from dataclasses import dataclass
 from enum import StrEnum
 
-from .package_copper import PackageClearance, PackagePath, PackageVia
+from .package_copper import PackageClearance, PackagePath
 from .point import Point
 
 
@@ -24,12 +24,11 @@ class EscapeAxis(StrEnum):
 class PackageRouting:
     """The copper that leaves a package, the same at every instance.
 
-    The router lays the paths, the vias and the supply stubs. The signal stubs are a tested
+    The router lays the paths and the supply stubs. The signal stubs are a tested
     way out that a board may follow in its own declared copper.
     """
 
     paths: tuple[PackagePath, ...] = ()
-    vias: tuple[PackageVia, ...] = ()
     ports: tuple[tuple[str, Point], ...] = ()
     clearance: PackageClearance | None = None
     signal_mm: float = 2.0

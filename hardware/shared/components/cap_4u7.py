@@ -1,7 +1,7 @@
-"""Approved product: Samsung 4.7 uF 0805 MLCC (USB-C input).
+"""Approved product: Samsung 4.7 uF 0805 MLCC (USB-C input, and three at the input switch).
 
 USB allows a sink at most 10 uF directly on VBUS, so the large capacitors sit behind the
-eFuse. Size from the Samsung MLCC catalogue: thickness code Q, 1.25 +-0.15 mm, body
+input switch. Size from the Samsung MLCC catalogue: thickness code Q, 1.25 +-0.15 mm, body
 2.00 +-0.15 x 1.25 +-0.15 mm.
 """
 

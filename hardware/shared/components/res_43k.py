@@ -2,7 +2,7 @@
 
 43 kohm gives 0.547 / 0.607 / 0.676 A (minimum / typical / maximum, calculated from the
 TPS2553 sheet): above the 0.370 A LED cap, and low enough that shorted LEDs plus a Pi at
-its peak stay below the eFuse's minimum limit.
+its peak stay below the 3 A of the supply.
 """
 
 from datetime import date

@@ -46,9 +46,9 @@ def test_the_limits_of_a_sum_add_up() -> None:
 @pytest.mark.parametrize(
     ("reference", "ohms", "tolerance"),
     [
-        (Ref.EFUSE_CURRENT_LIMIT, 1300, 0.01),
-        (Ref.EFUSE_OVERVOLTAGE_TOP, 47_000, 0.00125),
-        (Ref.EFUSE_OVERVOLTAGE_BOTTOM, 13_000, 0.00125),
+        # 0.1 %, and 25 ppm per kelvin over 35 K.
+        (Ref.OVERVOLTAGE_TOP, 18_000, 0.001875),
+        (Ref.OVERVOLTAGE_BOTTOM, 5_100, 0.001875),
         (Ref.ROCKER_SERIES, 220, 0.01),
         (Ref.LED_CLOCK_TERMINATION, 56, 0.01),
     ],
@@ -64,7 +64,7 @@ def test_resistors_follow_the_contract(
 @pytest.mark.parametrize(
     ("reference", "farads", "tolerance"),
     [
-        (Ref.EFUSE_SLEW_RATE, 10e-9, 0.1),
+        (Ref.RAMP_CAPACITOR, 10e-9, 0.1),
         (Ref.INPUT_CAPACITOR, 4.7e-6, 0.1),
         (Ref.LED_BULK, 470e-6, 0.2),
     ],
@@ -90,8 +90,8 @@ def test_every_approved_capacitor_has_the_assumed_tolerance_letter() -> None:
 
 
 def test_a_part_of_another_kind_has_no_such_value() -> None:
-    with pytest.raises(ValueError, match="EFUSE_SLEW_RATE has no such value: 10 nF"):
-        resistance(Ref.EFUSE_SLEW_RATE)
+    with pytest.raises(ValueError, match="RAMP_CAPACITOR has no such value: 10 nF"):
+        resistance(Ref.RAMP_CAPACITOR)
     with pytest.raises(ValueError, match="INPUT_TVS has no such value"):
         capacitance(Ref.INPUT_TVS)
     with pytest.raises(ValueError, match="copper only"):

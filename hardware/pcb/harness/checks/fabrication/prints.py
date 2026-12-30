@@ -14,32 +14,19 @@ _SAME_AREA = 0.01
 
 @dataclass(frozen=True)
 class Print:
-    """One pad or opening. Its shapes overlap when it has more than one."""
+    """One pad or opening."""
 
     name: str
     at: Place
-    shapes: tuple[Shape, ...]
+    shape: Shape
 
     @classmethod
     def disc(cls, name: str, at: Place, diameter_mm: float) -> "Print":
-        return cls(name, at, (Shape.disc(at, diameter_mm),))
-
-    @property
-    def extent(self) -> Box:
-        """The rectangle around it."""
-        boxes = [shape.box() for shape in self.shapes]
-        return Box(
-            min(box.left for box in boxes),
-            min(box.lower for box in boxes),
-            max(box.right for box in boxes),
-            max(box.upper for box in boxes),
-        )
+        return cls(name, at, Shape.disc(at, diameter_mm))
 
     def has_area(self, mm2: float) -> bool:
-        """Shapes that overlap cover less than their sum, and more than the largest."""
-        areas = [shape.area_mm2() for shape in self.shapes]
-        least, most = max(areas), sum(areas)
-        return least * (1 - _SAME_AREA) <= mm2 <= most * (1 + _SAME_AREA)
+        wanted = self.shape.area_mm2()
+        return abs(mm2 - wanted) <= _SAME_AREA * wanted
 
 
 def print_findings(file: GerberFile, wanted: Sequence[Print]) -> Iterator[str]:
@@ -57,7 +44,7 @@ def print_findings(file: GerberFile, wanted: Sequence[Print]) -> Iterator[str]:
         if number not in found:
             yield f"{file.name}: nothing at {print_.name}, {words(print_.at)}"
         for flash in found.get(number, ()):
-            shape, extent = flashes[flash].shape, print_.extent
+            shape, extent = flashes[flash].shape, print_.shape.box()
             box = shape.box()
             if not (box.holds(extent) and extent.holds(box)):
                 yield (

@@ -84,11 +84,11 @@ class FirmwareLedsTest(unittest.TestCase):
         source = (
             "const LIMIT_MA: u32 = 398;\n"
             "pub const SPI_HERTZ: u32 = 2_000_000;\n"
-            "const FAULT_BLANKING: Duration = Duration::from_millis(20);\n"
+            "const FAULT_BLANKING: Duration = Duration::from_millis(50);\n"
         )
         self.assertEqual(firmware_constant(source, "LIMIT_MA"), 398)
         self.assertEqual(firmware_constant(source, "SPI_HERTZ"), 2_000_000)
-        self.assertEqual(firmware_constant(source, "FAULT_BLANKING"), 20)
+        self.assertEqual(firmware_constant(source, "FAULT_BLANKING"), 50)
 
     def test_a_constant_that_is_gone_or_calculated_is_refused(self) -> None:
         for source in ("", "const LIMIT_MA: u32 = OTHER_MA;\n"):

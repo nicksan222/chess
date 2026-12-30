@@ -12,7 +12,7 @@ from functools import cache
 from math import floor, hypot
 
 from shared import dimensions as d
-from shared.dimensions import Rect
+from shared.dimensions import Rect, Shape
 from shared.dimensions.shapes import Point, Span
 from shared.squares import BoardSquare
 
@@ -61,7 +61,21 @@ def _bottom(place: Point, square: BoardSquare | None) -> float:
         return UNDERSIDE + d.TILE_PLATE_LED_POCKET_MM[2]
     if in_rect(place, d.TILE_PLATE_PI_RELIEF_MM):
         return UNDERSIDE + d.TILE_PLATE_PI_RELIEF_DEPTH_MM
-    return UNDERSIDE
+    return UNDERSIDE + screen_pocket_depth(place)
+
+
+def screen_pocket_depth(place: Point) -> float:
+    """How far the plate is hollowed over an end of the screen; the deeper pocket counts."""
+    depths = (
+        depth for shape, depth in d.TILE_PLATE_SCREEN_POCKETS_MM if _in(place, shape)
+    )
+    return max(depths, default=0.0)
+
+
+def _in(place: Point, shape: Shape) -> bool:
+    if isinstance(shape, Rect):
+        return in_rect(place, shape)
+    return hypot(place[0] - shape.x, place[1] - shape.y) < shape.radius
 
 
 def _screw_near(place: Point) -> Point | None:
@@ -160,7 +174,12 @@ def samples() -> tuple[tuple[Point, tuple[Span, ...]], ...]:
     """Places all over the plate, with extra ones on the small features of each square."""
     return tuple(
         (place, expected_section(*place))
-        for place in (*_raster(), *_square_places(), *_screw_places())
+        for place in (
+            *_raster(),
+            *_square_places(),
+            *_screw_places(),
+            *_screen_places(),
+        )
         if not _near_an_edge(place)
     )
 
@@ -198,6 +217,15 @@ def _screw_places() -> Iterator[Point]:
         for column in range(-12, 13):
             for row in range(-12, 13):
                 yield (x + 0.37 * column, y + 0.37 * row)
+
+
+def _screen_places() -> Iterator[Point]:
+    """A close grid over both ends of the screen, where the plate covers it."""
+    opening = d.TILE_PLATE_SCREEN_OPENING_MM
+    for left in (opening.x0 - 7.5, opening.x1 - 2.5):
+        for column in range(28):
+            for row in range(163):
+                yield (left + 0.37 * column, opening.y0 - 1.5 + 0.37 * row)
 
 
 def _near_an_edge(place: Point) -> bool:

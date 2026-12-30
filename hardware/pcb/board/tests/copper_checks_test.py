@@ -7,6 +7,7 @@ The tests look at the supplies in coarser cells than the generation, which judge
 limits on the same board. This finds up to a tenth less drop in a quarter of the time.
 """
 
+import re
 from collections.abc import Callable, Iterable
 from dataclasses import replace
 from pathlib import Path
@@ -19,7 +20,7 @@ from pcb.board.copper_checks import (
     CELL_MM,
     FINEST_PLANE_GAP_MM,
     FIVE_VOLT_DROP_MV,
-    PI_PULL_UP,
+    PIN_PF,
     SENSOR_BUS_RISE_NS,
     SUPPLIES,
     ClockGround,
@@ -37,9 +38,11 @@ from pcb.board.copper_checks import (
 from pcb.board.nets import BoardNet
 from pcb.board.placement import board_point
 from pcb.board.power.contract import resistance
-from pcb.board.power.efuse import current_limit_amps
-from pcb.board.power.supply import FIVE_VOLT_PLANE_OHMS
+from pcb.board.power.spread import Spread
+from pcb.board.power.supply import FIVE_VOLT_PLANE_OHMS, PATH_AMPS
+from pcb.board.signals.levels.raspberry_pi import PI_BUS_PULL_UP, PI_PULL_UP_OHMS
 from pcb.board.wiring.stitching import CLOCK_GROUND_VIAS, FIVE_VOLT_VIAS
+from pcb.harness.checks.pcbnew.bus_timing import BusLoad
 from shared.dimensions import PCB_SIZE_MM
 from shared.electronics.references import ComponentReference as Ref
 
@@ -111,7 +114,7 @@ def test_no_supply_loses_much_less_than_the_voltages_count_with(
     tight = [
         replace(
             limit,
-            most_mv=limit.most_mv * (0.05 if limit.name.startswith("+3V3") else 0.8),
+            most_mv=limit.most_mv * (0.01 if limit.name.startswith("+3V3") else 0.8),
         )
         for limit in limits
         if isinstance(limit, DropLimit)
@@ -124,12 +127,11 @@ def test_no_supply_loses_much_less_than_the_voltages_count_with(
 def test_five_volts_needs_its_pour(
     limits: tuple[CopperLimit, ...], routed_file: Path
 ) -> None:
-    """The plane alone passes 50 mV, but not what the voltages count with. It loses only a
-    tenth more, which the coarser cells of the other tests do not show."""
+    """The plane alone passes 50 mV, but not what the voltages count with."""
     fine = replace(drop_limit(limits, "+5V"), cell_mm=CELL_MM)
     board = without(routed_file, lambda board: vias_at(board, FIVE_VOLT_VIAS))
     with pytest.raises(
-        ValueError, match=r"\+5V from the eFuse to the Pi loses 2\d\.\d mV"
+        ValueError, match=r"\+5V from the input switch to the Pi loses 17\.\d mV"
     ):
         fine.check(board)
 
@@ -137,29 +139,48 @@ def test_five_volts_needs_its_pour(
 def test_the_pi_lowers_the_leds_through_the_copper_they_share(
     limits: tuple[CopperLimit, ...], routed_file: Path
 ) -> None:
-    """Almost half of what its own way loses, and never seen by the LEDs' own legs."""
+    """A third of what its own way loses, and never seen by the LEDs' own legs."""
     board = pcbnew.LoadBoard(str(routed_file))
     shared = drop_limit(limits, "the way that the Pi shares")
     assert all(leg.at for leg in shared.legs)
     alone = replace(shared, legs=tuple(replace(leg, at=()) for leg in shared.legs))
-    with pytest.raises(ValueError, match=r"loses 2\d\.\d mV of 12\.\d mV allowed"):
+    with pytest.raises(ValueError, match=r"loses 21\.\d mV of 8\.1 mV allowed"):
         alone.check(board)
-    assert " loses 1" in shared.check(board)
+    assert re.search(r" loses [67]\.\d mV of 8\.1 ", shared.check(board))
 
 
 def test_the_assumed_plane_keeps_the_limit_of_the_data_sheet() -> None:
-    most_amps = current_limit_amps(resistance(Ref.EFUSE_CURRENT_LIMIT)).maximum
-    assert 1000 * FIVE_VOLT_PLANE_OHMS * most_amps < FIVE_VOLT_DROP_MV
+    assert 1000 * FIVE_VOLT_PLANE_OHMS * PATH_AMPS < FIVE_VOLT_DROP_MV
 
 
 def test_a_weak_pull_up_makes_the_sensor_bus_too_slow(routed_file: Path) -> None:
     board = pcbnew.LoadBoard(str(routed_file))
     for net in (BoardNet.I2C_SDA, BoardNet.I2C_SCL):
-        RiseLimit(net, PI_PULL_UP, SENSOR_BUS_RISE_NS).check(board)
+        limit = RiseLimit(net, PI_BUS_PULL_UP, SENSOR_BUS_RISE_NS, BusLoad(PIN_PF))
+        limit.check(board)
         # The touch bus has 10 kohm. On the sensor bus they would not do.
-        weak = RiseLimit(net, resistance(Ref.TOUCH_SDA_PULL_UP), SENSOR_BUS_RISE_NS)
+        weak = replace(limit, pull_up=resistance(Ref.TOUCH_SDA_PULL_UP))
         with pytest.raises(ValueError, match=f"{net.label} rises in 1"):
             weak.check(board)
+
+
+def test_the_touch_bus_needs_its_own_pull_ups(
+    limits: tuple[CopperLimit, ...], routed_file: Path
+) -> None:
+    """The pull-ups inside a Pi, 18 to 86 kohm, are too weak for either side."""
+    board = pcbnew.LoadBoard(str(routed_file))
+    touch = [
+        limit
+        for limit in limits
+        if isinstance(limit, RiseLimit) and limit.net.label.startswith("TOUCH")
+    ]
+    # Two lines, each with a side of the Pi and one of the screen.
+    assert len(touch) == 4
+    for limit in touch:
+        assert limit.load.plugged_pf > 0
+        for ohms in PI_PULL_UP_OHMS:
+            with pytest.raises(ValueError, match=f"{limit.net.label} rises in"):
+                replace(limit, pull_up=Spread.exactly(ohms)).check(board)
 
 
 def test_every_link_of_the_led_clock_is_checked() -> None:

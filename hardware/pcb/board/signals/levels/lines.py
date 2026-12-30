@@ -1,6 +1,7 @@
 """Take the signal lines out of a circuit: which pins and resistors each of them joins.
 
-Nets that a resistor joins form one line, because each of them moves the others.
+Nets that a resistor or a level shifter joins form one line, because each of them moves the
+others.
 """
 
 from __future__ import annotations
@@ -16,7 +17,7 @@ from pcb.harness import BoardComponent, Circuit, NetConnection
 from pcb.harness.components.resistor import Resistor
 
 from .attached import SCREEN, SERIAL_ADAPTER
-from .chips import CHIPS
+from .chips import CHIPS, LEVEL_SHIFTERS
 from .network import Link
 from .pins import Chip, Pin, Range, within
 from .power_states import PowerState
@@ -26,30 +27,36 @@ RAILS = frozenset(
     net.label
     for net in (
         BoardNet.FIVE_VOLTS,
+        BoardNet.SCREEN_5V,
         BoardNet.LED_5V,
         BoardNet.THREE_VOLTS_THREE,
         BoardNet.GROUND,
     )
 )
-# Their voltages are no logic levels. The tests of the power entry and the LED supply cover
-# them. The plug is among them, because it may carry far more than the pins of a chip survive.
-ANALOG_NETS = frozenset(
-    net.label
-    for net in (
-        BoardNet.VBUS,
-        BoardNet.INPUT_DAMPING,
-        BoardNet.USB_CC1,
-        BoardNet.USB_CC2,
-        BoardNet.ROCKER_SUPPLY,
-        BoardNet.ROCKER_ON,
-        BoardNet.EFUSE_EN,
-        BoardNet.EFUSE_OVLO,
-        BoardNet.EFUSE_DVDT,
-        BoardNet.EFUSE_ILM,
-        BoardNet.EFUSE_ITIMER,
-        BoardNet.LED_SWITCH_ILIM,
-    )
+# These set how the power parts work or tell their state. Their voltages are no logic levels, and
+# none of them moves fast. The first one moves only while a cable is plugged in.
+POWER_SETTINGS = (
+    BoardNet.INPUT_DAMPING,
+    BoardNet.USB_CC1,
+    BoardNet.USB_CC2,
+    BoardNet.ROCKER_SUPPLY,
+    BoardNet.ROCKER_ON,
+    BoardNet.SWITCH_GATE,
+    BoardNet.SWITCH_RAMP,
+    BoardNet.SWITCH_BASE,
+    BoardNet.COMPARATOR_FEED,
+    BoardNet.COMPARATOR_SUPPLY,
+    BoardNet.REFERENCE,
+    BoardNet.OVERVOLTAGE_SENSE,
+    BoardNet.OVERVOLTAGE_N,
+    BoardNet.LOW_SUPPLY_SENSE,
+    BoardNet.SUPPLY_GOOD,
+    BoardNet.SWITCH_WAIT,
+    BoardNet.LED_SWITCH_ILIM,
 )
+# The tests of the power entry and the LED supply cover these. The plug is among them, because it
+# may carry far more than the pins of a chip survive.
+ANALOG_NETS = frozenset(net.label for net in (BoardNet.VBUS, *POWER_SETTINGS))
 # Capacitors carry no steady current, and test pads carry none at all.
 _WITHOUT_LEVELS = ("CAP_", "COPPER_TEST_PAD")
 
@@ -71,6 +78,28 @@ class _Resistor:
 
 
 @dataclass(frozen=True, slots=True)
+class _Shifter:
+    """A MOSFET that joins two sides of a line while the line is low."""
+
+    reference: str
+    gate: str
+    sides: tuple[str, str]  # Source and drain.
+    threshold_volts: float
+    ohms: Range
+
+
+@dataclass(frozen=True, slots=True)
+class Shift:
+    """The same between two nodes of a line. The rail is that of the gate."""
+
+    source: int
+    drain: int
+    rail: str
+    threshold_volts: float
+    ohms: Range
+
+
+@dataclass(frozen=True, slots=True)
 class Seat:
     """One pin of a line: the net it is on, and the rail that supplies its chip."""
 
@@ -86,12 +115,13 @@ class Line:
     nodes: int
     seats: tuple[Seat, ...]
     links: tuple[Link, ...]
+    shifts: tuple[Shift, ...]
     to_rails: tuple[tuple[int, str, Range], ...]
 
 
 @dataclass(frozen=True, slots=True)
 class NamedLine:
-    """A line, the net of each node, and the name of each seat as in "U74.2"."""
+    """A line, the net of each node, and the name of each seat as in "U76.4"."""
 
     nets: tuple[str, ...]
     pins: tuple[str, ...]
@@ -104,6 +134,7 @@ class Wiring:
     def __init__(self, circuit: Circuit[BoardNet]) -> None:
         self._parts: list[_Part] = []
         self._resistors: list[_Resistor] = []
+        self._shifters: list[_Shifter] = []
         signals: set[str] = set()
         for part in cast(tuple[BoardComponent[StrEnum], ...], circuit.components()):
             nets = {
@@ -116,10 +147,25 @@ class Wiring:
                 ohms = within(part.resistance_ohms, part.tolerance_percent / 100)
                 resistor = _Resistor(part.reference, tuple(nets.values()), ohms)
                 self._resistors.append(resistor)
+                continue
+            product = part.definition.product.key
+            if shifter := LEVEL_SHIFTERS.get(product):
+                self._shifters.append(
+                    _Shifter(
+                        part.reference,
+                        nets[shifter.gate],
+                        (nets[shifter.source], nets[shifter.drain]),
+                        shifter.threshold_volts,
+                        shifter.ohms,
+                    )
+                )
             else:
-                product = part.definition.product.key
                 self._parts.append(_Part(part.reference, product, nets))
-        self._lines = _joined(signals, [set(each.nets) for each in self._resistors])
+        pairs = [
+            *(set(each.nets) for each in self._resistors),
+            *(set(each.sides) for each in self._shifters),
+        ]
+        self._lines = _joined(signals, pairs)
 
     def lines(self, state: PowerState, processor: Processor) -> list[NamedLine]:
         """Every signal line, with the pins that a table describes."""
@@ -136,8 +182,9 @@ class Wiring:
     def unjudged(self, state: PowerState, processor: Processor) -> set[str]:
         """What the tables cannot judge.
 
-        That is a pin on a signal net without an entry, a line without any described pin, and
-        a described pin or a resistor that joins a signal to an analogue net.
+        That is a pin on a signal net without an entry, a line without any described pin, a
+        described pin or a resistor that joins a signal to an analogue net, and a level
+        shifter whose gate is on no supply.
         """
         lines = self.lines(state, processor)
         seats = self._seats_by_net(state, processor)
@@ -158,6 +205,7 @@ class Wiring:
                 for resistor in self._resistors
                 if signals & set(resistor.nets) and ANALOG_NETS & set(resistor.nets)
             }
+            | {each.reference for each in self._shifters if each.gate not in RAILS}
         )
 
     def _seats_by_net(
@@ -194,6 +242,17 @@ class Wiring:
                 for _, rail, pin in seats[net]
             ),
             tuple(links),
+            tuple(
+                Shift(
+                    node[each.sides[0]],
+                    node[each.sides[1]],
+                    each.gate,
+                    each.threshold_volts,
+                    each.ohms,
+                )
+                for each in self._shifters
+                if set(each.sides) <= node.keys()
+            ),
             tuple(to_rails),
         )
 

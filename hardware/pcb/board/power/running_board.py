@@ -1,40 +1,35 @@
-"""A model of the board while it runs, for faults that last from microseconds to a millisecond.
+"""A model of the board while it runs, starts or rests between two tries.
 
-    supply -- cable -- VBUS -- eFuse -- +5V --+-- Pi
-                                         |    |
-                                        C1    +-- LED switch -- LED_5V
+    supply -- cable -- VBUS -- input switch -- +5V --+-- Pi
+                                                |    |
+                                               C1    +-- LED switch -- LED_5V
 
-Both switches are ideal ones, with the on-resistance, the limits and the reaction times of
-their data sheets. The model does not know:
+`switch_model.py` describes the input switch. The LED switch is an ideal one, with the
+on-resistance, the limit and the reaction time of its data sheet. The model does not know:
 
 - The inductance of the board's copper. Real currents rise more slowly.
 - The Pi's own input capacitors, which Raspberry Pi does not publish. They hold +5V longer.
-- The regulation of the supply. Here it is a fixed voltage behind the cable.
-- The warming of the switches. They may switch off sooner than in the model.
+- The warming of the LED switch. It may switch off sooner than in the model.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 
-from .efuse import ON_RESISTANCE_OHMS_TYPICAL as EFUSE_OHMS
 from .led_supply import ON_RESISTANCE_OHMS_TYPICAL as LED_SWITCH_OHMS
+from .switch_model import SwitchCorner
 from .usb_input import InputCorner
-from .usb_inrush import CABLE_HENRY
 
-# TPS259470A, SLVSFC9C, typical values, as the sheet has no others: the delay of the
-# over-voltage trip (tOVLO, 6.6), and the reaction to a short. Above 2.01 times its limit
-# (ISC, 6.5) the eFuse opens after 500 ns (tFT, 6.6). It comes back after 30 us and then holds
-# the current at the limit (7.3.5.4).
-OVERVOLTAGE_DELAY_SECONDS = 1.2e-6
-SHORT_LIMIT_RATIO = 2.01
-SHORT_DELAY_SECONDS = 0.5e-6
-SHORT_PAUSE_SECONDS = 30e-6
+# Assumed: 0.7 uH per metre of wire pair. The longest cable of an approved supply has 1.5 m.
+CABLE_HENRY = 1e-6
+APPROVED_CABLES_HENRY = (0.2e-6, 0.5e-6, CABLE_HENRY)
+# About 7 cm, and about 3 m.
+SHORT_CABLE_HENRY, LONG_CABLE_HENRY = 0.05e-6, 2e-6
+CABLES_HENRY = (SHORT_CABLE_HENRY, *APPROVED_CABLES_HENRY, LONG_CABLE_HENRY)
 # TPS2553, SLVS841G 6.5, typical: the time until the switch holds a short at its limit (tIOS).
 LED_LIMIT_DELAY_SECONDS = 2e-6
-# A switch that has noticed an overload keeps to its limit until the simulation ends: the
-# current never falls below this level.
-NEVER = -1.0
+# Assumed: below this voltage the regulators of a Pi draw nothing any more.
+PI_STOPS_VOLTS = 3.0
 
 
 @dataclass(frozen=True)
@@ -52,6 +47,45 @@ class BulkCapacitor:
         ]
 
 
+# Assumed for the output of a supply that limits its current. No brief names either value, and
+# `switch_heat_test.py` tries others.
+SUPPLY_CAPACITOR = BulkCapacitor(1000e-6, 0.02)
+
+
+@dataclass(frozen=True)
+class Supply:
+    """A supply behind its cable: a voltage, or a PWL source, and what limits its current."""
+
+    volts: str
+    ohms: float
+    limit_amps: float | None = None
+    henry: float = CABLE_HENRY
+    # At its output. Only a supply with a limit has one: the voltage of the other never gives way.
+    capacitor: BulkCapacitor = SUPPLY_CAPACITOR
+    # Whether the node ``plugged`` closes and opens the contact of the plug.
+    plug: bool = False
+
+    def rows(self) -> list[str]:
+        """From the supply to ``vbus``; ``i(lsupply)`` is what flows through the cable."""
+        cable = [
+            f"Rsupply supply wire {self.ohms}",
+            f"Lsupply wire {'socket' if self.plug else 'vbus'} {self.henry}",
+        ]
+        if self.plug:
+            cable += [
+                "Splug socket vbus plugged 0 plug ON",
+                ".model plug sw(vt=0.5 vh=0.2 ron=1m roff=1meg)",
+            ]
+        if self.limit_amps is None:
+            return [f"Vsupply supply 0 {self.volts}", *cable]
+        return [
+            f"Vsupply set 0 {self.volts}",
+            f"Bsupply 0 supply I=min({self.limit_amps}, max(0, (v(set)-v(supply))/0.01))",
+            *self.capacitor.rows("supply"),
+            *cable,
+        ]
+
+
 @dataclass(frozen=True)
 class LedSupply:
     """The LED switch, switched on, and what lies behind it."""
@@ -62,13 +96,22 @@ class LedSupply:
 
     def rows(self) -> list[str]:
         """The switch between ``five`` and ``led``, and the load on ``led``."""
-        # `wanted` is what the on-resistance alone would let through, in limits.
+        # `wanted` is what the on-resistance alone would let through, in limits. A switch that
+        # has noticed an overload keeps to its limit until the simulation ends.
         limit_volts = LED_SWITCH_OHMS * self.limit_amps
         passed = "(v(led_limited) < 0.5 ? v(wanted) : min(1, v(wanted)))"
         return [
             f"Bwanted wanted 0 V=max(0, v(five)-v(led))/{limit_volts}",
-            *_threshold("wanted", "led_short", 1.0, NEVER),
-            *_delayed("led_short", "led_limited", LED_LIMIT_DELAY_SECONDS),
+            "Vone one 0 1",
+            "Sled_short one led_short wanted 0 led_short_model OFF",
+            "Rled_short led_short 0 1k",
+            ".model led_short_model sw(vt=0 vh=1 ron=1 roff=1g)",
+            "Bled_limited led_limited_line 0 V=v(led_short)",
+            (
+                "Tled_limited led_limited_line 0 led_limited 0 z0=1k"
+                f" td={LED_LIMIT_DELAY_SECONDS}"
+            ),
+            "Rled_limited_end led_limited 0 1k",
             f"Bswitch five led I={self.limit_amps}*{passed}",
             *self.bulk.rows("led"),
             f"Bleds led 0 I={self.led_amps}*min(1, max(0, v(led)))",
@@ -79,66 +122,38 @@ class LedSupply:
 class RunningBoard:
     """One corner of the parts, and the loads at the moment of the fault."""
 
+    supply: Supply
     usb: InputCorner
-    supply_ohms: float
-    efuse_limit_amps: float
+    switch: SwitchCorner
     five_volt_bulk: BulkCapacitor
     five_volt_ceramic_farads: float
-    header_amps: float
+    header_amps: float = 0.0
+    # How much of this load is there, 1 for all of it.
+    header_load: str = "DC 1"
     # Without it the LEDs are switched off.
-    leds: LedSupply | None
-    cable_henry: float = CABLE_HENRY
+    leds: LedSupply | None = None
+    # How the rocker moves, 1 for closed.
+    contact: str = "DC 1"
 
-    def rows(self, supply: str) -> list[str]:
-        """The board on a supply, given as the value of an ngspice voltage source."""
+    def rows(self) -> list[str]:
+        """The whole board as ngspice elements."""
         return [
-            f"Vsupply supply 0 {supply}",
-            f"Rsupply supply wire {self.supply_ohms}",
-            f"Lsupply wire vbus {self.cable_henry}",
+            *self.supply.rows(),
             *self.usb.rows(),
-            # The nodes that say what a switch has noticed are at 0 or 1 V.
-            "Vone one 0 1",
-            *self._efuse(),
+            *self.switch.rows(self.contact),
             *self.five_volt_bulk.rows("five"),
             f"Cceramic five 0 {self.five_volt_ceramic_farads}",
-            f"Bheader five 0 I={self.header_amps}*min(1, max(0, v(five)))",
+            f"Vheader header_load 0 {self.header_load}",
+            (
+                f"Bheader five 0 I={self.header_amps}*v(header_load)"
+                f"*min(1, max(0, (v(five)-{PI_STOPS_VOLTS})*2))"
+            ),
             # Next to nothing. Without it ngspice does not always find the voltages at the start.
             "Rleakage five 0 1meg",
             *(self.leds.rows() if self.leds else []),
-            ".options method=gear",
+            # A picofarad at every node (cshunt) helps it over the sudden moves of the switch.
+            (
+                ".options method=gear reltol=3e-3 abstol=1e-8 vntol=1e-5 chgtol=1e-13 gmin=1e-11"
+                " itl4=300 cshunt=1e-12"
+            ),
         ]
-
-    def _efuse(self) -> list[str]:
-        # `demand` is what the on-resistance alone would let through, in limits.
-        limit_volts = EFUSE_OHMS * self.efuse_limit_amps
-        after_short = "(v(returned) < 0.5 ? 0 : min(1, v(demand)))"
-        unlocked = f"(v(opened) < 0.5 ? v(demand) : {after_short})"
-        usb = self.usb
-        return [
-            *_threshold("ovlo", "overvoltage", usb.trip_volts, usb.restart_volts),
-            *_delayed("overvoltage", "locked", OVERVOLTAGE_DELAY_SECONDS),
-            f"Bdemand demand 0 V=max(0, v(vbus)-v(five))/{limit_volts}",
-            *_threshold("demand", "short", SHORT_LIMIT_RATIO, NEVER),
-            *_delayed("short", "opened", SHORT_DELAY_SECONDS),
-            *_delayed("opened", "returned", SHORT_PAUSE_SECONDS),
-            f"Befuse vbus five I=v(locked) > 0.5 ? 0 : {self.efuse_limit_amps}*{unlocked}",
-        ]
-
-
-def _threshold(source: str, noticed: str, on: float, off: float) -> list[str]:
-    """``noticed`` goes high when ``source`` rises above ``on``, and low again at ``off``."""
-    middle, half = (on + off) / 2, (on - off) / 2
-    return [
-        f"S{noticed} one {noticed} {source} 0 {noticed}_model OFF",
-        f"R{noticed} {noticed} 0 1k",
-        f".model {noticed}_model sw(vt={middle} vh={half} ron=1 roff=1g)",
-    ]
-
-
-def _delayed(source: str, target: str, seconds: float) -> list[str]:
-    """``target`` repeats ``source`` after a while."""
-    return [
-        f"B{target} {target}_line 0 V=v({source})",
-        f"T{target} {target}_line 0 {target} 0 z0=1k td={seconds}",
-        f"R{target}_end {target} 0 1k",
-    ]

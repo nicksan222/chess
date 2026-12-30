@@ -83,9 +83,9 @@ def declared(stage: RouteStage) -> Counter[Copper]:
 
 def test_the_plan_covers_the_whole_strip() -> None:
     plan = planned()
-    assert len({net for net, *_ in plan}) == 26
-    assert sum(count for (_, kind, *_), count in plan.items() if kind == "via") == 45
-    assert plan.total() == 112 + 45
+    assert len({net for net, *_ in plan}) == 33
+    assert sum(count for (_, kind, *_), count in plan.items() if kind == "via") == 34
+    assert plan.total() == 126 + 34
 
 
 def test_every_planned_track_and_via_is_declared() -> None:
@@ -150,7 +150,7 @@ def test_copper_without_a_plan_is_found(
     assert declared(change(strip_copper())) - planned()
 
 
-# The longest tracks for which `clock_edges_test` has shown clean edges.
+# The longest tracks for which `ribbon_test` and `clock_edges_test` have shown clean edges.
 CLOCK_TRACKS_MM = {
     BoardNet.LCD_SCLK_R: DISPLAY_CLOCK_TRACK_MM,
     BoardNet.LCD_MOSI_R: DISPLAY_CLOCK_TRACK_MM,

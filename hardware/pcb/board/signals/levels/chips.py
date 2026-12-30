@@ -7,7 +7,7 @@ The values with a public name also serve `noise_limits` and `bus_edges`.
 
 from collections.abc import Mapping
 
-from .pins import Chip, Drive, Level, Pin, Reads
+from .pins import Chip, Drive, Level, LevelShifter, Pin, Reads
 
 
 def _same(numbers: str, pin: Pin) -> dict[str, Pin]:
@@ -81,10 +81,13 @@ _LED_BUFFER = Chip(
     },
 )
 
-# Opsco SK9822-A-000 B/0: pins page 4, supply page 5, input levels page 6. Assumed, because
-# the sheet is silent: outputs lose 0.5 V at 1 mA, inputs leak 10 uA, and a pin survives
-# 0.3 V beyond the supply, as usual for CMOS. These outputs are far weaker than those that
-# `led_links` assumes, because a weak output is the hard case for a steady level.
+# Opsco SK9822-001 B/1: pins page 4, input levels page 6, the strictest of all LEDs of this
+# kind. Only at the lowest supply, 4.5 V, does the SK9822-A ask for 25 mV more: a fixed 3.4 V
+# (SK9822-A-000 B/0, page 6), where the buffer still gives 3.8 V. Inputs survive 0.3 V beyond
+# the supply: SPC/SK9822 Rev 01, page 4, an older sheet of the same LED. Assumed, because both
+# are silent: outputs lose 0.5 V at 1 mA and survive as much as the inputs, and inputs leak
+# 10 uA. These outputs are far weaker than those that `led_links` assumes, because a weak
+# output is the hard case for a steady level.
 _LED_SURVIVES = Level(0.3, of_supply=1)
 _LED = Chip(
     "4",
@@ -92,7 +95,7 @@ _LED = Chip(
         **_same(
             "1 2",
             Pin(
-                reads=Reads(Level(1.6), Level(3.4)),
+                reads=Reads(Level(of_supply=0.3), Level(of_supply=0.75)),
                 leakage_amps=10e-6,
                 survives_volts=_LED_SURVIVES,
             ),
@@ -128,18 +131,21 @@ _LED_SWITCH = Chip(
     },
 )
 
-# TI SLVSFC9C: pins table 5-1, ratings 6.1, leakage 6.5. The fault output has only a typical
-# resistance, 12.3 ohm, so it is not described as a driver. Nothing on the board reads it.
-_EFUSE = Chip("5", {"4": Pin(leakage_amps=1e-6, survives_volts=Level(6.5))})
-
-# ProTek 05150.R16, page 2: 5 uA at 5 V. The diodes to the supply start to conduct at 0.5 V.
+# ProTek 05150.R16, page 2: 5 uA at 5 V, and the diode in its middle breaks down at 6 V. Its
+# supply pin is open, so nothing else holds the lines.
 _TOUCH_CLAMP = Chip(
-    "5",
-    _same(
-        "1 3 4 6",
-        Pin(leakage_amps=5e-6, survives_volts=Level(0.5, of_supply=1)),
-    ),
+    "5", _same("1 3 4 6", Pin(leakage_amps=5e-6, survives_volts=Level(6.0)))
 )
+
+# onsemi BSS138LT1/D Rev. 8, page 2: 10 ohm at 2.75 V between gate and source. On this board
+# 2.6 V are certain, and twice the resistance is assumed for them.
+TOUCH_SHIFTER = LevelShifter(
+    gate="1", source="2", drain="3", threshold_volts=0.5, ohms=(1.0, 20.0)
+)
+# The same page: the most that its gate and its drain add to a line. The screen module has three
+# of the same MOSFET.
+BSS138_GATE_PF, BSS138_DRAIN_PF = 50.0, 25.0
+LEVEL_SHIFTERS: Mapping[str, LevelShifter] = {"TOUCH_BUS_MOSFET": TOUCH_SHIFTER}
 
 CHIPS: Mapping[str, Chip] = {
     "HALL_SENSOR": _HALL_SENSOR,
@@ -147,6 +153,5 @@ CHIPS: Mapping[str, Chip] = {
     "AHCT125": _LED_BUFFER,
     "SK9822": _LED,
     "LED_CURRENT_SWITCH": _LED_SWITCH,
-    "EFUSE": _EFUSE,
     "TOUCH_ESD_ARRAY": _TOUCH_CLAMP,
 }

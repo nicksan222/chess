@@ -1,8 +1,10 @@
-"""The USB-C input: socket, surge clamp, eFuse with its settings, and the rocker.
+"""The USB-C input: socket, surge clamp, the input switch with its watchers, and the rocker.
 
-    socket --+-- clamp, capacitors -- eFuse -- +5V, capacitors
-             |                          |
-             +-- 220 ohm -- rocker -- enable
+    socket --+-- clamp, capacitor --- transistor ---+--- +5V, capacitors
+             |                          | gate      |
+             +-- over-voltage divider --+           |
+             |                          |           |
+             +-- 220 ohm -- rocker -- low-supply divider
 
 `docs/power.md` says what each part is for; `board/power` calculates with the same parts.
 """
@@ -14,51 +16,56 @@ from typing import TYPE_CHECKING
 from pcb.board.nets import BoardNet
 from pcb.board.placement import place_on_strip
 from pcb.components.capacitors.capacitor_1_nanofarad import Capacitor1Nanofarad
+from pcb.components.capacitors.capacitor_3_3_nanofarad import Capacitor3Point3Nanofarad
 from pcb.components.capacitors.capacitor_4_7_microfarad import (
     Capacitor4Point7Microfarad,
 )
 from pcb.components.capacitors.capacitor_10_microfarad import Capacitor10Microfarad
 from pcb.components.capacitors.capacitor_10_nanofarad import Capacitor10Nanofarad
-from pcb.components.capacitors.capacitor_100_nanofarad import Capacitor100Nanofarad
 from pcb.components.capacitors.polarized_capacitor_470_microfarad import (
     PolarizedCapacitor470Microfarad,
 )
 from pcb.components.connectors.rocker_header_2_pin import RockerHeader2Pin
 from pcb.components.connectors.usb_c_receptacle_16_pin import UsbCReceptacle16Pin
-from pcb.components.power.electronic_fuse import ElectronicFuse
-from pcb.components.resistors.precision_resistor_13_kilohm import (
-    PrecisionResistor13Kilohm,
+from pcb.components.power.dual_comparator import DualComparator
+from pcb.components.power.input_transistor import InputTransistor
+from pcb.components.power.pnp_transistor import PnpTransistor
+from pcb.components.power.shunt_reference import ShuntReference
+from pcb.components.power.signal_diode import SignalDiode
+from pcb.components.resistors.precision_resistor_5_1_kilohm import (
+    PrecisionResistor5Point1Kilohm,
 )
-from pcb.components.resistors.precision_resistor_47_kilohm import (
-    PrecisionResistor47Kilohm,
+from pcb.components.resistors.precision_resistor_18_kilohm import (
+    PrecisionResistor18Kilohm,
 )
-from pcb.components.resistors.resistor_1_3_kilohm import Resistor1Point3Kilohm
 from pcb.components.resistors.resistor_1_kilohm_1206 import Resistor1Kilohm1206
 from pcb.components.resistors.resistor_1_ohm_1206 import Resistor1Ohm1206
 from pcb.components.resistors.resistor_5_1_kilohm import Resistor5Point1Kilohm
+from pcb.components.resistors.resistor_10_kilohm import Resistor10Kilohm
 from pcb.components.resistors.resistor_24_kilohm import Resistor24Kilohm
+from pcb.components.resistors.resistor_27_kilohm import Resistor27Kilohm
 from pcb.components.resistors.resistor_47_kilohm import Resistor47Kilohm
 from pcb.components.resistors.resistor_100_kilohm import Resistor100Kilohm
 from pcb.components.resistors.resistor_220_ohm import Resistor220Ohm
+from pcb.components.resistors.resistor_470_kilohm import Resistor470Kilohm
 from pcb.components.tvs_diodes.unidirectional_tvs_20_volt import (
     UnidirectionalTvs20Volt,
 )
-from pcb.harness import NoConnect
 from shared.electronics.references import ComponentReference as Ref
 
 if TYPE_CHECKING:
     from pcb.board.board import Board
 
-AUXILIARY_OPEN = NoConnect("Left open, so the substitute eFuse works here as well")
-
 
 def add_power_entry(board: Board) -> None:
     _add_socket(board)
     _add_input_protection(board)
-    _add_electronic_fuse(board)
-    _add_overvoltage_divider(board)
+    _add_transistor(board)
+    _add_comparators(board)
+    _add_overvoltage_watch(board)
     _add_rocker(board)
-    _add_enable_divider(board)
+    _add_low_supply_watch(board)
+    _add_wait(board)
     _add_output_capacitors(board)
 
 
@@ -90,7 +97,7 @@ def _add_socket(board: Board) -> None:
 
 
 def _add_input_protection(board: Board) -> None:
-    """Between the socket and the eFuse, against surges and a ringing cable."""
+    """Between the socket and the input switch, against surges and a ringing cable."""
     place_on_strip(
         board,
         UnidirectionalTvs20Volt,
@@ -103,7 +110,7 @@ def _add_input_protection(board: Board) -> None:
         board,
         Capacitor4Point7Microfarad,
         Ref.INPUT_CAPACITOR,
-        purpose="Input capacitor of the eFuse",
+        purpose="Input capacitor",
         terminal_a=BoardNet.VBUS,
         terminal_b=BoardNet.INPUT_DAMPING,
     )
@@ -115,98 +122,178 @@ def _add_input_protection(board: Board) -> None:
         terminal_a=BoardNet.INPUT_DAMPING,
         terminal_b=BoardNet.GROUND,
     )
-    place_on_strip(
-        board,
-        Capacitor100Nanofarad,
-        Ref.INPUT_BYPASS,
-        purpose="Input bypass of the eFuse",
-        terminal_a=BoardNet.VBUS,
-        terminal_b=BoardNet.GROUND,
-    )
 
 
-def _add_electronic_fuse(board: Board) -> None:
-    """The eFuse, and the parts that set its current limit, ramp and timer."""
+def _add_transistor(board: Board) -> None:
+    """The transistor, the parts that turn it on slowly, and the one that turns it off."""
     place_on_strip(
         board,
-        ElectronicFuse,
-        Ref.INPUT_EFUSE,
-        purpose="Stops over-voltage and overload, and limits the start-up current",
-        enable_uvlo=BoardNet.EFUSE_EN,
-        overvoltage_lockout=BoardNet.EFUSE_OVLO,
-        auxiliary_off=AUXILIARY_OPEN,
-        fault_n=BoardNet.EFUSE_FAULT_N,
-        input=BoardNet.VBUS,
-        output=BoardNet.FIVE_VOLTS,
-        slew_rate=BoardNet.EFUSE_DVDT,
-        ground=BoardNet.GROUND,
-        current_limit=BoardNet.EFUSE_ILM,
-        overcurrent_timer=BoardNet.EFUSE_ITIMER,
+        InputTransistor,
+        Ref.INPUT_SWITCH,
+        purpose="Connects the supply with +5V",
+        source=BoardNet.VBUS,
+        gate=BoardNet.SWITCH_GATE,
+        drain=BoardNet.FIVE_VOLTS,
     )
     place_on_strip(
         board,
-        Resistor1Point3Kilohm,
-        Ref.EFUSE_CURRENT_LIMIT,
-        purpose="Sets the current limit of the eFuse",
-        terminal_a=BoardNet.EFUSE_ILM,
-        terminal_b=BoardNet.GROUND,
-    )
-    place_on_strip(
-        board,
-        Capacitor10Nanofarad,
-        Ref.EFUSE_SLEW_RATE,
-        purpose="Sets how slowly +5V rises",
-        terminal_a=BoardNet.EFUSE_DVDT,
-        terminal_b=BoardNet.GROUND,
-    )
-    place_on_strip(
-        board,
-        Capacitor1Nanofarad,
-        Ref.EFUSE_OVERLOAD_TIMER,
-        purpose="Sets how long an overload may last",
-        terminal_a=BoardNet.EFUSE_ITIMER,
-        terminal_b=BoardNet.GROUND,
+        PnpTransistor,
+        Ref.GATE_CLAMP,
+        purpose="Turns the input switch off",
+        emitter=BoardNet.VBUS,
+        base=BoardNet.SWITCH_BASE,
+        collector=BoardNet.SWITCH_GATE,
     )
     place_on_strip(
         board,
         Resistor100Kilohm,
-        Ref.EFUSE_FAULT_PULL_UP,
-        purpose="Pull-up of the eFuse's fault output",
-        terminal_a=BoardNet.THREE_VOLTS_THREE,
-        terminal_b=BoardNet.EFUSE_FAULT_N,
+        Ref.CLAMP_RELEASE,
+        purpose="Releases the input switch when nothing holds it off",
+        terminal_a=BoardNet.VBUS,
+        terminal_b=BoardNet.SWITCH_BASE,
+    )
+    place_on_strip(
+        board,
+        Resistor100Kilohm,
+        Ref.GATE_PULL_DOWN,
+        purpose="Turns the input switch on",
+        terminal_a=BoardNet.SWITCH_GATE,
+        terminal_b=BoardNet.GROUND,
+    )
+    place_on_strip(
+        board,
+        Resistor24Kilohm,
+        Ref.RAMP_SERIES,
+        purpose="Lets the input switch open fast in spite of its ramp",
+        terminal_a=BoardNet.SWITCH_GATE,
+        terminal_b=BoardNet.SWITCH_RAMP,
+    )
+    place_on_strip(
+        board,
+        Capacitor10Nanofarad,
+        Ref.RAMP_CAPACITOR,
+        purpose="Sets how slowly +5V rises",
+        terminal_a=BoardNet.SWITCH_RAMP,
+        terminal_b=BoardNet.FIVE_VOLTS,
+    )
+    place_on_strip(
+        board,
+        Capacitor3Point3Nanofarad,
+        Ref.GATE_HOLD,
+        purpose="Holds the gate at the supply while a plug rings",
+        terminal_a=BoardNet.VBUS,
+        terminal_b=BoardNet.SWITCH_GATE,
     )
 
 
-def _add_overvoltage_divider(board: Board) -> None:
-    """Nothing else may join this node: its leakage would move the threshold."""
+def _add_comparators(board: Board) -> None:
+    """The two comparators, and the supply that keeps them awake through a short on +5V."""
     place_on_strip(
         board,
-        PrecisionResistor47Kilohm,
-        Ref.EFUSE_OVERVOLTAGE_TOP,
+        DualComparator,
+        Ref.INPUT_COMPARATOR,
+        purpose="Compares the supply with its two limits",
+        output_1=BoardNet.OVERVOLTAGE_N,
+        minus_1=BoardNet.OVERVOLTAGE_SENSE,
+        plus_1=BoardNet.REFERENCE,
+        ground=BoardNet.GROUND,
+        plus_2=BoardNet.LOW_SUPPLY_SENSE,
+        minus_2=BoardNet.REFERENCE,
+        output_2=BoardNet.SUPPLY_GOOD,
+        supply=BoardNet.COMPARATOR_SUPPLY,
+    )
+    place_on_strip(
+        board,
+        ShuntReference,
+        Ref.INPUT_REFERENCE,
+        purpose="Holds 1.24 V for the comparators",
+        output=BoardNet.REFERENCE,
+        ground=BoardNet.GROUND,
+    )
+    place_on_strip(
+        board,
+        Resistor10Kilohm,
+        Ref.REFERENCE_FEED,
+        purpose="Feeds the reference",
+        terminal_a=BoardNet.COMPARATOR_SUPPLY,
+        terminal_b=BoardNet.REFERENCE,
+    )
+    place_on_strip(
+        board,
+        Resistor220Ohm,
+        Ref.COMPARATOR_FEED,
+        purpose="Spares the diode behind it the rush of a live plug",
+        terminal_a=BoardNet.VBUS,
+        terminal_b=BoardNet.COMPARATOR_FEED,
+    )
+    place_on_strip(
+        board,
+        SignalDiode,
+        Ref.COMPARATOR_DIODE,
+        purpose="Holds the supply of the comparators when VBUS collapses",
+        cathode=BoardNet.COMPARATOR_SUPPLY,
+        anode=BoardNet.COMPARATOR_FEED,
+    )
+    place_on_strip(
+        board,
+        Capacitor4Point7Microfarad,
+        Ref.COMPARATOR_SUPPLY,
+        purpose="Holds the supply of the comparators when VBUS collapses",
+        terminal_a=BoardNet.COMPARATOR_SUPPLY,
+        terminal_b=BoardNet.GROUND,
+    )
+
+
+def _add_overvoltage_watch(board: Board) -> None:
+    """Turns the input switch off and starts the wait anew while the supply is too high."""
+    place_on_strip(
+        board,
+        PrecisionResistor18Kilohm,
+        Ref.OVERVOLTAGE_TOP,
         purpose="Over-voltage divider, upper resistor",
         terminal_a=BoardNet.VBUS,
-        terminal_b=BoardNet.EFUSE_OVLO,
+        terminal_b=BoardNet.OVERVOLTAGE_SENSE,
     )
     place_on_strip(
         board,
-        PrecisionResistor13Kilohm,
-        Ref.EFUSE_OVERVOLTAGE_BOTTOM,
+        PrecisionResistor5Point1Kilohm,
+        Ref.OVERVOLTAGE_BOTTOM,
         purpose="Over-voltage divider, lower resistor",
-        terminal_a=BoardNet.EFUSE_OVLO,
+        terminal_a=BoardNet.OVERVOLTAGE_SENSE,
         terminal_b=BoardNet.GROUND,
     )
     place_on_strip(
         board,
         Capacitor1Nanofarad,
-        Ref.EFUSE_OVERVOLTAGE_FILTER,
-        purpose="Keeps short spikes from tripping the eFuse",
-        terminal_a=BoardNet.EFUSE_OVLO,
+        Ref.OVERVOLTAGE_FILTER,
+        purpose="Keeps short spikes from tripping the input switch",
+        terminal_a=BoardNet.OVERVOLTAGE_SENSE,
         terminal_b=BoardNet.GROUND,
+    )
+    place_on_strip(
+        board,
+        Resistor10Kilohm,
+        Ref.OVERVOLTAGE_DRIVE,
+        purpose="Current that turns the input switch off at over-voltage",
+        terminal_a=BoardNet.OVERVOLTAGE_N,
+        terminal_b=BoardNet.SWITCH_BASE,
+    )
+    place_on_strip(
+        board,
+        SignalDiode,
+        Ref.OVERVOLTAGE_WAIT_DIODE,
+        purpose="Starts the wait anew at over-voltage",
+        cathode=BoardNet.OVERVOLTAGE_N,
+        anode=BoardNet.LOW_SUPPLY_SENSE,
     )
 
 
 def _add_rocker(board: Board) -> None:
-    """The power switch carries a small current only; its load keeps the contact clean."""
+    """The power switch carries a small current only; its load keeps the contact clean.
+
+    The filter hangs on VBUS instead of ground, so it holds the contact up when the rocker
+    jumps, but passes every dip of the supply on at once.
+    """
     place_on_strip(
         board,
         Resistor220Ohm,
@@ -231,43 +318,99 @@ def _add_rocker(board: Board) -> None:
         terminal_a=BoardNet.ROCKER_ON,
         terminal_b=BoardNet.GROUND,
     )
+    place_on_strip(
+        board,
+        Capacitor4Point7Microfarad,
+        Ref.ROCKER_FILTER,
+        purpose="Rides through a rocker that loses contact for a moment",
+        terminal_a=BoardNet.VBUS,
+        terminal_b=BoardNet.ROCKER_ON,
+    )
 
 
-def _add_enable_divider(board: Board) -> None:
-    """Switch the eFuse on only with enough supply behind a closed rocker."""
+def _add_low_supply_watch(board: Board) -> None:
+    """Allows +5V only with enough supply behind a closed rocker."""
     place_on_strip(
         board,
         Resistor47Kilohm,
-        Ref.EFUSE_ENABLE_TOP,
-        purpose="Enable divider, upper resistor",
+        Ref.LOW_SUPPLY_TOP,
+        purpose="Low-supply divider, upper resistor",
         terminal_a=BoardNet.ROCKER_ON,
-        terminal_b=BoardNet.EFUSE_EN,
+        terminal_b=BoardNet.LOW_SUPPLY_SENSE,
     )
     place_on_strip(
         board,
-        Resistor24Kilohm,
-        Ref.EFUSE_ENABLE_BOTTOM,
-        purpose="Enable divider, lower resistor",
-        terminal_a=BoardNet.EFUSE_EN,
+        Resistor27Kilohm,
+        Ref.LOW_SUPPLY_BOTTOM,
+        purpose="Low-supply divider, lower resistor",
+        terminal_a=BoardNet.LOW_SUPPLY_SENSE,
         terminal_b=BoardNet.GROUND,
     )
     place_on_strip(
         board,
-        Capacitor100Nanofarad,
-        Ref.EFUSE_ENABLE_FILTER,
-        purpose="Rides through a bouncing rocker",
-        terminal_a=BoardNet.EFUSE_EN,
+        Resistor470Kilohm,
+        Ref.LOW_SUPPLY_OUTPUT_SHARE,
+        purpose="A running board stops at a lower supply than it starts at",
+        terminal_a=BoardNet.FIVE_VOLTS,
+        terminal_b=BoardNet.LOW_SUPPLY_SENSE,
+    )
+    place_on_strip(
+        board,
+        Capacitor10Nanofarad,
+        Ref.LOW_SUPPLY_FILTER,
+        purpose="Keeps short dips of the supply from opening the input switch",
+        terminal_a=BoardNet.LOW_SUPPLY_SENSE,
         terminal_b=BoardNet.GROUND,
+    )
+    place_on_strip(
+        board,
+        Capacitor3Point3Nanofarad,
+        Ref.LOW_SUPPLY_HOLD,
+        purpose="Holds a trip until the wait capacitor is empty",
+        terminal_a=BoardNet.SUPPLY_GOOD,
+        terminal_b=BoardNet.LOW_SUPPLY_SENSE,
+    )
+
+
+def _add_wait(board: Board) -> None:
+    """The input switch stays off until the supply has been good for a while."""
+    place_on_strip(
+        board,
+        Capacitor4Point7Microfarad,
+        Ref.WAIT_CAPACITOR,
+        purpose="Its charging is the wait before +5V",
+        terminal_a=BoardNet.SWITCH_WAIT,
+        terminal_b=BoardNet.GROUND,
+    )
+    place_on_strip(
+        board,
+        Resistor220Ohm,
+        Ref.WAIT_DISCHARGE,
+        purpose="Lets the input switch open before the wait capacitor is empty",
+        terminal_a=BoardNet.SUPPLY_GOOD,
+        terminal_b=BoardNet.SWITCH_WAIT,
+    )
+    place_on_strip(
+        board,
+        Resistor47Kilohm,
+        Ref.WAIT_DRIVE,
+        purpose="Current that holds the input switch off during the wait",
+        terminal_a=BoardNet.SUPPLY_GOOD,
+        terminal_b=BoardNet.SWITCH_BASE,
     )
 
 
 def _add_output_capacitors(board: Board) -> None:
-    for reference in (Ref.EFUSE_OUTPUT_1, Ref.EFUSE_OUTPUT_2, Ref.EFUSE_OUTPUT_3):
+    for reference in (
+        Ref.FIVE_VOLT_CERAMIC_1,
+        Ref.FIVE_VOLT_CERAMIC_2,
+        Ref.FIVE_VOLT_CERAMIC_3,
+    ):
         place_on_strip(
             board,
             Capacitor10Microfarad,
             reference,
-            purpose="Output capacitor of the eFuse",
+            purpose="Ceramic capacitor of +5V",
             terminal_a=BoardNet.FIVE_VOLTS,
             terminal_b=BoardNet.GROUND,
         )

@@ -21,7 +21,7 @@ from pcb.harness.base.pcbnew.render.bom_test import (
 )
 from pcb.harness.base.pcbnew.stackup import BoardIdentity
 from pcb.harness.base.pcbnew.stackup_test import six_layers
-from shared.components import DISPLAY_CONNECTOR
+from shared.components import AHCT125
 
 from .fabrication import (
     NOT_DECLARED,
@@ -163,9 +163,9 @@ class OrderNoteTest(unittest.TestCase):
         self.assertNotIn("keep the solder mask", order_note(circuit, PACKAGE))
         # The contacts of LANDS are 1 mm apart, so 0.45 mm on each side leaves 0.1 mm.
         lands = tuple(replace(pad, solder_mask_margin_mm=0.45) for pad in LANDS)
-        place(circuit, "J5", definition(DISPLAY_CONNECTOR, lands), Placement(0, 0))
+        place(circuit, "U9", definition(AHCT125, lands), Placement(0, 0))
         self.assertIn(
-            f"J5 ({DISPLAY_CONNECTOR.mpn}): keep the solder mask between the contacts. "
+            f"U9 ({AHCT125.mpn}): keep the solder mask between the contacts. "
             "The strips are 0.10 mm wide.",
             order_note(circuit, PACKAGE),
         )

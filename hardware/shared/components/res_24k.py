@@ -1,7 +1,6 @@
-"""Approved product: 24 kohm 0603 resistor, lower half of the eFuse enable divider.
+"""Approved product: 24 kohm 0603 resistor, in series with the ramp of the input switch.
 
-With the 47 kohm above it the rocker input turns the board on at 4.20 to 4.51 V and off
-at 3.82 to 4.11 V (calculated).
+It keeps the ramp capacitor from holding the gate down while a live plug lifts the input.
 """
 
 from datetime import date

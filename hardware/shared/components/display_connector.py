@@ -1,37 +1,41 @@
-"""Approved product: HCTL 18-contact 0.5 mm flat-cable connector for the screen.
+"""Approved product: 14 right-angle pins, 2.54 mm apart, for the ribbon of the screen.
 
-It touches the cable on both sides, so a cable turned over still connects. Makers number
-the contacts from opposite ends: `DisplayConnectorPin` names them by signal instead.
-HCTL drawing HC-FPC-05-09-NRLTAG rev A: housing 11.00 +-0.15 mm wide, 3.5 mm deep and
-1.0 mm high, 1.55 mm with the lever up. The envelope keeps 5.0 mm of depth free for the
-swing of the lever. Zero orientation: mouth towards -Y, contact 1 at -X.
+Several makers build this header alike: 0.64 mm square pins, the free ends 6 mm long, and one
+strip of plastic, 35.56 +-0.4 mm long. From the holes to its front they differ: 4.06 mm at
+Samtec (catalogue page F-226), 4.04 mm at Wurth, 4.3 +-0.2 mm at Kinghelm and 4.4 +-0.25 mm
+at XFCN. The envelope holds them all. Zero orientation: free ends towards +X, pin 1 at +Y.
 """
 
 from datetime import date
 
 from shared.sourcing import Distributor, Lifecycle, Source, Sourcing
 
-from .chips import lcsc_datasheet
 from .spec import part
 
 DISPLAY_CONNECTOR = part(
     "DISPLAY_CONNECTOR",
-    "18-pin 0.5 mm FPC connector, contacts both sides, flip lock",
-    "FPC 18P 0.5 mm FH34 land",
-    "HCTL",
-    "HC-FPC-05-09-18RLTAG",
-    (11.0, 3.5, 1.0),
-    lcsc_datasheet("94239c3bf870fbd9168a2953a20da7e1", "C5213754"),
-    envelope_mm=(11.15, 5.0, 1.65),
+    "14-pin 2.54 mm pin header, right angle",
+    "1x14 P2.54 pin header, right angle",
+    "Samtec",
+    "TSW-114-08-T-S-RA",
+    (4.38, 35.56, 2.54),
+    "https://suddendocs.samtec.com/catalog_english/tsw_th.pdf",
+    envelope_mm=(5.5, 36.0, 2.6),
     sourcing=Sourcing(
-        date(2026, 12, 27),
-        Lifecycle.NOT_STATED,
-        (Source(Distributor.LCSC, "C5213754", 14_820),),
+        date(2026, 12, 30),
+        Lifecycle.ACTIVE,
+        (Source(Distributor.DIGIKEY, "612-TSW-114-08-T-S-RA-ND", 326),),
         (
-            "Hirose FH34SRJ-18S-0.5SH(50), on the same land: marked active, 13,794 at DigiKey",
+            "XFCN PZ254R-11-14P (C41413623)",
+            "Kinghelm KH-2.54PH90-1X14P-L13.8 (C2905430)",
+            "Wurth 61301411021 (DigiKey 732-5344-ND): marked active, none in stock",
+            "any 1 x 14 right-angle header, 2.54 mm pitch, 0.64 mm square pins, free ends 5.8 to 6.3 mm long, plastic front at most 4.65 mm from the holes",
         ),
     ),
 )
 
-DISPLAY_CONTACT_COUNT = 18
-DISPLAY_CONTACT_PITCH_MM = 0.5
+# From the middle of the envelope to the row of holes, along X at zero rotation.
+DISPLAY_CONNECTOR_HOLES_X_MM = -1.9
+# Pins and solder on the far face: X x Y x height above that face. The longest pins reach
+# 3.25 mm below the plastic (XFCN), and the board is at least 1.6 mm thick.
+DISPLAY_CONNECTOR_TAILS_MM = (1.7, 34.72, 1.65)

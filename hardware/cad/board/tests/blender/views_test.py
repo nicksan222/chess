@@ -108,7 +108,7 @@ class ViewsTest(unittest.TestCase):
             "Printable_Hatch_Cover",
             "Printable_Board_Case",
             "PCB_Substrate",
-            "Proxy_Display_Module_Glass",
+            "Proxy_Display_Module_glass",
             "Printable_Tile_Plate",
         )
         with posed(view):

@@ -10,7 +10,7 @@ leaves out the coil of a via and the protection diodes, which would end the ring
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Mapping
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from itertools import product
 from math import ceil
@@ -20,19 +20,33 @@ from pcb.harness.base.spice.render.program import SpiceProgram
 from pcb.harness.checks.pcbnew.bus_timing import VIA_PF
 from pcb.harness.checks.pcbnew.net_routes import NetRoute
 
-from .clock_edges import PI_OUTPUT
+from .clock_edges import PI_5_STRONG_OUTPUT, PI_OUTPUT
 from .levels.chips import EXPANDER_SINK
 from .outer_track import IMPEDANCES, outer_track
 
+# The resistance of an output, and how long its edge takes in seconds.
+type Pull = tuple[float, float]
+
 SUPPLY_VOLTS = 3.3
-# An expander sinks 3 mA at 0.4 V, less than the 4 mA that a Pi 4B is taken to sink.
-WEAKEST_OHMS = EXPANDER_SINK.ohms[1]
-# From the strongest output with the fastest edge to the weakest with the slowest.
-PULLS = tuple(
-    zip((PI_OUTPUT.ohms[0], WEAKEST_OHMS), PI_OUTPUT.edge_seconds, strict=True)
+# The strongest output of the older models with the fastest edge, and that of a Pi 5. The I2C
+# pins of a Pi 5 keep the slow slew rate that they have after a reset (RP1 Peripherals,
+# table 21). Nobody says how slow it is: assumed is 3 ns, and from 2 ns down the bus would ring
+# for about 5 ns longer than its chips are sure to ignore.
+STRONG_PULLS: tuple[Pull, ...] = (
+    (PI_OUTPUT.ohms[0], PI_OUTPUT.edge_seconds[0]),
+    (PI_5_STRONG_OUTPUT.ohms[0], PI_OUTPUT.edge_seconds[1]),
+)
+# The weakest output of an expander and that of a Pi, with the slowest edge. With the Pi the
+# sensor bus takes about 80 ns to fall, but once a chip reads low, the line settles within
+# 11 ns.
+WEAK_PULLS: tuple[Pull, ...] = (
+    (EXPANDER_SINK.ohms[1], PI_OUTPUT.edge_seconds[1]),
+    (PI_OUTPUT.ohms[1], PI_OUTPUT.edge_seconds[1]),
 )
 # A tenth of what an edge of 1 ns covers on a track.
 SECTION_MM = 15.0
+# Finer steps give the same times. With 100 ps a slow fall comes out up to 3 ns too short.
+STEP_SECONDS = 20e-12
 END_SECONDS = 100e-9
 
 
@@ -65,14 +79,20 @@ class BusLine:
 
 
 def falling_programs(
-    line: BusLine, pulled_by: Endpoint, most_seconds: float
+    line: BusLine,
+    pulled_by: Endpoint,
+    pulls: Sequence[Pull],
+    *,
+    most_seconds: float,
+    most_spike_seconds: float,
 ) -> Iterator[SpiceProgram]:
     """One program for each strength of the chip and each impedance of the tracks.
 
     Results are named after the parts. Each is the time from the start of the edge until
-    this part reads low for good.
+    this part reads low for good. The one that ends in ``spike`` leaves out the time before
+    the part first reads low.
     """
-    for (ohms, edge_seconds), impedance in product(PULLS, IMPEDANCES):
+    for (ohms, edge_seconds), impedance in product(pulls, IMPEDANCES):
         program = SpiceProgram(
             f"{pulled_by} pulls through {ohms:.0f} ohm, impedance x {impedance}",
             rows=[
@@ -81,16 +101,19 @@ def falling_programs(
                 f"Vchip chip 0 PULSE({SUPPLY_VOLTS} 0 0 {edge_seconds} 1n 1 2)",
                 f"Rchip chip {_node(line, pulled_by)} {ohms}",
                 *_tree(line, impedance),
-                f".tran 100p {END_SECONDS} 0 100p",
+                f".tran {STEP_SECONDS} {END_SECONDS} 0 {STEP_SECONDS}",
             ],
         )
         for pin, bus_input in line.inputs.items():
             name = pin.reference.lower()
-            program.controls.append(
-                f"meas tran result_{name} when v({_node(line, pin)})="
-                f"{bus_input.low_volts} cross=last"
-            )
+            low = f"when v({_node(line, pin)})={bus_input.low_volts}"
+            program.controls += [
+                f"meas tran first_{name} {low} cross=1",
+                f"meas tran result_{name} {low} cross=last",
+                f"let result_{name}_spike = result_{name} - first_{name}",
+            ]
             program.expect(name, 0, most_seconds)
+            program.expect(f"{name}_spike", 0, most_spike_seconds)
         yield program
 
 

@@ -4,7 +4,7 @@ import unittest
 from enum import StrEnum
 
 from pcb.harness.base.pcbnew.markings import PackageMarkings, body_outline
-from pcb.harness.base.pcbnew.pad import Pad, PadShape
+from pcb.harness.base.pcbnew.pad import Pad
 from pcb.harness.base.pcbnew.point import Point
 
 
@@ -76,18 +76,6 @@ class BodyOutlineTest(unittest.TestCase):
             any(start.x_mm < -1.5 and end.x_mm < -1.5 for start, end in strokes),
             strokes,
         )
-
-    def test_custom_pad_uses_its_polygon(self) -> None:
-        """The polygon of a custom pad can reach far past its anchor."""
-        anchor = Pad(
-            Pin.A,
-            Point(0, 0),
-            0.2,
-            0.2,
-            shape=PadShape.CUSTOM,
-            polygon=(Point(-0.1, -0.1), Point(0.1, -0.1), Point(0, 3)),
-        )
-        self.assertEqual(len(body_outline((3, 2), (anchor,))), 5)
 
 
 class PackageMarkingsTest(unittest.TestCase):

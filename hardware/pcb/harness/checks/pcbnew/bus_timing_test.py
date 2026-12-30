@@ -27,9 +27,14 @@ PREPREG = Dielectric(0.2104, 4.4)
 
 @unittest.skipUnless(importlib.util.find_spec("pcbnew"), "KiCad Python module required")
 class BusTimingTest(unittest.TestCase):
-    def rise(self, *copper: Trace[Rail] | Via[Rail], pins_pf: float = 0) -> float:
+    def rise(
+        self,
+        *copper: Trace[Rail] | Via[Rail],
+        pins_pf: float = 0,
+        plugged_pf: float = 0,
+    ) -> float:
         """The rise time behind 1 kΩ, so that 1 pF counts for 0.8473 ns."""
-        from .bus_timing import rise_time_ns
+        from .bus_timing import BusLoad, rise_time_ns
 
         circuit = Circuit(Rail, outline=BoardOutline(140, 30))
         circuit.layout = BoardLayout(copper_layers=4)
@@ -47,7 +52,13 @@ class BusTimingTest(unittest.TestCase):
                 circuit.via(item)
             else:
                 circuit.trace(item)
-        return rise_time_ns(saved_board(circuit), Rail.CLOCK, 1000, pins_pf, PREPREG)
+        return rise_time_ns(
+            saved_board(circuit),
+            Rail.CLOCK,
+            1000,
+            BusLoad(pins_pf, plugged_pf),
+            PREPREG,
+        )
 
     @staticmethod
     def track(
@@ -135,17 +146,29 @@ class BusTimingTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "CLOCK has no routed track"):
             self.rise()
 
+    def test_what_is_plugged_into_the_board_counts_once(self) -> None:
+        track = self.track(-50, 50)
+        bare, plugged = self.rise(track), self.rise(track, plugged_pf=100)
+        self.assertAlmostEqual(plugged - bare, 84.73, places=2)
+
     def test_inputs_must_be_physical(self) -> None:
         import pcbnew
 
-        from .bus_timing import rise_time_ns
+        from .bus_timing import BusLoad, rise_time_ns
 
-        for pull_up, pins in ((0, 10), (1000, -1), (float("inf"), 10)):
+        # An empty board has no tracks, which is an error of its own.
+        for pull_up in (0, -1, float("inf")):
             with (
-                self.subTest(pull_up=pull_up, pins=pins),
-                self.assertRaises(ValueError),
+                self.subTest(pull_up=pull_up),
+                self.assertRaisesRegex(ValueError, "needs a pull-up"),
             ):
-                rise_time_ns(pcbnew.BOARD(), Rail.CLOCK, pull_up, pins, PREPREG)
+                rise_time_ns(pcbnew.BOARD(), Rail.CLOCK, pull_up, BusLoad(10), PREPREG)
+        for load in ((-1,), (10, -1), (float("inf"),)):
+            with (
+                self.subTest(load=load),
+                self.assertRaisesRegex(ValueError, "the load of a bus"),
+            ):
+                BusLoad(*load)
         for height, epsilon in ((0, 4.4), (0.2, 0.9)):
             with self.subTest(height=height), self.assertRaises(ValueError):
                 Dielectric(height, epsilon)

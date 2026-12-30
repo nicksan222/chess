@@ -41,6 +41,7 @@ CAPACITORS = {
     # Yageo X7R V.26, page 2: the 9 before "BB" stands for 50 V.
     "CC0603KRX7R9BB104": Rating(50),
     "CC0603KRX7R9BB103": Rating(50),
+    "CC0603KRX7R9BB332": Rating(50),
     "CC0603KRX7R9BB102": Rating(50),
     # Samsung MLCC catalogue, page 4: the A behind the tolerance K stands for 25 V.
     "CL21A475KAQNNNE": Rating(25),

@@ -21,19 +21,22 @@ IMAGE_INSTALL:append = " \
 "
 
 # Buses of the screen, LEDs, sensors and touch, the backlight, and the Pi's
-# low-voltage report.
+# low-voltage report. The designware and dw drivers are for the I2C and SPI blocks
+# of the Pi 5; its PWM driver is built into the kernel.
 IMAGE_INSTALL:append = " \
+    kernel-module-i2c-designware-platform \
     kernel-module-i2c-dev \
     kernel-module-i2c-gpio \
     kernel-module-pwm-bcm2835 \
     kernel-module-raspberrypi-hwmon \
     kernel-module-spi-bcm2835 \
     kernel-module-spi-bcm2835aux \
+    kernel-module-spi-dw-mmio \
     kernel-module-spidev \
 "
 
-# Wi-Fi of every supported model: bcm43430 is the 3B; bcm43455 the 3B+, 3A+ and
-# 4B; the Zero 2 W has a bcm43436 or bcm43436s and finds it through links in
+# Wi-Fi of every supported model: bcm43430 is the 3B; bcm43455 the 3B+, 3A+,
+# 4B and 5; the Zero 2 W has a bcm43436 or bcm43436s and finds it through links in
 # bcm43430. The driver asks for its -cyw or -wcc part only once it sees the chip,
 # so no package depends on them.
 IMAGE_INSTALL:append = " \

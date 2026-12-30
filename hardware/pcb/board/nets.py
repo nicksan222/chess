@@ -48,6 +48,7 @@ class BoardNet(Net):
     VBUS = "VBUS"
     FIVE_VOLTS = wiring.FIVE_VOLT_NET
     LED_5V = wiring.LED_SUPPLY_NET
+    SCREEN_5V = wiring.SCREEN_SUPPLY_NET
     THREE_VOLTS_THREE = wiring.THREE_VOLT_NET
     GROUND = wiring.GROUND_NET
 
@@ -61,13 +62,21 @@ class BoardNet(Net):
     ROCKER_SUPPLY = "ROCKER_SUPPLY"
     ROCKER_ON = "ROCKER_ON"
 
-    # Setting pins of the eFuse
-    EFUSE_EN = "EFUSE_EN"
-    EFUSE_OVLO = "EFUSE_OVLO"
-    EFUSE_FAULT_N = "EFUSE_FAULT_N"
-    EFUSE_DVDT = "EFUSE_DVDT"
-    EFUSE_ILM = "EFUSE_ILM"
-    EFUSE_ITIMER = "EFUSE_ITIMER"
+    # Input switch: the gate of the transistor, the far end of its ramp resistor, and the
+    # base of the PNP transistor that turns it off
+    SWITCH_GATE = "SWITCH_GATE"
+    SWITCH_RAMP = "SWITCH_RAMP"
+    SWITCH_BASE = "SWITCH_BASE"
+    # What decides: the supply of the comparators, in front of its diode and behind it, the
+    # reference, one sense line and one output for each comparator, and the wait capacitor
+    COMPARATOR_FEED = "COMPARATOR_FEED"
+    COMPARATOR_SUPPLY = "COMPARATOR_SUPPLY"
+    REFERENCE = "REFERENCE"
+    OVERVOLTAGE_SENSE = "OVERVOLTAGE_SENSE"
+    OVERVOLTAGE_N = "OVERVOLTAGE_N"
+    LOW_SUPPLY_SENSE = "LOW_SUPPLY_SENSE"
+    SUPPLY_GOOD = "SUPPLY_GOOD"
+    SWITCH_WAIT = "SWITCH_WAIT"
 
     # Setting pins of the LED switch; the first lies behind the resistor in LED_EN
     LED_SWITCH_EN = "LED_SWITCH_EN"
@@ -77,22 +86,34 @@ class BoardNet(Net):
     I2C_SDA = HostSignal.I2C_SDA.value
     I2C_SCL = HostSignal.I2C_SCL.value
 
-    # Screen and touch panel
+    # Screen and touch panel. Behind the resistors at the ribbon the names end in _CABLE,
+    # and on the module's side of the two level shifters in _5V.
     LCD_MOSI = HostSignal.LCD_MOSI.value
     LCD_MOSI_R = wiring.behind_series_resistor(HostSignal.LCD_MOSI)
     LCD_MOSI_CABLE = wiring.behind_cable_resistor(HostSignal.LCD_MOSI)
     LCD_MISO = HostSignal.LCD_MISO.value
+    LCD_MISO_CABLE = wiring.behind_cable_resistor(HostSignal.LCD_MISO)
     LCD_SCLK = HostSignal.LCD_SCLK.value
     LCD_SCLK_R = wiring.behind_series_resistor(HostSignal.LCD_SCLK)
     LCD_SCLK_CABLE = wiring.behind_cable_resistor(HostSignal.LCD_SCLK)
     LCD_CS_N = HostSignal.LCD_CS_N.value
+    LCD_CS_N_CABLE = wiring.behind_cable_resistor(HostSignal.LCD_CS_N)
     LCD_DC = HostSignal.LCD_DC.value
+    LCD_DC_CABLE = wiring.behind_cable_resistor(HostSignal.LCD_DC)
     LCD_RST_N = HostSignal.LCD_RST_N.value
+    LCD_RST_N_CABLE = wiring.behind_cable_resistor(HostSignal.LCD_RST_N)
     LCD_BL_PWM = HostSignal.LCD_BL_PWM.value
+    LCD_BL_PWM_CABLE = wiring.behind_cable_resistor(HostSignal.LCD_BL_PWM)
     TOUCH_SDA = HostSignal.TOUCH_SDA.value
+    TOUCH_SDA_CABLE = wiring.behind_cable_resistor(HostSignal.TOUCH_SDA)
+    TOUCH_SDA_5V = wiring.on_the_screen_side(HostSignal.TOUCH_SDA)
     TOUCH_SCL = HostSignal.TOUCH_SCL.value
+    TOUCH_SCL_CABLE = wiring.behind_cable_resistor(HostSignal.TOUCH_SCL)
+    TOUCH_SCL_5V = wiring.on_the_screen_side(HostSignal.TOUCH_SCL)
     TOUCH_INT_N = HostSignal.TOUCH_INT_N.value
+    TOUCH_INT_N_CABLE = wiring.behind_cable_resistor(HostSignal.TOUCH_INT_N)
     TOUCH_RST_N = HostSignal.TOUCH_RST_N.value
+    TOUCH_RST_N_CABLE = wiring.behind_cable_resistor(HostSignal.TOUCH_RST_N)
 
     # LED control, then data and clock from the Pi through the buffer to the first LED
     LED_EN = HostSignal.LED_EN.value

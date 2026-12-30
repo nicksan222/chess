@@ -22,9 +22,12 @@ pub const LED_SPI: &str = "/dev/spidev1.0";
 /// The kernel's list of PWM chips.
 pub const PWM_CLASS: &str = "/sys/class/pwm";
 
-/// How the device name of the PWM chip behind the backlight pin ends on every
-/// supported Pi, whatever address its peripherals start at.
-pub const BACKLIGHT_PWM_DEVICE: &str = "20c000.pwm";
+/// The Pi's description of its own hardware, as the kernel shows it.
+pub const DEVICE_TREE: &str = "/proc/device-tree";
+
+/// What that description calls the PWM chip behind the backlight pin. The chip
+/// itself is not the same on every supported Pi, and neither is its address.
+pub const BACKLIGHT_PWM_LABEL: &str = "pwm";
 
 /// The channel of that chip which drives the backlight pin.
 pub const BACKLIGHT_PWM_CHANNEL: u8 = 1;

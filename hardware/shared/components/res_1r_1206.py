@@ -1,9 +1,9 @@
 """Approved product: 1 ohm 1206 pulse-proof resistor, damps the USB input.
 
-It sits between the large input capacitor and ground. Without it, a cable that is plugged
-in live rings against that capacitor, far above the supply voltage. The whole inrush
-passes through it: some hundred watts for a few microseconds, which an ordinary 1206 does
-not stand. In normal use it stays cold.
+It sits between the large input capacitor and ground, and lowers the ringing of a cable that is
+plugged in live. The whole inrush passes through it: some hundred watts for a few microseconds,
+which an ordinary 1206 may not stand for long. In normal use it stays cold. If it breaks or is
+bridged, the ringing stays below the limit of every part behind it.
 """
 
 from datetime import date
@@ -30,6 +30,9 @@ RES_1R_1206 = part(
             Source(Distributor.LCSC, "C844653", 55_940),
             Source(Distributor.DIGIKEY, "541-1.00UCT-ND", 90_235),
         ),
-        ("never an ordinary 1206: the pulse of a live plug would overload it",),
+        (
+            "Yageo SR1206JR-7W1RL (C874073): 5 %, pulse-proof 1206",
+            "any 1 ohm 1206: the pulse of a live plug may break it, which harms no other part",
+        ),
     ),
 )

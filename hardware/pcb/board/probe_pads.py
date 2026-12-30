@@ -2,7 +2,7 @@
 
 The shared contract reserves the places and the table below names the net of each. A pad
 needs a net that is at hand there, as a plane or as the track of a part nearby. The clocks,
-the sensor bus and the over-voltage node have none: a pad's track would disturb them.
+the sensor bus and the nodes of the comparators have none: a pad's track would disturb them.
 """
 
 from __future__ import annotations
@@ -34,8 +34,8 @@ PROBED_NETS = (
     BoardNet.LED_5V,
     BoardNet.FIVE_VOLTS,
     BoardNet.GROUND,
-    # Beside the eFuse.
-    BoardNet.EFUSE_FAULT_N,
+    # Beside the input switch: its gate, which tells whether something holds it off.
+    BoardNet.SWITCH_GATE,
     BoardNet.FIVE_VOLTS,
     # Beside the console, whose ground pad is next to it.
     BoardNet.THREE_VOLTS_THREE,

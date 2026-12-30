@@ -33,36 +33,70 @@ type Drawing = Mapping[str, tuple[float, float]]
 # other, except on parts with one row of pins: the opposite corners of a square chip would
 # fit its mirror image as well.
 DRAWINGS: Mapping[str, Drawing] = {
-    # The approved parts, read on 27 December 2026.
-    "C5378730": {"1": (2.450, -1.600), "3": (2.450, 1.600)},  # SK9822
+    # The approved parts, read on 27 December 2026, and the LED on 30 December.
+    "C2829089": {"1": (-2.400, 1.600), "3": (-2.400, -1.600)},  # SK9822
     "C140921": {"1": (1.140, -0.950), "3": (-1.140, 0.000)},  # HALL_SENSOR
     "C477924": {"1": (-3.000, 2.275), "8": (-3.000, -2.275)},  # TCA9554
     "C155176": {"1": (-3.810, -2.619), "7": (3.810, -2.619)},  # AHCT125
     "C55266": {"1": (1.350, -0.950), "3": (1.350, 0.950)},  # LED_CURRENT_SWITCH
-    "C3662799": {"1": (-0.915, 0.900), "4": (-0.905, -0.900)},  # EFUSE
     # TVS_20V: 1 is the cathode.
     "C364296": {"1": (-2.361, 0.000), "2": (2.361, 0.000)},
     "C85364": {"1": (1.350, -0.950), "3": (1.350, 0.950)},  # TOUCH_ESD_ARRAY
     "C165948": {"A1": (-3.200, 2.474), "B1": (3.200, 2.474)},  # USB_C_RECEPTACLE
-    "C5213754": {"1": (4.250, -1.250), "18": (-4.250, -1.250)},  # DISPLAY_CONNECTOR
     # The rows change names: the drawing counts them on the socket, the board on the Pi.
     "C2977589": {"2": (-24.130, -1.270), "40": (24.130, -1.270)},  # PI_SOCKET
     "C158012": {"1": (1.250, 0.000), "2": (-1.250, 0.000)},  # ROCKER_HEADER
     # CAP_470U: 1 is the plus leg.
     "C109066": {"1": (-1.750, 0.000), "2": (1.750, 0.000)},
-    # The substitutes that the parts' files name, read on 28 December 2026.
+    # The substitutes that the parts' files name, read on 28 and 30 December 2026.
+    "C5378730": {"1": (2.450, -1.600), "3": (2.450, 1.600)},  # SK9822
     "C150116": {"1": (1.092, -0.950), "3": (-1.092, 0.000)},  # HALL_SENSOR
+    "C17246618": {"1": (1.120, -0.950), "3": (-1.120, 0.000)},  # HALL_SENSOR
+    "C2152988": {"1": (-0.950, -1.207), "3": (-0.015, 1.207)},  # HALL_SENSOR
     "C17230": {"1": (-2.275, -2.866), "8": (2.275, -2.866)},  # TCA9554
+    "C780882": {"1": (-2.275, -2.866), "8": (2.275, -2.866)},  # TCA9554
     "C842299": {"1": (-3.810, -2.734), "7": (3.810, -2.734)},  # AHCT125
-    "C2864845": {"1": (-0.915, 0.900), "4": (-0.905, -0.900)},  # EFUSE
     "C151922": {"1": (-2.361, 0.000), "2": (2.361, 0.000)},  # TVS_20V
     "C7420376": {"1": (-0.950, -1.200), "3": (0.950, -1.200)},  # TOUCH_ESD_ARRAY
+    "C2988369": {"A1": (-3.200, 2.400), "B1": (3.200, 2.400)},  # USB_C_RECEPTACLE
+    "C319148": {"A1": (-3.200, 2.461), "B1": (3.200, 2.461)},  # USB_C_RECEPTACLE
+    # This drawing has a pad for each of the two contacts, 0.3 mm apart, that share a land.
+    "C3020560": {"A1": (-3.350, 2.372), "B1": (3.050, 2.372)},  # USB_C_RECEPTACLE
+    "C7429632": {"1": (-1.250, 0.000), "2": (1.250, 0.000)},  # ROCKER_HEADER
+    "C5359631": {"1": (-1.250, 0.000), "2": (1.250, 0.000)},  # ROCKER_HEADER
     "C7499354": {"2": (-24.130, -1.270), "40": (24.130, -1.270)},  # PI_SOCKET
     "C3322233": {"2": (-24.130, -1.270), "40": (24.130, -1.270)},  # PI_SOCKET
+    # The parts of the screen and their substitutes, read on 30 December 2026.
+    "C82045": {"1": (1.235, -0.950), "3": (-1.235, 0.000)},  # TOUCH_BUS_MOSFET
+    "C52895": {"1": (1.235, -0.950), "3": (-1.235, 0.000)},  # TOUCH_BUS_MOSFET
+    "C7420339": {"1": (1.000, -0.950), "3": (-1.000, 0.000)},  # TOUCH_BUS_MOSFET
+    "C41413623": {"1": (-16.510, 0.000), "14": (16.510, 0.000)},  # DISPLAY_CONNECTOR
+    "C2905430": {"1": (-16.510, 0.000), "14": (16.510, 0.000)},  # DISPLAY_CONNECTOR
+    # The parts of the input switch and their substitutes, read on 30 December 2026.
+    "C508210": {"1": (-1.905, -2.699), "4": (1.905, -2.699)},  # INPUT_TRANSISTOR
+    "C53444": {"1": (1.000, -0.950), "3": (-1.000, 0.000)},  # PNP_TRANSISTOR
+    "C75549": {"1": (1.150, -0.950), "3": (-1.150, 0.000)},  # PNP_TRANSISTOR
+    "C82762": {"1": (1.235, -0.950), "3": (-1.235, 0.000)},  # PNP_TRANSISTOR
+    "C2865059": {"1": (-1.905, -2.600), "4": (1.905, -2.600)},  # DUAL_COMPARATOR
+    "C136033": {"1": (-1.905, -2.600), "4": (1.905, -2.600)},  # DUAL_COMPARATOR
+    "C7955": {"1": (-1.905, -2.705), "4": (1.905, -2.705)},  # DUAL_COMPARATOR
+    "C32901": {"1": (-1.905, -2.705), "4": (1.905, -2.705)},  # DUAL_COMPARATOR
+    "C91075": {"1": (1.000, -0.950), "3": (-1.000, 0.000)},  # SHUNT_REFERENCE
+    "C189220": {"1": (1.000, -0.950), "3": (-1.000, 0.000)},  # SHUNT_REFERENCE
+    "C2156583": {"1": (1.000, -0.950), "3": (-1.000, 0.000)},  # SHUNT_REFERENCE
+    # SIGNAL_DIODE: 1 is the cathode.
+    "C83528": {"1": (-1.700, 0.000), "2": (1.700, 0.000)},
+    "C117823": {"1": (-1.635, 0.000), "2": (1.635, 0.000)},
+    "C81598": {"1": (-1.735, 0.000), "2": (1.735, 0.000)},
 }
-ONE_ROW_OF_PINS = {"TVS_20V", "ROCKER_HEADER", "CAP_470U"}
-# Resistors and ceramic capacitors in these packages work both ways round.
-BOTH_WAYS_ROUND = {("RES", "0603"), ("RES", "1206"), ("CAP", "0603"), ("CAP", "0805")}
+ONE_ROW_OF_PINS = {
+    *("TVS_20V", "SIGNAL_DIODE", "ROCKER_HEADER", "CAP_470U", "DISPLAY_CONNECTOR"),
+}
+# Resistors, ceramic capacitors and the fuse in these packages work both ways round.
+BOTH_WAYS_ROUND = {
+    *(("RES", "0603"), ("RES", "1206"), ("CAP", "0603"), ("CAP", "0805")),
+    ("SCREEN", "1206"),
+}
 # Chosen, no sheet gives it. The pads of the two drawings differ in length, so their middles
 # lie up to 0.2 mm apart. The closest pins of all these parts have 0.45 mm between them.
 TOLERANCE_MM = 0.3

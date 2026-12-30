@@ -9,45 +9,56 @@ from collections import Counter
 from types import MappingProxyType
 
 from shared import dimensions
-from shared.components.display_connector import (
-    DISPLAY_CONTACT_COUNT,
-    DISPLAY_CONTACT_PITCH_MM,
-)
+from shared.components.display_connector import DISPLAY_CONNECTOR_HOLES_X_MM
 from shared.dimensions import STRIP_PLACEMENTS
-from shared.electronics.display_connector import DisplayConnectorPin
 from shared.electronics.references import RETIRED_REFERENCES, ComponentReference
 from shared.wiring import HEADER_NETS
 
 # Reference, part, X, Y, rotation, underside.
 _PLACEMENTS = """
 J1  PI_SOCKET          123.0   -232.0    270 bottom
-J5  DISPLAY_CONNECTOR  54.5    -200.0    90  bottom
+J5  DISPLAY_CONNECTOR  54.8    -200.0    0   bottom
 J6  USB_C_RECEPTACLE   -75.0   -236.625  0   bottom
 J7  ROCKER_HEADER      -131.0  -215.0    0   bottom
 J8  -                  72.54   -167.0    0   top
 D1  TVS_20V            -75.0   -227.5    0   top
-U74 EFUSE              -75.0   -220.0    0   top
-C153 CAP_100N          -80.0   -221.0    270 top
 C141 CAP_4U7           -82.5   -221.0    270 top
 R33 RES_1R_1206        -82.5   -225.0    270 top
 R20 RES_5K1            -66.0   -229.0    0   top
 R21 RES_5K1            -84.0   -229.0    180 top
-C2  CAP_10U            -70.0   -221.0    270 top
-C147 CAP_10U           -67.5   -221.0    270 top
-C148 CAP_10U           -65.0   -221.0    270 top
+Q3  INPUT_TRANSISTOR   -76.5   -219.0    90  top
+Q4  PNP_TRANSISTOR     -70.3   -221.6    90  top
+R45 RES_100K           -67.6   -219.5    90  top
+R46 RES_24K            -65.8   -219.5    90  top
+C162 CAP_10N           -64.0   -219.5    90  top
+C165 CAP_3N3           -67.0   -222.6    0   top
+C2  CAP_10U            -79.0   -211.5    90  top
+C147 CAP_10U           -76.5   -211.5    90  top
+C148 CAP_10U           -74.0   -211.5    90  top
 C1  CAP_470U           -88.0   -212.0    0   bottom
-R4  RES_47K_PRECISION  -81.0   -216.0    270 top
-R5  RES_13K_PRECISION  -78.6   -216.0    90  top
-C144 CAP_1N            -76.2   -216.0    90  top
-C143 CAP_1N            -73.8   -216.0    90  top
-R3  RES_1K3            -71.4   -216.0    90  top
-C142 CAP_10N           -69.0   -216.0    90  top
-R6  RES_47K            -81.0   -212.5    270 top
-R7  RES_24K            -78.6   -212.5    90  top
-C154 CAP_100N          -76.2   -212.5    90  top
-R24 RES_100K           -73.8   -212.5    270 top
+U80 DUAL_COMPARATOR    -93.5   -221.0    180 top
+R4  RES_18K_PRECISION  -86.4   -221.6    180 top
+R5  RES_5K1_PRECISION  -88.6   -219.3    90  top
+C144 CAP_1N            -86.9   -219.3    90  top
+R42 RES_100K           -85.9   -223.1    180 top
+R40 RES_10K            -87.6   -224.5    0   top
+R41 RES_47K            -87.6   -225.9    0   top
+D3  SIGNAL_DIODE       -93.5   -225.9    180 top
+R47 RES_220_1206       -93.5   -229.3    180 top
+D2  SIGNAL_DIODE       -98.2   -226.1    270 top
+C160 CAP_4U7           -100.7  -226.1    270 top
+R43 RES_10K            -98.1   -221.5    90  top
+U81 SHUNT_REFERENCE    -100.7  -218.9    180 top
+C161 CAP_4U7           -103.2  -226.1    270 top
+R44 RES_220_1206       -105.1  -222.3    180 top
+C163 CAP_3N3           -98.5   -215.5    270 top
+R6  RES_47K            -96.6   -215.5    270 top
+R7  RES_27K            -94.7   -215.5    90  top
+C154 CAP_10N           -92.8   -215.5    90  top
+R48 RES_470K           -90.9   -215.5    270 top
 R19 RES_220_1206       -124.0  -218.0    180 top
 R8  RES_1K_1206        -124.0  -214.8    0   top
+C164 CAP_4U7           -119.4  -216.0    90  top
 U76 LED_CURRENT_SWITCH -104.0  -172.0    0   top
 C149 CAP_10U           -108.5  -172.0    270 top
 C150 CAP_10U           -99.5   -172.0    270 top
@@ -66,16 +77,31 @@ R9  RES_56             -133.5  -173.5    180 top
 R17 RES_10K            -133.5  -176.5    0   top
 R28 RES_33             98.87   -236.35   270 top
 R29 RES_33             101.41  -236.35   270 top
-R26 RES_33             119.19  -226.0    90  top
-R27 RES_33             124.27  -226.0    90  top
-R35 RES_56             59.8    -203.25   180 top
-R36 RES_33             59.8    -201.75   180 top
-C151 CAP_10U           51.5    -209.5    270 top
-C152 CAP_100N          49.0    -209.5    270 top
-R30 RES_1K             53.0    -191.5    180 top
-R31 RES_10K            53.0    -189.0    0   top
-R32 RES_10K            53.0    -186.5    0   top
-U77 TOUCH_ESD_ARRAY    53.0    -182.5    0   top
+R26 RES_56             119.19  -226.0    90  top
+R27 RES_56             124.27  -226.0    90  top
+F1  SCREEN_FUSE        57.0    -179.6    0   top
+C151 CAP_10U           60.2    -184.2    270 top
+C152 CAP_100N          53.6    -184.76   270 top
+R64 RES_330            60.2    -188.57   180 top
+R66 RES_330            60.2    -191.11   180 top
+R60 RES_5K1            63.3    -191.11   180 top
+R65 RES_330            60.2    -193.65   180 top
+R36 RES_330            60.2    -196.19   180 top
+R35 RES_330            60.2    -198.73   180 top
+R68 RES_330            60.2    -201.27   180 top
+R30 RES_1K             63.3    -201.27   0   top
+C170 CAP_1N            53.6    -200.52   90  top
+R62 RES_1K             60.2    -203.81   0   top
+R69 RES_330            60.2    -206.35   180 top
+R32 RES_10K            63.3    -206.35   180 top
+Q11 TOUCH_BUS_MOSFET   53.6    -207.35   90  top
+R67 RES_330            60.2    -208.89   180 top
+R61 RES_5K1            63.3    -208.89   180 top
+R70 RES_330            60.2    -211.43   180 top
+R31 RES_10K            63.3    -211.43   180 top
+Q10 TOUCH_BUS_MOSFET   53.6    -212.43   90  top
+R63 RES_1K             60.2    -213.97   0   top
+U77 TOUCH_ESD_ARRAY    53.6    -216.5    0   top
 R34 RES_1K             75.83   -165.0    0   top
 """
 
@@ -108,14 +134,23 @@ class StripPlacementTest(unittest.TestCase):
         )
         for key, quantity in {
             "CAP_10U": 6,
-            "CAP_10N": 1,
-            "CAP_1N": 2,
-            "CAP_4U7": 1,
+            "CAP_4U7": 4,
             "CAP_470U": 2,
-            "RES_5K1": 2,
-            "RES_33": 5,
-            "RES_56": 3,
-            "RES_1K": 5,
+            "CAP_100N": 2,
+            "CAP_10N": 2,
+            "CAP_3N3": 2,
+            "CAP_1N": 2,
+            "RES_5K1": 4,
+            "RES_33": 2,
+            "RES_56": 4,
+            "RES_330": 9,
+            "RES_1K": 7,
+            "RES_10K": 7,
+            "RES_47K": 3,
+            "RES_100K": 2,
+            "RES_220_1206": 3,
+            "SIGNAL_DIODE": 2,
+            "TOUCH_BUS_MOSFET": 2,
         }.items():
             with self.subTest(part=key):
                 self.assertEqual(counts[key], quantity)
@@ -145,22 +180,37 @@ class StripPlacementTest(unittest.TestCase):
                     dimensions.pi_header_pin_xy(int(pin.value))[0],
                 )
 
-    def test_the_second_resistors_stand_beside_their_cable_contacts(self) -> None:
-        """Whatever lies between them and the cable, sends a part of each edge back."""
+    def test_every_line_of_the_ribbon_meets_its_part_in_the_row_of_its_pin(
+        self,
+    ) -> None:
+        """Whatever lies between them and the ribbon, sends a part of each edge back."""
         connector = STRIP_PLACEMENTS[ComponentReference.DISPLAY_CONNECTOR]
+        holes_x = connector.x_mm - DISPLAY_CONNECTOR_HOLES_X_MM
         for reference, pin in (
-            (ComponentReference.DISPLAY_CLOCK_CABLE_SERIES, DisplayConnectorPin.CLOCK),
-            (
-                ComponentReference.DISPLAY_DATA_CABLE_SERIES,
-                DisplayConnectorPin.DATA_TO_DISPLAY,
-            ),
+            (ComponentReference.DISPLAY_SELECT_SERIES, 3),
+            (ComponentReference.DISPLAY_RESET_SERIES, 4),
+            (ComponentReference.DISPLAY_COMMAND_SERIES, 5),
+            (ComponentReference.DISPLAY_DATA_CABLE_SERIES, 6),
+            (ComponentReference.DISPLAY_CLOCK_CABLE_SERIES, 7),
+            (ComponentReference.BACKLIGHT_SERIES, 8),
+            (ComponentReference.DISPLAY_ANSWER_SERIES, 9),
+            (ComponentReference.TOUCH_RESET_SERIES, 11),
+            (ComponentReference.TOUCH_INTERRUPT_SERIES, 13),
         ):
             placed = STRIP_PLACEMENTS[reference]
-            from_middle = int(pin.value) - (DISPLAY_CONTACT_COUNT + 1) / 2
-            contact_y = connector.y_mm + from_middle * DISPLAY_CONTACT_PITCH_MM
             with self.subTest(reference=reference.value):
-                self.assertAlmostEqual(placed.x_mm - connector.x_mm, 5.3)
-                self.assertLessEqual(abs(placed.y_mm - contact_y), 0.5)
+                self.assertAlmostEqual(placed.x_mm - holes_x, 3.5)
+                self.assertAlmostEqual(placed.y_mm, connector.y_mm + (7.5 - pin) * 2.54)
+
+    def test_the_pins_of_the_header_face_those_of_the_module(self) -> None:
+        """A straight ribbon joins pin 1 to pin 1 only if both stand in the same row."""
+        connector = STRIP_PLACEMENTS[ComponentReference.DISPLAY_CONNECTOR]
+        for pin in range(1, 15):
+            _, module_y = dimensions.screen_on_board_xy((2.0, 44.26 - (pin - 1) * 2.54))
+            with self.subTest(pin=pin):
+                self.assertAlmostEqual(
+                    connector.y_mm + (7.5 - pin) * 2.54, module_y, delta=0.01
+                )
 
 
 class BareCopperTest(unittest.TestCase):

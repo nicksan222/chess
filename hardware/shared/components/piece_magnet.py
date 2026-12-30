@@ -26,6 +26,7 @@ PIECE_MAGNET = part(
         (Source(Distributor.SUPERMAGNETE, "S-06-01-N", 115_060),),
         (
             "first4magnets F306 (never F306DM): 6 x 1 mm, N42, poles on the flat faces",
+            "JC Magnetics JCN52-DSC6-1: 6 x 1 mm, N52, poles on the flat faces",
             "any 6 x 1 mm axial neodymium disc, N42 to N52",
         ),
     ),

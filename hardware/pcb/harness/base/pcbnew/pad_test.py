@@ -8,7 +8,7 @@ finished board's connectivity.
 import unittest
 from enum import StrEnum
 
-from pcb.harness.base.pcbnew.pad import Pad, PadKind, PadShape, PasteOpening
+from pcb.harness.base.pcbnew.pad import Pad, PadKind, PadShape
 from pcb.harness.base.pcbnew.point import Point
 
 
@@ -40,45 +40,6 @@ class PadTest(unittest.TestCase):
         """
         with self.assertRaisesRegex(ValueError, "drill"):
             Pad(Pin.A, Point(0, 0), 1, 1, kind=PadKind.THROUGH_HOLE, drill_mm=1.2)
-
-    def test_paste_openings_may_reach_to_the_edge_of_the_pad(self) -> None:
-        # The edge of this one is at 0.075 + 0.65 / 2 mm, a rounding error past 0.4 mm.
-        opening = PasteOpening(Point(0, 0.075), 0.25, 0.65)
-        pad = Pad(Pin.A, Point(5, 5), 0.3, 0.8, paste_openings=(opening,))
-        self.assertEqual(pad.paste_openings, (opening,))
-
-    def test_paste_openings_beside_the_copper_are_rejected(self) -> None:
-        """Paste between two contacts joins them with solder."""
-        for name, opening in (
-            ("too wide", PasteOpening(Point(0, 0), 0.31, 0.65)),
-            ("moved", PasteOpening(Point(0, 0.08), 0.25, 0.65)),
-            ("measured from the package", PasteOpening(Point(5, 5), 0.25, 0.65)),
-        ):
-            with self.subTest(name), self.assertRaisesRegex(ValueError, "on its pad"):
-                Pad(Pin.A, Point(5, 5), 0.3, 0.8, paste_openings=(opening,))
-
-    def test_only_a_pad_that_takes_paste_has_paste_openings(self) -> None:
-        opening = (PasteOpening(Point(0, 0), 0.5, 0.5),)
-        with self.assertRaisesRegex(ValueError, "surface pad with solder paste"):
-            Pad(Pin.A, Point(0, 0), 1, 1, paste=False, paste_openings=opening)
-        with self.assertRaisesRegex(ValueError, "surface pad with solder paste"):
-            Pad(
-                Pin.A,
-                Point(0, 0),
-                1,
-                1,
-                kind=PadKind.THROUGH_HOLE,
-                drill_mm=0.6,
-                paste_openings=opening,
-            )
-
-    def test_paste_opening_needs_a_size(self) -> None:
-        for width, height in ((0, 1), (1, -1), (float("nan"), 1)):
-            with (
-                self.subTest(width=width, height=height),
-                self.assertRaisesRegex(ValueError, "positive"),
-            ):
-                PasteOpening(Point(0, 0), width, height)
 
     def test_circle_requires_equal_dimensions(self) -> None:
         """A circle cannot be wider than it is tall or vice versa.

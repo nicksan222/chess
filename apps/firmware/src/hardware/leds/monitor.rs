@@ -158,7 +158,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn power_on_streams_blank_frames_for_ten_milliseconds_first() {
+    async fn power_on_streams_blank_frames_for_25_milliseconds_first() {
         let chain = FakeChain::default();
         monitor(&chain).update(&scene(one_square()), Instant::now());
 
@@ -176,7 +176,7 @@ mod tests {
                 Step::Enable(_) => panic!("the switch moved while blanking"),
             }
         }
-        assert_eq!(waited, 10);
+        assert_eq!(waited, 25);
     }
 
     #[tokio::test]
@@ -211,16 +211,16 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn a_fault_in_the_first_twenty_milliseconds_is_ignored() {
+    async fn a_fault_in_the_first_fifty_milliseconds_is_ignored() {
         let chain = FakeChain::default();
         let mut monitor = monitor(&chain);
         let at = times(Instant::now());
         chain.state().faulty = true;
         monitor.update(&scene(one_square()), at(0));
-        monitor.update(&scene(one_square()), at(19));
+        monitor.update(&scene(one_square()), at(49));
         assert!(!chain.take_steps().contains(&Step::Enable(false)));
 
-        monitor.update(&scene(one_square()), at(20));
+        monitor.update(&scene(one_square()), at(50));
         assert_eq!(
             chain.take_steps(),
             [Step::Sent(encode_blank()), Step::Enable(false)]

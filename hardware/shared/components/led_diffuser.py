@@ -21,7 +21,7 @@ LED_DIFFUSER = part(
         date(2026, 12, 24),
         Lifecycle.STANDARD,
         (),
-        ("Rosco Cinegel 3026 with thin double-sided tape", "LEE 216"),
+        ("LEE 216 or Rosco Cinegel 3026, each with thin double-sided tape",),
     ),
 )
 

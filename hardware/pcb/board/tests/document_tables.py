@@ -2,14 +2,14 @@
 
 import re
 
-# A row and a column, "eFuse limit | Value", with the figures of that cell.
+# A row and a column, "LED switch limit | Value", with the figures of that cell.
 type Cells = dict[str, list[str]]
 
-# "2.26 / 2.57 / 2.82 A" and "5.445 to 5.660 V" are one figure each. In "3/31: 0.454 A" the
+# "0.547 / 0.607 / 0.676 A" and "5.527 to 5.706 V" are one figure each. In "3/31: 0.454 A" the
 # brightness belongs to the figure.
 _NUMBER = r"\d+(?:\.\d+)?"
 _NUMBERS = rf"{_NUMBER}(?:(?: / | to ){_NUMBER})*"
-_UNIT = r"(?:m?V|m?A|W|µs|mT|MHz)\b"
+_UNIT = r"(?:m?V|m?A|W|mΩ|µF|µs|mT|MHz|°C)\b"
 _FIGURE = re.compile(rf"(?:(?:\d+/31|Full): )?{_NUMBERS}(?: {_UNIT})?")
 _WITH_UNIT = re.compile(rf"({_NUMBERS}) ({_UNIT})")
 # Digits that are no figure: R8, +5V, 3B, Zero 2 W, and a brightness on its own.

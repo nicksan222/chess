@@ -2,8 +2,8 @@
 
 ``feature_board`` declares an opening, areas without copper, alignment marks, a
 declared layer stack, planes that share a layer, parts on both faces, slots, bare
-holes, paste openings, package marks and legends on the back. The tests save it, load it again
-and run KiCad's own rule check, because KiCad decides what the files mean.
+holes, package marks and legends on the back. The tests save it, load it again and run
+KiCad's own rule check, because KiCad decides what the files mean.
 """
 
 import importlib.util
@@ -39,7 +39,7 @@ from pcb.harness.base.pcbnew.layout import (
 )
 from pcb.harness.base.pcbnew.markings import PackageMarkings
 from pcb.harness.base.pcbnew.outline import BoardOutline, Cutout
-from pcb.harness.base.pcbnew.pad import Pad, PadKind, PadShape, PasteOpening
+from pcb.harness.base.pcbnew.pad import Pad, PadKind, PadShape
 from pcb.harness.base.pcbnew.point import Point
 from pcb.harness.base.pcbnew.route import CopperLayer, Trace, Via
 from pcb.harness.base.pcbnew.routing.settings import RoutingSettings
@@ -126,16 +126,7 @@ DRIVER = _part(
     "DRIVER",
     Courtyard(8, 4),
     (
-        Pad(
-            Pin.A,
-            Point(-2, 1),
-            1,
-            0.6,
-            paste_openings=(
-                PasteOpening(Point(-0.25, 0.1), 0.4, 0.3),
-                PasteOpening(Point(0.25, 0), 0.4, 0.5),
-            ),
-        ),
+        Pad(Pin.A, Point(-2, 1), 1, 0.6),
         Pad(Pin.B, Point(-2, -1), 1, 0.6, number="3"),
         Pad(Pin.B, Point(2, 0), 1, 0.6),
     ),
@@ -430,28 +421,7 @@ class FeatureBoardTest(unittest.TestCase):
                     list(pads[number].GetLayerSet().CuStack()), [pcbnew.B_Cu]
                 )
                 self.assertTrue(pads[number].IsOnLayer(pcbnew.B_Mask))
-                # The paste of pad 1 has openings of its own.
-                self.assertEqual(pads[number].IsOnLayer(pcbnew.B_Paste), number != "1")
-
-    def test_paste_openings_turn_and_flip_with_their_part(self) -> None:
-        """Seen from its own side, the first one starts at (-2.25, 1.1) and turns to
-        (-1.1, -2.25). Looking through the board gives (1.1, -2.25).
-        """
-        import pcbnew
-
-        driver = self.board.FindFootprintByReference("U1")
-        assert driver is not None
-        printed = [pad for pad in driver.Pads() if pad.IsAperturePad()]
-        self.assertCountEqual(
-            [(xy(pad.GetPosition()), xy(pad.GetSize())) for pad in printed],
-            [
-                (xy(native(10.1, -10.25)), (400_000, 300_000)),
-                (xy(native(10, -9.75)), (400_000, 500_000)),
-            ],
-        )
-        for pad in printed:
-            self.assertTrue(pad.IsOnLayer(pcbnew.B_Paste))
-            self.assertEqual(abs(pad.GetOrientationDegrees()), 90)
+                self.assertTrue(pads[number].IsOnLayer(pcbnew.B_Paste))
 
     def test_marks_follow_the_part_to_the_back(self) -> None:
         import pcbnew

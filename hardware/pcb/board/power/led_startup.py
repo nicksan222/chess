@@ -2,7 +2,8 @@
 
 The capacitors are far too large for the switch's own soft start, so it charges them at
 its current limit. The model is a constant current up to that limit, and the resistance of
-the switch once the limit no longer binds.
+the switch once the limit no longer binds. A switch that gives less into an empty capacitor
+is modelled with a limit that rises evenly with the output voltage.
 
 The model does not know:
 
@@ -33,7 +34,9 @@ from .supply import DISPLAY_AMPS, PI_BRANCH_OHMS, SENSOR_AMPS, SupplyCase
 
 # Impedance of the Rubycon 16ZLH470M at 100 kHz and 20 C.
 BULK_SERIES_OHMS = 0.056
-SIMULATED_SECONDS = 0.04
+SIMULATED_SECONDS = 0.06
+# Makers state the limit of such a switch at this output voltage.
+FULL_LIMIT_VOLTS = 4.5
 
 
 @dataclass(frozen=True)
@@ -45,6 +48,9 @@ class LedRail:
     ceramic_farads: Spread
     # Bulk capacitor in front of the switch, on +5V.
     source_bulk_farads: Spread
+    turn_on_seconds: float = TURN_ON_SECONDS_MAX
+    # What the switch gives into a short, if that is less than its limit.
+    shorted_amps: float | None = None
 
     @classmethod
     def approved(cls) -> LedRail:
@@ -63,10 +69,10 @@ class LedRail:
 def slowest_start(rail: LedRail, case: SupplyCase, pi_amps: float) -> SpiceProgram:
     """The lowest limit into the largest capacitors, after the longest turn-on delay."""
     return _program(
+        rail,
         case,
         pi_amps,
         limit=rail.limit_amps.minimum,
-        capacitors=(rail.bulk_farads.maximum, rail.ceramic_farads.maximum),
         source_bulk=rail.source_bulk_farads.typical,
     )
 
@@ -74,20 +80,20 @@ def slowest_start(rail: LedRail, case: SupplyCase, pi_amps: float) -> SpiceProgr
 def hardest_start(rail: LedRail, case: SupplyCase, pi_amps: float) -> SpiceProgram:
     """The highest limit out of the smallest bulk capacitor on +5V."""
     return _program(
+        rail,
         case,
         pi_amps,
         limit=rail.limit_amps.maximum,
-        capacitors=(rail.bulk_farads.maximum, rail.ceramic_farads.maximum),
         source_bulk=rail.source_bulk_farads.minimum,
     )
 
 
 def _program(
+    rail: LedRail,
     case: SupplyCase,
     pi_amps: float,
     *,
     limit: float,
-    capacitors: tuple[float, float],
     source_bulk: float,
 ) -> SpiceProgram:
     """Results, in seconds from the moment at which the Pi raises LED_EN, and in volts.
@@ -95,9 +101,11 @@ def _program(
     ``usable``: LED_5V reaches the LEDs' minimum supply. ``limit_end``: the switch leaves
     its current limit. ``pi_lowest``: the lowest supply at the Pi on the way.
     """
-    bulk, ceramic = capacitors
     ohms = ON_RESISTANCE_OHMS_MAX
     dark_amps = led_frame_amps(0)
+    shorted = limit if rail.shorted_amps is None else rail.shorted_amps
+    given = f"({shorted}+{limit - shorted}*min(1, v(led)/{FULL_LIMIT_VOLTS}))"
+    on = rail.turn_on_seconds
     return SpiceProgram(
         "LED switch charging the capacitors of the LED supply",
         rows=[
@@ -107,12 +115,12 @@ def _program(
             f"Cfivebulk fivebulk 0 {source_bulk}",
             f"Rpi five pi {PI_BRANCH_OHMS}",
             f"Ipi pi 0 {pi_amps + DISPLAY_AMPS + SENSOR_AMPS}",
-            f"Vgate gate 0 PWL(0 0 {TURN_ON_SECONDS_MAX} 0 {TURN_ON_SECONDS_MAX + 1e-6} 1)",
+            f"Vgate gate 0 PWL(0 0 {on} 0 {on + 1e-6} 1)",
             "Vsense five switch 0",
-            f"Bswitch switch led I=v(gate)*min({limit}, (v(switch)-v(led))/{ohms})",
+            f"Bswitch switch led I=v(gate)*min({given}, (v(switch)-v(led))/{ohms})",
             f"Rledbulk led ledbulk {BULK_SERIES_OHMS}",
-            f"Cledbulk ledbulk 0 {bulk}",
-            f"Cledceramic led 0 {ceramic}",
+            f"Cledbulk ledbulk 0 {rail.bulk_farads.maximum}",
+            f"Cledceramic led 0 {rail.ceramic_farads.maximum}",
             # The LED chips draw their static current from the first volt on.
             f"Bleds led 0 I={dark_amps}*min(1, max(0, v(led)))",
             f".tran 5u {SIMULATED_SECONDS} 0 5u",

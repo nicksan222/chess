@@ -8,12 +8,12 @@ from __future__ import annotations
 
 import sys
 import unittest
-from collections.abc import Iterable
-from math import cos, dist, pi, sin
+from collections import defaultdict
+from collections.abc import Iterable, Iterator
+from math import cos, dist, pi, sin, sqrt
 from typing import TYPE_CHECKING, cast
 
 from cad.board.tests.blender import plate_section
-from cad.components.outlines import rounded_rectangle
 from cad.components.printable.plate_features.colour_change import (
     BODY_MATERIAL,
     SKIN_MATERIAL,
@@ -168,8 +168,11 @@ class PlateSectionTest(unittest.TestCase):
 
         probe = MeshProbe(seated_plate())
         skins: dict[str, list[Point]] = {"squares": [], "grooves": [], "strip": []}
+        over_the_screen: dict[float, list[Point]] = defaultdict(list)
         for place, _ in plate_section.samples():
-            if plate_section.on_groove(*place):
+            if depth := plate_section.screen_pocket_depth(place):
+                over_the_screen[depth].append(place)
+            elif plate_section.on_groove(*place):
                 skins["grooves"].append(place)
             elif plate_section.square_at(*place) is not None:
                 skins["squares"].append(place)
@@ -177,8 +180,14 @@ class PlateSectionTest(unittest.TestCase):
                 skins["strip"].append(place)
         self.assertAlmostEqual(thinnest_mm(probe, skins["squares"]), 1.6, places=2)
         self.assertAlmostEqual(thinnest_mm(probe, skins["grooves"]), 2.0, places=2)
-        # Outside the squares the heads of the screws leave the least.
+        # The heads of the plate screws.
         self.assertAlmostEqual(thinnest_mm(probe, skins["strip"]), 1.3, places=2)
+        # Over the screw heads, the end with the pins and the touch cable of the screen.
+        for depth, left in ((1.0, 2.0), (1.4, 1.6), (1.8, 1.2)):
+            with self.subTest(depth=depth):
+                places = over_the_screen.pop(depth)
+                self.assertAlmostEqual(thinnest_mm(probe, places), left, places=2)
+        self.assertEqual(over_the_screen, {})
 
     def test_damage_of_every_feature_is_found_where_it_is(self) -> None:
         from cad.board.tests.blender.mesh_probe import MeshProbe, with_box
@@ -218,8 +227,38 @@ class PlateSectionTest(unittest.TestCase):
             (
                 "screen opening too small",
                 "UNION",
-                around((46.0, -200.0), 3.0),
+                around((42.5, -200.0), 3.0),
                 (27.0, TOP),
+            ),
+            (
+                "pocket over a screw head too shallow",
+                "UNION",
+                around((46.0, -175.25), 3.0),
+                (27.8, 28.5),
+            ),
+            (
+                "pocket over the solder joints too shallow",
+                "UNION",
+                around((-47.0, -200.0), 3.0),
+                (28.2, 28.8),
+            ),
+            (
+                "rib left over the cable of the panel",
+                "UNION",
+                Rect(-44.8, -43.1, -214.75, -186.75),
+                (27.0, 28.3),
+            ),
+            (
+                "pocket over the touch cable too shallow",
+                "UNION",
+                around((-44.0, -215.25), 1.5),
+                (28.6, 29.2),
+            ),
+            (
+                "pocket over the touch cable too deep",
+                "DIFFERENCE",
+                around((-44.0, -215.25), 1.5),
+                (28.5, 28.9),
             ),
             ("screw recess too deep", "DIFFERENCE", around(slot, 5.5), (28.2, above)),
         ):
@@ -368,21 +407,28 @@ class ColourTest(unittest.TestCase):
 # --- Screen opening -----------------------------------------------------------
 
 
+def round_the_glass() -> Iterator[tuple[Point, Point]]:
+    """Places on the edge of the glass, each with the way straight out from there."""
+    (x, y), (width, depth) = d.SCREEN_GLASS_MM.centre_mm, d.SCREEN_GLASS_MM.size_mm
+    for side in (-1.0, 1.0):
+        for step in range(-10, 11):
+            yield (x + side * width / 2.0, y + step * depth / 20.0), (side, 0.0)
+            yield (x + step * width / 20.0, y + side * depth / 2.0), (0.0, side)
+        for end in (-1.0, 1.0):
+            corner = (x + side * width / 2.0, y + end * depth / 2.0)
+            yield corner, (side / sqrt(2.0), end / sqrt(2.0))
+
+
 def glass_gaps_mm(probe: MeshProbe) -> list[float]:
     """Gaps between the edge of the glass and the plate, all the way round.
 
     Zero where plate lies over the glass.
     """
-    glass = d.SCREEN_GLASS_MM
-    outline = rounded_rectangle(glass, d.SCREEN_GLASS_CORNER_RADIUS_MM)
     level = d.SCREEN_GLASS_FRONT_Z_MM - 0.5
     gaps: list[float] = []
-    for index, (x, y) in enumerate(outline):
-        before, after = outline[index - 1], outline[(index + 1) % len(outline)]
-        along = (after[0] - before[0], after[1] - before[1])
-        outwards = (along[1], -along[0], 0.0)
+    for (x, y), outwards in round_the_glass():
         covered = probe.section(x, y)
-        crossings = probe.crossings((x, y, level), outwards)
+        crossings = probe.crossings((x, y, level), (*outwards, 0.0))
         gaps.append(0.0 if covered or not crossings else crossings[0])
     return gaps
 
@@ -394,14 +440,15 @@ class ScreenOpeningTest(unittest.TestCase):
 
         gaps = glass_gaps_mm(MeshProbe(seated_plate()))
         self.assertGreater(min(gaps), 0.58)
-        self.assertLess(max(gaps), 0.62)
+        # The rounded corners of the opening keep a little more from the square glass.
+        self.assertLess(max(gaps), 0.65)
 
     def test_a_narrow_or_moved_opening_is_noticed(self) -> None:
         import bpy
 
         from cad.board.tests.blender.mesh_probe import MeshProbe, altered, with_box
 
-        corner = around((44.5, -171.3), 2.0)
+        corner = around((42.5, -172.3), 2.0)
         with with_box(seated_plate(), "UNION", corner, (UNDERSIDE, TOP)) as copy:
             self.assertEqual(min(glass_gaps_mm(MeshProbe(copy))), 0.0)
         with altered(seated_plate()) as copy:

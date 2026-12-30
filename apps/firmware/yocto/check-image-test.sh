@@ -54,6 +54,7 @@ dtoverlay=pwm,pin=13
 arm_freq=800
 
 SETTINGS
+touch good/bootfiles/rpi-bootfiles-20260517.stamp
 
 expect() {
     local subject=$1 actual=$2 expected=$3
@@ -103,6 +104,12 @@ expect_complaint "$boot_complaint" sed -i '/^arm_freq/d' bootfiles/config.txt
 expect_complaint "$boot_complaint" sed -i 's/^dtoverlay=$/#&/' bootfiles/config.txt
 expect_complaint "$boot_complaint" sed -i '$ a dtoverlay=pwm,pin=12' bootfiles/config.txt
 
+# A new Raspberry Pi 4 Model B does not start with older boot files.
+stamp=bootfiles/rpi-bootfiles-20260517.stamp
+expect_complaint "the image has no stamp of its boot files" rm "$stamp"
+expect_complaint "the boot files of 20260516 are older than 20260517" \
+    mv "$stamp" bootfiles/rpi-bootfiles-20260516.stamp
+
 expect_complaint "broken/example.manifest is missing" rm example.manifest
 expect_complaint "broken/bootfiles/config.txt is missing" rm bootfiles/config.txt
 
@@ -121,7 +128,7 @@ mkdir -p empty/bootfiles
 touch empty/example.manifest empty/bootfiles/config.txt
 missing=$(complaints "$script" empty example)
 for name in "package ca-certificates" "package kernel-module-spidev" "package wpa-supplicant" \
-    overlays/overlay_map.dtb overlays/vc4-kms-v3d-pi4.dtbo; do
+    overlays/overlay_map.dtb overlays/vc4-kms-v3d-pi5.dtbo; do
     expect "number of complaints about $name" \
         "$(grep --count --line-regexp "error: the image has no $name" <<< "$missing")" 1
 done

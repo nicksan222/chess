@@ -1,4 +1,4 @@
-"""Screws, washers and inserts of the circuit board, the plate and the card hatch."""
+"""Screws, washers and inserts of the circuit board, the screen, the plate and the hatch."""
 
 from __future__ import annotations
 
@@ -27,6 +27,7 @@ from shared.components.plate_screw import (
     PLATE_SCREW_LENGTH_MM,
 )
 from shared.components.threaded_insert import INSERT_LENGTH_MM
+from shared.components.touchscreen import TOUCHSCREEN_CIRCUIT_BOARD
 from shared.dimensions.shapes import Point
 
 from . import references
@@ -142,6 +143,30 @@ class BoardFasteners(Fasteners):
 
     def __init__(self) -> None:
         super().__init__(references.BOARD_FASTENERS)
+
+
+class ScreenFasteners(Fasteners):
+    """Hold the screen on its four posts, driven in from above."""
+
+    places = d.SCREEN_POST_POSITIONS_MM
+    stack = (
+        Turned(
+            "Screen_Screw",
+            _plate_screw(),
+            d.screen_on_board_z(TOUCHSCREEN_CIRCUIT_BOARD)[1],
+            STEEL,
+        ),
+        Turned(
+            "Screen_Insert",
+            _INSERT,
+            d.SCREEN_POST_TOP_Z_MM - INSERT_LENGTH_MM,
+            BRASS,
+            mates=_IN_THE_CASE,
+        ),
+    )
+
+    def __init__(self) -> None:
+        super().__init__(references.SCREEN_FASTENERS)
 
 
 class PlateFasteners(Fasteners):

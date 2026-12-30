@@ -1,5 +1,7 @@
-"""Approved product: 10 kohm 0603 resistor, pull-ups of the touch bus and the LED fault line, and pull-downs of the LED
-buffer inputs.
+"""Approved product: 10 kohm 0603 resistor for logic lines and the input switch.
+
+It pulls up the touch bus and the LED fault line, and pulls down the inputs of the LED buffer.
+At the input switch it feeds the reference and drives the clamp of the gate.
 """
 
 from datetime import date

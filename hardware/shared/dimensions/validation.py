@@ -3,12 +3,13 @@
 Role: checks that the separately defined dimensions fit one another. `validate()` runs on
 import of `shared.dimensions`: sizes and print limits, how the board and the plate lie in
 the case, that every screw holds and none bottoms out, and at the end the collision model
-of `layout_model.py` for all five Pi models. A failure is a real dimension error, so fix
+of `layout_model.py` for all six Pi models. A failure is a real dimension error, so fix
 the source values rather than weaken a check. `describe()` gives the summary printed by
 the shared and CAD check recipes.
 """
 
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
+from itertools import combinations
 from math import hypot, isclose
 
 from shared.components.led_diffuser import LED_DIFFUSER_SIDE_MM
@@ -22,13 +23,8 @@ from shared.components.plate_screw import (
     PLATE_SCREW_LENGTH_MM,
 )
 from shared.components.rubber_foot import RUBBER_FOOT_HEIGHT_MM
-from shared.components.screen_screw import SCREEN_SCREW_HEAD_HEIGHT_MM
-from shared.components.screen_washer import (
-    SCREEN_WASHER_DIAMETER_MM,
-    SCREEN_WASHER_THICKNESS_MM,
-)
 from shared.components.threaded_insert import INSERT_LENGTH_MM, INSERT_MIN_WALL_MM
-from shared.components.touchscreen import TOUCHSCREEN_STANDOFF_HEIGHT_MM
+from shared.components.touchscreen import TOUCHSCREEN_CIRCUIT_BOARD_FRONT_Z_MM
 
 from .board import (
     BOARD_SQUARES,
@@ -67,7 +63,7 @@ from .case import (
     CASE_RIM_WALL_MM,
     CASE_ROCKER_APERTURE_CENTER_Z_MM,
     CASE_ROCKER_APERTURE_MM,
-    CASE_ROCKER_CUTOUT_MM,
+    CASE_ROCKER_CUTOUT_RANGE_MM,
     CASE_ROCKER_LATCH_MARGIN_MM,
     CASE_ROCKER_PANEL_RANGE_MM,
     CASE_ROCKER_PANEL_THICKNESS_MM,
@@ -90,16 +86,11 @@ from .printing import (
     REFERENCE_SERVICE_BUILD_VOLUME_MM,
     fits_build_volume,
     meets,
+    thinnest_service_wall,
 )
 from .raspberry_pi import PI_MODELS
-from .screen import (
-    SCREEN_POST_COUNTERBORE_DEPTH_MM,
-    SCREEN_POST_COUNTERBORE_DIAMETER_MM,
-    SCREEN_POST_DIAMETER_MM,
-    SCREEN_POST_HOLE_DIAMETER_MM,
-    SCREEN_SCREW_ENGAGEMENT_MM,
-)
-from .shapes import Point
+from .screen import SCREEN_POST_DIAMETER_MM
+from .shapes import Point, Shape, gap, outline
 from .stack import CASE_FLOOR_MM, CASE_HEIGHT_MM, PCB_TO_PLATE_GAP_MM
 from .tile_plate import (
     PIECE_LOCATING_FOOT_HEIGHT_MM,
@@ -116,6 +107,8 @@ from .tile_plate import (
     TILE_PLATE_PIECE_SEAT_DEPTH_MM,
     TILE_PLATE_PIECE_SEAT_INNER_SIDE_MM,
     TILE_PLATE_PIECE_SEAT_SIDE_MM,
+    TILE_PLATE_SCREEN_OPENING_MM,
+    TILE_PLATE_SCREEN_POCKETS_MM,
     TILE_PLATE_SCREW_HEAD_TOP_BELOW_SURFACE_MM,
     TILE_PLATE_SCREW_POSITIONS_MM,
     TILE_PLATE_SCREW_SEAT_MM,
@@ -130,7 +123,6 @@ _EXPANDER_TO_LED_ROW_MM = 1.0
 # The board maker's own tolerance on the outline.
 _PCB_OUTLINE_TOLERANCE_MM = 0.2
 # A steel screw needs about its own diameter of thread in brass.
-_M2_5_ENGAGEMENT_MM = 2.5
 _M3_ENGAGEMENT_MM = 3.0
 # Free depth under a screw tip, for melted plastic and length tolerance.
 _UNDER_SCREW_TIP_MM = 1.0
@@ -214,14 +206,43 @@ def validate_printable_minimums() -> None:
             INSERT_MIN_WALL_MM,
         ),
         "screen post wall": (
-            (SCREEN_POST_DIAMETER_MM - SCREEN_POST_HOLE_DIAMETER_MM) / 2.0,
-            FDM_MIN_FEATURE_MM,
+            (SCREEN_POST_DIAMETER_MM - CASE_INSERT_HOLE_DIAMETER_MM) / 2.0,
+            INSERT_MIN_WALL_MM,
         ),
         "hatch cover": (CASE_HATCH_COVER_THICKNESS_MM, FDM_MIN_FLOOR_MM),
     }
     for name, (dimension, minimum) in minimums.items():
         if not meets(dimension, minimum):
             raise ValueError(f"{name} is below the printable minimum")
+    for name, dimension, longest_side in _plate_walls_at_the_screen():
+        if not meets(dimension, thinnest_service_wall(longest_side)):
+            raise ValueError(f"{name} is below the printable minimum")
+
+
+def _plate_walls_at_the_screen() -> Iterator[tuple[str, float, float]]:
+    """Name, thickness and longest side of the roofs and ribs around the screen pockets."""
+
+    def longest_side(shape: Shape) -> float:
+        return max(outline(shape).size_mm)
+
+    for pocket, depth in TILE_PLATE_SCREEN_POCKETS_MM:
+        yield (
+            "plate over the ends of the screen",
+            TILE_PLATE_THICKNESS_MM - depth,
+            longest_side(pocket),
+        )
+    hollows = (
+        *(pocket for pocket, _ in TILE_PLATE_SCREEN_POCKETS_MM),
+        TILE_PLATE_SCREEN_OPENING_MM,
+    )
+    for a, b in combinations(hollows, 2):
+        # Hollows that share some space are one. A rib is no longer than the shorter hollow.
+        if (rib := gap(a, b)) >= 0.0:
+            yield (
+                "plate between two hollows at the screen",
+                rib,
+                min(longest_side(a), longest_side(b)),
+            )
 
 
 def validate_plate() -> None:
@@ -321,6 +342,8 @@ def validate_screws() -> None:
         "board": PCB_SCREW_LENGTH_MM - PCB_WASHER_THICKNESS_MM - PCB_THICKNESS_MM,
         "plate": PLATE_SCREW_LENGTH_MM - TILE_PLATE_SCREW_SEAT_MM,
         "hatch": PLATE_SCREW_LENGTH_MM - CASE_HATCH_COVER_THICKNESS_MM,
+        # Through the circuit board of the screen, which lies on the insert.
+        "screen": PLATE_SCREW_LENGTH_MM + TOUCHSCREEN_CIRCUIT_BOARD_FRONT_Z_MM,
     }
     if INSERT_LENGTH_MM > CASE_INSERT_HOLE_DEPTH_MM:
         raise ValueError("A threaded insert does not fit its hole")
@@ -338,18 +361,6 @@ def validate_screws() -> None:
         >= RUBBER_FOOT_HEIGHT_MM
     ):
         raise ValueError("The hatch cover stands lower than the feet")
-    if not (
-        _M2_5_ENGAGEMENT_MM
-        <= SCREEN_SCREW_ENGAGEMENT_MM
-        < TOUCHSCREEN_STANDOFF_HEIGHT_MM
-    ):
-        raise ValueError("The screen screws do not suit the module's standoffs")
-    if (
-        SCREEN_WASHER_THICKNESS_MM + SCREEN_SCREW_HEAD_HEIGHT_MM
-        > SCREEN_POST_COUNTERBORE_DEPTH_MM
-        or SCREEN_WASHER_DIAMETER_MM >= SCREEN_POST_COUNTERBORE_DIAMETER_MM
-    ):
-        raise ValueError("A screen screw head does not sink into the floor")
     groups: tuple[tuple[str, Sequence[Point], int], ...] = (
         ("board screws", PCB_SUPPORT_POSITIONS_MM, 20),
         ("plate screws", TILE_PLATE_SCREW_POSITIONS_MM, 12),
@@ -362,13 +373,13 @@ def validate_screws() -> None:
 
 def validate_rocker() -> None:
     """The snap-in rocker fits its cutout in a wall pocketed to panel thickness."""
-    if any(
-        aperture < cutout
-        for aperture, cutout in zip(
-            CASE_ROCKER_APERTURE_MM, CASE_ROCKER_CUTOUT_MM, strict=True
+    if not all(
+        smallest <= side <= largest
+        for side, (smallest, largest) in zip(
+            CASE_ROCKER_APERTURE_MM, CASE_ROCKER_CUTOUT_RANGE_MM, strict=True
         )
     ):
-        raise ValueError("Rocker aperture is smaller than the panel cutout")
+        raise ValueError("Rocker aperture is not the cutout that every maker accepts")
     low, high = CASE_ROCKER_PANEL_RANGE_MM
     if not low <= CASE_ROCKER_PANEL_THICKNESS_MM <= high:
         raise ValueError("Rocker panel is outside the cutout's panel-thickness row")
@@ -383,7 +394,7 @@ def validate_rocker() -> None:
 
 
 def validate_layout() -> None:
-    """Nothing collides, whichever of the five Pi models is fitted."""
+    """Nothing collides, whichever of the six Pi models is fitted."""
     for model in PI_MODELS:
         failed = violations(model)
         if failed:

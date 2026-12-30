@@ -1,8 +1,10 @@
 """The LEDs must work with the largest current that their maker allows for each colour.
 
-The figures are those of the sheet of the ordered part, Opsco SK9822-A-000 Rev B/0, page 6:
-16 to 21 mA per colour at 25 C and 1 V across the driver, 1 mA standing current (typical), and
-colours that are dimmed by pulses of full height. The sheet has no figure for a warm LED.
+The sheet of the ordered part, Opsco SK9822-001 Rev B/1, gives 17 mA per colour (page 6) and 18 mA
+at full brightness (page 9), both typical, and an older one at most 20 mA (SPC/SK9822 Rev 01,
+page 4). The tests use the highest figure of this maker, 21 mA for the SK9822-A (SK9822-A-000 Rev
+B/0, page 6), so that either LED fits. The standing current of 1 mA is typical. Colours are dimmed
+by pulses of full height. No sheet has a figure for a warm LED.
 """
 
 import pytest
@@ -40,7 +42,7 @@ def drawn_amps(frame_limit: float, counted_colour_amps: float) -> float:
 def test_a_frame_draws_no_more_than_the_firmware_counts() -> None:
     for limit in (LED_FRAME_AMPS_MAX, WEAK_SUPPLY_FRAME_AMPS_MAX):
         assert drawn_amps(limit, CHANNEL_AMPS_MAX) <= limit
-    # Counting only the 18 mA of the part name would let the brightest frame draw 0.421 A.
+    # Counting only the 18 mA of a typical LED would let the brightest frame draw 0.421 A.
     assert round(drawn_amps(LED_FRAME_AMPS_MAX, 0.018), 3) == 0.421
 
 
@@ -57,7 +59,8 @@ def test_the_brightest_frame_leaves_the_farthest_led_its_voltage(
 
 
 def test_counting_too_little_for_a_colour_is_noticed() -> None:
-    assert farthest_led_volts(LOWEST_BEHIND_CABLE, 0.018) < SUPPLY_MIN_VOLTS
+    # Two thirds of what the sheet allows. The voltages have room for the 18 mA of a typical LED.
+    assert farthest_led_volts(LOWEST_BEHIND_CABLE, 0.014) < SUPPLY_MIN_VOLTS
 
 
 def feeds_every_pulse(brightness: int) -> bool:

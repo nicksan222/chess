@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING
 
 from pcb.board.nets import BoardNet
 from pcb.board.stackup import PLANE_NETS
-from pcb.board.wiring import led_supply, power_entry
+from pcb.board.wiring import display, led_supply, power_entry
 from pcb.board.wiring.copper import StripPads
 from pcb.board.wiring.display import display_copper
 from pcb.board.wiring.led_supply import led_supply_copper
@@ -30,6 +30,7 @@ def routing_plan(board: Board) -> RoutingPlan:
     return RoutingPlan(
         power_nets=PLANE_NETS,
         power_exclusions=(
+            *display.HAND_WIRED_PARTS,
             *power_entry.HAND_WIRED_PARTS,
             *led_supply.HAND_WIRED_PARTS,
             led_supply_probe,

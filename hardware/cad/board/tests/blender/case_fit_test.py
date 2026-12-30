@@ -20,15 +20,7 @@ from shared.components.pcb_screw import (
 from shared.components.pcb_washer import PCB_WASHER_THICKNESS_MM
 from shared.components.plate_screw import PLATE_SCREW_LENGTH_MM
 from shared.components.power_switch import ROCKER_BODY_MM
-from shared.components.screen_screw import (
-    SCREEN_SCREW_HEAD_HEIGHT_MM,
-    SCREEN_SCREW_THREAD_DIAMETER_MM,
-)
-from shared.components.screen_washer import (
-    SCREEN_WASHER_DIAMETER_MM,
-    SCREEN_WASHER_THICKNESS_MM,
-)
-from shared.components.touchscreen import TOUCHSCREEN_BODY
+from shared.components.touchscreen import TOUCHSCREEN_CIRCUIT_BOARD
 from shared.dimensions import Circle, Rect, Shape
 from shared.dimensions.layout_bodies import (
     CONTRACT,
@@ -47,10 +39,13 @@ Space = tuple[Shape, Span]
 
 # Every free body keeps at least this much air on all sides.
 AIR_MM = 0.5
-# The rocker sits in a snap fit, with less play than the free parts.
-ROCKER_AIR_MM = 0.3
+# The rocker sits in a snap fit, with less play than the free parts: 0.3 mm on its left and
+# right and 0.05 mm above and below.
+ROCKER_AIR_MM = (0.29, 0.04)
 # Lifts a resting part off its seat, which it touches on purpose.
 SEATED_MM = 0.01
+# The module's own circuit board, which lies on the four posts.
+SCREEN_BOARD = f"screen {TOUCHSCREEN_CIRCUIT_BOARD.name}"
 # The board maker's tolerance on the outline.
 BOARD_TOLERANCE_MM = 0.1
 
@@ -62,13 +57,30 @@ def grown(shape: Shape, margin: float) -> Shape:
     return Circle(shape.x, shape.y, shape.radius + margin)
 
 
+def circuit_board() -> dict[str, Space]:
+    """Our circuit board as four strips around the opening that the screen posts fill."""
+    margin = BOARD_TOLERANCE_MM + AIR_MM
+    outer = shared.PCB_OUTLINE_MM.grown(margin)
+    opening = shared.PCB_SCREEN_OPENING_MM.grown(-margin)
+    strips = {
+        "behind": Rect(outer.x0, outer.x1, opening.y1, outer.y1),
+        "in front of": Rect(outer.x0, outer.x1, outer.y0, opening.y0),
+        "left of": Rect(outer.x0, opening.x0, opening.y0, opening.y1),
+        "right of": Rect(opening.x1, outer.x1, opening.y0, opening.y1),
+    }
+    z_mm = (shared.PCB_UNDERSIDE_Z_MM + SEATED_MM, shared.PCB_TOP_Z_MM)
+    return {f"PCB {place} the screen": (strip, z_mm) for place, strip in strips.items()}
+
+
 def seated_parts() -> dict[str, Space]:
     """Parts that rest on the case: free at the sides, touching underneath."""
+    low, high = shared.screen_on_board_z(TOUCHSCREEN_CIRCUIT_BOARD)
     return {
-        "PCB": (
-            shared.PCB_OUTLINE_MM.grown(BOARD_TOLERANCE_MM + AIR_MM),
-            (shared.PCB_UNDERSIDE_Z_MM + SEATED_MM, shared.PCB_TOP_Z_MM),
+        SCREEN_BOARD: (
+            shared.screen_on_board_rect(TOUCHSCREEN_CIRCUIT_BOARD).grown(AIR_MM),
+            (low + SEATED_MM, high + AIR_MM),
         ),
+        **circuit_board(),
         "plate": (
             shared.TILE_PLATE_OUTLINE_MM.grown(AIR_MM),
             (shared.TILE_PLATE_UNDERSIDE_Z_MM + SEATED_MM, shared.CASE_HEIGHT_MM),
@@ -85,8 +97,8 @@ def rocker_body() -> Space:
     width, height, depth = ROCKER_BODY_MM
     centre_z = shared.CASE_ROCKER_APERTURE_CENTER_Z_MM
     front = shared.CASE_OUTLINE_MM.y0
-    half_width = width / 2.0 + ROCKER_AIR_MM
-    half_height = height / 2.0 + ROCKER_AIR_MM
+    half_width = width / 2.0 + ROCKER_AIR_MM[0]
+    half_height = height / 2.0 + ROCKER_AIR_MM[1]
     centre_x = shared.CASE_ROCKER_APERTURE_CENTER_X_MM
     return (
         Rect(centre_x - half_width, centre_x + half_width, front, front + depth),
@@ -95,7 +107,7 @@ def rocker_body() -> Space:
 
 
 def free_bodies() -> dict[str, Space]:
-    """The screen, and whatever reaches below the board top, for all five Pi models."""
+    """The screen, and whatever reaches below the board top, for all six Pi models."""
     bodies: tuple[Body, ...] = (
         *fixed_bodies(CONTRACT),
         *(body for model in shared.PI_MODELS for body in pi_bodies(model)),
@@ -108,60 +120,43 @@ def free_bodies() -> dict[str, Space]:
         for body in bodies
         # The model's rocker fills the whole aperture; `rocker_body` has the real one.
         if body.kind not in (BodyKind.CASE, BodyKind.ROCKER)
+        and body.name != SCREEN_BOARD
         and (body.kind is BodyKind.SCREEN or body.z_mm[0] < shared.PCB_TOP_Z_MM)
     }
 
 
 def screws() -> dict[str, Space]:
-    """Every screw shank, and the sunk heads of the screen screws."""
+    """Every screw shank."""
     board_seat = shared.PCB_TOP_Z_MM + PCB_WASHER_THICKNESS_MM
     plate_seat = shared.TILE_PLATE_UNDERSIDE_Z_MM + shared.TILE_PLATE_SCREW_SEAT_MM
     hatch_seat = -shared.CASE_HATCH_COVER_THICKNESS_MM
-    screen_seat = shared.SCREEN_POST_COUNTERBORE_DEPTH_MM - SCREEN_WASHER_THICKNESS_MM
-    m3, m2_5 = PCB_SCREW_THREAD_DIAMETER_MM, SCREEN_SCREW_THREAD_DIAMETER_MM
-    head = (screen_seat - SCREEN_SCREW_HEAD_HEIGHT_MM, screen_seat)
-    washer = (screen_seat, screen_seat + SCREEN_WASHER_THICKNESS_MM - SEATED_MM)
+    screen_seat = shared.screen_on_board_z(TOUCHSCREEN_CIRCUIT_BOARD)[1]
     groups = (
         (
             "board",
             shared.PCB_SUPPORT_POSITIONS_MM,
-            m3,
             (board_seat - PCB_SCREW_LENGTH_MM, board_seat),
         ),
         (
             "plate",
             shared.TILE_PLATE_SCREW_POSITIONS_MM,
-            m3,
             (plate_seat - PLATE_SCREW_LENGTH_MM, plate_seat),
         ),
         (
             "hatch",
             shared.CASE_HATCH_SCREW_POSITIONS_MM,
-            m3,
             (hatch_seat, hatch_seat + PLATE_SCREW_LENGTH_MM),
         ),
         (
             "screen",
             shared.SCREEN_POST_POSITIONS_MM,
-            m2_5,
-            (screen_seat, shared.SCREEN_SCREW_TIP_Z_MM),
-        ),
-        (
-            "screen head",
-            shared.SCREEN_POST_POSITIONS_MM,
-            SCREEN_WASHER_DIAMETER_MM,
-            head,
-        ),
-        (
-            "screen washer",
-            shared.SCREEN_POST_POSITIONS_MM,
-            SCREEN_WASHER_DIAMETER_MM,
-            washer,
+            (screen_seat - PLATE_SCREW_LENGTH_MM, screen_seat),
         ),
     )
+    radius = PCB_SCREW_THREAD_DIAMETER_MM / 2.0
     return {
-        f"{name} screw ({x:g}, {y:g})": (Circle(x, y, diameter / 2.0), z_mm)
-        for name, points, diameter, z_mm in groups
+        f"{name} shank ({x:g}, {y:g})": (Circle(x, y, radius), z_mm)
+        for name, points, z_mm in groups
         for x, y in points
     }
 
@@ -207,8 +202,10 @@ class CaseFitTest(unittest.TestCase):
                 name: free[name]
                 for name in (
                     "USB-C plug",
-                    "display cable",
-                    f"screen {TOUCHSCREEN_BODY.name}",
+                    "ribbon slack",
+                    "ribbon plug at the screen",
+                    "ribbon plug at J5",
+                    "screen pin header",
                     f"{pi} board and underside",
                     f"{pi} card",
                 )

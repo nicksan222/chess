@@ -19,8 +19,8 @@ from pcb.harness import Side
 from shared.dimensions import BOARD_SQUARES
 
 # What a word promises. The names of the pads are those of docs/bring-up.md, "Test pads";
-# TX is what the Pi sends. VCC marks the first contact of the screen cable and PIN 1 that of
-# the Pi, and both are 3.3 V.
+# TX is what the Pi sends. PIN 1 marks that of the Pi, which is 3.3 V. The words at the ribbon
+# are those that the module has beside its own pins.
 PROMISED_NETS = {
     "+3V3": "+3V3",
     "GND": "GND",
@@ -29,11 +29,23 @@ PROMISED_NETS = {
     "LED_5V": "LED_5V",
     "ROCKER ON": "ROCKER_ON",
     "ROCKER IN": "ROCKER_SUPPLY",
-    "FAULT": "EFUSE_FAULT_N",
+    "GATE": "SWITCH_GATE",
     "TX": "UART_TX",
     "RX": "UART_RX_R",
-    "VCC": "+3V3",
     "PIN 1": "+3V3",
+    "VCC 5V": "SCREEN_5V",
+    "LCD_CS": "LCD_CS_N_CABLE",
+    "LCD_RST": "LCD_RST_N_CABLE",
+    "LCD_RS": "LCD_DC_CABLE",
+    "SDI": "LCD_MOSI_CABLE",
+    "SCK": "LCD_SCLK_CABLE",
+    "LED": "LCD_BL_PWM_CABLE",
+    "SDO": "LCD_MISO_CABLE",
+    "CTP_SCL": "TOUCH_SCL_5V",
+    "CTP_RST": "TOUCH_RST_N_CABLE",
+    "CTP_SDA": "TOUCH_SDA_5V",
+    "CTP_INT": "TOUCH_INT_N_CABLE",
+    "SD_CS": "",
 }
 # Titles, which name a whole connector or the board.
 TITLES = {
@@ -44,8 +56,11 @@ TITLES = {
     "SCREEN",
     "USB-C 5 V",
 }
-# The first contacts of the two plugs that somebody could put in the wrong way round.
-FIRST_CONTACTS = {(Side.BOTTOM, "J5.1"), (Side.BOTTOM, "J1.1")}
+# The first contact of the Pi, and every pin of the ribbon, whose plugs have no key.
+NAMED_CONTACTS = {
+    (Side.BOTTOM, "J1.1"),
+    *((Side.BOTTOM, f"J5.{pin}") for pin in range(1, 15)),
+}
 # Chosen: the closest test pads are 4 mm apart, so a word further off belongs to none.
 BESIDE_MM = 4.0
 FACES = {
@@ -143,7 +158,7 @@ def test_every_pad_for_a_probe_or_a_plug_has_one_name(board: pcbnew.BOARD) -> No
     # Twelve test pads, and three console holes that are open on both faces.
     assert len(bare_pads) == 12 + 3 * 2
     names = [(name.side, name.pad) for name in printed_names(board)]
-    assert sorted(names) == sorted(bare_pads | FIRST_CONTACTS)
+    assert sorted(names) == sorted(bare_pads | NAMED_CONTACTS)
 
 
 def test_every_other_text_is_a_title_or_a_square(board: pcbnew.BOARD) -> None:
@@ -168,11 +183,11 @@ def test_exchanged_names_are_found(board: pcbnew.BOARD) -> None:
 def test_a_name_that_moved_is_found(board: pcbnew.BOARD) -> None:
     texts = {text.GetText(): text for text in board_texts(board)}
     texts["ROCKER ON"].SetPosition(texts["ROCKER IN"].GetPosition())
-    place = texts["VCC"].GetPosition()
-    texts["VCC"].SetPosition(pcbnew.VECTOR2I(place.x + pcbnew.FromMM(4), place.y))
+    place = texts["LCD_CS"].GetPosition()
+    texts["LCD_CS"].SetPosition(pcbnew.VECTOR2I(place.x, place.y + pcbnew.FromMM(2.54)))
     assert broken_promises(board) == {
         "ROCKER ON stands at TP12.1, which is ROCKER_SUPPLY",
-        "VCC stands 6.7 mm from J5.1",
+        "LCD_CS stands at J5.4, which is LCD_RST_N_CABLE",
     }
 
 
@@ -182,4 +197,4 @@ def test_a_pad_on_another_net_than_its_name_is_found(board: pcbnew.BOARD) -> Non
     assert pad is not None and supply is not None
     for copper in pad.Pads():
         copper.SetNet(supply)
-    assert broken_promises(board) == {"FAULT stands at TP17.1, which is +5V"}
+    assert broken_promises(board) == {"GATE stands at TP17.1, which is +5V"}

@@ -1,4 +1,4 @@
-"""Collision model: does every part fit, for each of the five Pi models?
+"""Collision model: does every part fit, for each of the six Pi models?
 
 Role: takes the bodies of `layout_bodies.py` and measures the distances that decide
 whether the board can be built: part against part, parts against board openings, the
@@ -15,9 +15,15 @@ from itertools import pairwise
 from math import dist
 from typing import NamedTuple
 
+from shared.components.plate_screw import PLATE_SCREW_THREAD_DIAMETER_MM
 from shared.components.rubber_foot import RUBBER_FOOT_DIAMETER_MM
-from shared.components.screen_screw import SCREEN_SCREW_THREAD_DIAMETER_MM
 from shared.components.threaded_insert import INSERT_MIN_WALL_MM
+from shared.components.touchscreen import (
+    TOUCHSCREEN_HOLE_DIAMETER_MM,
+    TOUCHSCREEN_HOLES_MM,
+    TOUCHSCREEN_PANEL,
+    TOUCHSCREEN_PIN_PITCH_MM,
+)
 
 from .board import PCB_BOTTOM_EDGE_KEEPOUT_MM, PCB_PART_EDGE_CLEARANCE_MM
 from .case import (
@@ -36,14 +42,16 @@ from .layout_bodies import (
     Layout,
     fixed_bodies,
     pi_bodies,
+    ribbon_plugs,
 )
 from .raspberry_pi import PI_SPACER_HOLE_DIAMETER_MM, PI_SPACER_POSITIONS_MM, PiModel
 from .screen import (
-    SCREEN_POST_COUNTERBORE_DIAMETER_MM,
-    SCREEN_POST_HOLE_DIAMETER_MM,
-    SCREEN_POST_POSITIONS_MM,
+    SCREEN_POST_BASE_DIAMETER_MM,
+    SCREEN_POST_BASE_TOP_Z_MM,
+    screen_on_board_rect,
+    screen_on_board_xy,
 )
-from .shapes import Circle, Rect, Span, gap, margin_inside
+from .shapes import Circle, Rect, Span, gap, margin_inside, outline
 from .stack import (
     CASE_FLOOR_MM,
     PCB_TOP_Z_MM,
@@ -84,7 +92,7 @@ _SPACER_HOLE_TO_OPENING_MM = 1.5
 # the one in front of the Pi opening over its whole length.
 _BOARD_WEB_MM = 8.0
 _BOARD_WEB_ON_LEDGE_MM = 4.0
-# Width that one plane layer needs to carry `+5V` from the eFuse to the Pi.
+# Width that one plane layer needs to carry `+5V` from the input switch to the Pi.
 _FIVE_VOLT_WIDTH_MM = 20.0
 _FIVE_VOLT_GAP_MM = 0.3
 # Kept free beside the `+5V` path for signals: above the screen opening, and the two
@@ -101,12 +109,15 @@ _ON_THE_BOARD = (BodyKind.BOARD_PART, BodyKind.SENSOR_CELL, BodyKind.SCREW_HEAD)
 _BOARD_PART_TO_LEDGE_MM = PCB_BOTTOM_EDGE_KEEPOUT_MM - CASE_PCB_LEDGE_OVERLAP_MM
 _HANGING_TO_LEDGE_MM = 1.0
 _ABOVE_FLOOR_MM = 0.8
-# Left of a screen screw's play in its post, to centre the glass in the plate.
-_SCREEN_SCREW_PLAY_MM = 0.4
+# All the play of an M3 screw in a hole of the screen module is left for its tolerance.
+_SCREEN_SCREW_PLAY_MM = 0.1
+_SCREEN_SCREW_TO_PANEL_MM = 0.5
+# How far a plug of the ribbon that sits one pin off reaches over the foot of a post.
+_PLUG_ONTO_POST_MM = 0.4
 _UNDER_PLATE_MM = 0.15
 _PI_UNDER_PLATE_MM = 1.0
 _GLASS_TO_PLATE_MM = 0.55
-# A body has to lie this far inside the plate's relief to use its extra height.
+# A body has to lie this far inside a hollow of the plate to use its extra height.
 _INSIDE_RELIEF_MM = 0.5
 
 _CASE_WALL_MM = 2.0
@@ -152,7 +163,8 @@ def checks(pi: PiModel, layout: Layout = CONTRACT) -> Iterator[Check]:
     yield from _five_volt_path(layout, bodies)
     yield from _signals_above_the_pi(layout, bodies)
     yield from _under_the_board(layout, bodies)
-    yield from _screen_screws(layout)
+    yield from _screen_screws(layout, bodies)
+    yield from _wrong_plugs(layout)
     yield from _under_the_plate(layout, bodies)
     yield from _front_wall(layout, bodies)
     yield from _plate_screws(layout)
@@ -219,7 +231,7 @@ def _parts_on_the_board(layout: Layout, bodies: tuple[Body, ...]) -> Iterator[Ch
 
 
 def _through_the_board(layout: Layout, bodies: tuple[Body, ...]) -> Iterator[Check]:
-    reaching = (BodyKind.SCREEN, BodyKind.PI, BodyKind.CABLE)
+    reaching = (BodyKind.SCREEN, BodyKind.PI, BodyKind.CABLE, BodyKind.CASE)
     for body in bodies:
         low, high = body.z_mm
         if body.kind in reaching and low < PCB_TOP_Z_MM and high > PCB_UNDERSIDE_Z_MM:
@@ -337,22 +349,51 @@ def _under_the_board(layout: Layout, bodies: tuple[Body, ...]) -> Iterator[Check
         )
 
 
-def _screen_screws(layout: Layout) -> Iterator[Check]:
-    """Each screw reaches its standoff, whose place the bought module decides."""
-    play = (SCREEN_POST_HOLE_DIAMETER_MM - SCREEN_SCREW_THREAD_DIAMETER_MM) / 2.0
-    for standoff, post in zip(
-        SCREEN_POST_POSITIONS_MM, layout.screen_posts, strict=True
-    ):
+def _screen_screws(layout: Layout, bodies: tuple[Body, ...]) -> Iterator[Check]:
+    """Each screw goes through its hole in the bought module into the post below."""
+    play = (TOUCHSCREEN_HOLE_DIAMETER_MM - PLATE_SCREW_THREAD_DIAMETER_MM) / 2.0
+    for hole, post in zip(TOUCHSCREEN_HOLES_MM, layout.screen_posts, strict=True):
+        x, y = screen_on_board_xy(hole)
         yield Check(
-            f"screen screw ({standoff[0]:.3f}, {standoff[1]:.3f})"
-            " to the hole in its post",
-            play - dist(standoff, post),
+            f"screen hole ({x:g}, {y:g}) to the screw in its post",
+            play - dist((x, y), post),
             _SCREEN_SCREW_PLAY_MM,
         )
+    panel = screen_on_board_rect(TOUCHSCREEN_PANEL)
+    for body in bodies:
+        if body.name.startswith("screen screw "):
+            yield Check(
+                f"{body.name} to the panel",
+                gap(body.shape, panel),
+                _SCREEN_SCREW_TO_PANEL_MM,
+            )
+
+
+def _wrong_plugs(layout: Layout) -> Iterator[Check]:
+    """A plug of the ribbon that sits one pin off meets the foot of a post.
+
+    The plugs have no key. One pin off, 5 V reach the ground of the screen, so the case must
+    not close over it.
+    """
+    radius = SCREEN_POST_BASE_DIAMETER_MM / 2.0
+    posts = [Circle(x, y, radius) for x, y in layout.screen_posts]
+    for plug in ribbon_plugs(layout):
+        right = plug.outline
+        for side, offset in (
+            ("rear", TOUCHSCREEN_PIN_PITCH_MM),
+            ("front", -TOUCHSCREEN_PIN_PITCH_MM),
+        ):
+            wrong = Rect(right.x0, right.x1, right.y0 + offset, right.y1 + offset)
+            over_the_foot = max(-gap(wrong, post) for post in posts)
+            below_its_top = SCREEN_POST_BASE_TOP_Z_MM - plug.z_mm[0]
+            yield Check(
+                f"{plug.name}, one pin too far to the {side}, onto a post",
+                min(over_the_foot, below_its_top),
+                _PLUG_ONTO_POST_MM,
+            )
 
 
 def _under_the_plate(layout: Layout, bodies: tuple[Body, ...]) -> Iterator[Check]:
-    relief_roof = TILE_PLATE_UNDERSIDE_Z_MM + layout.plate_relief_depth_mm
     for body in bodies:
         top = body.z_mm[1]
         if body.kind in (BodyKind.CASE, BodyKind.PLUG) or top < PCB_TOP_Z_MM:
@@ -368,10 +409,21 @@ def _under_the_plate(layout: Layout, bodies: tuple[Body, ...]) -> Iterator[Check
                     _GLASS_TO_PLATE_MM,
                 )
             continue
-        in_relief = margin_inside(body.shape, layout.plate_relief) > _INSIDE_RELIEF_MM
+        hollows = (
+            (layout.plate_relief, layout.plate_relief_depth_mm),
+            *((outline(shape), depth) for shape, depth in layout.plate_pockets),
+        )
+        extra_height = max(
+            (
+                depth
+                for hollow, depth in hollows
+                if margin_inside(body.shape, hollow) >= _INSIDE_RELIEF_MM
+            ),
+            default=0.0,
+        )
         yield Check(
             f"{body.name} under the plate",
-            (relief_roof if in_relief else TILE_PLATE_UNDERSIDE_Z_MM) - top,
+            TILE_PLATE_UNDERSIDE_Z_MM + extra_height - top,
             _PI_UNDER_PLATE_MM if body.kind is BodyKind.PI else _UNDER_PLATE_MM,
         )
 
@@ -489,13 +541,6 @@ def _floor(layout: Layout) -> Iterator[Check]:
         yield Check(f"{name} to the case edge", edge, _FOOT_TO_EDGE_MM)
         hatch = gap(foot, layout.hatch_cover)
         yield Check(f"{name} to the hatch cover", hatch, _FOOT_TO_HATCH_MM)
-        for post_x, post_y in layout.screen_posts:
-            hole = Circle(post_x, post_y, SCREEN_POST_COUNTERBORE_DIAMETER_MM / 2.0)
-            yield Check(
-                f"{name} to the screen screw ({post_x:.3f}, {post_y:.3f})",
-                gap(foot, hole),
-                _FOOT_TO_HOLE_MM,
-            )
         for vent in layout.vents:
             distance = gap(foot, vent)
             yield Check(

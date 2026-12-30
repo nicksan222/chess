@@ -1,35 +1,25 @@
 """Simulations of the fast lines, from their driver to the input at the far end.
 
-    driver -- series resistor -- track -- (second resistor -- cable) -- input capacitance
+    driver -- series resistor -- line -- (second resistor) -- (line) -- input capacitance
 
 A driver in series with its resistor should match the track. If the two are too small, the
 far end rings beyond the rating of the input. If they are too large, the level creeps up
 in steps, and a slow or wavy edge can count as two clocks.
 
-The cable of the screen has almost twice the impedance of a track. Without a second resistor
-where they meet, a part of every wave turns back there, again and again, and the level steps
-back past the limit of the input. Track and second resistor together match the cable, so what
-the input sends back mostly ends there. The clock has 56 ohm there: with 33 ohm its level comes
-back to within 0.05 V of the limit. The data has 33 ohm, because a larger one makes it later
-than a weak Pi can afford. Its own steps are over long before the screen reads it.
-
 The LED buffer is 300 mm away from the Pi. With some drivers the level rests close to a limit
 until the wave has been there and back, and the capacitance of the input makes it dip just then.
 A second resistor of 1 kohm in front of the input smooths those dips away.
 
-Clocks and data must cross both levels of their input once. The select lines of the screen
-have no resistor and ring. They only need to be quiet before the first clock.
+Clocks and data must cross both levels of their input once. The lines to the screen run on
+through a ribbon, where each one disturbs the others: `ribbon.py` has them all together. Only
+its answer to the Pi is here. That one may ring, as long as it is quiet when the Pi reads it.
 
 The models do not know:
 
 - How strong and how fast the drivers really are. Their sheets state only the weakest
   output, so the strongest output and both edge times are assumptions.
-- The tracks on the Pi and inside the display module, and the vias. A few centimetres in
-  front of the series resistor are not matched, and add some ringing.
-- The pull-ups inside the level shifter of the screen, 40 kohm while a line is low. They
-  make the data of the screen up to 1.2 ns later, and it has 0.6 ns to spare. So a Pi 4B at
-  the 200 ohm of its data sheet would miss the setup time by 0.5 ns if everything else were
-  at its limit too. At the 175 ohm of today's documentation 2.6 ns remain.
+- The tracks on the Pi, and the vias. A few centimetres in front of the series resistor are
+  not matched, and add some ringing.
 - Losses, gaps in the ground plane and the protection diodes of the inputs. The diodes
   would cut the peaks off, so the simulated peaks are too high rather than too low.
   `crosstalk.py` adds what the neighbours do.
@@ -44,12 +34,13 @@ from dataclasses import dataclass, replace
 from itertools import product
 
 from pcb.harness.base.spice.render.program import SpiceProgram
-from shared.components.display_cable import DISPLAY_CABLE_LENGTH_MM
+from shared.components.display_ribbon import DISPLAY_RIBBON_LENGTH_MM
 from shared.electronics.references import ComponentReference as Ref
 
-from ..design_rules import SCREEN_CLOCK_TRACK_MM
 from ..power.contract import resistance
 from ..power.spread import Spread
+from .levels.attached import MODULE_BUFFER_LEVELS, MODULE_BUFFER_MOST_VOLTS
+from .levels.raspberry_pi import PI_READS, WEAKEST_PI_OUTPUT_OHMS
 from .outer_track import IMPEDANCES, outer_track
 
 # Smallest and largest value.
@@ -68,7 +59,7 @@ class Driver:
 
 @dataclass(frozen=True)
 class Line:
-    """A track or cable without losses."""
+    """A track or a wire without losses."""
 
     ohms: Range
     seconds: float
@@ -76,7 +67,7 @@ class Line:
 
 @dataclass(frozen=True)
 class SecondResistor:
-    """A resistor where a track ends: in front of a cable or of the input itself."""
+    """A resistor where a line ends: in front of the next one or of the input itself."""
 
     ohms: Spread
     # Of the copper behind the resistor. It is far shorter than an edge, so its capacitance is
@@ -120,14 +111,12 @@ def track(length_mm: float, width_mm: float) -> Line:
 # finished board to all of them.
 TRACK_WIDTH_MM = 0.20
 DISPLAY_TRACK_MM = 160.0
-# Clock and data of the screen, from one resistor to the other. At 0.20 mm their impedance
-# would be less than half that of the cable, and the data would come too late.
+# Clock and data of the screen, from the resistor at the Pi to the one at the ribbon.
 DISPLAY_CLOCK_TRACK_MM = 145.0
-# From the second resistor of these two lines to the contact of the cable. The capacitance is
-# that of one via, 0.25 to 0.5 pF (`bus_timing.py`), of the track, 0.3 pF, and of the pads of
-# the resistor and the contact, 0.4 pF.
-CABLE_PIECE_MM = 3.0
-CABLE_PIECE_FARADS = (0.9e-12, 1.2e-12)
+# From a resistor at the ribbon to the pin of the ribbon: 0.2 to 0.3 pF for the track, and 0.5 to
+# 0.6 pF for the pads of the resistor and the pin.
+RIBBON_PIECE_MM = 3.0
+RIBBON_PIECE_FARADS = (0.7e-12, 0.9e-12)
 LED_BUFFER_TRACK_MM = 320.0
 # From the second resistor of the LED lines to the pin of the buffer: 0.2 pF for the track, and
 # 0.8 pF for the pads of both.
@@ -145,59 +134,59 @@ def _held_by_diode(amps: float) -> float:
     return -0.5 - amps * track(1.0, TRACK_WIDTH_MM).ohms[0]
 
 
-# The data sheet of the 4B, release 1.1, table 3, allows a loss of 0.4 V at 2 mA, so 200 ohm.
-# The Raspberry Pi documentation, GPIO voltage specifications, promises more for every model:
-# at least 3.0 V at 2 mA (3B, Zero 2 W) or 2.6 V at 4 mA (4B), so at most 150 or 175 ohm.
-# Assumed: the strongest output and the edge times.
-PI_OUTPUT = Driver(volts=3.3, ohms=(20.0, 200.0), edge_seconds=(1e-9, 3e-9))
+# The weakest output is that of a 4B, 200 ohm. Assumed: the strongest output and the edge times.
+# A pin of the Pi 5 has 4 mA after a reset (RP1 Peripherals, table 21) and then stays inside:
+# 6.8 to 20.2 mA at 0.4 V.
+PI_OUTPUT = Driver(
+    volts=3.3, ohms=(20.0, WEAKEST_PI_OUTPUT_OHMS), edge_seconds=(1e-9, 3e-9)
+)
+# The kernel of a Pi 5 sets some pins to 12 mA: the clock and data of the screen and the I2C
+# bus (`rp1_spi0_gpio9` and `rp1_i2c1_2_3` in rp1.dtsi, rpi-6.18.y). The same documentation
+# gives 13.6 to 40.5 mA at 0.4 V.
+PI_5_STRONG_OUTPUT = Driver(volts=3.3, ohms=(9.8, 30.0), edge_seconds=(1e-9, 3e-9))
 # SCLS264R 5.4: from 4.4 V without a load to 3.8 V at 8 mA, so at most 75 ohm. Assumed:
 # the strongest output and the edge times.
 BUFFER_OUTPUT = Driver(volts=5.0, ohms=(15.0, 75.0), edge_seconds=(1e-9, 3e-9))
-# Assumed as a whole: the level shifter of the screen drives like the Pi.
-SHIFTER_OUTPUT = PI_OUTPUT
+# The ST7796S drives its answer straight to the ribbon. Its sheet has 0.2 of the supply at
+# 1 mA (V1.0, page 48), so at most 660 ohm. Assumed: the strongest output and the edge times.
+SCREEN_OUTPUT = Driver(volts=3.3, ohms=(20.0, 660.0), edge_seconds=(1e-9, 3e-9))
 
-# The cable ends at U1 of the module, a level shifter TXS0108E (Waveshare's schematic), and
-# not at the ST7796S behind it. TI SCES642L, port B at 3.3 V: 0.15 V and 0.4 V below the
-# supply (5.3), -0.5 to 6.5 V (5.1), 5.5 pF (5.5), 10 ns (5.9). Assumed: up to 15 pF
-# together with the connector and the tracks of the module.
-SHIFTER_INPUT = Receiver(0.15, 3.3 - 0.4, (-0.5, 6.5), (5.5e-12, 15e-12), 10e-9)
+# The lines to the screen end at U2 of the module, a 74LVC245A at 3.3 V. It survives 0.5 V below
+# ground (Nexperia Rev. 13, page 4). Assumed: 4 to 15 pF together with the header and the tracks
+# of the module. The pulse is the one that the display behind the buffer needs (ST7796S V1.0,
+# page 54).
+MODULE_INPUT = Receiver(
+    *MODULE_BUFFER_LEVELS.at(3.3),
+    (-0.5, MODULE_BUFFER_MOST_VOLTS),
+    (4e-12, 15e-12),
+    15e-9,
+)
+# Half a period of the 15 MHz that an SK9822 accepts (SK9822-001 Rev B/1, page 3). An older
+# sheet of it asks for more than 30 ns (SPC/SK9822 Rev 01, page 4).
+LED_PULSE_SECONDS = 0.5 / 15e6
 # SCLS264R 5.1, 5.2 and 5.4. The input may go below -0.5 V while its diode carries less
 # than 20 mA (5.1, note 2). The pulse is the one that the LED behind the buffer needs.
-BUFFER_INPUT = Receiver(0.8, 2.0, (_held_by_diode(0.020), 7.0), (4e-12, 10e-12), 17e-9)
-# SK9822-A 8 and 10, at a supply of 5 V. Assumed: the capacitance.
-LED_INPUT = Receiver(1.6, 3.4, (-0.3, 5.3), (4e-12, 10e-12), 17e-9)
-# The Raspberry Pi documentation gives 0.8 and 2.0 V (4B, the strictest model) and 5 pF. It
-# gives no rating, so peaks at the Pi are not judged. Assumed: the larger capacitance.
-PI_INPUT = Receiver(0.8, 2.0, (-10.0, 10.0), (5e-12, 10e-12), 0.0)
-
-# A flat cable of 0.5 mm pitch with ground on one side of the clock only (assumed).
-DISPLAY_CABLE = Line((90.0, 130.0), DISPLAY_CABLE_LENGTH_MM * 5e-12)
-
-_DISPLAY_TRACK = track(DISPLAY_TRACK_MM, TRACK_WIDTH_MM)
-
-
-def _screen_line(at_pi: Ref, at_cable: Ref) -> FastLine:
-    return FastLine(
-        PI_OUTPUT,
-        resistance(at_pi),
-        (track(DISPLAY_CLOCK_TRACK_MM, SCREEN_CLOCK_TRACK_MM), DISPLAY_CABLE),
-        SHIFTER_INPUT,
-        SecondResistor(resistance(at_cable), CABLE_PIECE_FARADS),
-    )
-
-
-DISPLAY_CLOCK = _screen_line(Ref.DISPLAY_CLOCK_SERIES, Ref.DISPLAY_CLOCK_CABLE_SERIES)
-DISPLAY_DATA = _screen_line(Ref.DISPLAY_DATA_SERIES, Ref.DISPLAY_DATA_CABLE_SERIES)
-# LCD_CS_N and LCD_DC. The diode of port B may carry 50 mA (SCES642L 5.1, note 2).
-DISPLAY_SELECT = FastLine(
-    PI_OUTPUT,
-    Spread.exactly(0.0),
-    (_DISPLAY_TRACK, DISPLAY_CABLE),
-    replace(SHIFTER_INPUT, rating_volts=(_held_by_diode(0.050), 6.5)),
+BUFFER_INPUT = Receiver(
+    0.8, 2.0, (_held_by_diode(0.020), 7.0), (4e-12, 10e-12), LED_PULSE_SECONDS
 )
-# LCD_MISO, from the module back to the Pi.
+# SK9822-001 Rev B/1, page 6, at a supply of 5 V: 0.3 and 0.75 of it, the strictest levels
+# of all LEDs of this kind. Rev 01, page 4: 0.3 V beyond the supply. Assumed: the capacitance.
+LED_INPUT = Receiver(1.5, 3.75, (-0.3, 5.3), (4e-12, 10e-12), LED_PULSE_SECONDS)
+# The Raspberry Pi documentation gives 5 pF. It gives no rating, so peaks at the Pi are not
+# judged. Assumed: the larger capacitance.
+PI_INPUT = Receiver(*PI_READS.at(3.3), (-10.0, 10.0), (5e-12, 10e-12), 0.0)
+
+
+# One wire of the ribbon among the others: 100 ohm if it lies beside ground, and more the further
+# away ground is. `ribbon.py` has the ribbon that these limits come from.
+RIBBON_WIRE = Line((100.0, 450.0), DISPLAY_RIBBON_LENGTH_MM * 5.3e-12)
+# LCD_MISO, from the module back to the Pi, through the resistor where the ribbon ends.
 DISPLAY_ANSWER = FastLine(
-    SHIFTER_OUTPUT, Spread.exactly(0.0), (DISPLAY_CABLE, _DISPLAY_TRACK), PI_INPUT
+    SCREEN_OUTPUT,
+    Spread.exactly(0.0),
+    (RIBBON_WIRE, track(DISPLAY_TRACK_MM, TRACK_WIDTH_MM)),
+    PI_INPUT,
+    SecondResistor(resistance(Ref.DISPLAY_ANSWER_SERIES), RIBBON_PIECE_FARADS),
 )
 
 
@@ -244,7 +233,7 @@ class _Combination:
     # Driver and series resistor together.
     ohms: float
     edge_seconds: float
-    # One for each track or cable on the way.
+    # One for each line on the way.
     impedances: tuple[float, ...]
     # The second resistor, and the capacitance behind it.
     second: tuple[float, float]
@@ -373,8 +362,9 @@ def settling_programs(line: FastLine, most_seconds: float) -> Iterator[SpiceProg
     """
     receiver = line.receiver
     low, high = receiver.low_volts, receiver.high_volts
-    # Long enough for every reflection on a line of this board to die out.
-    half = 200e-9
+    # Long enough for every reflection on a line of this board to die out, and for the resistors
+    # of the slowest one to charge it.
+    half = 400e-9
     rise, fall, end = half, 2 * half, 3 * half
     for case in _combinations(line):
         program = SpiceProgram(

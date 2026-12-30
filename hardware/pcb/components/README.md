@@ -1,16 +1,15 @@
 # Board components
 
 One plainly named file per part, with its test beside it. The folders are the kinds of
-part: `resistors`, `capacitors`, `connectors`, `hall_sensors`, `gpio_expanders`, `leds`,
-`level_shifters`, `power` and `tvs_diodes`.
+part: `resistors`, `capacitors`, `connectors`, `fuses`, `gpio_expanders`, `hall_sensors`,
+`leds`, `level_shifters`, `power`, `transistors` and `tvs_diodes`.
 
 A component file fixes what is the same for every copy of the part: the product, its
 solder lands, the marks printed around it and the electrical kind of each pin. The
 module docstring names the maker's drawing and page that the lands come from, and every
-deviation from that drawing is explained beside the number. Where the maker draws the
-openings of the stencil too, the pad declares them (`paste_openings`); the paste of every
-other pad covers its whole land. The reference, the purpose and the place belong to the
-copy on the board.
+deviation from that drawing is explained beside the number. The paste covers every pad
+as a whole, so one stencil fits all parts. The reference, the purpose and the place belong
+to the copy on the board.
 
 The class takes one named connection per function and knows the pins behind it. The
 USB-C socket, for example, takes `vbus`, `ground`, `shell`, `cc1` and `cc2`; the four
@@ -19,8 +18,8 @@ open are its own business. Callers never write a pin map.
 
 `PackageRouting` beside the lands holds the copper that leaves the package: escape
 distances, exact paths, vias and clearances. Fine-pitch parts that need thinner tracks
-than the rest of the board offer them as a rule area, for example
-`DisplayConnector18Pin.escape_area()`. The harness turns all of this with the part.
+than the rest of the board offer them as a rule area, for example `escape_area()` in
+`gpio_expander_8_bit.py`. The harness turns all of this with the part.
 
 ## Parts on the underside
 
@@ -56,5 +55,5 @@ protocol is not modelled, and parts without a model refuse simulation. The field
 is calculated in [`piece_field.py`](../board/piece_field.py).
 
 The tests compare footprints with drawings. They do not show that a delivered part
-matches its drawing, that it solders well or that a cable mates: check those on the
+matches its drawing, that it solders well or that a plug mates: check those on the
 first samples. [datasheet-audit.md](datasheet-audit.md) lists the documents.

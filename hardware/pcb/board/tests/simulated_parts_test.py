@@ -12,13 +12,21 @@ MODELLED = {
     Ref.INPUT_TVS: "SMBJ20A",  # usb_input: clamp voltage
     Ref.INPUT_DAMPING: "CRCW1206",  # input_damping: pulse curve
     Ref.INPUT_CAPACITOR: "CL21A475KAQNNN",  # ceramic_bias
-    Ref.EFUSE_OUTPUT_1: "CL21A106KAYNNN",
-    Ref.EFUSE_OUTPUT_2: "CL21A106KAYNNN",
-    Ref.EFUSE_OUTPUT_3: "CL21A106KAYNNN",
+    Ref.ROCKER_FILTER: "CL21A475KAQNNN",
+    Ref.COMPARATOR_SUPPLY: "CL21A475KAQNNN",
+    Ref.WAIT_CAPACITOR: "CL21A475KAQNNN",
+    Ref.FIVE_VOLT_CERAMIC_1: "CL21A106KAYNNN",
+    Ref.FIVE_VOLT_CERAMIC_2: "CL21A106KAYNNN",
+    Ref.FIVE_VOLT_CERAMIC_3: "CL21A106KAYNNN",
     Ref.LED_SWITCH_INPUT: "CL21A106KAYNNN",
     Ref.FIVE_VOLT_BULK: "16ZLH470MEFC8X11.5",  # led_startup, supply_faults: resistance
     Ref.LED_BULK: "16ZLH470MEFC8X11.5",
-    Ref.INPUT_EFUSE: "TPS259470A",  # efuse, running_board
+    Ref.INPUT_SWITCH: "DMP4015SSS-13",  # input_switch, switch_model
+    Ref.GATE_CLAMP: "MMBT3906LT1G",
+    Ref.INPUT_COMPARATOR: "LM393B",
+    Ref.INPUT_REFERENCE: "TLV431B",
+    Ref.COMPARATOR_DIODE: "1N4148W",
+    Ref.OVERVOLTAGE_WAIT_DIODE: "1N4148W",
     Ref.LED_SWITCH: "TPS2553D",  # led_supply, running_board
 }
 
@@ -40,5 +48,5 @@ def test_every_model_belongs_to_the_approved_part() -> None:
 def test_another_part_is_noticed() -> None:
     assert not modelled(Ref.INPUT_TVS, "SMBJ12A")
     assert not modelled(Ref.INPUT_DAMPING, "RC1206FR-071RL")
-    # The approved substitute of the eFuse stays off after an overload.
-    assert not modelled(Ref.INPUT_EFUSE, "TPS259474LRPWR")
+    # The LM393 without the B has more than twice the offset.
+    assert not modelled(Ref.INPUT_COMPARATOR, "LM393DR2G")

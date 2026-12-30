@@ -16,8 +16,9 @@ from .spread import Spread
 
 OHMS = {"ohm": 1.0, "kohm": 1e3}
 FARADS = {"nF": 1e-9, "uF": 1e-6}
-# Assumed: the resistors of the over-voltage window are at most 10 K away from 25 C.
-TEMPERATURE_CHANGE_K = 10.0
+# Assumed: the resistors of the over-voltage window get no warmer than the 60 C that the other
+# calculations count with. Their sheet counts the drift from 25 C.
+TEMPERATURE_CHANGE_K = 35.0
 # Tolerance letters in the approved part numbers: K for all ceramics, M for the bulk can.
 CERAMIC_TOLERANCE = 0.10
 ELECTROLYTIC_TOLERANCE = 0.20

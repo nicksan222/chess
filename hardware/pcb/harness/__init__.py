@@ -25,13 +25,12 @@ from .base.pcbnew import (
     Pad,
     PadKind,
     PadShape,
-    PasteOpening,
     Point,
     Trace,
     Via,
 )
 from .base.pcbnew.escape import EscapeAxis, PackageRouting
-from .base.pcbnew.package_copper import PackageClearance, PackagePath, PackageVia
+from .base.pcbnew.package_copper import PackageClearance, PackagePath
 from .base.pcbnew.routing.definition import (
     CopperPath,
     DirectLink,
@@ -93,11 +92,9 @@ __all__ = (
     "PackageMarkings",
     "PackagePath",
     "PackageRouting",
-    "PackageVia",
     "Pad",
     "PadKind",
     "PadShape",
-    "PasteOpening",
     "PinRole",
     "Placement",
     "Point",

@@ -30,18 +30,14 @@ from .shapes import Place, Shape
 
 @dataclass(frozen=True)
 class Land:
-    """One pad of one part, with the shapes that its copper is joined from.
-
-    ``paste`` holds the place and the shapes of every opening in the stencil.
-    """
+    """One pad of one part."""
 
     reference: str
     pad: Pad[StrEnum]
     side: Side
     at: Place
-    shapes: tuple[Shape, ...]
+    shape: Shape
     hole: Hole | None
-    paste: tuple[tuple[Place, tuple[Shape, ...]], ...]
 
     @property
     def name(self) -> str:
@@ -133,38 +129,17 @@ def _pads(
     assert pattern is not None
     for pad in pattern.pads:
         hole = _hole(pad, place) if pad.kind is PadKind.THROUGH_HOLE else None
-        at, shapes = place(pad.center), _shapes(pad, place)
-        openings = [
-            (
-                place(_beside(pad, opening.center)),
-                (Shape(_places(pad, opening.corners, place), filled=True),),
-            )
-            for opening in pad.paste_openings
-        ]
-        has_paste = pad.paste and hole is None
-        paste = tuple(openings or [(at, shapes)]) if has_paste else ()
-        yield Land(reference, pad, side, at, shapes, hole, paste)
+        yield Land(reference, pad, side, place(pad.center), _shape(pad, place), hole)
 
 
-def _places(
-    pad: Pad[StrEnum], points: tuple[Point, ...], place: Callable[[Point], Place]
-) -> tuple[Place, ...]:
-    """Where the points of a pad lie, which are measured from its centre."""
-    return tuple(place(_beside(pad, point)) for point in points)
-
-
-def _shapes(pad: Pad[StrEnum], place: Callable[[Point], Place]) -> tuple[Shape, ...]:
-    """The rectangle or round land, and the area that a custom pad joins to it."""
+def _shape(pad: Pad[StrEnum], place: Callable[[Point], Place]) -> Shape:
     width, height = pad.width_mm / 2, pad.height_mm / 2
     is_round = pad.shape in (PadShape.CIRCLE, PadShape.OVAL)
     radius = min(width, height) if is_round else 0.0
     x, y = width - radius, height - radius
     corners = (Point(-x, -y), Point(x, -y), Point(x, y), Point(-x, y))
-    return tuple(
-        Shape(_places(pad, around, place), radius, filled=True)
-        for around in (corners, pad.polygon)
-        if around
-    )
+    places = tuple(place(_beside(pad, corner)) for corner in corners)
+    return Shape(places, radius, filled=True)
 
 
 def _hole(pad: Pad[StrEnum], place: Callable[[Point], Place]) -> Hole:

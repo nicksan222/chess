@@ -1,9 +1,12 @@
-"""Approved product: 56 ohm 0603 resistor, in the lines to the LEDs and the screen clock.
+"""Approved product: 56 ohm 0603 resistor, in the fast lines to the LEDs and to the screen.
 
 The SN74AHCT125 output (SCLS264R VOH/VOL slopes about 75/43 ohm) drives the first LED
 link. 56 ohm in series keeps the first LED's inputs inside the SK9822 limit of -0.3 V to
 VDD + 0.3 V at the edge-rate corners. The long data links at the left turns of the LED
-chain use the same part. So does the clock of the screen, where its track meets the cable.
+chain use the same part.
+
+It also stands where the clock and the data of the screen leave the Pi. The ribbon couples
+the two, and with less at the Pi a change of the data pushes the clock back while it falls.
 """
 
 from datetime import date
@@ -29,6 +32,10 @@ RES_56 = part(
             Source(Distributor.LCSC, "C126360", 90_900),
             Source(Distributor.DIGIKEY, "311-56.0HRCT-ND", 96_013),
         ),
-        ("UNI-ROYAL 0603WAF560JT5E (C25196): 1 % 0.1 W 0603",),
+        (
+            "UNI-ROYAL 0603WAF560JT5E (C25196): 1 % 0.1 W 0603",
+            "Panasonic ERJ-3EKF56R0V (C403282): 1 % 0.1 W 0603",
+            "any 56 ohm 1 % 0603",
+        ),
     ),
 )

@@ -126,7 +126,7 @@ class ElectronicsTest(unittest.TestCase):
         front = dimensions.SCREEN_GLASS_FRONT_Z_MM
         for name, rect, height in (
             ("Proxy_Host_Board", host, top),
-            ("Proxy_Display_Module_Glass", glass, front),
+            ("Proxy_Display_Module_glass", glass, front),
         ):
             found = self.bounds(bpy.data.objects[name])
             wanted = (rect.x0, rect.x1, rect.y0, rect.y1, height)

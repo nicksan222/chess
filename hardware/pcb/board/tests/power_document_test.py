@@ -10,16 +10,25 @@ from pathlib import Path
 
 import pytest
 
+from pcb.board.power.input_switch import LOWEST_THRESHOLD_VOLTS, REFERENCE_VOLTS
 from pcb.board.power.supply import HIGHEST_AT_PLUG, PI_WARNING_VOLTS, RIPPLE_VOLTS
-from pcb.board.power.supply_faults import USB_CLIMBS
-from pcb.board.power.wrong_supply import WRONG_SUPPLY_VOLTS
+from pcb.board.power.supply_faults import (
+    JUMP_VOLTS_PER_SECOND,
+    PI_5_RIDES_THROUGH_VOLTS,
+    RATED_27W,
+    RIDES_THROUGH_VOLTS,
+    USB_CLIMBS,
+)
+from pcb.board.power.usb_inrush import WRONG_SUPPLY_VOLTS
 from pcb.board.tests.document_tables import Cells, table, values
-from pcb.board.tests.power_figures import limits, moments, voltages
+from pcb.board.tests.power_figures import limits, moments, raspberry_pi_5, voltages
 from shared.electronics.sk9822 import CHANNEL_AMPS_MAX
 
 PAGE = (Path(__file__).resolve().parents[4] / "docs/power.md").read_text()
-EFUSE_ROW = next(
-    line for line in PAGE.splitlines() if line.startswith("| eFuse limit |")
+# From the 5 V that a USB supply starts with to the highest voltage of a wrong one.
+JUMP_SECONDS = (WRONG_SUPPLY_VOLTS - 5) / JUMP_VOLTS_PER_SECOND
+LIMIT_ROW = next(
+    line for line in PAGE.splitlines() if line.startswith("| LED switch limit |")
 )
 
 # What the text may name although no table has it.
@@ -30,11 +39,19 @@ GIVEN = {
     "27 W",  # the two approved supplies
     f"{WRONG_SUPPLY_VOLTS:.0f} V",  # the highest wrong source
     f"{PI_WARNING_VOLTS:.2f} V",
-    f"{HIGHEST_AT_PLUG.volts:.2f} V",
+    f"{HIGHEST_AT_PLUG.ripple_crest.volts:.3f} V",
     f"{RIPPLE_VOLTS:.3f} V",
     f"{RIPPLE_VOLTS / 2:.3f} V",
     f"{1000 * CHANNEL_AMPS_MAX:.0f} mA",
     f"{max(USB_CLIMBS) / 1000:.0f} V",  # in a millisecond, the fastest climb of a USB supply
+    f"{1e6 * JUMP_SECONDS:.0f} µs",
+    # The supplies up to which a load may vanish at once.
+    f"{RIDES_THROUGH_VOLTS} V",
+    f"{PI_5_RIDES_THROUGH_VOLTS} V",
+    f"{RATED_27W.amps:.0f} A",  # the most that a normal supply gives into an overload
+    f"{REFERENCE_VOLTS.typical:.2f} V",
+    f"{LOWEST_THRESHOLD_VOLTS} V",  # of a transistor that may be fitted
+    "10 °C",  # below zero, for the cold capacitor
 }
 
 
@@ -43,6 +60,7 @@ def calculated() -> dict[str, Cells]:
     return {
         "### Limits": limits(),
         "### Voltages": voltages(),
+        "### Raspberry Pi 5": raspberry_pi_5(),
         "### Highest and lowest moments": moments(),
     }
 
@@ -82,12 +100,12 @@ def noticed(old: str, new: str) -> list[str]:
 @pytest.mark.parametrize(
     ("old", "new", "named"),
     [
-        ("2.26 / 2.57 / 2.82 A (", "2.26 / 2.57 / 2.80 A (", "eFuse limit"),
-        ("5.445 to 5.660 V", "5.445 to 5.660 A", "Over-voltage trip"),
-        ("4.542 / 4.506", "4.506 / 4.542", "4.743 V, cable loss on top | Pi held"),
+        ("0.547 / 0.607 / 0.676 A", "0.547 / 0.607 / 0.667 A", "LED switch limit"),
+        ("5.527 to 5.706 V", "5.527 to 5.706 A", "Over-voltage trip"),
+        ("4.565 / 4.529", "4.529 / 4.565", "4.743 V, cable loss on top | Pi held"),
         ("| 0.27 W in R8", "| Too much for R8", "rocker closed"),
-        ("| 28 V, 3 A |", "| 28 V, 3 A, 7 times |", "Short on `+5V`"),
-        ("about 5.435 V", "about 5.33 V", "5.33 V has no source"),
+        ("typical parts 87 °C", "typical parts 87 °C, 7 times", "that stays"),
+        ("about 5.446 V", "about 5.33 V", "5.33 V has no source"),
     ],
     ids=["changed", "unit", "swapped", "gone", "without a unit", "in the text"],
 )
@@ -97,9 +115,9 @@ def test_a_wrong_figure_is_named(old: str, new: str, named: str) -> None:
 
 
 def test_a_row_that_is_gone_or_new_is_named() -> None:
-    [gone] = noticed(f"{EFUSE_ROW}\n", "")
-    assert "eFuse limit" in gone
-    [new] = noticed(EFUSE_ROW, f"{EFUSE_ROW}\n| Fuse | 3 |")
+    [gone] = noticed(f"{LIMIT_ROW}\n", "")
+    assert "LED switch limit" in gone
+    [new] = noticed(LIMIT_ROW, f"{LIMIT_ROW}\n| Fuse | 3 |")
     assert "Fuse | Value: the page has ['3']" in new
 
 
@@ -107,4 +125,4 @@ def test_a_table_that_is_gone_or_ambiguous_is_refused() -> None:
     with pytest.raises(ValueError, match="no table below"):
         wrong_figures(PAGE.replace("### Limits", "### Limit"))
     with pytest.raises(ValueError, match="same name"):
-        wrong_figures(PAGE.replace(EFUSE_ROW, f"{EFUSE_ROW}\n{EFUSE_ROW}"))
+        wrong_figures(PAGE.replace(LIMIT_ROW, f"{LIMIT_ROW}\n{LIMIT_ROW}"))

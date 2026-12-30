@@ -1,8 +1,8 @@
-"""Approved product: 47 kohm 0603 resistor, in the eFuse enable divider and at the LED switch.
+"""Approved product: 47 kohm 0603 resistor, at the input switch and at the LED switch.
 
-In the divider it also limits the current into the enable pin when the rocker line is
-above the eFuse's own supply. At the LED switch it pulls the enable line down, so the LEDs
-stay dark while the Pi boots or when the firmware stops.
+It is the upper half of the low-supply divider, and it holds the input switch off during the
+wait. At the LED switch it pulls the enable line down, so the LEDs stay dark while the Pi
+boots or when the firmware stops.
 """
 
 from datetime import date

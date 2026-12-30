@@ -1,4 +1,4 @@
-"""Approved product: M3 x 8 button-head screw for the plate and the card hatch."""
+"""Approved product: M3 x 8 button-head screw for the plate, the card hatch and the screen."""
 
 from datetime import date
 
@@ -16,6 +16,7 @@ PLATE_SCREW = part(
     sourcing=Sourcing(date(2026, 12, 24), Lifecycle.STANDARD, ()),
 )
 
+PLATE_SCREW_THREAD_DIAMETER_MM = 3.0
 PLATE_SCREW_HEAD_DIAMETER_MM = 5.7
 PLATE_SCREW_HEAD_HEIGHT_MM = 1.65
 PLATE_SCREW_LENGTH_MM = 8.0

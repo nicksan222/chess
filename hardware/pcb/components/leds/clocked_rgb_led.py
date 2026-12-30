@@ -1,4 +1,4 @@
-"""Opsco SK9822-A: the LED that lights one square.
+"""Opsco SK9822: the LED that lights one square.
 
 Data and clock enter on the right and leave on the left for the next LED, seen from the
 light side with the supply pins at the top.
@@ -27,7 +27,7 @@ from pcb.harness import (
 from shared.components import SK9822
 from shared.electronics.sk9822 import Sk9822Pin
 
-# Opsco SK9822-A-000 sheet, Rev. B/0, p5 "PCB recommended pad size": 3.4 between the two
+# Opsco SK9822-001 sheet, Rev. B/1, p5 "PCB recommended pad size": 3.4 between the two
 # columns and 0.4 between the rows, 4.4 over all rows. Page 4 gives the pin order.
 _PAD_LENGTH_MM, _PAD_WIDTH_MM = 1.8, 1.2
 _COLUMN_X_MM, _ROW_Y_MM = 2.6, 1.6

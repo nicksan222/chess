@@ -57,7 +57,7 @@ Python 3.11, so all sources here must parse with it.
 ## What is checked
 
 - **Clearance** (`harness/checks/clearance.py`): the places that the exported circuit board
-  really has, against case, plate, screen, cable, rocker and every supported Pi. It uses the
+  really has, against case, plate, screen, ribbon, rocker and every supported Pi. It uses the
   collision model of `hardware/shared`, which also states the least distances.
 - **Seated fit** (`harness/base/blender/fit.py`): every body of the assembly against every
   other one, with the exact meshes that are printed.

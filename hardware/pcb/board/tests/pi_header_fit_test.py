@@ -27,6 +27,7 @@ OTHER_HOLES_MM = {
     "Raspberry Pi 4 Model B": 49.0,  # RP-008343
     "Raspberry Pi 3 Model A+": 49.0,  # RP-008330: 52.5 less 3.5.
     "Raspberry Pi Zero 2 W": 23.0,  # RP-008358
+    "Raspberry Pi 5": 49.0,  # raspberry-pi-5-mechanical-drawing.pdf
 }
 HOLES_ALONG_MM = 58.0
 HEADER_PITCH_MM = 2.54

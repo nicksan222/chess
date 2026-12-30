@@ -24,12 +24,6 @@ class PackagePath:
 
 
 @dataclass(frozen=True)
-class PackageVia:
-    pin: StrEnum
-    center: Point
-
-
-@dataclass(frozen=True)
 class PackageClearance:
     clearance_mm: float
     track_width_mm: float

@@ -110,7 +110,8 @@ It stops at the first failure and keeps the previous output.
 | 3D model | A part has no body |
 
 Electrical rules work because every part declares what its pins do (`PinRole`), and the
-circuit names the supplies that enter through a connector (`power_flags`).
+circuit names the supplies whose source KiCad cannot see, because they enter through a
+connector or a diode (`power_flags`).
 
 The limits of the copper checks are in [`copper_checks.py`](board/copper_checks.py). The
 calculated values are written to `generated/generation.log`. To read them:

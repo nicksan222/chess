@@ -37,7 +37,7 @@ def add_led_rail(board: Board) -> None:
 
 
 def _add_switch(board: Board) -> None:
-    """A short at the LEDs stays below the limit of the eFuse, so the Pi keeps running."""
+    """It limits a short at the LEDs to what the supply can give, so the Pi keeps running."""
     place_on_strip(
         board,
         LedCurrentSwitch,

@@ -32,6 +32,7 @@ SECTIONS = {
     "Raspberry Pi 3 Model A+": {"[pi3]", "[pi3+]"},
     "Raspberry Pi 4 Model B": {"[pi4]"},
     "Raspberry Pi Zero 2 W": {"[pi0]", "[pi0w]", "[pi02]"},
+    "Raspberry Pi 5": {"[pi5]"},
 }
 
 

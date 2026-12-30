@@ -82,7 +82,7 @@ fn initialization_resets_the_panel_and_sends_its_settings() {
             wait(150),
             command(0x11, &[]),
             wait(10),
-            command(0x36, &[0x08]),
+            command(0x36, &[0x48]),
             command(0x21, &[]),
             command(0x3A, &[0x55]),
             wait(10),
@@ -90,6 +90,32 @@ fn initialization_resets_the_panel_and_sends_its_settings() {
             wait(10),
             command(0x29, &[]),
             wait(120),
+            // What the maker's example program sets for this glass (LCD.c, `LCD_Init`).
+            command(0xF0, &[0xC3]),
+            command(0xF0, &[0x96]),
+            command(0xB4, &[0x02]),
+            command(0xB7, &[0xC6]),
+            command(0xC0, &[0xC0, 0x00]),
+            command(0xC1, &[0x13]),
+            command(0xC2, &[0xA7]),
+            command(0xC5, &[0x21]),
+            command(0xE8, &[0x40, 0x8A, 0x1B, 0x1B, 0x23, 0x0A, 0xAC, 0x33]),
+            command(
+                0xE0,
+                &[
+                    0xD2, 0x05, 0x08, 0x06, 0x05, 0x02, 0x2A, 0x44, 0x46, 0x39, 0x15, 0x15, 0x2D,
+                    0x32,
+                ],
+            ),
+            command(
+                0xE1,
+                &[
+                    0x96, 0x08, 0x0C, 0x09, 0x09, 0x25, 0x2E, 0x43, 0x42, 0x35, 0x11, 0x11, 0x28,
+                    0x2E,
+                ],
+            ),
+            command(0xF0, &[0x3C]),
+            command(0xF0, &[0x69]),
         ]
     );
 }
@@ -134,8 +160,8 @@ fn both_players_can_see_the_picture_upright() {
     draw_scene(&mut display);
 
     for (orientation, address_mode) in [
-        (Orientation::FacingBlack, 0xC8),
-        (Orientation::FacingWhite, 0x08),
+        (Orientation::FacingBlack, 0x88),
+        (Orientation::FacingWhite, 0x48),
     ] {
         display.set_orientation(orientation).unwrap();
         display.flush().unwrap();
@@ -246,8 +272,8 @@ fn a_flush_cut_short_sends_the_whole_picture_next_time() {
 
 #[test]
 fn a_start_that_fails_at_any_step_works_the_next_time() {
-    // Eight messages set the panel up, five open the window, pixels follow.
-    for messages in 0..=14 {
+    // Eight messages start the panel, 26 set the glass up, five open the window, pixels follow.
+    for messages in 0..=40 {
         let panel = FakePanel::new();
         let mut display = panel.display();
         draw_scene(&mut display);
@@ -342,7 +368,7 @@ fn writing_is_fast_again_after_a_status_read_fails() {
     let mut display = running(&panel);
     panel.fail_after(1);
     display.is_healthy().unwrap_err();
-    assert_eq!(panel.state().hertz(), 12_500_000);
+    assert_eq!(panel.state().hertz(), 9_000_000);
 }
 
 #[test]
@@ -351,9 +377,9 @@ fn a_restart_makes_writing_fast_again_when_the_clock_could_not_be_changed_back()
     let mut display = running(&panel);
     panel.fail_clock_after(1);
     display.is_healthy().unwrap_err();
-    assert_eq!(panel.state().hertz(), 4_000_000);
+    assert_eq!(panel.state().hertz(), 2_000_000);
 
     panel.repair();
     display.initialize().unwrap();
-    assert_eq!(panel.state().hertz(), 12_500_000);
+    assert_eq!(panel.state().hertz(), 9_000_000);
 }

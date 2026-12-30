@@ -30,7 +30,12 @@ USB_C_RECEPTACLE = part(
             Source(Distributor.HQONLINE, "CO0889048", 21_569),
         ),
         (
-            "GCT USB4105-GF-A, on the same land, not the -060 version: its shell legs are too short; 275,480 at DigiKey",
+            "G-Switch GT-USB-7010ASV (C2988369): the same land, 3 A and 24 V",
+            "XKB U262-161N-4BVC11 (C319148): the same land, 3 A and 20 V",
+            (
+                "GCT USB4105-GF-A (C3020560), not the -060 version: its shell legs are too short; "
+                "275,480 at DigiKey"
+            ),
         ),
     ),
 )

@@ -9,8 +9,8 @@ use linux_embedded_hal::Delay;
 
 use crate::{
     board::{
-        BACKLIGHT_PWM_CHANNEL, BACKLIGHT_PWM_DEVICE, DISPLAY_SPI, GPIO_CHIP, LED_SPI, PWM_CLASS,
-        TOUCH_BUS,
+        BACKLIGHT_PWM_CHANNEL, BACKLIGHT_PWM_LABEL, DEVICE_TREE, DISPLAY_SPI, GPIO_CHIP, LED_SPI,
+        PWM_CLASS, TOUCH_BUS,
     },
     hardware::{
         backlight::PwmBacklight,
@@ -42,7 +42,12 @@ pub fn panel() -> Result<impl Panel + Send, DisplayError> {
 
 /// The screen's light. It is looked up whenever it is set.
 pub fn backlight() -> PwmBacklight {
-    PwmBacklight::new(PWM_CLASS, BACKLIGHT_PWM_DEVICE, BACKLIGHT_PWM_CHANNEL)
+    PwmBacklight::new(
+        PWM_CLASS,
+        DEVICE_TREE,
+        BACKLIGHT_PWM_LABEL,
+        BACKLIGHT_PWM_CHANNEL,
+    )
 }
 
 /// The touch controller, not yet set up.

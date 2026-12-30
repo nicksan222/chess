@@ -21,7 +21,10 @@ RUBBER_FOOT = part(
         date(2026, 12, 24),
         Lifecycle.ACTIVE,
         (Source(Distributor.DIGIKEY, "SJ5003-0-ND", 139_440),),
-        ("any 11 x 5 mm self-adhesive rubber foot",),
+        (
+            "Essentra RBS-2BK: 11.1 x 5.1 mm",
+            "any 11 x 5 mm self-adhesive rubber foot",
+        ),
     ),
 )
 

@@ -7,8 +7,8 @@ X runs right, Y up and Z up from the outside of the case floor. The control stri
 
 - `dimensions/` separates shared measurements by physical object. `board.py` has the
   outline and the squares, `stack.py` the heights, `strip.py` the place, rotation and side
-  of every part on the control strip, `screen.py` the touchscreen with its posts and cable,
-  `raspberry_pi.py` the five supported Pi models, `case.py` and `tile_plate.py` the
+  of every part on the control strip, `screen.py` the touchscreen with its posts and ribbon,
+  `raspberry_pi.py` the six supported Pi models, `case.py` and `tile_plate.py` the
   printed parts and `printing.py` the limits of the process. Import them from
   `shared.dimensions`.
 - `dimensions/layout_model.py` checks that nothing collides, using the bodies of
@@ -21,10 +21,12 @@ X runs right, Y up and Z up from the outside of the case floor. The control stri
   board proven.
 - `components/<part>.py` owns each approved product: manufacturer, exact MPN, package,
   body, datasheet link, where it was seen on sale and what may replace it (`sourcing.py`).
-  The package registry enumerates them. `kit.py` counts the loose parts that one board takes.
-- `electronics/` names the pins of the chips, the connectors and the surge clamp. `references.py`
-  has the references of the parts that are addressed one by one, and `sk9822.py` the figures
-  of the LED chain that the firmware keeps to.
+  The package registry enumerates them. `swapping.py` holds the rule that each one has a
+  standard package and a substitute of another maker, or says why not. `kit.py` counts the
+  loose parts that one board takes.
+- `electronics/` names the pins of the chips, the transistors, the diodes and the connectors.
+  `references.py` has the references of the parts that are addressed one by one, and
+  `sk9822.py` the figures of the LED chain that the firmware keeps to.
 - `squares.py` turns the chess names onto the physical board and owns the order of the LED
   chain. `hall_banks.py` owns bank membership, P-port order, labels and address straps.
 - `wiring.py` owns net names, the Raspberry Pi header, the square-to-sensor mapping and

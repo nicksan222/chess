@@ -165,7 +165,7 @@ mod tests {
 
         leds.set_brightness(Brightness::from_level(1));
         leds.show(LedFrame::filled(Rgb888::RED));
-        sent(&chain, |bytes| bytes[4..8] == [0xE1, 0xFF, 0x00, 0x00]).await;
+        sent(&chain, |bytes| bytes[4..8] == [0xE1, 0x00, 0x00, 0xFF]).await;
         leds.set_supply(Supply::Weak);
         leds.show(LedFrame::filled(Rgb888::WHITE));
         sent(&chain, |bytes| bytes[4..8] == [0xE1, 0xD9, 0xD9, 0xD9]).await;

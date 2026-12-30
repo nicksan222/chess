@@ -20,7 +20,7 @@ def _part(circuit: Circuit[BoardNet], reference: str) -> BoardComponent[StrEnum]
 
 @contextmanager
 def miswired(circuit: Circuit[BoardNet], pins: Mapping[str, str]) -> Generator[None]:
-    """Join pins, written as "U74.2", to other nets by their label, or to none."""
+    """Join pins, written as "U76.2", to other nets by their label, or to none."""
     before = {name: _part(circuit, name.split(".")[0]) for name in pins}
     wiring = {part.reference: part.pins for part in before.values()}
     for name, net in pins.items():

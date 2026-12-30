@@ -127,13 +127,13 @@ where
     }
 }
 
-/// The controller counts columns from the right-hand edge of the picture.
+/// The controller counts as the picture for White does, from its upper left.
 fn finger(x: [u8; 2], y: [u8; 2]) -> Touch {
     let [x, y] = [x, y].map(|[high, low]| u16::from_be_bytes([high & LOW_NIBBLE, low]));
     if x >= WIDTH || y >= HEIGHT {
         return Touch::Unclear;
     }
-    Touch::Finger(Point::new(i32::from(WIDTH - 1 - x), i32::from(y)))
+    Touch::Finger(Point::new(i32::from(x), i32::from(y)))
 }
 
 #[cfg(test)]
@@ -320,11 +320,11 @@ mod tests {
         let chip = Chip::new();
         let mut driver = chip.driver();
         for (registers, expected) in [
-            // Pressed at column 0x013F of the controller, the picture's left edge.
-            ([0x01, 0x01, 0x3F, 0x00, 0x00], Point::new(0, 0)),
+            // Pressed at column 0x013F of the controller, the picture's right edge.
+            ([0x01, 0x01, 0x3F, 0x00, 0x00], Point::new(319, 0)),
             // In contact, with the event bits and the finger's number set.
-            ([0x01, 0x80, 0x00, 0x11, 0xDF], Point::new(319, 479)),
-            ([0x01, 0x80, 0x64, 0x00, 0xC8], Point::new(219, 200)),
+            ([0x01, 0x80, 0x00, 0x11, 0xDF], Point::new(0, 479)),
+            ([0x01, 0x80, 0x64, 0x00, 0xC8], Point::new(100, 200)),
         ] {
             chip.set(TOUCH_STATUS, &registers);
             assert_eq!(driver.read(), Ok(Some(Touch::Finger(expected))));

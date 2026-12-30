@@ -37,7 +37,7 @@ def board() -> Circuit[Nets]:
 
 class ClockedRgbLedTest(unittest.TestCase):
     def test_the_native_land_is_the_drawn_one(self) -> None:
-        """Opsco SK9822-A sheet, p5 "Recommended pads" and p4 for the pin order.
+        """Opsco SK9822-001 sheet, p5 "PCB recommended pad size" and p4 for the pin order.
 
         Six pads of 1.80 x 1.20: 3.40 free between the columns, 0.40 between the rows.
         """
@@ -62,7 +62,7 @@ class ClockedRgbLedTest(unittest.TestCase):
 
     def test_the_pin_roles_follow_the_chain(self) -> None:
         """Both inputs are on one side and both outputs on the other (sheet p4)."""
-        self.assertEqual(SK9822_DEFINITION.product.part_number, "SK9822-A")
+        self.assertEqual(SK9822_DEFINITION.product.part_number, "SK9822")
         self.assertEqual(
             SK9822_DEFINITION.pin_roles,
             {

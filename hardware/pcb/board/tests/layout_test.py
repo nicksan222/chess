@@ -32,14 +32,14 @@ def test_openings_for_the_screen_and_the_sockets_of_the_pi() -> None:
         for cutout in OUTLINE.cutouts
     ]
     assert edges == [
-        (-46, 41, -229.1, -170.9, 1.5),
+        (-51, 51, -230, -170, 1.5),
         (66, 91, -235, -180, 1.5),
     ]
 
 
 def test_screws_stand_on_the_grid_and_in_the_strip() -> None:
     grid = {(x, y) for x in (-120, -40, 40, 120) for y in (-120, -40, 40, 120)}
-    strip = {(-144, -200), (-62, -196), (58, -215), (110, -170)}
+    strip = {(-144, -200), (-62, -196), (58.5, -169), (110, -170)}
     holes = screw_holes()
     assert {(h.center.x_mm, h.center.y_mm - 40) for h in holes} == grid | strip
     assert {h.diameter_mm for h in holes} == {4.2}

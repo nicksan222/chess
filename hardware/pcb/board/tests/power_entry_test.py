@@ -1,45 +1,52 @@
 """The power entry joins exactly the pins listed here, and nothing else.
 
-The tables are written by hand from the pinouts of the makers: U74 from TI
-SLVSFC9C table 5-1, J6 from the USB Type-C specification. Pin 1 of a resistor or capacitor
-is the end that carries the first net named in its entry.
+The tables are written by hand from the pinouts of the makers: Q3 from Diodes DS35416, Q4 from
+onsemi MMBT3906LT1/D, U80 from TI SLCS005AH table 4-1, U81 from onsemi TLV431A/D, J6 from the
+USB Type-C specification. Pin 1 of a diode is its cathode, the marked end. Pin 1 of a resistor or
+capacitor is the end that carries the first net named in its entry.
 """
-
-from math import dist
 
 import pytest
 
 from pcb.board.board import Board
 from pcb.board.nets import BoardNet
 from pcb.board.tests.reading import OPEN, nets_of, pins_on
-from pcb.harness.components.capacitor import CapacitorPin
-from shared.electronics.efuse import EfusePin
-from shared.electronics.references import ComponentReference as Ref
 
 BOARD = Board()
 
 NODES = {
-    # Socket, surge clamp, two input capacitors, eFuse, divider, rocker, test pad.
-    BoardNet.VBUS: "J6.A4 J6.A9 J6.B4 J6.B9 D1.1 C141.1 C153.1 U74.5 R4.1 R19.1 TP13.1",
-    # Nothing but the large input capacitor and the resistor that damps it. The small one, C153,
-    # stays without a resistor: the eFuse needs it for its fast edges.
+    # Socket, surge clamp and input capacitor. Then the sources of the transistor, the emitter of
+    # the one that turns it off, its resistor and the capacitor at the gate. Then the divider
+    # of the over-voltage comparator, the supply of both, the rocker, its filter and a test pad.
+    BoardNet.VBUS: "J6.A4 J6.A9 J6.B4 J6.B9 D1.1 C141.1 Q3.1 Q3.2 Q3.3 Q4.2 R42.1 C165.1 "
+    "R4.1 R47.1 R19.1 C164.1 TP13.1",
+    # Nothing but the input capacitor and the resistor that damps it.
     BoardNet.INPUT_DAMPING: "C141.2 R33.1",
-    # eFuse, four capacitors, the Pi's pins 2 and 4, the LED switch and its capacitor.
-    BoardNet.FIVE_VOLTS: "U74.6 C2.1 C147.1 C148.1 C1.1 J1.2 J1.4 U76.1 C149.1 "
-    "TP10.1 TP15.1 TP18.1",
+    # The drains, the ramp, the share for the low-supply comparator, four capacitors, the Pi's
+    # pins 2 and 4, the LED switch and its capacitor, and the fuse of the screen.
+    BoardNet.FIVE_VOLTS: "Q3.5 Q3.6 Q3.7 Q3.8 C162.2 R48.1 C2.1 C147.1 C148.1 C1.1 J1.2 J1.4 "
+    "U76.1 C149.1 F1.1 TP10.1 TP15.1 TP18.1",
     # One resistor for each CC contact: joined, a marked cable would deliver no power.
     BoardNet.USB_CC1: "J6.A5 R20.1",
     BoardNet.USB_CC2: "J6.B5 R21.1",
+    # The gate: its pull-down, its ramp and its hold, and the collector that lifts it to VBUS.
+    BoardNet.SWITCH_GATE: "Q3.4 Q4.3 R45.1 R46.1 C165.2 TP17.1",
+    BoardNet.SWITCH_RAMP: "R46.2 C162.1",
+    # Either comparator turns the switch off through its own resistor.
+    BoardNet.SWITCH_BASE: "Q4.1 R42.2 R40.2 R41.2",
+    # Nothing but its divider, its capacitor and pin 2: any leakage moves the threshold.
+    BoardNet.OVERVOLTAGE_SENSE: "U80.2 R4.2 R5.1 C144.1",
+    BoardNet.OVERVOLTAGE_N: "U80.1 R40.1 D3.1",
     # 220 ohm, the rocker, and behind it the load that keeps the node down when it is off.
     BoardNet.ROCKER_SUPPLY: "R19.2 J7.1 TP12.1",
-    BoardNet.ROCKER_ON: "J7.2 R8.1 R6.1 TP11.1",
-    BoardNet.EFUSE_EN: "R6.2 R7.1 C154.1 U74.1",
-    # Nothing but its divider, its capacitor and pin 2: any leakage moves the threshold.
-    BoardNet.EFUSE_OVLO: "R4.2 R5.1 C144.1 U74.2",
-    BoardNet.EFUSE_FAULT_N: "U74.4 R24.2 TP17.1",
-    BoardNet.EFUSE_DVDT: "U74.7 C142.1",
-    BoardNet.EFUSE_ILM: "U74.9 R3.1",
-    BoardNet.EFUSE_ITIMER: "U74.10 C143.1",
+    BoardNet.ROCKER_ON: "J7.2 R8.1 R6.1 C164.2 TP11.1",
+    BoardNet.LOW_SUPPLY_SENSE: "U80.5 R6.2 R7.1 R48.2 C154.1 C163.2 D3.2",
+    BoardNet.SUPPLY_GOOD: "U80.7 R41.1 R44.1 C163.1",
+    BoardNet.SWITCH_WAIT: "R44.2 C161.1",
+    # The reference stands on the plus input of the first and the minus input of the second.
+    BoardNet.REFERENCE: "U81.1 U81.2 U80.3 U80.6 R43.2",
+    BoardNet.COMPARATOR_FEED: "R47.2 D2.2",
+    BoardNet.COMPARATOR_SUPPLY: "D2.1 C160.1 U80.8 R43.1",
 }
 
 
@@ -50,27 +57,12 @@ def test_each_node_joins_exactly_these_pins(net: BoardNet) -> None:
 
 def test_every_other_end_goes_to_ground() -> None:
     grounded = (
-        "J6.A1 J6.A12 J6.B1 J6.B12 J6.SH R20.2 R21.2 D1.2 R33.2 C153.2 U74.8 "
-        "R3.2 C142.2 C143.2 C144.2 R5.2 R7.2 C154.2 R8.2 C2.2 C147.2 C148.2 C1.2"
+        "J6.A1 J6.A12 J6.B1 J6.B12 J6.SH R20.2 R21.2 D1.2 R33.2 U80.4 U81.3 R45.2 R5.2 C144.2 "
+        "R7.2 C154.2 R8.2 C160.2 C161.2 C2.2 C147.2 C148.2 C1.2"
     )
     assert set(grounded.split()) <= pins_on(BOARD, BoardNet.GROUND)
 
 
-def test_the_small_input_capacitor_stands_nearer_to_the_efuse() -> None:
-    place = BOARD.strip_parts[Ref.INPUT_EFUSE].pin_position(EfusePin.INPUT)
-    small, large = (
-        BOARD.strip_parts[reference].pin_position(CapacitorPin.TERMINAL_A)
-        for reference in (Ref.INPUT_BYPASS, Ref.INPUT_CAPACITOR)
-    )
-    efuse = (place.x_mm, place.y_mm)
-    assert dist((small.x_mm, small.y_mm), efuse) < dist((large.x_mm, large.y_mm), efuse)
-
-
-def test_the_fault_pin_is_pulled_up_to_the_supply_of_the_pi() -> None:
-    assert nets_of(BOARD, "R24") == {"1": "+3V3", "2": "EFUSE_FAULT_N"}
-
-
-def test_only_the_auxiliary_pin_of_the_efuse_stays_open() -> None:
-    # The substitute has another function on pin 3; left open, both parts work.
-    pins = nets_of(BOARD, "U74")
-    assert {pin for pin, net in pins.items() if net == OPEN} == {"3"}
+@pytest.mark.parametrize("part", ["Q3", "Q4", "U80", "U81", "D2", "D3"])
+def test_no_pin_of_the_input_switch_stays_open(part: str) -> None:
+    assert OPEN not in nets_of(BOARD, part).values()

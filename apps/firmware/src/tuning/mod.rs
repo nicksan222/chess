@@ -39,7 +39,7 @@ tuning! {
         /// Which colour each LED takes first, second and third: 0 is green, red,
         /// blue; 1 is blue, green, red; 2 is red, green, blue; 3 is red, blue,
         /// green; 4 is green, blue, red; 5 is blue, red, green.
-        colour_order: 3 order in 0..=5 from "FIRMWARE_LED_COLOUR_ORDER";
+        colour_order: 1 order in 0..=5 from "FIRMWARE_LED_COLOUR_ORDER";
     }
     /// Bringing back a screen, touch controller or LED chain that failed.
     recovery: RecoveryTuning {
@@ -170,7 +170,7 @@ mod tests {
                 stable_scans: 2,
             }
         );
-        assert_eq!(Tuning::DEFAULT.leds.colour_order, ColourOrder::RedBlueGreen);
+        assert_eq!(Tuning::DEFAULT.leds.colour_order, ColourOrder::BlueGreenRed);
     }
 
     #[test]

@@ -36,7 +36,6 @@ PACKAGES = package_copper(BOARD)
 SIGNALS = {pad.net for pad in PADS.values()} - {
     net.label for net in (*PLANE_NETS, BoardNet.VBUS)
 }
-# The gap at the contacts of the screen's cable, the finest of the strip.
 LEAST_GAP_MM = OUTSIDE_GAP.board_mm
 
 STRIP = joined(
@@ -62,10 +61,13 @@ def test_every_signal_of_the_board_is_joined() -> None:
 def test_the_strip_alone_leaves_only_the_squares_open() -> None:
     left = open_nets(STRIP)
     assert {"I2C_SDA", "SQ_A1", "LED_DATA_H1_TO_H2"} <= left
-    assert not left & {"EFUSE_ILM", "LED_CLK_5V", "TOUCH_SDA", "ROCKER_ON", "USB_CC1"}
+    assert not left & {"SWITCH_GATE", "REFERENCE", "LED_CLK_5V", "ROCKER_ON", "USB_CC1"}
+    assert not left & {"SCREEN_5V", "TOUCH_SDA", "TOUCH_SDA_CABLE", "TOUCH_SDA_5V"}
 
 
-@pytest.mark.parametrize("net", ["EFUSE_OVLO", "LED_FAULT_N", "TOUCH_RST_N", "UART_RX"])
+@pytest.mark.parametrize(
+    "net", ["OVERVOLTAGE_SENSE", "LED_FAULT_N", "SCREEN_5V", "TOUCH_RST_N", "UART_RX"]
+)
 def test_a_missing_track_leaves_its_net_open(net: str) -> None:
     lost = next(path for path in STRIP.paths if path.net.label == net)
     kept = tuple(path for path in STRIP.paths if path is not lost)
@@ -115,11 +117,15 @@ def length_mm(net: BoardNet) -> float:
     )
 
 
-def test_the_settings_of_the_efuse_are_short() -> None:
-    """TI asks for it (SLVSFC9C section 8.4.1): noise there trips or misses the limit."""
-    assert length_mm(BoardNet.EFUSE_ILM) < 10
-    assert length_mm(BoardNet.EFUSE_ITIMER) < 10
-    assert length_mm(BoardNet.EFUSE_DVDT) < 15
+def test_the_parts_at_the_inputs_of_the_comparators_are_close() -> None:
+    """TI asks for it (LM393B, SLCS005AH, section 7.2.5.1): noise there moves the limits.
+
+    The low-supply node may be longer, because it has ten times the capacitance.
+    """
+    assert length_mm(BoardNet.OVERVOLTAGE_SENSE) < 10
+    assert length_mm(BoardNet.COMPARATOR_SUPPLY) < 10
+    assert length_mm(BoardNet.REFERENCE) < 15
+    assert length_mm(BoardNet.LOW_SUPPLY_SENSE) < 25
 
 
 def layer_changes(net: BoardNet) -> int:

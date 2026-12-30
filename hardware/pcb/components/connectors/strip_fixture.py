@@ -86,14 +86,6 @@ def bare_holes[BoardNet: Net](
     return {(*hole.place, hole.hole_mm[0]) for hole in holes}
 
 
-def paste_openings[BoardNet: Net](
-    circuit: Circuit[BoardNet], reference: ComponentReference
-) -> list[NativeLand]:
-    """The paste on pads that do not take it all over; KiCad gives it no number."""
-    pads = _footprint(circuit, reference).Pads()
-    return [_land(pad) for pad in pads if pad.IsAperturePad()]
-
-
 def pin_one_mark[BoardNet: Net](
     circuit: Circuit[BoardNet], reference: ComponentReference
 ) -> tuple[float, float]:

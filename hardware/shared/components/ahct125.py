@@ -26,6 +26,10 @@ AHCT125 = part(
             Source(Distributor.LCSC, "C155176", 6_976),
             Source(Distributor.DIGIKEY, "296-4652-1-ND", 4_998),
         ),
-        ("Diodes 74AHCT125S14-13 (C842299)",),
+        (
+            "onsemi MC74VHCT125ADR2G: the same pins and levels, 14,728 at DigiKey",
+            "Diodes 74AHCT125S14-13 (C842299): the same pins and levels",
+            "never a 74HCT125: its inputs would feed the LED rail while that is off",
+        ),
     ),
 )

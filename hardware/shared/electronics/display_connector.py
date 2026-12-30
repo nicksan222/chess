@@ -1,31 +1,30 @@
-"""Shared pin semantics of the 18-contact screen cable.
+"""Shared pin semantics of the 14 pins of the screen and of its ribbon.
 
-The order is the screen module's, from its VCC end. Contact 1 is the VCC end of our
-connector too, whatever number its maker prints there: Hirose and HCTL count from
-opposite ends, so the names decide and not the makers' numbers.
+The order is printed on the screen module (MSP3526, schematic of 2023-03-27). J5 repeats it,
+because the ribbon joins pin 1 to pin 1.
 """
 
 from enum import StrEnum
 
+# The fastest clock that the board and the ribbon are made for: `pcb/board/tests/ribbon_test.py`.
+# The controller of the screen alone allows 15.15 MHz.
+DISPLAY_CLOCK_HZ_MAX = 9_000_000
+
 
 class DisplayConnectorPin(StrEnum):
-    """Cable contacts by the signal the screen expects."""
+    """Pins by the signal that the screen module expects."""
 
-    THREE_VOLTS_THREE = "1"
-    BACKLIGHT = "2"
-    GROUND = "3"
-    CLOCK = "4"
-    DATA_TO_DISPLAY = "5"
-    DATA_FROM_DISPLAY = "6"
-    DATA_OR_COMMAND = "7"
-    DISPLAY_RESET_N = "8"
-    DISPLAY_SELECT_N = "9"
-    CARD_SELECT_N = "10"  # The module pulls it up; leave open.
-    UNUSED_11 = "11"
-    TOUCH_RESET_N = "12"  # Not connected in the DFR0669 substitute.
-    TOUCH_CLOCK = "13"
-    TOUCH_DATA = "14"
-    TOUCH_INTERRUPT_N = "15"
-    UNUSED_16 = "16"
-    UNUSED_17 = "17"
-    UNUSED_18 = "18"
+    FIVE_VOLTS = "1"
+    GROUND = "2"
+    DISPLAY_SELECT_N = "3"
+    DISPLAY_RESET_N = "4"
+    DATA_OR_COMMAND = "5"
+    DATA_TO_DISPLAY = "6"
+    CLOCK = "7"
+    BACKLIGHT = "8"
+    DATA_FROM_DISPLAY = "9"
+    TOUCH_CLOCK = "10"
+    TOUCH_RESET_N = "11"
+    TOUCH_DATA = "12"
+    TOUCH_INTERRUPT_N = "13"
+    CARD_SELECT_N = "14"  # The module pulls it up; leave open.

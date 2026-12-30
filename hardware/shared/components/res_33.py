@@ -1,9 +1,7 @@
-"""Approved product: 33 ohm 0603 resistor, in the four fast lines that leave the Pi.
+"""Approved product: 33 ohm 0603 resistor, in the clock and the data of the LEDs.
 
-The Pi drives them at 3.3 V: LED clock and data to the LED buffer, and clock and data of
-the screen. 33 ohm next to the header brings the driver close to the track impedance, so
-the far end sees one clean edge. The data line of the screen has another 33 ohm where the
-track meets the cable, which has almost twice its impedance.
+The Pi drives both lines at 3.3 V. 33 ohm next to the header brings the driver close to the
+track impedance, so the far end at the LED buffer sees one clean edge.
 """
 
 from datetime import date
@@ -26,6 +24,10 @@ RES_33 = part(
         date(2026, 12, 27),
         Lifecycle.ACTIVE,  # DigiKey says so, with none in stock.
         (Source(Distributor.LCSC, "C108661", 2_102_800),),
-        ("UNI-ROYAL 0603WAF330JT5E (C23140): 1 % 0.1 W 0603",),
+        (
+            "UNI-ROYAL 0603WAF330JT5E (C23140): 1 % 0.1 W 0603",
+            "Panasonic ERJ-3EKF33R0V (C403166): 1 % 0.1 W 0603",
+            "any 33 ohm 1 % 0603",
+        ),
     ),
 )

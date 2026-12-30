@@ -1,4 +1,4 @@
-"""The board stays inside what PCBWay makes regularly, but for the pads of one chip.
+"""The board stays inside what PCBWay makes regularly.
 
 KiCad's rule check covers tracks, gaps and vias with the board's own limits, so here these
 only have to be the ones of the table in `shop_limits.py`; so are the gaps around unplated
@@ -42,12 +42,11 @@ MICROMETRE = 0.001
 type Copper = tuple[str, pcbnew.SHAPE]
 
 
-def test_every_size_but_one_is_a_regular_one() -> None:
+def test_every_size_is_a_regular_one() -> None:
     named = cast(dict[str, object], vars(shop_limits))
     limits = [limit for limit in named.values() if isinstance(limit, ShopLimit)]
     assert OUTSIDE_GAP in limits
-    assert [limit for limit in limits if not limit.is_regular] == [SMT_PAD_WIDTH]
-    assert SMT_PAD_WIDTH.board_mm >= SMT_PAD_WIDTH.advanced_mm
+    assert all(limit.is_regular for limit in limits)
     assert not replace(OUTSIDE_GAP, board_mm=0.15).is_regular
 
 
@@ -171,7 +170,7 @@ def narrow_pads(board: pcbnew.BOARD, least_mm: float) -> list[str]:
 
 
 def is_narrower(pad: pcbnew.PAD, least_mm: float) -> bool:
-    """Whether some part of a pad, such as one arm of an L, is narrower than this.
+    """Whether some part of a pad is narrower than this.
 
     Half of the width is taken from every edge and given back. A narrow part does not return.
     """
@@ -186,24 +185,21 @@ def is_narrower(pad: pcbnew.PAD, least_mm: float) -> bool:
 
 
 def soldered_pads(board: pcbnew.BOARD) -> list[pcbnew.PAD]:
-    """Without the openings of the stencil, which KiCad keeps as pads without copper."""
     return [
         pad
         for footprint in board.GetFootprints()
         for pad in footprint.Pads()
-        if pad.GetAttribute() == pcbnew.PAD_ATTRIB_SMD and not pad.IsAperturePad()
+        if pad.GetAttribute() == pcbnew.PAD_ATTRIB_SMD
     ]
 
 
-def test_only_eight_pads_of_the_efuse_are_narrower_than_regular(
-    routed_file: Path,
-) -> None:
-    """Its four middle pads, and the arms of its four corner pads."""
+def test_the_narrowest_pads_are_contacts_of_the_usb_socket(routed_file: Path) -> None:
+    """HRO drawing TYPE-C-31-M-12, revision A: eight of 0.30 mm between the wider ones."""
     board = pcbnew.LoadBoard(str(routed_file))
     assert not narrow_pads(board, SMT_PAD_WIDTH.board_mm - MICROMETRE)
-    narrow = narrow_pads(board, SMT_PAD_WIDTH.regular_mm - MICROMETRE)
+    narrow = narrow_pads(board, SMT_PAD_WIDTH.board_mm + MICROMETRE)
     assert len(narrow) == 8
-    assert {pad.partition(".")[0] for pad in narrow} == {Ref.INPUT_EFUSE}
+    assert {pad.partition(".")[0] for pad in narrow} == {Ref.POWER_INPUT}
 
 
 def test_a_narrow_pad_is_found(routed_file: Path) -> None:
