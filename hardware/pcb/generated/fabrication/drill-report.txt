@@ -1,5 +1,5 @@
 Drill report for chess-board.kicad_pcb
-Created on 2026-12-29T14:24:38+0000
+Created on 2026-12-31T00:25:26+0000
 
 Copper Layer Stackup:
     =============================================================
@@ -14,15 +14,15 @@ Copper Layer Stackup:
 Drill file 'chess-board-PTH.drl' contains
     plated through holes:
     =============================================================
-    T1  0.200mm  0.0079"  (15 holes)
-    T2  0.300mm  0.0118"  (198 holes)
-    T3  0.400mm  0.0157"  (630 holes)
-    T4  0.600mm  0.0236"  (4 holes)  (with 4 slots)
-    T5  0.900mm  0.0354"  (4 holes)
-    T6  1.000mm  0.0394"  (5 holes)
-    T7  1.020mm  0.0402"  (40 holes)
+    T1  0.300mm  0.0118"  (188 holes)
+    T2  0.400mm  0.0157"  (637 holes)
+    T3  0.600mm  0.0236"  (4 holes)  (with 4 slots)
+    T4  0.900mm  0.0354"  (4 holes)
+    T5  1.000mm  0.0394"  (5 holes)
+    T6  1.020mm  0.0402"  (40 holes)
+    T7  1.100mm  0.0433"  (14 holes)
 
-    Total plated holes count 896
+    Total plated holes count 892
 
 
 Drill file 'chess-board-NPTH.drl' contains

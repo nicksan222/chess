@@ -240,30 +240,20 @@
       -181.0,
       270.0
     ],
-    "C142": [
-      -69.0,
-      -176.0,
-      90.0
-    ],
-    "C143": [
-      -73.8,
-      -176.0,
-      90.0
-    ],
     "C144": [
-      -76.2,
-      -176.0,
+      -86.9,
+      -179.3,
       90.0
     ],
     "C147": [
-      -67.5,
-      -181.0,
-      270.0
+      -76.5,
+      -171.5,
+      90.0
     ],
     "C148": [
-      -65.0,
-      -181.0,
-      270.0
+      -74.0,
+      -171.5,
+      90.0
     ],
     "C149": [
       -108.5,
@@ -281,23 +271,18 @@
       270.0
     ],
     "C151": [
-      51.5,
-      -169.5,
+      60.2,
+      -144.2,
       270.0
     ],
     "C152": [
-      49.0,
-      -169.5,
-      270.0
-    ],
-    "C153": [
-      -80.0,
-      -181.0,
+      53.6,
+      -144.76,
       270.0
     ],
     "C154": [
-      -76.2,
-      -172.5,
+      -92.8,
+      -175.5,
       90.0
     ],
     "C16": [
@@ -305,10 +290,45 @@
       -43.0,
       0
     ],
+    "C160": [
+      -100.7,
+      -186.1,
+      270.0
+    ],
+    "C161": [
+      -103.2,
+      -186.1,
+      270.0
+    ],
+    "C162": [
+      -64.0,
+      -179.5,
+      90.0
+    ],
+    "C163": [
+      -98.5,
+      -175.5,
+      270.0
+    ],
+    "C164": [
+      -119.4,
+      -176.0,
+      90.0
+    ],
+    "C165": [
+      -67.0,
+      -182.6,
+      0.0
+    ],
     "C17": [
       113.0,
       -43.0,
       0
+    ],
+    "C170": [
+      53.6,
+      -160.52,
+      90.0
     ],
     "C18": [
       73.0,
@@ -321,9 +341,9 @@
       0
     ],
     "C2": [
-      -70.0,
-      -181.0,
-      270.0
+      -79.0,
+      -171.5,
+      90.0
     ],
     "C20": [
       -7.0,
@@ -765,6 +785,21 @@
       -187.5,
       0.0
     ],
+    "D2": [
+      -98.2,
+      -186.1,
+      270.0
+    ],
+    "D3": [
+      -93.5,
+      -185.9,
+      180.0
+    ],
+    "F1": [
+      57.0,
+      -139.6,
+      0.0
+    ],
     "HS1": [
       -140.0,
       -100.0,
@@ -1091,9 +1126,9 @@
       270.0
     ],
     "J5": [
-      54.5,
+      54.800000000000004,
       -160.0,
-      90.0
+      0.0
     ],
     "J6": [
       -75.0,
@@ -1109,6 +1144,26 @@
       72.54,
       -127.0,
       0.0
+    ],
+    "Q10": [
+      53.6,
+      -172.43,
+      90.0
+    ],
+    "Q11": [
+      53.6,
+      -167.35,
+      90.0
+    ],
+    "Q3": [
+      -76.5,
+      -179.0,
+      90.0
+    ],
+    "Q4": [
+      -70.3,
+      -181.6,
+      90.0
     ],
     "R10": [
       -132.65,
@@ -1170,11 +1225,6 @@
       -134.5,
       0.0
     ],
-    "R24": [
-      -73.8,
-      -172.5,
-      270.0
-    ],
     "R25": [
       -133.5,
       -130.5,
@@ -1200,25 +1250,20 @@
       -196.35,
       270.0
     ],
-    "R3": [
-      -71.4,
-      -176.0,
-      90.0
-    ],
     "R30": [
-      53.0,
-      -151.5,
-      180.0
+      63.3,
+      -161.27,
+      0.0
     ],
     "R31": [
-      53.0,
-      -149.0,
-      0.0
+      63.3,
+      -171.43,
+      180.0
     ],
     "R32": [
-      53.0,
-      -146.5,
-      0.0
+      63.3,
+      -166.35,
+      180.0
     ],
     "R33": [
       -82.5,
@@ -1231,13 +1276,13 @@
       0.0
     ],
     "R35": [
-      59.8,
-      -163.25,
+      60.2,
+      -158.73,
       180.0
     ],
     "R36": [
-      59.8,
-      -161.75,
+      60.2,
+      -156.19,
       180.0
     ],
     "R37": [
@@ -1251,24 +1296,124 @@
       270.0
     ],
     "R4": [
-      -81.0,
-      -176.0,
+      -86.4,
+      -181.6,
+      180.0
+    ],
+    "R40": [
+      -87.6,
+      -184.5,
+      0.0
+    ],
+    "R41": [
+      -87.6,
+      -185.9,
+      0.0
+    ],
+    "R42": [
+      -85.9,
+      -183.1,
+      180.0
+    ],
+    "R43": [
+      -98.1,
+      -181.5,
+      90.0
+    ],
+    "R44": [
+      -105.1,
+      -182.3,
+      180.0
+    ],
+    "R45": [
+      -67.6,
+      -179.5,
+      90.0
+    ],
+    "R46": [
+      -65.8,
+      -179.5,
+      90.0
+    ],
+    "R47": [
+      -93.5,
+      -189.3,
+      180.0
+    ],
+    "R48": [
+      -90.9,
+      -175.5,
       270.0
     ],
     "R5": [
-      -78.6,
-      -176.0,
+      -88.6,
+      -179.3,
       90.0
     ],
     "R6": [
-      -81.0,
-      -172.5,
+      -96.6,
+      -175.5,
       270.0
     ],
+    "R60": [
+      63.3,
+      -151.11,
+      180.0
+    ],
+    "R61": [
+      63.3,
+      -168.89,
+      180.0
+    ],
+    "R62": [
+      60.2,
+      -163.81,
+      0.0
+    ],
+    "R63": [
+      60.2,
+      -173.97,
+      0.0
+    ],
+    "R64": [
+      60.2,
+      -148.57,
+      180.0
+    ],
+    "R65": [
+      60.2,
+      -153.65,
+      180.0
+    ],
+    "R66": [
+      60.2,
+      -151.11,
+      180.0
+    ],
+    "R67": [
+      60.2,
+      -168.89,
+      180.0
+    ],
+    "R68": [
+      60.2,
+      -161.27,
+      180.0
+    ],
+    "R69": [
+      60.2,
+      -166.35,
+      180.0
+    ],
     "R7": [
-      -78.6,
-      -172.5,
+      -94.7,
+      -175.5,
       90.0
+    ],
+    "R70": [
+      60.2,
+      -171.43,
+      180.0
     ],
     "R8": [
       -124.0,
@@ -1695,25 +1840,30 @@
       162.0,
       0
     ],
-    "U74": [
-      -75.0,
-      -180.0,
-      0.0
-    ],
     "U76": [
       -104.0,
       -132.0,
       0.0
     ],
     "U77": [
-      53.0,
-      -142.5,
+      53.6,
+      -176.5,
       0.0
     ],
     "U8": [
       -47.0,
       -87.0,
       180
+    ],
+    "U80": [
+      -93.5,
+      -181.0,
+      180.0
+    ],
+    "U81": [
+      -100.7,
+      -178.9,
+      180.0
     ],
     "U9": [
       -7.0,
@@ -2052,42 +2202,28 @@
       "side": "bottom"
     },
     "C141": {
-      "description": "Input capacitor of the eFuse",
+      "description": "Input capacitor",
       "value": "CL21A475KAQNNNE",
       "package": "0805 (2012 metric)",
       "manufacturer": "Samsung Electro-Mechanics",
       "side": "top"
     },
-    "C142": {
-      "description": "Sets how slowly +5V rises",
-      "value": "CC0603KRX7R9BB103",
-      "package": "0603 (1608 metric)",
-      "manufacturer": "Yageo",
-      "side": "top"
-    },
-    "C143": {
-      "description": "Sets how long an overload may last",
-      "value": "CC0603KRX7R9BB102",
-      "package": "0603 (1608 metric)",
-      "manufacturer": "Yageo",
-      "side": "top"
-    },
     "C144": {
-      "description": "Keeps short spikes from tripping the eFuse",
+      "description": "Keeps short spikes from tripping the input switch",
       "value": "CC0603KRX7R9BB102",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "C147": {
-      "description": "Output capacitor of the eFuse",
+      "description": "Ceramic capacitor of +5V",
       "value": "CL21A106KAYNNNE",
       "package": "0805 (2012 metric)",
       "manufacturer": "Samsung Electro-Mechanics",
       "side": "top"
     },
     "C148": {
-      "description": "Output capacitor of the eFuse",
+      "description": "Ceramic capacitor of +5V",
       "value": "CL21A106KAYNNNE",
       "package": "0805 (2012 metric)",
       "manufacturer": "Samsung Electro-Mechanics",
@@ -2128,16 +2264,9 @@
       "manufacturer": "Yageo",
       "side": "top"
     },
-    "C153": {
-      "description": "Input bypass of the eFuse",
-      "value": "CC0603KRX7R9BB104",
-      "package": "0603 (1608 metric)",
-      "manufacturer": "Yageo",
-      "side": "top"
-    },
     "C154": {
-      "description": "Rides through a bouncing rocker",
-      "value": "CC0603KRX7R9BB104",
+      "description": "Keeps short dips of the supply from opening the input switch",
+      "value": "CC0603KRX7R9BB103",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
@@ -2149,9 +2278,58 @@
       "manufacturer": "Yageo",
       "side": "top"
     },
+    "C160": {
+      "description": "Holds the supply of the comparators when VBUS collapses",
+      "value": "CL21A475KAQNNNE",
+      "package": "0805 (2012 metric)",
+      "manufacturer": "Samsung Electro-Mechanics",
+      "side": "top"
+    },
+    "C161": {
+      "description": "Its charging is the wait before +5V",
+      "value": "CL21A475KAQNNNE",
+      "package": "0805 (2012 metric)",
+      "manufacturer": "Samsung Electro-Mechanics",
+      "side": "top"
+    },
+    "C162": {
+      "description": "Sets how slowly +5V rises",
+      "value": "CC0603KRX7R9BB103",
+      "package": "0603 (1608 metric)",
+      "manufacturer": "Yageo",
+      "side": "top"
+    },
+    "C163": {
+      "description": "Holds a trip until the wait capacitor is empty",
+      "value": "CC0603KRX7R9BB332",
+      "package": "0603 (1608 metric)",
+      "manufacturer": "Yageo",
+      "side": "top"
+    },
+    "C164": {
+      "description": "Rides through a rocker that loses contact for a moment",
+      "value": "CL21A475KAQNNNE",
+      "package": "0805 (2012 metric)",
+      "manufacturer": "Samsung Electro-Mechanics",
+      "side": "top"
+    },
+    "C165": {
+      "description": "Holds the gate at the supply while a plug rings",
+      "value": "CC0603KRX7R9BB332",
+      "package": "0603 (1608 metric)",
+      "manufacturer": "Yageo",
+      "side": "top"
+    },
     "C17": {
       "description": "Supply bypass of the LED of G7",
       "value": "CC0603KRX7R9BB104",
+      "package": "0603 (1608 metric)",
+      "manufacturer": "Yageo",
+      "side": "top"
+    },
+    "C170": {
+      "description": "Slows the edges of the backlight line down",
+      "value": "CC0603KRX7R9BB102",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
@@ -2171,7 +2349,7 @@
       "side": "top"
     },
     "C2": {
-      "description": "Output capacitor of the eFuse",
+      "description": "Ceramic capacitor of +5V",
       "value": "CL21A106KAYNNNE",
       "package": "0805 (2012 metric)",
       "manufacturer": "Samsung Electro-Mechanics",
@@ -2793,6 +2971,27 @@
       "manufacturer": "MDD (Microdiode Semiconductor)",
       "side": "top"
     },
+    "D2": {
+      "description": "Holds the supply of the comparators when VBUS collapses",
+      "value": "1N4148W-7-F",
+      "package": "SOD-123",
+      "manufacturer": "Diodes Incorporated",
+      "side": "top"
+    },
+    "D3": {
+      "description": "Starts the wait anew at over-voltage",
+      "value": "1N4148W-7-F",
+      "package": "SOD-123",
+      "manufacturer": "Diodes Incorporated",
+      "side": "top"
+    },
+    "F1": {
+      "description": "Limits what a wrongly plugged ribbon can draw",
+      "value": "1206L020YR",
+      "package": "1206 (3216 metric)",
+      "manufacturer": "Littelfuse",
+      "side": "top"
+    },
     "HS1": {
       "description": "Hall sensor of square H1, low while a magnet is near",
       "value": "DRV5032FADBZR",
@@ -3249,10 +3448,10 @@
       "side": "bottom"
     },
     "J5": {
-      "description": "Cable of the 3.5 inch touchscreen",
-      "value": "HC-FPC-05-09-18RLTAG",
-      "package": "FPC 18P 0.5 mm FH34 land",
-      "manufacturer": "HCTL",
+      "description": "Ribbon of the 3.5 inch touchscreen",
+      "value": "TSW-114-08-T-S-RA",
+      "package": "1x14 P2.54 pin header, right angle",
+      "manufacturer": "Samtec",
       "side": "bottom"
     },
     "J6": {
@@ -3274,6 +3473,34 @@
       "value": "3 console pads",
       "package": "bare copper",
       "manufacturer": "none, copper of this board",
+      "side": "top"
+    },
+    "Q10": {
+      "description": "Keeps the 5 V of the screen's touch bus from the Pi",
+      "value": "BSS138LT1G",
+      "package": "SOT-23",
+      "manufacturer": "onsemi",
+      "side": "top"
+    },
+    "Q11": {
+      "description": "Keeps the 5 V of the screen's touch bus from the Pi",
+      "value": "BSS138LT1G",
+      "package": "SOT-23",
+      "manufacturer": "onsemi",
+      "side": "top"
+    },
+    "Q3": {
+      "description": "Connects the supply with +5V",
+      "value": "DMP4015SSS-13",
+      "package": "SO-8",
+      "manufacturer": "Diodes Incorporated",
+      "side": "top"
+    },
+    "Q4": {
+      "description": "Turns the input switch off",
+      "value": "MMBT3906LT1G",
+      "package": "SOT-23-3",
+      "manufacturer": "onsemi",
       "side": "top"
     },
     "R10": {
@@ -3360,13 +3587,6 @@
       "manufacturer": "Yageo",
       "side": "top"
     },
-    "R24": {
-      "description": "Pull-up of the eFuse's fault output",
-      "value": "RC0603FR-07100KL",
-      "package": "0603 (1608 metric)",
-      "manufacturer": "Yageo",
-      "side": "top"
-    },
     "R25": {
       "description": "Series resistor of the LED clock at the buffer",
       "value": "RC0603FR-0756RL",
@@ -3376,14 +3596,14 @@
     },
     "R26": {
       "description": "Series resistor of the screen clock, at the Pi",
-      "value": "RC0603FR-0733RL",
+      "value": "RC0603FR-0756RL",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "R27": {
       "description": "Series resistor of the screen data, at the Pi",
-      "value": "RC0603FR-0733RL",
+      "value": "RC0603FR-0756RL",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
@@ -3398,13 +3618,6 @@
     "R29": {
       "description": "Series resistor of the LED data at the Pi",
       "value": "RC0603FR-0733RL",
-      "package": "0603 (1608 metric)",
-      "manufacturer": "Yageo",
-      "side": "top"
-    },
-    "R3": {
-      "description": "Sets the current limit of the eFuse",
-      "value": "RC0603FR-071K3L",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
@@ -3445,15 +3658,15 @@
       "side": "top"
     },
     "R35": {
-      "description": "Series resistor of the screen clock, at the cable",
-      "value": "RC0603FR-0756RL",
+      "description": "Series resistor of the screen clock, at the ribbon",
+      "value": "RC0603FR-07330RL",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "R36": {
-      "description": "Series resistor of the screen data, at the cable",
-      "value": "RC0603FR-0733RL",
+      "description": "Series resistor of the screen data, at the ribbon",
+      "value": "RC0603FR-07330RL",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
@@ -3474,28 +3687,168 @@
     },
     "R4": {
       "description": "Over-voltage divider, upper resistor",
-      "value": "RT0603BRD0747KL",
+      "value": "RT0603BRD0718KL",
+      "package": "0603 (1608 metric)",
+      "manufacturer": "Yageo",
+      "side": "top"
+    },
+    "R40": {
+      "description": "Current that turns the input switch off at over-voltage",
+      "value": "RC0603FR-0710KL",
+      "package": "0603 (1608 metric)",
+      "manufacturer": "Yageo",
+      "side": "top"
+    },
+    "R41": {
+      "description": "Current that holds the input switch off during the wait",
+      "value": "RC0603FR-0747KL",
+      "package": "0603 (1608 metric)",
+      "manufacturer": "Yageo",
+      "side": "top"
+    },
+    "R42": {
+      "description": "Releases the input switch when nothing holds it off",
+      "value": "RC0603FR-07100KL",
+      "package": "0603 (1608 metric)",
+      "manufacturer": "Yageo",
+      "side": "top"
+    },
+    "R43": {
+      "description": "Feeds the reference",
+      "value": "RC0603FR-0710KL",
+      "package": "0603 (1608 metric)",
+      "manufacturer": "Yageo",
+      "side": "top"
+    },
+    "R44": {
+      "description": "Lets the input switch open before the wait capacitor is empty",
+      "value": "RC1206FR-07220RL",
+      "package": "1206 (3216 metric)",
+      "manufacturer": "Yageo",
+      "side": "top"
+    },
+    "R45": {
+      "description": "Turns the input switch on",
+      "value": "RC0603FR-07100KL",
+      "package": "0603 (1608 metric)",
+      "manufacturer": "Yageo",
+      "side": "top"
+    },
+    "R46": {
+      "description": "Lets the input switch open fast in spite of its ramp",
+      "value": "RC0603FR-0724KL",
+      "package": "0603 (1608 metric)",
+      "manufacturer": "Yageo",
+      "side": "top"
+    },
+    "R47": {
+      "description": "Spares the diode behind it the rush of a live plug",
+      "value": "RC1206FR-07220RL",
+      "package": "1206 (3216 metric)",
+      "manufacturer": "Yageo",
+      "side": "top"
+    },
+    "R48": {
+      "description": "A running board stops at a lower supply than it starts at",
+      "value": "RC0603FR-07470KL",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "R5": {
       "description": "Over-voltage divider, lower resistor",
-      "value": "RT0603BRD0713KL",
+      "value": "RT0603BRD075K1L",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
     "R6": {
-      "description": "Enable divider, upper resistor",
+      "description": "Low-supply divider, upper resistor",
       "value": "RC0603FR-0747KL",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
     },
+    "R60": {
+      "description": "Pull-up of the screen reset",
+      "value": "RC0603FR-075K1L",
+      "package": "0603 (1608 metric)",
+      "manufacturer": "Yageo",
+      "side": "top"
+    },
+    "R61": {
+      "description": "Pull-up of the touch reset",
+      "value": "RC0603FR-075K1L",
+      "package": "0603 (1608 metric)",
+      "manufacturer": "Yageo",
+      "side": "top"
+    },
+    "R62": {
+      "description": "Series resistor of the data from the screen, at the ribbon",
+      "value": "RC0603FR-071KL",
+      "package": "0603 (1608 metric)",
+      "manufacturer": "Yageo",
+      "side": "top"
+    },
+    "R63": {
+      "description": "Series resistor of the touch interrupt, at the ribbon",
+      "value": "RC0603FR-071KL",
+      "package": "0603 (1608 metric)",
+      "manufacturer": "Yageo",
+      "side": "top"
+    },
+    "R64": {
+      "description": "Series resistor of the screen chip select, at the ribbon",
+      "value": "RC0603FR-07330RL",
+      "package": "0603 (1608 metric)",
+      "manufacturer": "Yageo",
+      "side": "top"
+    },
+    "R65": {
+      "description": "Series resistor of the data or command line, at the ribbon",
+      "value": "RC0603FR-07330RL",
+      "package": "0603 (1608 metric)",
+      "manufacturer": "Yageo",
+      "side": "top"
+    },
+    "R66": {
+      "description": "Series resistor of the screen reset, at the ribbon",
+      "value": "RC0603FR-07330RL",
+      "package": "0603 (1608 metric)",
+      "manufacturer": "Yageo",
+      "side": "top"
+    },
+    "R67": {
+      "description": "Series resistor of the touch reset, at the ribbon",
+      "value": "RC0603FR-07330RL",
+      "package": "0603 (1608 metric)",
+      "manufacturer": "Yageo",
+      "side": "top"
+    },
+    "R68": {
+      "description": "Series resistor of the backlight line, at the ribbon",
+      "value": "RC0603FR-07330RL",
+      "package": "0603 (1608 metric)",
+      "manufacturer": "Yageo",
+      "side": "top"
+    },
+    "R69": {
+      "description": "Series resistor of the touch bus clock, at the ribbon",
+      "value": "RC0603FR-07330RL",
+      "package": "0603 (1608 metric)",
+      "manufacturer": "Yageo",
+      "side": "top"
+    },
     "R7": {
-      "description": "Enable divider, lower resistor",
-      "value": "RC0603FR-0724KL",
+      "description": "Low-supply divider, lower resistor",
+      "value": "RC0603FR-0727KL",
+      "package": "0603 (1608 metric)",
+      "manufacturer": "Yageo",
+      "side": "top"
+    },
+    "R70": {
+      "description": "Series resistor of the touch bus data, at the ribbon",
+      "value": "RC0603FR-07330RL",
       "package": "0603 (1608 metric)",
       "manufacturer": "Yageo",
       "side": "top"
@@ -3564,7 +3917,7 @@
       "side": "top"
     },
     "TP17": {
-      "description": "Test pad of EFUSE_FAULT_N",
+      "description": "Test pad of SWITCH_GATE",
       "value": "test pad",
       "package": "bare copper",
       "manufacturer": "none, copper of this board",
@@ -3607,70 +3960,70 @@
     },
     "U10": {
       "description": "LED of square H5",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U11": {
       "description": "LED of square H6",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U12": {
       "description": "LED of square H7",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U13": {
       "description": "LED of square H8",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U14": {
       "description": "LED of square G8",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U15": {
       "description": "LED of square G7",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U16": {
       "description": "LED of square G6",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U17": {
       "description": "LED of square G5",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U18": {
       "description": "LED of square G4",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U19": {
       "description": "LED of square G3",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
@@ -3684,70 +4037,70 @@
     },
     "U20": {
       "description": "LED of square G2",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U21": {
       "description": "LED of square G1",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U22": {
       "description": "LED of square F1",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U23": {
       "description": "LED of square F2",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U24": {
       "description": "LED of square F3",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U25": {
       "description": "LED of square F4",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U26": {
       "description": "LED of square F5",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U27": {
       "description": "LED of square F6",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U28": {
       "description": "LED of square F7",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U29": {
       "description": "LED of square F8",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
@@ -3761,70 +4114,70 @@
     },
     "U30": {
       "description": "LED of square E8",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U31": {
       "description": "LED of square E7",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U32": {
       "description": "LED of square E6",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U33": {
       "description": "LED of square E5",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U34": {
       "description": "LED of square E4",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U35": {
       "description": "LED of square E3",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U36": {
       "description": "LED of square E2",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U37": {
       "description": "LED of square E1",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U38": {
       "description": "LED of square D1",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U39": {
       "description": "LED of square D2",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
@@ -3838,70 +4191,70 @@
     },
     "U40": {
       "description": "LED of square D3",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U41": {
       "description": "LED of square D4",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U42": {
       "description": "LED of square D5",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U43": {
       "description": "LED of square D6",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U44": {
       "description": "LED of square D7",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U45": {
       "description": "LED of square D8",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U46": {
       "description": "LED of square C8",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U47": {
       "description": "LED of square C7",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U48": {
       "description": "LED of square C6",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U49": {
       "description": "LED of square C5",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
@@ -3915,154 +4268,154 @@
     },
     "U50": {
       "description": "LED of square C4",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U51": {
       "description": "LED of square C3",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U52": {
       "description": "LED of square C2",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U53": {
       "description": "LED of square C1",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U54": {
       "description": "LED of square B1",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U55": {
       "description": "LED of square B2",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U56": {
       "description": "LED of square B3",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U57": {
       "description": "LED of square B4",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U58": {
       "description": "LED of square B5",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U59": {
       "description": "LED of square B6",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U6": {
       "description": "LED of square H1",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U60": {
       "description": "LED of square B7",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U61": {
       "description": "LED of square B8",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U62": {
       "description": "LED of square A8",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U63": {
       "description": "LED of square A7",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U64": {
       "description": "LED of square A6",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U65": {
       "description": "LED of square A5",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U66": {
       "description": "LED of square A4",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U67": {
       "description": "LED of square A3",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U68": {
       "description": "LED of square A2",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U69": {
       "description": "LED of square A1",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
     "U7": {
       "description": "LED of square H2",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
@@ -4095,13 +4448,6 @@
       "manufacturer": "Texas Instruments",
       "side": "top"
     },
-    "U74": {
-      "description": "Stops over-voltage and overload, and limits the start-up current",
-      "value": "TPS259470ARPWR",
-      "package": "VQFN-HR-10 RPW 2x2 mm",
-      "manufacturer": "Texas Instruments",
-      "side": "top"
-    },
     "U76": {
       "description": "Switches LED_5V and limits its current",
       "value": "TPS2553DBVR",
@@ -4118,14 +4464,28 @@
     },
     "U8": {
       "description": "LED of square H3",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"
     },
+    "U80": {
+      "description": "Compares the supply with its two limits",
+      "value": "LM393BIDR",
+      "package": "SOIC-8",
+      "manufacturer": "Texas Instruments",
+      "side": "top"
+    },
+    "U81": {
+      "description": "Holds 1.24 V for the comparators",
+      "value": "TLV431BSN1T1G",
+      "package": "SOT-23-3",
+      "manufacturer": "onsemi",
+      "side": "top"
+    },
     "U9": {
       "description": "LED of square H4",
-      "value": "SK9822-A",
+      "value": "SK9822",
       "package": "PLCC-6 5050",
       "manufacturer": "Opsco Optoelectronics",
       "side": "top"

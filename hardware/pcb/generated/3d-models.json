@@ -1,13 +1,13 @@
 {
-  "source_digest": "2cf836ff7350de2dfee9cc55f67083d0be89be3b543062b1819582b77a49ad31",
+  "source_digest": "23c0526b6aaf8c91871f5e8d7147a4ded55f16894f7afcfefdedbbaa9b044806",
   "toolchain": {
     "cadquery": "2.6.1",
     "cadquery-ocp": "7.8.1.1.post1",
     "kicad": "9.0.9"
   },
-  "pcb_sha256": "9e2c644202cd36c7a7531294dd9629d29832af33f8a7d5297d2f278bfdafc125",
-  "glb_sha256": "7608f318d49ba416d3e5b09ba4ff117aacda1d68bbd94b3ab9b4f1cd097a2f1f",
-  "snapshot_sha256": "d2a12439d0d9a5bd8266b4622df5ba5430cd4012c022f8f4203b3b90b28b42e8",
+  "pcb_sha256": "8c6022ab524e2052fc78692837d9a14ae8d15e3b08b833a287100311ea1b99c1",
+  "glb_sha256": "ff01cc077aba8a6e78e7136b56351353da338223d9600c5ecd088485ab9226cc",
+  "snapshot_sha256": "6cba0208ffcefb277070d79b781a3ae7161dce258af0cc70f2abfe7007ec165a",
   "components": {
     "C1": {
       "model": "models/CAP_470U.step",
@@ -201,14 +201,6 @@
       "model": "models/CAP_4U7.step",
       "fidelity": "dimension-based envelope"
     },
-    "C142": {
-      "model": "models/CAP_10N.step",
-      "fidelity": "dimension-based envelope"
-    },
-    "C143": {
-      "model": "models/CAP_1N.step",
-      "fidelity": "dimension-based envelope"
-    },
     "C144": {
       "model": "models/CAP_1N.step",
       "fidelity": "dimension-based envelope"
@@ -241,20 +233,44 @@
       "model": "models/CAP_100N.step",
       "fidelity": "dimension-based envelope"
     },
-    "C153": {
-      "model": "models/CAP_100N.step",
-      "fidelity": "dimension-based envelope"
-    },
     "C154": {
-      "model": "models/CAP_100N.step",
+      "model": "models/CAP_10N.step",
       "fidelity": "dimension-based envelope"
     },
     "C16": {
       "model": "models/CAP_100N.step",
       "fidelity": "dimension-based envelope"
     },
+    "C160": {
+      "model": "models/CAP_4U7.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "C161": {
+      "model": "models/CAP_4U7.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "C162": {
+      "model": "models/CAP_10N.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "C163": {
+      "model": "models/CAP_3N3.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "C164": {
+      "model": "models/CAP_4U7.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "C165": {
+      "model": "models/CAP_3N3.step",
+      "fidelity": "dimension-based envelope"
+    },
     "C17": {
       "model": "models/CAP_100N.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "C170": {
+      "model": "models/CAP_1N.step",
       "fidelity": "dimension-based envelope"
     },
     "C18": {
@@ -621,6 +637,18 @@
       "model": "models/TVS_20V.step",
       "fidelity": "dimension-based envelope"
     },
+    "D2": {
+      "model": "models/SIGNAL_DIODE.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "D3": {
+      "model": "models/SIGNAL_DIODE.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "F1": {
+      "model": "models/SCREEN_FUSE.step",
+      "fidelity": "dimension-based envelope"
+    },
     "HS1": {
       "model": "models/HALL_SENSOR.step",
       "fidelity": "dimension-based envelope"
@@ -897,6 +925,22 @@
       "model": "models/UART_PADS.step",
       "fidelity": "dimension-based envelope"
     },
+    "Q10": {
+      "model": "models/TOUCH_BUS_MOSFET.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "Q11": {
+      "model": "models/TOUCH_BUS_MOSFET.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "Q3": {
+      "model": "models/INPUT_TRANSISTOR.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "Q4": {
+      "model": "models/PNP_TRANSISTOR.step",
+      "fidelity": "dimension-based envelope"
+    },
     "R10": {
       "model": "models/RES_56.step",
       "fidelity": "dimension-based envelope"
@@ -945,20 +989,16 @@
       "model": "models/RES_10K.step",
       "fidelity": "dimension-based envelope"
     },
-    "R24": {
-      "model": "models/RES_100K.step",
-      "fidelity": "dimension-based envelope"
-    },
     "R25": {
       "model": "models/RES_56.step",
       "fidelity": "dimension-based envelope"
     },
     "R26": {
-      "model": "models/RES_33.step",
+      "model": "models/RES_56.step",
       "fidelity": "dimension-based envelope"
     },
     "R27": {
-      "model": "models/RES_33.step",
+      "model": "models/RES_56.step",
       "fidelity": "dimension-based envelope"
     },
     "R28": {
@@ -967,10 +1007,6 @@
     },
     "R29": {
       "model": "models/RES_33.step",
-      "fidelity": "dimension-based envelope"
-    },
-    "R3": {
-      "model": "models/RES_1K3.step",
       "fidelity": "dimension-based envelope"
     },
     "R30": {
@@ -994,11 +1030,11 @@
       "fidelity": "dimension-based envelope"
     },
     "R35": {
-      "model": "models/RES_56.step",
+      "model": "models/RES_330.step",
       "fidelity": "dimension-based envelope"
     },
     "R36": {
-      "model": "models/RES_33.step",
+      "model": "models/RES_330.step",
       "fidelity": "dimension-based envelope"
     },
     "R37": {
@@ -1010,19 +1046,99 @@
       "fidelity": "dimension-based envelope"
     },
     "R4": {
-      "model": "models/RES_47K_PRECISION.step",
+      "model": "models/RES_18K_PRECISION.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "R40": {
+      "model": "models/RES_10K.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "R41": {
+      "model": "models/RES_47K.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "R42": {
+      "model": "models/RES_100K.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "R43": {
+      "model": "models/RES_10K.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "R44": {
+      "model": "models/RES_220_1206.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "R45": {
+      "model": "models/RES_100K.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "R46": {
+      "model": "models/RES_24K.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "R47": {
+      "model": "models/RES_220_1206.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "R48": {
+      "model": "models/RES_470K.step",
       "fidelity": "dimension-based envelope"
     },
     "R5": {
-      "model": "models/RES_13K_PRECISION.step",
+      "model": "models/RES_5K1_PRECISION.step",
       "fidelity": "dimension-based envelope"
     },
     "R6": {
       "model": "models/RES_47K.step",
       "fidelity": "dimension-based envelope"
     },
+    "R60": {
+      "model": "models/RES_5K1.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "R61": {
+      "model": "models/RES_5K1.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "R62": {
+      "model": "models/RES_1K.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "R63": {
+      "model": "models/RES_1K.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "R64": {
+      "model": "models/RES_330.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "R65": {
+      "model": "models/RES_330.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "R66": {
+      "model": "models/RES_330.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "R67": {
+      "model": "models/RES_330.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "R68": {
+      "model": "models/RES_330.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "R69": {
+      "model": "models/RES_330.step",
+      "fidelity": "dimension-based envelope"
+    },
     "R7": {
-      "model": "models/RES_24K.step",
+      "model": "models/RES_27K.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "R70": {
+      "model": "models/RES_330.step",
       "fidelity": "dimension-based envelope"
     },
     "R8": {
@@ -1365,10 +1481,6 @@
       "model": "models/TCA9554.step",
       "fidelity": "dimension-based envelope"
     },
-    "U74": {
-      "model": "models/EFUSE.step",
-      "fidelity": "dimension-based envelope"
-    },
     "U76": {
       "model": "models/LED_CURRENT_SWITCH.step",
       "fidelity": "dimension-based envelope"
@@ -1380,6 +1492,14 @@
     "U8": {
       "model": "models/SK9822.step",
       "fidelity": "datasheet body envelope"
+    },
+    "U80": {
+      "model": "models/DUAL_COMPARATOR.step",
+      "fidelity": "dimension-based envelope"
+    },
+    "U81": {
+      "model": "models/SHUNT_REFERENCE.step",
+      "fidelity": "dimension-based envelope"
     },
     "U9": {
       "model": "models/SK9822.step",

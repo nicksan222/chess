@@ -21,26 +21,46 @@
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="5.0150" cy="330.0250" r="0.5000" /> 
-<path style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;fill-rule:evenodd;" d="M 103.1150,364.4250 103.9150,364.4250 103.9150,364.1250 103.1150,364.1250 Z" /> 
-<path style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;fill-rule:evenodd;" d="M 103.1150,363.9250 103.9150,363.9250 103.9150,363.6250 103.1150,363.6250 Z" /> 
-<path style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;fill-rule:evenodd;" d="M 103.1150,363.4250 103.9150,363.4250 103.9150,363.1250 103.1150,363.1250 Z" /> 
-<path style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;fill-rule:evenodd;" d="M 103.1150,362.9250 103.9150,362.9250 103.9150,362.6250 103.1150,362.6250 Z" /> 
-<path style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;fill-rule:evenodd;" d="M 103.1150,362.4250 103.9150,362.4250 103.9150,362.1250 103.1150,362.1250 Z" /> 
-<path style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;fill-rule:evenodd;" d="M 103.1150,361.9250 103.9150,361.9250 103.9150,361.6250 103.1150,361.6250 Z" /> 
-<path style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;fill-rule:evenodd;" d="M 103.1150,361.4250 103.9150,361.4250 103.9150,361.1250 103.1150,361.1250 Z" /> 
-<path style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;fill-rule:evenodd;" d="M 103.1150,360.9250 103.9150,360.9250 103.9150,360.6250 103.1150,360.6250 Z" /> 
-<path style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;fill-rule:evenodd;" d="M 103.1150,360.4250 103.9150,360.4250 103.9150,360.1250 103.1150,360.1250 Z" /> 
-<path style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;fill-rule:evenodd;" d="M 103.1150,359.9250 103.9150,359.9250 103.9150,359.6250 103.1150,359.6250 Z" /> 
-<path style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;fill-rule:evenodd;" d="M 103.1150,359.4250 103.9150,359.4250 103.9150,359.1250 103.1150,359.1250 Z" /> 
-<path style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;fill-rule:evenodd;" d="M 103.1150,358.9250 103.9150,358.9250 103.9150,358.6250 103.1150,358.6250 Z" /> 
-<path style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;fill-rule:evenodd;" d="M 103.1150,358.4250 103.9150,358.4250 103.9150,358.1250 103.1150,358.1250 Z" /> 
-<path style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;fill-rule:evenodd;" d="M 103.1150,357.9250 103.9150,357.9250 103.9150,357.6250 103.1150,357.6250 Z" /> 
-<path style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;fill-rule:evenodd;" d="M 103.1150,357.4250 103.9150,357.4250 103.9150,357.1250 103.1150,357.1250 Z" /> 
-<path style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;fill-rule:evenodd;" d="M 103.1150,356.9250 103.9150,356.9250 103.9150,356.6250 103.1150,356.6250 Z" /> 
-<path style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;fill-rule:evenodd;" d="M 103.1150,356.4250 103.9150,356.4250 103.9150,356.1250 103.1150,356.1250 Z" /> 
-<path style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;fill-rule:evenodd;" d="M 103.1150,355.9250 103.9150,355.9250 103.9150,355.6250 103.1150,355.6250 Z" /> 
-<path style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;fill-rule:evenodd;" d="M 105.6150,365.4750 106.4150,365.4750 106.4150,365.0750 105.6150,365.0750 Z" /> 
-<path style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;fill-rule:evenodd;" d="M 105.6150,354.9750 106.4150,354.9750 106.4150,354.5750 105.6150,354.5750 Z" /> 
+<path style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;fill-rule:evenodd;" d="M 102.4650,342.6650 102.4650,344.3650 104.1650,344.3650 104.1650,342.6650 Z" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="103.3150" cy="346.0550" r="0.8500" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="103.3150" cy="348.5950" r="0.8500" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="103.3150" cy="351.1350" r="0.8500" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="103.3150" cy="353.6750" r="0.8500" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="103.3150" cy="356.2150" r="0.8500" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="103.3150" cy="358.7550" r="0.8500" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="103.3150" cy="361.2950" r="0.8500" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="103.3150" cy="363.8350" r="0.8500" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="103.3150" cy="366.3750" r="0.8500" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="103.3150" cy="368.9150" r="0.8500" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="103.3150" cy="371.4550" r="0.8500" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="103.3150" cy="373.9950" r="0.8500" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="103.3150" cy="376.5350" r="0.8500" /> 
 <path style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;fill-rule:evenodd;" d="M 231.5150,392.4050 231.5150,393.4950 232.1150,393.4950 232.1150,392.4050 Z" /> 
 <path style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;fill-rule:evenodd;" d="M 232.3150,392.4050 232.3150,393.4950 232.9150,393.4950 232.9150,392.4050 Z" /> 
 <path style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;fill-rule:evenodd;" d="M 233.6150,392.4050 233.6150,393.5450 233.9150,393.5450 233.9150,392.4050 Z" /> 
@@ -202,6 +222,9 @@
 <circle cx="85.3150" cy="275.7500" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="94.9150" cy="366.3750" r="0.3000" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="221.8150" cy="222.4250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
@@ -271,16 +294,10 @@
 <circle cx="142.3650" cy="299.0750" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="108.8150" cy="346.5250" r="0.3000" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="222.3650" cy="19.0750" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="62.3650" cy="59.0750" r="0.4500" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="104.9150" cy="342.5250" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="85.3150" cy="37.0500" r="0.3000" /> 
@@ -316,16 +333,19 @@
 <circle cx="75.8150" cy="275.7500" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="21.8150" cy="302.4250" r="0.4500" /> 
+<circle cx="94.9150" cy="371.4550" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="111.0150" cy="367.8250" r="0.3000" /> 
+<circle cx="21.8150" cy="302.4250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="22.3650" cy="139.0750" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="85.3150" cy="117.0500" r="0.3000" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="94.9150" cy="351.1350" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="261.8150" cy="302.4250" r="0.4500" /> 
@@ -346,10 +366,10 @@
 <circle cx="222.3650" cy="219.0750" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="233.8150" cy="370.7250" r="0.3000" /> 
+<circle cx="85.3150" cy="35.7500" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="85.3150" cy="35.7500" r="0.3000" /> 
+<circle cx="107.3650" cy="369.3250" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="75.8150" cy="115.7500" r="0.3000" /> 
@@ -394,9 +414,6 @@
 <circle cx="302.3650" cy="99.0750" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="108.5150" cy="367.4250" r="0.3000" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="301.8150" cy="22.4250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
@@ -425,9 +442,6 @@
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="234.7150" cy="31.7250" r="0.4500" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="102.4150" cy="364.2750" r="0.2500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="141.8150" cy="62.4250" r="0.4500" /> 
@@ -503,9 +517,6 @@
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="62.3650" cy="259.0750" r="0.4500" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="108.8150" cy="349.0250" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="222.3650" cy="259.0750" r="0.4500" /> 
@@ -586,6 +597,9 @@
 <circle cx="142.3650" cy="139.0750" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="94.9150" cy="368.9150" r="0.3000" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="222.3650" cy="139.0750" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
@@ -655,6 +669,9 @@
 <circle cx="222.3650" cy="59.0750" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="107.3650" cy="374.4050" r="0.3000" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="142.3650" cy="19.0750" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
@@ -691,13 +708,22 @@
 <circle cx="101.8150" cy="62.4250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="105.4150" cy="339.6250" r="0.3000" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="140.0150" cy="320.0250" r="0.4500" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="232.3150" cy="374.2250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="70.0150" cy="308.5250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="50.0150" cy="360.5250" r="0.4500" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="250.9150" cy="373.7250" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="266.9150" cy="330.8250" r="0.3000" /> 
@@ -707,9 +733,6 @@
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="50.0150" cy="340.0250" r="0.4500" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="231.9150" cy="383.9250" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="160.0150" cy="320.0250" r="0.4500" /> 
@@ -730,9 +753,6 @@
 <circle cx="40.0150" cy="320.0250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="231.9150" cy="378.0750" r="0.3000" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="26.0150" cy="360.5250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
@@ -745,16 +765,22 @@
 <circle cx="230.0150" cy="320.0250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="233.0150" cy="378.0750" r="0.3000" /> 
+<circle cx="237.8150" cy="374.2250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="26.0150" cy="340.0250" r="0.4500" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="233.4150" cy="374.2250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="42.0150" cy="360.5250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="250.0150" cy="308.5250" r="0.4500" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="236.7150" cy="374.2250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="100.0150" cy="320.0250" r="0.4500" /> 
@@ -775,19 +801,22 @@
 <circle cx="50.0150" cy="308.5250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="234.2150" cy="383.9250" r="0.3000" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="130.0150" cy="308.5250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="230.8150" cy="378.0750" r="0.3000" /> 
+<circle cx="240.0150" cy="374.2250" r="0.4500" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="238.9150" cy="374.2250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="30.0150" cy="320.0250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="70.0150" cy="320.0250" r="0.4500" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="234.5150" cy="374.2250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="220.7650" cy="376.0250" r="0.3000" /> 
@@ -805,9 +834,6 @@
 <circle cx="120.0150" cy="320.0250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="233.0650" cy="383.9250" r="0.3000" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="220.0150" cy="308.5250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
@@ -820,6 +846,9 @@
 <circle cx="268.5150" cy="329.4250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="235.6150" cy="374.2250" r="0.4500" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="200.0150" cy="320.0250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
@@ -827,42 +856,6 @@
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="267.4150" cy="329.4250" r="0.4500" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="232.8150" cy="382.3250" r="0.3000" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="227.9150" cy="376.7750" r="0.3000" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="237.4150" cy="373.3750" r="0.3000" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="237.2150" cy="379.2750" r="0.3000" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="237.1650" cy="381.2250" r="0.3000" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="235.0150" cy="373.3750" r="0.3000" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="231.8150" cy="380.1950" r="0.3000" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="230.2150" cy="376.8750" r="0.3000" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="235.0150" cy="376.7750" r="0.3000" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="232.8150" cy="379.2750" r="0.3000" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="237.4150" cy="376.8750" r="0.3000" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="238.2150" cy="380.1950" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="48.8150" cy="211.0250" r="0.4500" /> 
@@ -886,6 +879,9 @@
 <circle cx="217.6650" cy="140.0250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="263.2150" cy="388.2250" r="0.3000" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="125.2150" cy="83.0250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
@@ -898,6 +894,9 @@
 <circle cx="258.2150" cy="222.4250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="94.9150" cy="361.2950" r="0.3000" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="224.2150" cy="389.0250" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
@@ -905,9 +904,6 @@
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="285.2150" cy="83.0250" r="0.4500" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="106.0150" cy="354.0250" r="0.2500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="258.2150" cy="182.4250" r="0.4500" /> 
@@ -937,9 +933,6 @@
 <circle cx="298.2150" cy="182.4250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="232.9150" cy="381.1250" r="0.3000" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="89.6150" cy="129.8750" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
@@ -965,9 +958,6 @@
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="18.2150" cy="22.4250" r="0.4500" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="238.6150" cy="370.7250" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="18.2150" cy="182.4250" r="0.4500" /> 
@@ -1003,9 +993,6 @@
 <circle cx="177.6650" cy="260.0250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="227.5150" cy="383.1850" r="0.4500" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="168.8150" cy="211.0250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
@@ -1039,6 +1026,9 @@
 <circle cx="230.8150" cy="388.6250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="254.7150" cy="373.7250" r="0.3000" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="205.2150" cy="83.0250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
@@ -1063,7 +1053,10 @@
 <circle cx="85.3150" cy="197.0500" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="225.0150" cy="383.1850" r="0.4500" /> 
+<circle cx="213.5150" cy="326.0250" r="0.3000" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="227.6150" cy="377.7250" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="98.2150" cy="102.4250" r="0.4500" /> 
@@ -1123,9 +1116,6 @@
 <circle cx="124.4150" cy="244.1750" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="62.7150" cy="339.5250" r="0.3000" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="84.2150" cy="200.3000" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
@@ -1136,6 +1126,9 @@
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="165.2150" cy="243.0250" r="0.4500" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="106.4150" cy="358.8450" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="178.2150" cy="262.4250" r="0.4500" /> 
@@ -1177,7 +1170,7 @@
 <circle cx="18.2150" cy="142.4250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="230.2150" cy="375.1750" r="0.3000" /> 
+<circle cx="246.9150" cy="377.6250" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="57.6650" cy="60.0250" r="0.4500" /> 
@@ -1198,9 +1191,6 @@
 <circle cx="177.6650" cy="300.0250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="106.0150" cy="366.0250" r="0.2500" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="17.6650" cy="180.0250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
@@ -1210,7 +1200,7 @@
 <circle cx="85.2150" cy="163.0250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="230.0150" cy="383.1850" r="0.4500" /> 
+<circle cx="95.0150" cy="357.4850" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="249.6150" cy="129.8750" r="0.4500" /> 
@@ -1246,9 +1236,6 @@
 <circle cx="58.2150" cy="182.4250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="108.5150" cy="371.6250" r="0.3000" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="45.2150" cy="3.0250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
@@ -1264,6 +1251,9 @@
 <circle cx="97.6650" cy="100.0250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="239.0150" cy="369.3650" r="0.4500" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="268.5150" cy="334.1850" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
@@ -1277,6 +1267,9 @@
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="218.2150" cy="262.4250" r="0.4500" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="106.4150" cy="346.4850" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="297.6650" cy="20.0250" r="0.4500" /> 
@@ -1345,9 +1338,6 @@
 <circle cx="98.2150" cy="262.4250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="102.4150" cy="363.2750" r="0.2500" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="48.8150" cy="131.0250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
@@ -1367,6 +1357,12 @@
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="284.4150" cy="244.1750" r="0.4500" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="262.6650" cy="378.9250" r="0.3000" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="106.4150" cy="376.5250" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="58.2150" cy="302.4250" r="0.4500" /> 
@@ -1447,16 +1443,10 @@
 <circle cx="128.8150" cy="291.0250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="109.1150" cy="342.5250" r="0.3000" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="244.2150" cy="276.4000" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="290.8250" cy="327.9750" r="0.3000" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="232.6150" cy="375.2750" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="89.6150" cy="209.8750" r="0.4500" /> 
@@ -1466,6 +1456,9 @@
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="289.6150" cy="289.8750" r="0.4500" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="234.0150" cy="369.3650" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="244.2150" cy="40.3000" r="0.3000" /> 
@@ -1528,13 +1521,7 @@
 <circle cx="178.2150" cy="142.4250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="208.6150" cy="326.0250" r="0.3000" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="58.2150" cy="62.4250" r="0.4500" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="108.8150" cy="351.5250" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="289.5550" cy="333.3750" r="0.3000" /> 
@@ -1579,9 +1566,6 @@
 <circle cx="285.2150" cy="243.0250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="111.0150" cy="371.2250" r="0.3000" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="241.3150" cy="387.6000" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
@@ -1589,9 +1573,6 @@
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="169.6150" cy="129.8750" r="0.4500" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="240.0150" cy="383.0250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="178.2150" cy="302.4250" r="0.4500" /> 
@@ -1637,6 +1618,9 @@
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="88.8150" cy="51.0250" r="0.4500" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="260.7150" cy="388.2250" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="165.2150" cy="163.0250" r="0.4500" /> 
@@ -1699,6 +1683,9 @@
 <circle cx="164.4150" cy="244.1750" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="248.6150" cy="377.5250" r="0.3000" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="8.8150" cy="291.0250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
@@ -1723,9 +1710,6 @@
 <circle cx="204.4150" cy="4.1750" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="237.4150" cy="375.1750" r="0.3000" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="284.4150" cy="4.1750" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
@@ -1733,6 +1717,9 @@
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="169.6150" cy="49.8750" r="0.4500" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="236.5150" cy="369.3650" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="258.2150" cy="302.4250" r="0.4500" /> 
@@ -1777,6 +1764,9 @@
 <circle cx="229.6150" cy="388.6250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="249.5400" cy="379.1200" r="0.3000" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="217.6650" cy="20.0250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
@@ -1796,6 +1786,9 @@
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="4.4150" cy="84.1750" r="0.4500" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="252.8150" cy="373.8250" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="137.6650" cy="180.0250" r="0.4500" /> 
@@ -1820,9 +1813,6 @@
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="84.2150" cy="120.3000" r="0.3000" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="236.2150" cy="370.8250" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="258.2150" cy="62.4250" r="0.4500" /> 
@@ -1912,7 +1902,7 @@
 <circle cx="239.4150" cy="116.4000" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="95.4150" cy="351.5250" r="0.3000" /> 
+<circle cx="96.0150" cy="360.0250" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="53.5250" cy="381.5250" r="0.3000" /> 
@@ -1921,34 +1911,19 @@
 <circle cx="62.0150" cy="381.5250" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="104.6150" cy="351.5250" r="0.3000" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="95.4150" cy="363.7750" r="0.2500" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="62.0150" cy="338.8250" r="0.3000" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="39.5550" cy="380.3250" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="60.8150" cy="337.6250" r="0.3000" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="96.6150" cy="360.2750" r="0.2500" /> 
+<circle cx="97.2150" cy="347.3250" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="60.8150" cy="380.3250" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="98.4150" cy="352.4050" r="0.3000" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="59.6150" cy="379.1250" r="0.3000" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="59.6150" cy="336.4250" r="0.3000" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="97.8150" cy="361.2750" r="0.2500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="37.0150" cy="379.1250" r="0.3000" /> 
@@ -1957,43 +1932,31 @@
 <circle cx="60.2150" cy="379.7250" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="97.8150" cy="362.5650" r="0.3000" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="38.2850" cy="379.7250" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="60.2150" cy="337.0250" r="0.3000" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="97.2150" cy="361.7750" r="0.2500" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="102.4150" cy="362.2750" r="0.2500" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="59.0150" cy="335.8250" r="0.3000" /> 
+<circle cx="99.0150" cy="354.9450" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="59.0150" cy="378.5250" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="100.2150" cy="360.7750" r="0.2500" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="57.2150" cy="376.7250" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="57.2150" cy="334.0250" r="0.3000" /> 
+<circle cx="100.8150" cy="349.8650" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="28.1250" cy="376.7250" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="101.9150" cy="362.7750" r="0.2500" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="61.4150" cy="380.9250" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="61.4150" cy="338.2250" r="0.3000" /> 
+<circle cx="96.6150" cy="357.4850" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="5.2150" cy="51.0250" r="0.4500" /> 
@@ -2410,16 +2373,16 @@
 <circle cx="248.8150" cy="83.0250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="210.0150" cy="326.0250" r="0.3000" /> 
+<circle cx="215.0150" cy="326.0250" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="288.2850" cy="324.6250" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="284.4750" cy="324.6250" r="0.3000" /> 
+<circle cx="216.0150" cy="325.0250" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="211.0150" cy="325.0250" r="0.3000" /> 
+<circle cx="284.4750" cy="324.6250" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="274.3650" cy="327.0250" r="0.3000" /> 
@@ -2429,6 +2392,12 @@
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="262.7150" cy="334.1250" r="0.3000" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="253.7650" cy="384.6250" r="0.3000" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="253.7650" cy="377.6250" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="303.7150" cy="60.9750" r="0.4500" /> 
@@ -2623,16 +2592,25 @@
 <circle cx="75.8150" cy="279.6500" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="249.4150" cy="385.9250" r="0.3000" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="252.4150" cy="381.5250" r="0.3000" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="245.6150" cy="385.2250" r="0.3000" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="231.2650" cy="383.6250" r="0.3000" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="20.5050" cy="375.5250" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="101.4150" cy="357.2750" r="0.2500" /> 
+<circle cx="102.0150" cy="375.2650" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="56.0150" cy="375.5250" r="0.3000" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="56.0150" cy="332.8250" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="25.5850" cy="376.1250" r="0.3000" /> 
@@ -2641,25 +2619,10 @@
 <circle cx="56.6150" cy="376.1250" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="56.6150" cy="333.4250" r="0.3000" /> 
+<circle cx="101.4150" cy="370.1850" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="108.1650" cy="340.1250" r="0.3000" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="100.8150" cy="358.7750" r="0.2500" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="100.8150" cy="340.1250" r="0.3000" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="58.4150" cy="335.2250" r="0.3000" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="99.0150" cy="358.2750" r="0.2500" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="104.6150" cy="346.5250" r="0.3000" /> 
+<circle cx="105.1650" cy="378.9250" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="58.4150" cy="377.9250" r="0.3000" /> 
@@ -2668,7 +2631,13 @@
 <circle cx="31.9350" cy="377.9250" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="99.0150" cy="346.5250" r="0.3000" /> 
+<circle cx="99.6150" cy="365.1050" r="0.3000" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="107.5650" cy="378.9250" r="0.3000" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="105.1150" cy="366.3750" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="29.3950" cy="377.3250" r="0.3000" /> 
@@ -2677,16 +2646,7 @@
 <circle cx="57.8150" cy="377.3250" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="104.6150" cy="349.0250" r="0.3000" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="99.6150" cy="349.0250" r="0.3000" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="57.8150" cy="334.6250" r="0.3000" /> 
-</g>
-<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
-<circle cx="99.6150" cy="357.7750" r="0.2500" /> 
+<circle cx="100.2150" cy="372.7250" r="0.3000" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="82.2650" cy="325.0250" r="0.3000" /> 
@@ -2716,47 +2676,21 @@
 <circle cx="237.5150" cy="385.0250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="251.9150" cy="391.2250" r="0.3000" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="239.4150" cy="387.4250" r="0.4500" /> 
 </g>
 <g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
+<circle cx="282.4150" cy="391.2250" r="0.3000" /> 
+</g>
+<g style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;">
 <circle cx="238.6150" cy="390.0250" r="0.4500" /> 
-</g>
-<g style="fill:none;  stroke:#4D7FC4; stroke-width:0.3000; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
-<path d="M103.5150 364.2750 L102.4150 364.2750 " />
-</g>
-<g style="fill:none;  stroke:#4D7FC4; stroke-width:0.2000; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
-<path d="M230.9150 382.3250 L229.0150 380.4250 " />
-<path d="M232.8150 382.3250 L230.9150 382.3250 " />
-<path d="M229.0150 377.8750 L227.9150 376.7750 " />
-<path d="M229.0150 380.4250 L229.0150 377.8750 " />
-<path d="M236.7150 374.0750 L237.4150 373.3750 " />
-<path d="M237.2150 379.2750 L236.7150 378.7750 " />
-<path d="M236.7150 378.7750 L236.7150 374.0750 " />
-<path d="M236.1150 374.4750 L235.0150 373.3750 " />
-<path d="M236.1150 380.1750 L236.1150 374.4750 " />
-<path d="M237.1650 381.2250 L236.1150 380.1750 " />
-<path d="M230.0150 377.0750 L230.2150 376.8750 " />
-<path d="M230.0150 378.3950 L230.0150 377.0750 " />
-<path d="M231.8150 380.1950 L230.0150 378.3950 " />
-<path d="M232.8150 379.2750 L234.2150 379.2750 " />
-<path d="M234.2150 379.2750 L235.0150 378.4750 " />
-<path d="M235.0150 378.4750 L235.0150 376.7750 " />
-<path d="M238.2150 377.6750 L237.4150 376.8750 " />
-<path d="M238.2150 380.1950 L238.2150 377.6750 " />
-</g>
-<g style="fill:none;  stroke:#4D7FC4; stroke-width:0.3000; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
-<path d="M106.0150 354.7750 L106.0150 354.0250 " />
-<path d="M103.5150 363.2750 L102.4150 363.2750 " />
 </g>
 <g style="fill:none;  stroke:#4D7FC4; stroke-width:0.5000; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
 <path d="M231.8150 393.2000 L230.6900 393.2000 " />
 <path d="M238.2150 393.2000 L239.3400 393.2000 " />
 <path d="M238.2150 392.7000 L239.3400 392.7000 " />
-</g>
-<g style="fill:none;  stroke:#4D7FC4; stroke-width:0.3000; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
-<path d="M106.0150 365.2750 L106.0150 366.0250 " />
-</g>
-<g style="fill:none;  stroke:#4D7FC4; stroke-width:0.5000; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
 <path d="M231.8150 392.7000 L230.6900 392.7000 " />
 </g>
 <g style="fill:none;  stroke:#4D7FC4; stroke-width:0.1500; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
@@ -2787,77 +2721,64 @@
 </g>
 <g style="fill:none;  stroke:#4D7FC4; stroke-width:0.2000; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
 <path d="M15.4250 389.3750 L17.8150 389.3750 " />
-</g>
-<g style="fill:none;  stroke:#4D7FC4; stroke-width:0.1500; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
-<path d="M95.4150 363.7750 L103.5150 363.7750 " />
-</g>
-<g style="fill:none;  stroke:#4D7FC4; stroke-width:0.2000; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
-<path d="M95.4150 351.5250 L104.6150 351.5250 " />
+<path d="M62.0150 338.8250 L96.0150 338.8250 " />
+<path d="M96.0150 338.8250 L96.0150 360.0250 " />
 <path d="M62.0150 381.5250 L62.0150 338.8250 " />
 <path d="M53.5250 390.7550 L53.5250 381.5250 " />
 <path d="M40.8250 393.2950 L39.5550 392.0250 " />
 <path d="M39.5550 392.0250 L39.5550 380.3250 " />
-</g>
-<g style="fill:none;  stroke:#4D7FC4; stroke-width:0.1500; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
-<path d="M96.6150 360.2750 L103.5150 360.2750 " />
-</g>
-<g style="fill:none;  stroke:#4D7FC4; stroke-width:0.2000; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
+<path d="M60.8150 337.6250 L97.2150 337.6250 " />
+<path d="M97.2150 337.6250 L97.2150 347.3250 " />
 <path d="M60.8150 380.3250 L60.8150 337.6250 " />
 <path d="M59.6150 379.1250 L59.6150 336.4250 " />
-</g>
-<g style="fill:none;  stroke:#4D7FC4; stroke-width:0.1500; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
-<path d="M97.8150 361.2750 L103.5150 361.2750 " />
-</g>
-<g style="fill:none;  stroke:#4D7FC4; stroke-width:0.2000; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
 <path d="M37.0150 392.0250 L37.0150 379.1250 " />
+<path d="M59.6150 336.4250 L98.4150 336.4250 " />
+<path d="M98.4150 336.4250 L98.4150 352.4050 " />
 <path d="M38.2850 393.2950 L37.0150 392.0250 " />
+<path d="M60.2150 337.0250 L97.8150 337.0250 " />
 <path d="M60.2150 379.7250 L60.2150 337.0250 " />
+<path d="M97.8150 337.0250 L97.8150 362.5650 " />
 <path d="M38.2850 390.7550 L38.2850 379.7250 " />
 </g>
-<g style="fill:none;  stroke:#4D7FC4; stroke-width:0.1500; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
-<path d="M97.2150 361.7750 L103.5150 361.7750 " />
-<path d="M102.4150 362.2750 L103.5150 362.2750 " />
-</g>
 <g style="fill:none;  stroke:#4D7FC4; stroke-width:0.1270; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
+<path d="M59.0150 335.8250 L99.0150 335.8250 " />
+<path d="M99.0150 335.8250 L99.0150 354.9450 " />
 <path d="M59.0150 378.5250 L59.0150 335.8250 " />
 </g>
 <g style="fill:none;  stroke:#4D7FC4; stroke-width:0.2000; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
 <path d="M28.1250 390.7550 L28.1250 376.7250 " />
-</g>
-<g style="fill:none;  stroke:#4D7FC4; stroke-width:0.1500; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
-<path d="M100.2150 360.7750 L103.5150 360.7750 " />
-</g>
-<g style="fill:none;  stroke:#4D7FC4; stroke-width:0.2000; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
+<path d="M100.8150 334.0250 L100.8150 349.8650 " />
 <path d="M57.2150 376.7250 L57.2150 334.0250 " />
-</g>
-<g style="fill:none;  stroke:#4D7FC4; stroke-width:0.1500; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
-<path d="M101.9150 362.7750 L103.5150 362.7750 " />
+<path d="M57.2150 334.0250 L100.8150 334.0250 " />
 </g>
 <g style="fill:none;  stroke:#4D7FC4; stroke-width:0.1270; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
+<path d="M61.4150 338.2250 L96.6150 338.2250 " />
+<path d="M96.6150 338.2250 L96.6150 357.4850 " />
 <path d="M61.4150 380.9250 L61.4150 338.2250 " />
 </g>
 <g style="fill:none;  stroke:#4D7FC4; stroke-width:0.2000; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
 <path d="M288.2850 326.0250 L288.2850 324.6250 " />
-<path d="M210.0150 326.0250 L282.0150 326.0250 " />
+<path d="M215.0150 326.0250 L282.0150 326.0250 " />
 <path d="M282.0150 326.0250 L288.2850 326.0250 " />
 <path d="M284.4750 325.0250 L284.4750 324.6250 " />
 <path d="M282.0150 325.0250 L284.4750 325.0250 " />
-<path d="M211.0150 325.0250 L282.0150 325.0250 " />
+<path d="M216.0150 325.0250 L282.0150 325.0250 " />
 <path d="M58.6050 390.7550 L57.3350 392.0250 " />
-<path d="M212.0150 327.0250 L272.0150 327.0250 " />
+<path d="M217.0150 327.0250 L272.0150 327.0250 " />
+<path d="M57.3350 396.0250 L217.0150 396.0250 " />
 <path d="M57.3350 392.0250 L57.3350 396.0250 " />
 <path d="M272.0150 327.0250 L274.3650 327.0250 " />
-<path d="M57.3350 396.0250 L212.0150 396.0250 " />
-<path d="M212.0150 396.0250 L212.0150 327.0250 " />
-<path d="M56.0650 397.2250 L213.0150 397.2250 " />
+<path d="M217.0150 396.0250 L217.0150 327.0250 " />
+<path d="M218.0150 328.0250 L271.0150 328.0250 " />
 <path d="M271.0150 328.0250 L271.0150 334.1250 " />
+<path d="M56.0650 397.2250 L218.0150 397.2250 " />
 <path d="M56.0650 393.2950 L56.0650 397.2250 " />
-<path d="M213.0150 328.0250 L271.0150 328.0250 " />
 <path d="M262.7150 335.1250 L262.7150 334.1250 " />
 <path d="M271.0150 334.1250 L271.4150 334.5250 " />
 <path d="M271.4150 334.5250 L270.8150 335.1250 " />
+<path d="M218.0150 397.2250 L218.0150 328.0250 " />
 <path d="M270.8150 335.1250 L262.7150 335.1250 " />
-<path d="M213.0150 397.2250 L213.0150 328.0250 " />
+<path d="M253.7650 377.6250 L253.7650 384.6250 " />
 <path d="M244.2150 37.7000 L247.6150 37.7000 " />
 </g>
 <g style="fill:none;  stroke:#4D7FC4; stroke-width:0.3100; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
@@ -3086,34 +3007,32 @@
 </g>
 <g style="fill:none;  stroke:#4D7FC4; stroke-width:0.2000; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
 <path d="M75.8150 279.6500 L72.4150 279.6500 " />
+<path d="M252.4150 381.5250 L252.4150 382.9250 " />
+<path d="M252.4150 382.9250 L249.4150 385.9250 " />
+<path d="M245.6150 383.6250 L245.6150 385.2250 " />
+<path d="M231.2650 383.6250 L245.6150 383.6250 " />
 <path d="M56.0150 375.5250 L56.0150 332.8250 " />
 <path d="M20.5050 390.7550 L20.5050 375.5250 " />
-</g>
-<g style="fill:none;  stroke:#4D7FC4; stroke-width:0.1500; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
-<path d="M101.4150 357.2750 L103.5150 357.2750 " />
-<path d="M100.8150 358.7750 L103.5150 358.7750 " />
-</g>
-<g style="fill:none;  stroke:#4D7FC4; stroke-width:0.2000; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
+<path d="M56.0150 332.8250 L102.0150 332.8250 " />
+<path d="M102.0150 332.8250 L102.0150 375.2650 " />
+<path d="M101.4150 333.4250 L101.4150 370.1850 " />
 <path d="M25.5850 390.7550 L25.5850 376.1250 " />
+<path d="M56.6150 333.4250 L101.4150 333.4250 " />
 <path d="M56.6150 376.1250 L56.6150 333.4250 " />
-<path d="M100.8150 340.1250 L108.1650 340.1250 " />
+<path d="M103.3150 368.9150 L105.1650 368.9150 " />
+<path d="M105.1650 368.9150 L105.1650 378.9250 " />
 <path d="M58.4150 377.9250 L58.4150 335.2250 " />
-<path d="M99.0150 346.5250 L104.6150 346.5250 " />
 <path d="M31.9350 392.0250 L31.9350 377.9250 " />
 <path d="M33.2050 393.2950 L31.9350 392.0250 " />
-</g>
-<g style="fill:none;  stroke:#4D7FC4; stroke-width:0.1500; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
-<path d="M99.0150 358.2750 L103.5150 358.2750 " />
-</g>
-<g style="fill:none;  stroke:#4D7FC4; stroke-width:0.2000; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
+<path d="M99.6150 335.2250 L99.6150 365.1050 " />
+<path d="M58.4150 335.2250 L99.6150 335.2250 " />
+<path d="M105.8150 378.9250 L107.5650 378.9250 " />
+<path d="M105.1150 366.3750 L105.8150 366.3750 " />
+<path d="M105.8150 366.3750 L105.8150 378.9250 " />
 <path d="M57.8150 377.3250 L57.8150 334.6250 " />
 <path d="M29.3950 392.0250 L29.3950 377.3250 " />
-<path d="M99.6150 349.0250 L104.6150 349.0250 " />
-</g>
-<g style="fill:none;  stroke:#4D7FC4; stroke-width:0.1500; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
-<path d="M99.6150 357.7750 L103.5150 357.7750 " />
-</g>
-<g style="fill:none;  stroke:#4D7FC4; stroke-width:0.2000; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
+<path d="M100.2150 334.6250 L100.2150 372.7250 " />
+<path d="M57.8150 334.6250 L100.2150 334.6250 " />
 <path d="M30.6650 393.2950 L29.3950 392.0250 " />
 <path d="M20.1150 374.5250 L20.1150 325.0250 " />
 <path d="M21.7750 392.0250 L21.7750 374.5250 " />
@@ -3130,48 +3049,739 @@
 <path d="M236.7650 391.8750 L236.3150 391.4250 " />
 <path d="M236.7650 392.9750 L236.7650 391.8750 " />
 </g>
+<g style="fill:none;  stroke:#4D7FC4; stroke-width:0.3100; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
+<path d="M238.6150 390.0250 L239.8150 391.2250 " />
+</g>
 <g style="fill:none;  stroke:#4D7FC4; stroke-width:0.6000; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
 <path d="M232.6150 391.5500 L232.6150 391.0250 " />
 <path d="M232.6150 392.9500 L232.6150 391.5500 " />
 <path d="M237.4150 392.9500 L237.4150 391.5500 " />
+</g>
+<g style="fill:none;  stroke:#4D7FC4; stroke-width:0.3100; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
+<path d="M251.9150 391.2250 L282.4150 391.2250 " />
+</g>
+<g style="fill:none;  stroke:#4D7FC4; stroke-width:0.6000; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
 <path d="M237.4150 391.5500 L237.4150 391.0250 " />
+</g>
+<g style="fill:none;  stroke:#4D7FC4; stroke-width:0.3100; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
+<path d="M239.8150 391.2250 L251.9150 391.2250 " />
 <path style="fill:#4D7FC4; fill-opacity:1.0000; stroke:none;fill-rule:evenodd;" d="M 235.4056,384.2439 235.3853,384.2636 231.4355,389.3983 231.4150,389.4560 231.4150,389.4587 231.4150,391.9260 231.4339,391.9842 231.4834,392.0202 231.5140,392.0250 233.3655,392.0250 233.3804,392.0202 233.3961,392.0202 233.4088,392.0109 233.4237,392.0061 233.4329,391.9934 233.4456,391.9842 233.4504,391.9693 233.4597,391.9566 233.4645,391.9260 233.4645,391.9155 233.4456,391.8573 233.4150,391.8297 233.4077,391.8255 233.3145,391.7323 233.2486,391.6182 233.2145,391.4909 233.2145,391.3591 233.2486,391.2318 233.2486,391.2318 233.2486,391.2318 233.3145,391.1177 233.3145,391.1177 233.3145,391.1177 233.4077,391.0245 233.4077,391.0245 233.4077,391.0245 233.5218,390.9586 233.5218,390.9586 233.5712,390.9454 233.6491,390.9245 233.7809,390.9245 233.8588,390.9454 233.9082,390.9586 234.0223,391.0245 234.1155,391.1177 234.1814,391.2318 234.1814,391.2318 234.2155,391.3591 234.2155,391.4909 234.2051,391.5295 234.1814,391.6182 234.1155,391.7323 234.1155,391.7323 234.1155,391.7323 234.0945,391.7533 234.0909,391.7604 234.0844,391.7651 234.0772,391.7872 234.0667,391.8078 234.0655,391.8233 234.0655,391.9260 234.0844,391.9842 234.1339,392.0202 234.1645,392.0250 235.9838,392.0250 236.0419,392.0061 236.0779,391.9566 236.0779,391.8954 236.0419,391.8459 236.0333,391.8403 236.0077,391.8255 235.9145,391.7323 235.8486,391.6182 235.8145,391.4909 235.8145,391.3591 235.8486,391.2318 235.8486,391.2318 235.8486,391.2318 235.9145,391.1177 235.9145,391.1177 235.9145,391.1177 236.0077,391.0245 236.0077,391.0245 236.0077,391.0245 236.1218,390.9586 236.1218,390.9586 236.1712,390.9454 236.2491,390.9245 236.3809,390.9245 236.4588,390.9454 236.5082,390.9586 236.6223,391.0245 236.7155,391.1177 236.7814,391.2318 236.8155,391.3591 236.8155,391.4595 236.8344,391.5177 236.8445,391.5295 236.9495,391.6345 236.9495,391.6345 237.0055,391.6905 237.0450,391.7590 237.0450,391.7590 237.0655,391.8354 237.0655,391.9260 237.0844,391.9842 237.1339,392.0202 237.1645,392.0250 240.1160,392.0250 240.1742,392.0061 240.2102,391.9566 240.2150,391.9260 240.2150,384.3240 240.1961,384.2658 240.1466,384.2298 240.1160,384.2250 235.4637,384.2250 Z" /> 
 </g>
 <g style="fill:none;  stroke:#E8B2A7; stroke-width:0.1500; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
-<text x="99.3150" y="367.1250" textLength="3.1071" font-size="1.3333" lengthAdjust="spacingAndGlyphs" text-anchor="middle" opacity="0" stroke-opacity="0">VCC</text>
-<g class="stroked-text"><desc>VCC</desc>
-<path d="M97.9817 366.0798 L98.3150 367.0798 " />
-<path d="M98.3150 367.0798 L98.6483 366.0798 " />
-<path d="M99.5531 366.9846 L99.5055 367.0322 " />
-<path d="M99.5055 367.0322 L99.3626 367.0798 " />
-<path d="M99.3626 367.0798 L99.2674 367.0798 " />
-<path d="M99.2674 367.0798 L99.1245 367.0322 " />
-<path d="M99.1245 367.0322 L99.0293 366.9370 " />
-<path d="M99.0293 366.9370 L98.9817 366.8417 " />
-<path d="M98.9817 366.8417 L98.9340 366.6512 " />
-<path d="M98.9340 366.6512 L98.9340 366.5084 " />
-<path d="M98.9340 366.5084 L98.9817 366.3179 " />
-<path d="M98.9817 366.3179 L99.0293 366.2227 " />
-<path d="M99.0293 366.2227 L99.1245 366.1274 " />
-<path d="M99.1245 366.1274 L99.2674 366.0798 " />
-<path d="M99.2674 366.0798 L99.3626 366.0798 " />
-<path d="M99.3626 366.0798 L99.5055 366.1274 " />
-<path d="M99.5055 366.1274 L99.5531 366.1751 " />
-<path d="M100.5531 366.9846 L100.5055 367.0322 " />
-<path d="M100.5055 367.0322 L100.3626 367.0798 " />
-<path d="M100.3626 367.0798 L100.2674 367.0798 " />
-<path d="M100.2674 367.0798 L100.1245 367.0322 " />
-<path d="M100.1245 367.0322 L100.0293 366.9370 " />
-<path d="M100.0293 366.9370 L99.9817 366.8417 " />
-<path d="M99.9817 366.8417 L99.9340 366.6512 " />
-<path d="M99.9340 366.6512 L99.9340 366.5084 " />
-<path d="M99.9340 366.5084 L99.9817 366.3179 " />
-<path d="M99.9817 366.3179 L100.0293 366.2227 " />
-<path d="M100.0293 366.2227 L100.1245 366.1274 " />
-<path d="M100.1245 366.1274 L100.2674 366.0798 " />
-<path d="M100.2674 366.0798 L100.3626 366.0798 " />
-<path d="M100.3626 366.0798 L100.5055 366.1274 " />
-<path d="M100.5055 366.1274 L100.5531 366.1751 " />
+<text x="100.4900" y="346.5550" textLength="3.2976" font-size="1.3333" lengthAdjust="spacingAndGlyphs" text-anchor="middle" opacity="0" stroke-opacity="0">GND</text>
+<g class="stroked-text"><desc>GND</desc>
+<path d="M99.7281 345.5574 L99.6329 345.5098 " />
+<path d="M99.6329 345.5098 L99.4900 345.5098 " />
+<path d="M99.4900 345.5098 L99.3471 345.5574 " />
+<path d="M99.3471 345.5574 L99.2519 345.6527 " />
+<path d="M99.2519 345.6527 L99.2043 345.7479 " />
+<path d="M99.2043 345.7479 L99.1567 345.9384 " />
+<path d="M99.1567 345.9384 L99.1567 346.0812 " />
+<path d="M99.1567 346.0812 L99.2043 346.2717 " />
+<path d="M99.2043 346.2717 L99.2519 346.3670 " />
+<path d="M99.2519 346.3670 L99.3471 346.4622 " />
+<path d="M99.3471 346.4622 L99.4900 346.5098 " />
+<path d="M99.4900 346.5098 L99.5852 346.5098 " />
+<path d="M99.5852 346.5098 L99.7281 346.4622 " />
+<path d="M99.7281 346.4622 L99.7757 346.4146 " />
+<path d="M99.7757 346.4146 L99.7757 346.0812 " />
+<path d="M99.7757 346.0812 L99.5852 346.0812 " />
+<path d="M100.2043 346.5098 L100.2043 345.5098 " />
+<path d="M100.2043 345.5098 L100.7757 346.5098 " />
+<path d="M100.7757 346.5098 L100.7757 345.5098 " />
+<path d="M101.2519 346.5098 L101.2519 345.5098 " />
+<path d="M101.2519 345.5098 L101.4900 345.5098 " />
+<path d="M101.4900 345.5098 L101.6329 345.5574 " />
+<path d="M101.6329 345.5574 L101.7281 345.6527 " />
+<path d="M101.7281 345.6527 L101.7757 345.7479 " />
+<path d="M101.7757 345.7479 L101.8233 345.9384 " />
+<path d="M101.8233 345.9384 L101.8233 346.0812 " />
+<path d="M101.8233 346.0812 L101.7757 346.2717 " />
+<path d="M101.7757 346.2717 L101.7281 346.3670 " />
+<path d="M101.7281 346.3670 L101.6329 346.4622 " />
+<path d="M101.6329 346.4622 L101.4900 346.5098 " />
+<path d="M101.4900 346.5098 L101.2519 346.5098 " />
+</g><text x="100.4900" y="356.7150" textLength="2.6786" font-size="1.3333" lengthAdjust="spacingAndGlyphs" text-anchor="middle" opacity="0" stroke-opacity="0">SDI</text>
+<g class="stroked-text"><desc>SDI</desc>
+<path d="M99.4662 356.6222 L99.6090 356.6698 " />
+<path d="M99.6090 356.6698 L99.8471 356.6698 " />
+<path d="M99.8471 356.6698 L99.9424 356.6222 " />
+<path d="M99.9424 356.6222 L99.9900 356.5746 " />
+<path d="M99.9900 356.5746 L100.0376 356.4793 " />
+<path d="M100.0376 356.4793 L100.0376 356.3841 " />
+<path d="M100.0376 356.3841 L99.9900 356.2889 " />
+<path d="M99.9900 356.2889 L99.9424 356.2412 " />
+<path d="M99.9424 356.2412 L99.8471 356.1936 " />
+<path d="M99.8471 356.1936 L99.6567 356.1460 " />
+<path d="M99.6567 356.1460 L99.5614 356.0984 " />
+<path d="M99.5614 356.0984 L99.5138 356.0508 " />
+<path d="M99.5138 356.0508 L99.4662 355.9555 " />
+<path d="M99.4662 355.9555 L99.4662 355.8603 " />
+<path d="M99.4662 355.8603 L99.5138 355.7651 " />
+<path d="M99.5138 355.7651 L99.5614 355.7174 " />
+<path d="M99.5614 355.7174 L99.6567 355.6698 " />
+<path d="M99.6567 355.6698 L99.8948 355.6698 " />
+<path d="M99.8948 355.6698 L100.0376 355.7174 " />
+<path d="M100.4662 356.6698 L100.4662 355.6698 " />
+<path d="M100.4662 355.6698 L100.7043 355.6698 " />
+<path d="M100.7043 355.6698 L100.8471 355.7174 " />
+<path d="M100.8471 355.7174 L100.9424 355.8127 " />
+<path d="M100.9424 355.8127 L100.9900 355.9079 " />
+<path d="M100.9900 355.9079 L101.0376 356.0984 " />
+<path d="M101.0376 356.0984 L101.0376 356.2412 " />
+<path d="M101.0376 356.2412 L100.9900 356.4317 " />
+<path d="M100.9900 356.4317 L100.9424 356.5270 " />
+<path d="M100.9424 356.5270 L100.8471 356.6222 " />
+<path d="M100.8471 356.6222 L100.7043 356.6698 " />
+<path d="M100.7043 356.6698 L100.4662 356.6698 " />
+<path d="M101.4662 356.6698 L101.4662 355.6698 " />
+</g><text x="100.4900" y="359.2550" textLength="3.2024" font-size="1.3333" lengthAdjust="spacingAndGlyphs" text-anchor="middle" opacity="0" stroke-opacity="0">SCK</text>
+<g class="stroked-text"><desc>SCK</desc>
+<path d="M99.2043 359.1622 L99.3471 359.2098 " />
+<path d="M99.3471 359.2098 L99.5852 359.2098 " />
+<path d="M99.5852 359.2098 L99.6805 359.1622 " />
+<path d="M99.6805 359.1622 L99.7281 359.1146 " />
+<path d="M99.7281 359.1146 L99.7757 359.0193 " />
+<path d="M99.7757 359.0193 L99.7757 358.9241 " />
+<path d="M99.7757 358.9241 L99.7281 358.8289 " />
+<path d="M99.7281 358.8289 L99.6805 358.7812 " />
+<path d="M99.6805 358.7812 L99.5852 358.7336 " />
+<path d="M99.5852 358.7336 L99.3948 358.6860 " />
+<path d="M99.3948 358.6860 L99.2995 358.6384 " />
+<path d="M99.2995 358.6384 L99.2519 358.5908 " />
+<path d="M99.2519 358.5908 L99.2043 358.4955 " />
+<path d="M99.2043 358.4955 L99.2043 358.4003 " />
+<path d="M99.2043 358.4003 L99.2519 358.3051 " />
+<path d="M99.2519 358.3051 L99.2995 358.2574 " />
+<path d="M99.2995 358.2574 L99.3948 358.2098 " />
+<path d="M99.3948 358.2098 L99.6329 358.2098 " />
+<path d="M99.6329 358.2098 L99.7757 358.2574 " />
+<path d="M100.7757 359.1146 L100.7281 359.1622 " />
+<path d="M100.7281 359.1622 L100.5852 359.2098 " />
+<path d="M100.5852 359.2098 L100.4900 359.2098 " />
+<path d="M100.4900 359.2098 L100.3471 359.1622 " />
+<path d="M100.3471 359.1622 L100.2519 359.0670 " />
+<path d="M100.2519 359.0670 L100.2043 358.9717 " />
+<path d="M100.2043 358.9717 L100.1567 358.7812 " />
+<path d="M100.1567 358.7812 L100.1567 358.6384 " />
+<path d="M100.1567 358.6384 L100.2043 358.4479 " />
+<path d="M100.2043 358.4479 L100.2519 358.3527 " />
+<path d="M100.2519 358.3527 L100.3471 358.2574 " />
+<path d="M100.3471 358.2574 L100.4900 358.2098 " />
+<path d="M100.4900 358.2098 L100.5852 358.2098 " />
+<path d="M100.5852 358.2098 L100.7281 358.2574 " />
+<path d="M100.7281 358.2574 L100.7757 358.3051 " />
+<path d="M101.2043 359.2098 L101.2043 358.2098 " />
+<path d="M101.7757 359.2098 L101.3471 358.6384 " />
+<path d="M101.7757 358.2098 L101.2043 358.7812 " />
+</g><text x="100.4900" y="361.7950" textLength="2.9643" font-size="1.3333" lengthAdjust="spacingAndGlyphs" text-anchor="middle" opacity="0" stroke-opacity="0">LED</text>
+<g class="stroked-text"><desc>LED</desc>
+<path d="M99.8471 361.7498 L99.3710 361.7498 " />
+<path d="M99.3710 361.7498 L99.3710 360.7498 " />
+<path d="M100.1805 361.2260 L100.5138 361.2260 " />
+<path d="M100.6567 361.7498 L100.1805 361.7498 " />
+<path d="M100.1805 361.7498 L100.1805 360.7498 " />
+<path d="M100.1805 360.7498 L100.6567 360.7498 " />
+<path d="M101.0852 361.7498 L101.0852 360.7498 " />
+<path d="M101.0852 360.7498 L101.3233 360.7498 " />
+<path d="M101.3233 360.7498 L101.4662 360.7974 " />
+<path d="M101.4662 360.7974 L101.5614 360.8927 " />
+<path d="M101.5614 360.8927 L101.6090 360.9879 " />
+<path d="M101.6090 360.9879 L101.6567 361.1784 " />
+<path d="M101.6567 361.1784 L101.6567 361.3212 " />
+<path d="M101.6567 361.3212 L101.6090 361.5117 " />
+<path d="M101.6090 361.5117 L101.5614 361.6070 " />
+<path d="M101.5614 361.6070 L101.4662 361.7022 " />
+<path d="M101.4662 361.7022 L101.3233 361.7498 " />
+<path d="M101.3233 361.7498 L101.0852 361.7498 " />
+</g><text x="100.4900" y="364.3350" textLength="3.2500" font-size="1.3333" lengthAdjust="spacingAndGlyphs" text-anchor="middle" opacity="0" stroke-opacity="0">SDO</text>
+<g class="stroked-text"><desc>SDO</desc>
+<path d="M99.1805 364.2422 L99.3233 364.2898 " />
+<path d="M99.3233 364.2898 L99.5614 364.2898 " />
+<path d="M99.5614 364.2898 L99.6567 364.2422 " />
+<path d="M99.6567 364.2422 L99.7043 364.1946 " />
+<path d="M99.7043 364.1946 L99.7519 364.0993 " />
+<path d="M99.7519 364.0993 L99.7519 364.0041 " />
+<path d="M99.7519 364.0041 L99.7043 363.9089 " />
+<path d="M99.7043 363.9089 L99.6567 363.8612 " />
+<path d="M99.6567 363.8612 L99.5614 363.8136 " />
+<path d="M99.5614 363.8136 L99.3710 363.7660 " />
+<path d="M99.3710 363.7660 L99.2757 363.7184 " />
+<path d="M99.2757 363.7184 L99.2281 363.6708 " />
+<path d="M99.2281 363.6708 L99.1805 363.5755 " />
+<path d="M99.1805 363.5755 L99.1805 363.4803 " />
+<path d="M99.1805 363.4803 L99.2281 363.3851 " />
+<path d="M99.2281 363.3851 L99.2757 363.3374 " />
+<path d="M99.2757 363.3374 L99.3710 363.2898 " />
+<path d="M99.3710 363.2898 L99.6090 363.2898 " />
+<path d="M99.6090 363.2898 L99.7519 363.3374 " />
+<path d="M100.1805 364.2898 L100.1805 363.2898 " />
+<path d="M100.1805 363.2898 L100.4186 363.2898 " />
+<path d="M100.4186 363.2898 L100.5614 363.3374 " />
+<path d="M100.5614 363.3374 L100.6567 363.4327 " />
+<path d="M100.6567 363.4327 L100.7043 363.5279 " />
+<path d="M100.7043 363.5279 L100.7519 363.7184 " />
+<path d="M100.7519 363.7184 L100.7519 363.8612 " />
+<path d="M100.7519 363.8612 L100.7043 364.0517 " />
+<path d="M100.7043 364.0517 L100.6567 364.1470 " />
+<path d="M100.6567 364.1470 L100.5614 364.2422 " />
+<path d="M100.5614 364.2422 L100.4186 364.2898 " />
+<path d="M100.4186 364.2898 L100.1805 364.2898 " />
+<path d="M101.3710 363.2898 L101.5614 363.2898 " />
+<path d="M101.5614 363.2898 L101.6567 363.3374 " />
+<path d="M101.6567 363.3374 L101.7519 363.4327 " />
+<path d="M101.7519 363.4327 L101.7995 363.6232 " />
+<path d="M101.7995 363.6232 L101.7995 363.9565 " />
+<path d="M101.7995 363.9565 L101.7519 364.1470 " />
+<path d="M101.7519 364.1470 L101.6567 364.2422 " />
+<path d="M101.6567 364.2422 L101.5614 364.2898 " />
+<path d="M101.5614 364.2898 L101.3710 364.2898 " />
+<path d="M101.3710 364.2898 L101.2757 364.2422 " />
+<path d="M101.2757 364.2422 L101.1805 364.1470 " />
+<path d="M101.1805 364.1470 L101.1329 363.9565 " />
+<path d="M101.1329 363.9565 L101.1329 363.6232 " />
+<path d="M101.1329 363.6232 L101.1805 363.4327 " />
+<path d="M101.1805 363.4327 L101.2757 363.3374 " />
+<path d="M101.2757 363.3374 L101.3710 363.2898 " />
+</g><text x="99.5400" y="377.0350" textLength="4.9167" font-size="1.3333" lengthAdjust="spacingAndGlyphs" text-anchor="middle" opacity="0" stroke-opacity="0">SD_CS</text>
+<g class="stroked-text"><desc>SD_CS</desc>
+<path d="M97.3971 376.9422 L97.5400 376.9898 " />
+<path d="M97.5400 376.9898 L97.7781 376.9898 " />
+<path d="M97.7781 376.9898 L97.8733 376.9422 " />
+<path d="M97.8733 376.9422 L97.9210 376.8946 " />
+<path d="M97.9210 376.8946 L97.9686 376.7993 " />
+<path d="M97.9686 376.7993 L97.9686 376.7041 " />
+<path d="M97.9686 376.7041 L97.9210 376.6089 " />
+<path d="M97.9210 376.6089 L97.8733 376.5612 " />
+<path d="M97.8733 376.5612 L97.7781 376.5136 " />
+<path d="M97.7781 376.5136 L97.5876 376.4660 " />
+<path d="M97.5876 376.4660 L97.4924 376.4184 " />
+<path d="M97.4924 376.4184 L97.4448 376.3708 " />
+<path d="M97.4448 376.3708 L97.3971 376.2755 " />
+<path d="M97.3971 376.2755 L97.3971 376.1803 " />
+<path d="M97.3971 376.1803 L97.4448 376.0851 " />
+<path d="M97.4448 376.0851 L97.4924 376.0374 " />
+<path d="M97.4924 376.0374 L97.5876 375.9898 " />
+<path d="M97.5876 375.9898 L97.8257 375.9898 " />
+<path d="M97.8257 375.9898 L97.9686 376.0374 " />
+<path d="M98.3971 376.9898 L98.3971 375.9898 " />
+<path d="M98.3971 375.9898 L98.6352 375.9898 " />
+<path d="M98.6352 375.9898 L98.7781 376.0374 " />
+<path d="M98.7781 376.0374 L98.8733 376.1327 " />
+<path d="M98.8733 376.1327 L98.9210 376.2279 " />
+<path d="M98.9210 376.2279 L98.9686 376.4184 " />
+<path d="M98.9686 376.4184 L98.9686 376.5612 " />
+<path d="M98.9686 376.5612 L98.9210 376.7517 " />
+<path d="M98.9210 376.7517 L98.8733 376.8470 " />
+<path d="M98.8733 376.8470 L98.7781 376.9422 " />
+<path d="M98.7781 376.9422 L98.6352 376.9898 " />
+<path d="M98.6352 376.9898 L98.3971 376.9898 " />
+<path d="M99.1590 377.0851 L99.9210 377.0851 " />
+<path d="M100.7305 376.8946 L100.6829 376.9422 " />
+<path d="M100.6829 376.9422 L100.5400 376.9898 " />
+<path d="M100.5400 376.9898 L100.4448 376.9898 " />
+<path d="M100.4448 376.9898 L100.3019 376.9422 " />
+<path d="M100.3019 376.9422 L100.2067 376.8470 " />
+<path d="M100.2067 376.8470 L100.1590 376.7517 " />
+<path d="M100.1590 376.7517 L100.1114 376.5612 " />
+<path d="M100.1114 376.5612 L100.1114 376.4184 " />
+<path d="M100.1114 376.4184 L100.1590 376.2279 " />
+<path d="M100.1590 376.2279 L100.2067 376.1327 " />
+<path d="M100.2067 376.1327 L100.3019 376.0374 " />
+<path d="M100.3019 376.0374 L100.4448 375.9898 " />
+<path d="M100.4448 375.9898 L100.5400 375.9898 " />
+<path d="M100.5400 375.9898 L100.6829 376.0374 " />
+<path d="M100.6829 376.0374 L100.7305 376.0851 " />
+<path d="M101.1114 376.9422 L101.2543 376.9898 " />
+<path d="M101.2543 376.9898 L101.4924 376.9898 " />
+<path d="M101.4924 376.9898 L101.5876 376.9422 " />
+<path d="M101.5876 376.9422 L101.6352 376.8946 " />
+<path d="M101.6352 376.8946 L101.6829 376.7993 " />
+<path d="M101.6829 376.7993 L101.6829 376.7041 " />
+<path d="M101.6829 376.7041 L101.6352 376.6089 " />
+<path d="M101.6352 376.6089 L101.5876 376.5612 " />
+<path d="M101.5876 376.5612 L101.4924 376.5136 " />
+<path d="M101.4924 376.5136 L101.3019 376.4660 " />
+<path d="M101.3019 376.4660 L101.2067 376.4184 " />
+<path d="M101.2067 376.4184 L101.1590 376.3708 " />
+<path d="M101.1590 376.3708 L101.1114 376.2755 " />
+<path d="M101.1114 376.2755 L101.1114 376.1803 " />
+<path d="M101.1114 376.1803 L101.1590 376.0851 " />
+<path d="M101.1590 376.0851 L101.2067 376.0374 " />
+<path d="M101.2067 376.0374 L101.3019 375.9898 " />
+<path d="M101.3019 375.9898 L101.5400 375.9898 " />
+<path d="M101.5400 375.9898 L101.6829 376.0374 " />
+</g><text x="99.0650" y="344.0150" textLength="5.6786" font-size="1.3333" lengthAdjust="spacingAndGlyphs" text-anchor="middle" opacity="0" stroke-opacity="0">VCC 5V</text>
+<g class="stroked-text"><desc>VCC 5V</desc>
+<path d="M96.4460 342.9698 L96.7793 343.9698 " />
+<path d="M96.7793 343.9698 L97.1126 342.9698 " />
+<path d="M98.0174 343.8746 L97.9698 343.9222 " />
+<path d="M97.9698 343.9222 L97.8269 343.9698 " />
+<path d="M97.8269 343.9698 L97.7317 343.9698 " />
+<path d="M97.7317 343.9698 L97.5888 343.9222 " />
+<path d="M97.5888 343.9222 L97.4936 343.8270 " />
+<path d="M97.4936 343.8270 L97.4460 343.7317 " />
+<path d="M97.4460 343.7317 L97.3983 343.5412 " />
+<path d="M97.3983 343.5412 L97.3983 343.3984 " />
+<path d="M97.3983 343.3984 L97.4460 343.2079 " />
+<path d="M97.4460 343.2079 L97.4936 343.1127 " />
+<path d="M97.4936 343.1127 L97.5888 343.0174 " />
+<path d="M97.5888 343.0174 L97.7317 342.9698 " />
+<path d="M97.7317 342.9698 L97.8269 342.9698 " />
+<path d="M97.8269 342.9698 L97.9698 343.0174 " />
+<path d="M97.9698 343.0174 L98.0174 343.0651 " />
+<path d="M99.0174 343.8746 L98.9698 343.9222 " />
+<path d="M98.9698 343.9222 L98.8269 343.9698 " />
+<path d="M98.8269 343.9698 L98.7317 343.9698 " />
+<path d="M98.7317 343.9698 L98.5888 343.9222 " />
+<path d="M98.5888 343.9222 L98.4936 343.8270 " />
+<path d="M98.4936 343.8270 L98.4460 343.7317 " />
+<path d="M98.4460 343.7317 L98.3983 343.5412 " />
+<path d="M98.3983 343.5412 L98.3983 343.3984 " />
+<path d="M98.3983 343.3984 L98.4460 343.2079 " />
+<path d="M98.4460 343.2079 L98.4936 343.1127 " />
+<path d="M98.4936 343.1127 L98.5888 343.0174 " />
+<path d="M98.5888 343.0174 L98.7317 342.9698 " />
+<path d="M98.7317 342.9698 L98.8269 342.9698 " />
+<path d="M98.8269 342.9698 L98.9698 343.0174 " />
+<path d="M98.9698 343.0174 L99.0174 343.0651 " />
+<path d="M100.6840 342.9698 L100.2079 342.9698 " />
+<path d="M100.2079 342.9698 L100.1602 343.4460 " />
+<path d="M100.1602 343.4460 L100.2079 343.3984 " />
+<path d="M100.2079 343.3984 L100.3031 343.3508 " />
+<path d="M100.3031 343.3508 L100.5412 343.3508 " />
+<path d="M100.5412 343.3508 L100.6364 343.3984 " />
+<path d="M100.6364 343.3984 L100.6840 343.4460 " />
+<path d="M100.6840 343.4460 L100.7317 343.5412 " />
+<path d="M100.7317 343.5412 L100.7317 343.7793 " />
+<path d="M100.7317 343.7793 L100.6840 343.8746 " />
+<path d="M100.6840 343.8746 L100.6364 343.9222 " />
+<path d="M100.6364 343.9222 L100.5412 343.9698 " />
+<path d="M100.5412 343.9698 L100.3031 343.9698 " />
+<path d="M100.3031 343.9698 L100.2079 343.9222 " />
+<path d="M100.2079 343.9222 L100.1602 343.8746 " />
+<path d="M101.0174 342.9698 L101.3507 343.9698 " />
+<path d="M101.3507 343.9698 L101.6840 342.9698 " />
+</g><text x="99.0650" y="349.0950" textLength="5.7738" font-size="1.3333" lengthAdjust="spacingAndGlyphs" text-anchor="middle" opacity="0" stroke-opacity="0">LCD_CS</text>
+<g class="stroked-text"><desc>LCD_CS</desc>
+<path d="M97.0174 349.0498 L96.5412 349.0498 " />
+<path d="M96.5412 349.0498 L96.5412 348.0498 " />
+<path d="M97.9221 348.9546 L97.8745 349.0022 " />
+<path d="M97.8745 349.0022 L97.7317 349.0498 " />
+<path d="M97.7317 349.0498 L97.6364 349.0498 " />
+<path d="M97.6364 349.0498 L97.4936 349.0022 " />
+<path d="M97.4936 349.0022 L97.3983 348.9070 " />
+<path d="M97.3983 348.9070 L97.3507 348.8117 " />
+<path d="M97.3507 348.8117 L97.3031 348.6212 " />
+<path d="M97.3031 348.6212 L97.3031 348.4784 " />
+<path d="M97.3031 348.4784 L97.3507 348.2879 " />
+<path d="M97.3507 348.2879 L97.3983 348.1927 " />
+<path d="M97.3983 348.1927 L97.4936 348.0974 " />
+<path d="M97.4936 348.0974 L97.6364 348.0498 " />
+<path d="M97.6364 348.0498 L97.7317 348.0498 " />
+<path d="M97.7317 348.0498 L97.8745 348.0974 " />
+<path d="M97.8745 348.0974 L97.9221 348.1451 " />
+<path d="M98.3507 349.0498 L98.3507 348.0498 " />
+<path d="M98.3507 348.0498 L98.5888 348.0498 " />
+<path d="M98.5888 348.0498 L98.7317 348.0974 " />
+<path d="M98.7317 348.0974 L98.8269 348.1927 " />
+<path d="M98.8269 348.1927 L98.8745 348.2879 " />
+<path d="M98.8745 348.2879 L98.9221 348.4784 " />
+<path d="M98.9221 348.4784 L98.9221 348.6212 " />
+<path d="M98.9221 348.6212 L98.8745 348.8117 " />
+<path d="M98.8745 348.8117 L98.8269 348.9070 " />
+<path d="M98.8269 348.9070 L98.7317 349.0022 " />
+<path d="M98.7317 349.0022 L98.5888 349.0498 " />
+<path d="M98.5888 349.0498 L98.3507 349.0498 " />
+<path d="M99.1126 349.1451 L99.8745 349.1451 " />
+<path d="M100.6840 348.9546 L100.6364 349.0022 " />
+<path d="M100.6364 349.0022 L100.4936 349.0498 " />
+<path d="M100.4936 349.0498 L100.3983 349.0498 " />
+<path d="M100.3983 349.0498 L100.2555 349.0022 " />
+<path d="M100.2555 349.0022 L100.1602 348.9070 " />
+<path d="M100.1602 348.9070 L100.1126 348.8117 " />
+<path d="M100.1126 348.8117 L100.0650 348.6212 " />
+<path d="M100.0650 348.6212 L100.0650 348.4784 " />
+<path d="M100.0650 348.4784 L100.1126 348.2879 " />
+<path d="M100.1126 348.2879 L100.1602 348.1927 " />
+<path d="M100.1602 348.1927 L100.2555 348.0974 " />
+<path d="M100.2555 348.0974 L100.3983 348.0498 " />
+<path d="M100.3983 348.0498 L100.4936 348.0498 " />
+<path d="M100.4936 348.0498 L100.6364 348.0974 " />
+<path d="M100.6364 348.0974 L100.6840 348.1451 " />
+<path d="M101.0650 349.0022 L101.2079 349.0498 " />
+<path d="M101.2079 349.0498 L101.4460 349.0498 " />
+<path d="M101.4460 349.0498 L101.5412 349.0022 " />
+<path d="M101.5412 349.0022 L101.5888 348.9546 " />
+<path d="M101.5888 348.9546 L101.6364 348.8593 " />
+<path d="M101.6364 348.8593 L101.6364 348.7641 " />
+<path d="M101.6364 348.7641 L101.5888 348.6689 " />
+<path d="M101.5888 348.6689 L101.5412 348.6212 " />
+<path d="M101.5412 348.6212 L101.4460 348.5736 " />
+<path d="M101.4460 348.5736 L101.2555 348.5260 " />
+<path d="M101.2555 348.5260 L101.1602 348.4784 " />
+<path d="M101.1602 348.4784 L101.1126 348.4308 " />
+<path d="M101.1126 348.4308 L101.0650 348.3355 " />
+<path d="M101.0650 348.3355 L101.0650 348.2403 " />
+<path d="M101.0650 348.2403 L101.1126 348.1451 " />
+<path d="M101.1126 348.1451 L101.1602 348.0974 " />
+<path d="M101.1602 348.0974 L101.2555 348.0498 " />
+<path d="M101.2555 348.0498 L101.4936 348.0498 " />
+<path d="M101.4936 348.0498 L101.6364 348.0974 " />
+</g><text x="99.0650" y="354.1750" textLength="5.7738" font-size="1.3333" lengthAdjust="spacingAndGlyphs" text-anchor="middle" opacity="0" stroke-opacity="0">LCD_RS</text>
+<g class="stroked-text"><desc>LCD_RS</desc>
+<path d="M97.0174 354.1298 L96.5412 354.1298 " />
+<path d="M96.5412 354.1298 L96.5412 353.1298 " />
+<path d="M97.9221 354.0346 L97.8745 354.0822 " />
+<path d="M97.8745 354.0822 L97.7317 354.1298 " />
+<path d="M97.7317 354.1298 L97.6364 354.1298 " />
+<path d="M97.6364 354.1298 L97.4936 354.0822 " />
+<path d="M97.4936 354.0822 L97.3983 353.9870 " />
+<path d="M97.3983 353.9870 L97.3507 353.8917 " />
+<path d="M97.3507 353.8917 L97.3031 353.7012 " />
+<path d="M97.3031 353.7012 L97.3031 353.5584 " />
+<path d="M97.3031 353.5584 L97.3507 353.3679 " />
+<path d="M97.3507 353.3679 L97.3983 353.2727 " />
+<path d="M97.3983 353.2727 L97.4936 353.1774 " />
+<path d="M97.4936 353.1774 L97.6364 353.1298 " />
+<path d="M97.6364 353.1298 L97.7317 353.1298 " />
+<path d="M97.7317 353.1298 L97.8745 353.1774 " />
+<path d="M97.8745 353.1774 L97.9221 353.2251 " />
+<path d="M98.3507 354.1298 L98.3507 353.1298 " />
+<path d="M98.3507 353.1298 L98.5888 353.1298 " />
+<path d="M98.5888 353.1298 L98.7317 353.1774 " />
+<path d="M98.7317 353.1774 L98.8269 353.2727 " />
+<path d="M98.8269 353.2727 L98.8745 353.3679 " />
+<path d="M98.8745 353.3679 L98.9221 353.5584 " />
+<path d="M98.9221 353.5584 L98.9221 353.7012 " />
+<path d="M98.9221 353.7012 L98.8745 353.8917 " />
+<path d="M98.8745 353.8917 L98.8269 353.9870 " />
+<path d="M98.8269 353.9870 L98.7317 354.0822 " />
+<path d="M98.7317 354.0822 L98.5888 354.1298 " />
+<path d="M98.5888 354.1298 L98.3507 354.1298 " />
+<path d="M99.1126 354.2251 L99.8745 354.2251 " />
+<path d="M100.6840 354.1298 L100.3507 353.6536 " />
+<path d="M100.1126 354.1298 L100.1126 353.1298 " />
+<path d="M100.1126 353.1298 L100.4936 353.1298 " />
+<path d="M100.4936 353.1298 L100.5888 353.1774 " />
+<path d="M100.5888 353.1774 L100.6364 353.2251 " />
+<path d="M100.6364 353.2251 L100.6840 353.3203 " />
+<path d="M100.6840 353.3203 L100.6840 353.4632 " />
+<path d="M100.6840 353.4632 L100.6364 353.5584 " />
+<path d="M100.6364 353.5584 L100.5888 353.6060 " />
+<path d="M100.5888 353.6060 L100.4936 353.6536 " />
+<path d="M100.4936 353.6536 L100.1126 353.6536 " />
+<path d="M101.0650 354.0822 L101.2079 354.1298 " />
+<path d="M101.2079 354.1298 L101.4460 354.1298 " />
+<path d="M101.4460 354.1298 L101.5412 354.0822 " />
+<path d="M101.5412 354.0822 L101.5888 354.0346 " />
+<path d="M101.5888 354.0346 L101.6364 353.9393 " />
+<path d="M101.6364 353.9393 L101.6364 353.8441 " />
+<path d="M101.6364 353.8441 L101.5888 353.7489 " />
+<path d="M101.5888 353.7489 L101.5412 353.7012 " />
+<path d="M101.5412 353.7012 L101.4460 353.6536 " />
+<path d="M101.4460 353.6536 L101.2555 353.6060 " />
+<path d="M101.2555 353.6060 L101.1602 353.5584 " />
+<path d="M101.1602 353.5584 L101.1126 353.5108 " />
+<path d="M101.1126 353.5108 L101.0650 353.4155 " />
+<path d="M101.0650 353.4155 L101.0650 353.3203 " />
+<path d="M101.0650 353.3203 L101.1126 353.2251 " />
+<path d="M101.1126 353.2251 L101.1602 353.1774 " />
+<path d="M101.1602 353.1774 L101.2555 353.1298 " />
+<path d="M101.2555 353.1298 L101.4936 353.1298 " />
+<path d="M101.4936 353.1298 L101.6364 353.1774 " />
+</g><text x="98.5900" y="351.6350" textLength="6.5357" font-size="1.3333" lengthAdjust="spacingAndGlyphs" text-anchor="middle" opacity="0" stroke-opacity="0">LCD_RST</text>
+<g class="stroked-text"><desc>LCD_RST</desc>
+<path d="M96.1614 351.5898 L95.6852 351.5898 " />
+<path d="M95.6852 351.5898 L95.6852 350.5898 " />
+<path d="M97.0662 351.4946 L97.0186 351.5422 " />
+<path d="M97.0186 351.5422 L96.8757 351.5898 " />
+<path d="M96.8757 351.5898 L96.7805 351.5898 " />
+<path d="M96.7805 351.5898 L96.6376 351.5422 " />
+<path d="M96.6376 351.5422 L96.5424 351.4470 " />
+<path d="M96.5424 351.4470 L96.4948 351.3517 " />
+<path d="M96.4948 351.3517 L96.4471 351.1612 " />
+<path d="M96.4471 351.1612 L96.4471 351.0184 " />
+<path d="M96.4471 351.0184 L96.4948 350.8279 " />
+<path d="M96.4948 350.8279 L96.5424 350.7327 " />
+<path d="M96.5424 350.7327 L96.6376 350.6374 " />
+<path d="M96.6376 350.6374 L96.7805 350.5898 " />
+<path d="M96.7805 350.5898 L96.8757 350.5898 " />
+<path d="M96.8757 350.5898 L97.0186 350.6374 " />
+<path d="M97.0186 350.6374 L97.0662 350.6851 " />
+<path d="M97.4948 351.5898 L97.4948 350.5898 " />
+<path d="M97.4948 350.5898 L97.7329 350.5898 " />
+<path d="M97.7329 350.5898 L97.8757 350.6374 " />
+<path d="M97.8757 350.6374 L97.9710 350.7327 " />
+<path d="M97.9710 350.7327 L98.0186 350.8279 " />
+<path d="M98.0186 350.8279 L98.0662 351.0184 " />
+<path d="M98.0662 351.0184 L98.0662 351.1612 " />
+<path d="M98.0662 351.1612 L98.0186 351.3517 " />
+<path d="M98.0186 351.3517 L97.9710 351.4470 " />
+<path d="M97.9710 351.4470 L97.8757 351.5422 " />
+<path d="M97.8757 351.5422 L97.7329 351.5898 " />
+<path d="M97.7329 351.5898 L97.4948 351.5898 " />
+<path d="M98.2567 351.6851 L99.0186 351.6851 " />
+<path d="M99.8281 351.5898 L99.4948 351.1136 " />
+<path d="M99.2567 351.5898 L99.2567 350.5898 " />
+<path d="M99.2567 350.5898 L99.6376 350.5898 " />
+<path d="M99.6376 350.5898 L99.7329 350.6374 " />
+<path d="M99.7329 350.6374 L99.7805 350.6851 " />
+<path d="M99.7805 350.6851 L99.8281 350.7803 " />
+<path d="M99.8281 350.7803 L99.8281 350.9232 " />
+<path d="M99.8281 350.9232 L99.7805 351.0184 " />
+<path d="M99.7805 351.0184 L99.7329 351.0660 " />
+<path d="M99.7329 351.0660 L99.6376 351.1136 " />
+<path d="M99.6376 351.1136 L99.2567 351.1136 " />
+<path d="M100.2090 351.5422 L100.3519 351.5898 " />
+<path d="M100.3519 351.5898 L100.5900 351.5898 " />
+<path d="M100.5900 351.5898 L100.6852 351.5422 " />
+<path d="M100.6852 351.5422 L100.7329 351.4946 " />
+<path d="M100.7329 351.4946 L100.7805 351.3993 " />
+<path d="M100.7805 351.3993 L100.7805 351.3041 " />
+<path d="M100.7805 351.3041 L100.7329 351.2089 " />
+<path d="M100.7329 351.2089 L100.6852 351.1612 " />
+<path d="M100.6852 351.1612 L100.5900 351.1136 " />
+<path d="M100.5900 351.1136 L100.3995 351.0660 " />
+<path d="M100.3995 351.0660 L100.3043 351.0184 " />
+<path d="M100.3043 351.0184 L100.2567 350.9708 " />
+<path d="M100.2567 350.9708 L100.2090 350.8755 " />
+<path d="M100.2090 350.8755 L100.2090 350.7803 " />
+<path d="M100.2090 350.7803 L100.2567 350.6851 " />
+<path d="M100.2567 350.6851 L100.3043 350.6374 " />
+<path d="M100.3043 350.6374 L100.3995 350.5898 " />
+<path d="M100.3995 350.5898 L100.6376 350.5898 " />
+<path d="M100.6376 350.5898 L100.7805 350.6374 " />
+<path d="M101.0662 350.5898 L101.6376 350.5898 " />
+<path d="M101.3519 351.5898 L101.3519 350.5898 " />
+</g><text x="98.5900" y="366.8750" textLength="6.5357" font-size="1.3333" lengthAdjust="spacingAndGlyphs" text-anchor="middle" opacity="0" stroke-opacity="0">CTP_SCL</text>
+<g class="stroked-text"><desc>CTP_SCL</desc>
+<path d="M96.2567 366.7346 L96.2090 366.7822 " />
+<path d="M96.2090 366.7822 L96.0662 366.8298 " />
+<path d="M96.0662 366.8298 L95.9710 366.8298 " />
+<path d="M95.9710 366.8298 L95.8281 366.7822 " />
+<path d="M95.8281 366.7822 L95.7329 366.6870 " />
+<path d="M95.7329 366.6870 L95.6852 366.5917 " />
+<path d="M95.6852 366.5917 L95.6376 366.4012 " />
+<path d="M95.6376 366.4012 L95.6376 366.2584 " />
+<path d="M95.6376 366.2584 L95.6852 366.0679 " />
+<path d="M95.6852 366.0679 L95.7329 365.9727 " />
+<path d="M95.7329 365.9727 L95.8281 365.8774 " />
+<path d="M95.8281 365.8774 L95.9710 365.8298 " />
+<path d="M95.9710 365.8298 L96.0662 365.8298 " />
+<path d="M96.0662 365.8298 L96.2090 365.8774 " />
+<path d="M96.2090 365.8774 L96.2567 365.9251 " />
+<path d="M96.5424 365.8298 L97.1138 365.8298 " />
+<path d="M96.8281 366.8298 L96.8281 365.8298 " />
+<path d="M97.4471 366.8298 L97.4471 365.8298 " />
+<path d="M97.4471 365.8298 L97.8281 365.8298 " />
+<path d="M97.8281 365.8298 L97.9233 365.8774 " />
+<path d="M97.9233 365.8774 L97.9710 365.9251 " />
+<path d="M97.9710 365.9251 L98.0186 366.0203 " />
+<path d="M98.0186 366.0203 L98.0186 366.1632 " />
+<path d="M98.0186 366.1632 L97.9710 366.2584 " />
+<path d="M97.9710 366.2584 L97.9233 366.3060 " />
+<path d="M97.9233 366.3060 L97.8281 366.3536 " />
+<path d="M97.8281 366.3536 L97.4471 366.3536 " />
+<path d="M98.2090 366.9251 L98.9710 366.9251 " />
+<path d="M99.1614 366.7822 L99.3043 366.8298 " />
+<path d="M99.3043 366.8298 L99.5424 366.8298 " />
+<path d="M99.5424 366.8298 L99.6376 366.7822 " />
+<path d="M99.6376 366.7822 L99.6852 366.7346 " />
+<path d="M99.6852 366.7346 L99.7329 366.6393 " />
+<path d="M99.7329 366.6393 L99.7329 366.5441 " />
+<path d="M99.7329 366.5441 L99.6852 366.4489 " />
+<path d="M99.6852 366.4489 L99.6376 366.4012 " />
+<path d="M99.6376 366.4012 L99.5424 366.3536 " />
+<path d="M99.5424 366.3536 L99.3519 366.3060 " />
+<path d="M99.3519 366.3060 L99.2567 366.2584 " />
+<path d="M99.2567 366.2584 L99.2090 366.2108 " />
+<path d="M99.2090 366.2108 L99.1614 366.1155 " />
+<path d="M99.1614 366.1155 L99.1614 366.0203 " />
+<path d="M99.1614 366.0203 L99.2090 365.9251 " />
+<path d="M99.2090 365.9251 L99.2567 365.8774 " />
+<path d="M99.2567 365.8774 L99.3519 365.8298 " />
+<path d="M99.3519 365.8298 L99.5900 365.8298 " />
+<path d="M99.5900 365.8298 L99.7329 365.8774 " />
+<path d="M100.7329 366.7346 L100.6852 366.7822 " />
+<path d="M100.6852 366.7822 L100.5424 366.8298 " />
+<path d="M100.5424 366.8298 L100.4471 366.8298 " />
+<path d="M100.4471 366.8298 L100.3043 366.7822 " />
+<path d="M100.3043 366.7822 L100.2090 366.6870 " />
+<path d="M100.2090 366.6870 L100.1614 366.5917 " />
+<path d="M100.1614 366.5917 L100.1138 366.4012 " />
+<path d="M100.1138 366.4012 L100.1138 366.2584 " />
+<path d="M100.1138 366.2584 L100.1614 366.0679 " />
+<path d="M100.1614 366.0679 L100.2090 365.9727 " />
+<path d="M100.2090 365.9727 L100.3043 365.8774 " />
+<path d="M100.3043 365.8774 L100.4471 365.8298 " />
+<path d="M100.4471 365.8298 L100.5424 365.8298 " />
+<path d="M100.5424 365.8298 L100.6852 365.8774 " />
+<path d="M100.6852 365.8774 L100.7329 365.9251 " />
+<path d="M101.6376 366.8298 L101.1614 366.8298 " />
+<path d="M101.1614 366.8298 L101.1614 365.8298 " />
+</g><text x="98.5900" y="369.4150" textLength="6.4881" font-size="1.3333" lengthAdjust="spacingAndGlyphs" text-anchor="middle" opacity="0" stroke-opacity="0">CTP_RST</text>
+<g class="stroked-text"><desc>CTP_RST</desc>
+<path d="M96.2805 369.2746 L96.2329 369.3222 " />
+<path d="M96.2329 369.3222 L96.0900 369.3698 " />
+<path d="M96.0900 369.3698 L95.9948 369.3698 " />
+<path d="M95.9948 369.3698 L95.8519 369.3222 " />
+<path d="M95.8519 369.3222 L95.7567 369.2270 " />
+<path d="M95.7567 369.2270 L95.7090 369.1317 " />
+<path d="M95.7090 369.1317 L95.6614 368.9412 " />
+<path d="M95.6614 368.9412 L95.6614 368.7984 " />
+<path d="M95.6614 368.7984 L95.7090 368.6079 " />
+<path d="M95.7090 368.6079 L95.7567 368.5127 " />
+<path d="M95.7567 368.5127 L95.8519 368.4174 " />
+<path d="M95.8519 368.4174 L95.9948 368.3698 " />
+<path d="M95.9948 368.3698 L96.0900 368.3698 " />
+<path d="M96.0900 368.3698 L96.2329 368.4174 " />
+<path d="M96.2329 368.4174 L96.2805 368.4651 " />
+<path d="M96.5662 368.3698 L97.1376 368.3698 " />
+<path d="M96.8519 369.3698 L96.8519 368.3698 " />
+<path d="M97.4710 369.3698 L97.4710 368.3698 " />
+<path d="M97.4710 368.3698 L97.8519 368.3698 " />
+<path d="M97.8519 368.3698 L97.9471 368.4174 " />
+<path d="M97.9471 368.4174 L97.9948 368.4651 " />
+<path d="M97.9948 368.4651 L98.0424 368.5603 " />
+<path d="M98.0424 368.5603 L98.0424 368.7032 " />
+<path d="M98.0424 368.7032 L97.9948 368.7984 " />
+<path d="M97.9948 368.7984 L97.9471 368.8460 " />
+<path d="M97.9471 368.8460 L97.8519 368.8936 " />
+<path d="M97.8519 368.8936 L97.4710 368.8936 " />
+<path d="M98.2329 369.4651 L98.9948 369.4651 " />
+<path d="M99.8043 369.3698 L99.4710 368.8936 " />
+<path d="M99.2329 369.3698 L99.2329 368.3698 " />
+<path d="M99.2329 368.3698 L99.6138 368.3698 " />
+<path d="M99.6138 368.3698 L99.7090 368.4174 " />
+<path d="M99.7090 368.4174 L99.7567 368.4651 " />
+<path d="M99.7567 368.4651 L99.8043 368.5603 " />
+<path d="M99.8043 368.5603 L99.8043 368.7032 " />
+<path d="M99.8043 368.7032 L99.7567 368.7984 " />
+<path d="M99.7567 368.7984 L99.7090 368.8460 " />
+<path d="M99.7090 368.8460 L99.6138 368.8936 " />
+<path d="M99.6138 368.8936 L99.2329 368.8936 " />
+<path d="M100.1852 369.3222 L100.3281 369.3698 " />
+<path d="M100.3281 369.3698 L100.5662 369.3698 " />
+<path d="M100.5662 369.3698 L100.6614 369.3222 " />
+<path d="M100.6614 369.3222 L100.7090 369.2746 " />
+<path d="M100.7090 369.2746 L100.7567 369.1793 " />
+<path d="M100.7567 369.1793 L100.7567 369.0841 " />
+<path d="M100.7567 369.0841 L100.7090 368.9889 " />
+<path d="M100.7090 368.9889 L100.6614 368.9412 " />
+<path d="M100.6614 368.9412 L100.5662 368.8936 " />
+<path d="M100.5662 368.8936 L100.3757 368.8460 " />
+<path d="M100.3757 368.8460 L100.2805 368.7984 " />
+<path d="M100.2805 368.7984 L100.2329 368.7508 " />
+<path d="M100.2329 368.7508 L100.1852 368.6555 " />
+<path d="M100.1852 368.6555 L100.1852 368.5603 " />
+<path d="M100.1852 368.5603 L100.2329 368.4651 " />
+<path d="M100.2329 368.4651 L100.2805 368.4174 " />
+<path d="M100.2805 368.4174 L100.3757 368.3698 " />
+<path d="M100.3757 368.3698 L100.6138 368.3698 " />
+<path d="M100.6138 368.3698 L100.7567 368.4174 " />
+<path d="M101.0424 368.3698 L101.6138 368.3698 " />
+<path d="M101.3281 369.3698 L101.3281 368.3698 " />
+</g><text x="98.5900" y="371.9550" textLength="6.5833" font-size="1.3333" lengthAdjust="spacingAndGlyphs" text-anchor="middle" opacity="0" stroke-opacity="0">CTP_SDA</text>
+<g class="stroked-text"><desc>CTP_SDA</desc>
+<path d="M96.2329 371.8146 L96.1852 371.8622 " />
+<path d="M96.1852 371.8622 L96.0424 371.9098 " />
+<path d="M96.0424 371.9098 L95.9471 371.9098 " />
+<path d="M95.9471 371.9098 L95.8043 371.8622 " />
+<path d="M95.8043 371.8622 L95.7090 371.7670 " />
+<path d="M95.7090 371.7670 L95.6614 371.6717 " />
+<path d="M95.6614 371.6717 L95.6138 371.4812 " />
+<path d="M95.6138 371.4812 L95.6138 371.3384 " />
+<path d="M95.6138 371.3384 L95.6614 371.1479 " />
+<path d="M95.6614 371.1479 L95.7090 371.0527 " />
+<path d="M95.7090 371.0527 L95.8043 370.9574 " />
+<path d="M95.8043 370.9574 L95.9471 370.9098 " />
+<path d="M95.9471 370.9098 L96.0424 370.9098 " />
+<path d="M96.0424 370.9098 L96.1852 370.9574 " />
+<path d="M96.1852 370.9574 L96.2329 371.0051 " />
+<path d="M96.5186 370.9098 L97.0900 370.9098 " />
+<path d="M96.8043 371.9098 L96.8043 370.9098 " />
+<path d="M97.4233 371.9098 L97.4233 370.9098 " />
+<path d="M97.4233 370.9098 L97.8043 370.9098 " />
+<path d="M97.8043 370.9098 L97.8995 370.9574 " />
+<path d="M97.8995 370.9574 L97.9471 371.0051 " />
+<path d="M97.9471 371.0051 L97.9948 371.1003 " />
+<path d="M97.9948 371.1003 L97.9948 371.2432 " />
+<path d="M97.9948 371.2432 L97.9471 371.3384 " />
+<path d="M97.9471 371.3384 L97.8995 371.3860 " />
+<path d="M97.8995 371.3860 L97.8043 371.4336 " />
+<path d="M97.8043 371.4336 L97.4233 371.4336 " />
+<path d="M98.1852 372.0051 L98.9471 372.0051 " />
+<path d="M99.1376 371.8622 L99.2805 371.9098 " />
+<path d="M99.2805 371.9098 L99.5186 371.9098 " />
+<path d="M99.5186 371.9098 L99.6138 371.8622 " />
+<path d="M99.6138 371.8622 L99.6614 371.8146 " />
+<path d="M99.6614 371.8146 L99.7090 371.7193 " />
+<path d="M99.7090 371.7193 L99.7090 371.6241 " />
+<path d="M99.7090 371.6241 L99.6614 371.5289 " />
+<path d="M99.6614 371.5289 L99.6138 371.4812 " />
+<path d="M99.6138 371.4812 L99.5186 371.4336 " />
+<path d="M99.5186 371.4336 L99.3281 371.3860 " />
+<path d="M99.3281 371.3860 L99.2329 371.3384 " />
+<path d="M99.2329 371.3384 L99.1852 371.2908 " />
+<path d="M99.1852 371.2908 L99.1376 371.1955 " />
+<path d="M99.1376 371.1955 L99.1376 371.1003 " />
+<path d="M99.1376 371.1003 L99.1852 371.0051 " />
+<path d="M99.1852 371.0051 L99.2329 370.9574 " />
+<path d="M99.2329 370.9574 L99.3281 370.9098 " />
+<path d="M99.3281 370.9098 L99.5662 370.9098 " />
+<path d="M99.5662 370.9098 L99.7090 370.9574 " />
+<path d="M100.1376 371.9098 L100.1376 370.9098 " />
+<path d="M100.1376 370.9098 L100.3757 370.9098 " />
+<path d="M100.3757 370.9098 L100.5186 370.9574 " />
+<path d="M100.5186 370.9574 L100.6138 371.0527 " />
+<path d="M100.6138 371.0527 L100.6614 371.1479 " />
+<path d="M100.6614 371.1479 L100.7090 371.3384 " />
+<path d="M100.7090 371.3384 L100.7090 371.4812 " />
+<path d="M100.7090 371.4812 L100.6614 371.6717 " />
+<path d="M100.6614 371.6717 L100.6138 371.7670 " />
+<path d="M100.6138 371.7670 L100.5186 371.8622 " />
+<path d="M100.5186 371.8622 L100.3757 371.9098 " />
+<path d="M100.3757 371.9098 L100.1376 371.9098 " />
+<path d="M101.0900 371.6241 L101.5662 371.6241 " />
+<path d="M100.9948 371.9098 L101.3281 370.9098 " />
+<path d="M101.3281 370.9098 L101.6614 371.9098 " />
+</g><text x="98.5900" y="374.4950" textLength="6.0595" font-size="1.3333" lengthAdjust="spacingAndGlyphs" text-anchor="middle" opacity="0" stroke-opacity="0">CTP_INT</text>
+<g class="stroked-text"><desc>CTP_INT</desc>
+<path d="M96.4948 374.3546 L96.4471 374.4022 " />
+<path d="M96.4471 374.4022 L96.3043 374.4498 " />
+<path d="M96.3043 374.4498 L96.2090 374.4498 " />
+<path d="M96.2090 374.4498 L96.0662 374.4022 " />
+<path d="M96.0662 374.4022 L95.9710 374.3070 " />
+<path d="M95.9710 374.3070 L95.9233 374.2117 " />
+<path d="M95.9233 374.2117 L95.8757 374.0212 " />
+<path d="M95.8757 374.0212 L95.8757 373.8784 " />
+<path d="M95.8757 373.8784 L95.9233 373.6879 " />
+<path d="M95.9233 373.6879 L95.9710 373.5927 " />
+<path d="M95.9710 373.5927 L96.0662 373.4974 " />
+<path d="M96.0662 373.4974 L96.2090 373.4498 " />
+<path d="M96.2090 373.4498 L96.3043 373.4498 " />
+<path d="M96.3043 373.4498 L96.4471 373.4974 " />
+<path d="M96.4471 373.4974 L96.4948 373.5451 " />
+<path d="M96.7805 373.4498 L97.3519 373.4498 " />
+<path d="M97.0662 374.4498 L97.0662 373.4498 " />
+<path d="M97.6852 374.4498 L97.6852 373.4498 " />
+<path d="M97.6852 373.4498 L98.0662 373.4498 " />
+<path d="M98.0662 373.4498 L98.1614 373.4974 " />
+<path d="M98.1614 373.4974 L98.2090 373.5451 " />
+<path d="M98.2090 373.5451 L98.2567 373.6403 " />
+<path d="M98.2567 373.6403 L98.2567 373.7832 " />
+<path d="M98.2567 373.7832 L98.2090 373.8784 " />
+<path d="M98.2090 373.8784 L98.1614 373.9260 " />
+<path d="M98.1614 373.9260 L98.0662 373.9736 " />
+<path d="M98.0662 373.9736 L97.6852 373.9736 " />
+<path d="M98.4471 374.5451 L99.2090 374.5451 " />
+<path d="M99.4471 374.4498 L99.4471 373.4498 " />
+<path d="M99.9233 374.4498 L99.9233 373.4498 " />
+<path d="M99.9233 373.4498 L100.4948 374.4498 " />
+<path d="M100.4948 374.4498 L100.4948 373.4498 " />
+<path d="M100.8281 373.4498 L101.3995 373.4498 " />
+<path d="M101.1138 374.4498 L101.1138 373.4498 " />
 </g><text x="90.1750" y="329.7250" textLength="3.2976" font-size="1.3333" lengthAdjust="spacingAndGlyphs" text-anchor="middle" opacity="0" stroke-opacity="0">GND</text>
 <g class="stroked-text"><desc>GND</desc>
 <path d="M89.4131 328.7274 L89.3179 328.6798 " />
@@ -3436,185 +4046,185 @@
 <path d="M253.9436 395.6621 L253.8721 395.5907 " />
 <path d="M256.3007 394.2335 L256.8007 395.7335 " />
 <path d="M256.8007 395.7335 L257.3007 394.2335 " />
-</g><text x="112.5150" y="373.7750" textLength="9.0143" font-size="2.0000" lengthAdjust="spacingAndGlyphs" text-anchor="middle" opacity="0" stroke-opacity="0">SCREEN</text>
+</g><text x="103.5150" y="339.2750" textLength="9.0143" font-size="2.0000" lengthAdjust="spacingAndGlyphs" text-anchor="middle" opacity="0" stroke-opacity="0">SCREEN</text>
 <g class="stroked-text"><desc>SCREEN</desc>
-<path d="M108.4436 373.6371 L108.6579 373.7085 " />
-<path d="M108.6579 373.7085 L109.0150 373.7085 " />
-<path d="M109.0150 373.7085 L109.1579 373.6371 " />
-<path d="M109.1579 373.6371 L109.2293 373.5657 " />
-<path d="M109.2293 373.5657 L109.3007 373.4228 " />
-<path d="M109.3007 373.4228 L109.3007 373.2800 " />
-<path d="M109.3007 373.2800 L109.2293 373.1371 " />
-<path d="M109.2293 373.1371 L109.1579 373.0657 " />
-<path d="M109.1579 373.0657 L109.0150 372.9942 " />
-<path d="M109.0150 372.9942 L108.7293 372.9228 " />
-<path d="M108.7293 372.9228 L108.5864 372.8514 " />
-<path d="M108.5864 372.8514 L108.5150 372.7800 " />
-<path d="M108.5150 372.7800 L108.4436 372.6371 " />
-<path d="M108.4436 372.6371 L108.4436 372.4942 " />
-<path d="M108.4436 372.4942 L108.5150 372.3514 " />
-<path d="M108.5150 372.3514 L108.5864 372.2800 " />
-<path d="M108.5864 372.2800 L108.7293 372.2085 " />
-<path d="M108.7293 372.2085 L109.0864 372.2085 " />
-<path d="M109.0864 372.2085 L109.3007 372.2800 " />
-<path d="M110.8007 373.5657 L110.7293 373.6371 " />
-<path d="M110.7293 373.6371 L110.5150 373.7085 " />
-<path d="M110.5150 373.7085 L110.3721 373.7085 " />
-<path d="M110.3721 373.7085 L110.1579 373.6371 " />
-<path d="M110.1579 373.6371 L110.0150 373.4942 " />
-<path d="M110.0150 373.4942 L109.9436 373.3514 " />
-<path d="M109.9436 373.3514 L109.8721 373.0657 " />
-<path d="M109.8721 373.0657 L109.8721 372.8514 " />
-<path d="M109.8721 372.8514 L109.9436 372.5657 " />
-<path d="M109.9436 372.5657 L110.0150 372.4228 " />
-<path d="M110.0150 372.4228 L110.1579 372.2800 " />
-<path d="M110.1579 372.2800 L110.3721 372.2085 " />
-<path d="M110.3721 372.2085 L110.5150 372.2085 " />
-<path d="M110.5150 372.2085 L110.7293 372.2800 " />
-<path d="M110.7293 372.2800 L110.8007 372.3514 " />
-<path d="M112.3007 373.7085 L111.8007 372.9942 " />
-<path d="M111.4436 373.7085 L111.4436 372.2085 " />
-<path d="M111.4436 372.2085 L112.0150 372.2085 " />
-<path d="M112.0150 372.2085 L112.1579 372.2800 " />
-<path d="M112.1579 372.2800 L112.2293 372.3514 " />
-<path d="M112.2293 372.3514 L112.3007 372.4942 " />
-<path d="M112.3007 372.4942 L112.3007 372.7085 " />
-<path d="M112.3007 372.7085 L112.2293 372.8514 " />
-<path d="M112.2293 372.8514 L112.1579 372.9228 " />
-<path d="M112.1579 372.9228 L112.0150 372.9942 " />
-<path d="M112.0150 372.9942 L111.4436 372.9942 " />
-<path d="M112.9436 372.9228 L113.4436 372.9228 " />
-<path d="M113.6579 373.7085 L112.9436 373.7085 " />
-<path d="M112.9436 373.7085 L112.9436 372.2085 " />
-<path d="M112.9436 372.2085 L113.6579 372.2085 " />
-<path d="M114.3007 372.9228 L114.8007 372.9228 " />
-<path d="M115.0150 373.7085 L114.3007 373.7085 " />
-<path d="M114.3007 373.7085 L114.3007 372.2085 " />
-<path d="M114.3007 372.2085 L115.0150 372.2085 " />
-<path d="M115.6579 373.7085 L115.6579 372.2085 " />
-<path d="M115.6579 372.2085 L116.5150 373.7085 " />
-<path d="M116.5150 373.7085 L116.5150 372.2085 " />
-</g><text x="88.9750" y="324.0750" textLength="21.0143" font-size="2.0000" lengthAdjust="spacingAndGlyphs" text-anchor="middle" opacity="0" stroke-opacity="0">PI CONSOLE 3.3 V</text>
+<path d="M99.4436 339.1371 L99.6579 339.2085 " />
+<path d="M99.6579 339.2085 L100.0150 339.2085 " />
+<path d="M100.0150 339.2085 L100.1579 339.1371 " />
+<path d="M100.1579 339.1371 L100.2293 339.0657 " />
+<path d="M100.2293 339.0657 L100.3007 338.9228 " />
+<path d="M100.3007 338.9228 L100.3007 338.7800 " />
+<path d="M100.3007 338.7800 L100.2293 338.6371 " />
+<path d="M100.2293 338.6371 L100.1579 338.5657 " />
+<path d="M100.1579 338.5657 L100.0150 338.4942 " />
+<path d="M100.0150 338.4942 L99.7293 338.4228 " />
+<path d="M99.7293 338.4228 L99.5864 338.3514 " />
+<path d="M99.5864 338.3514 L99.5150 338.2800 " />
+<path d="M99.5150 338.2800 L99.4436 338.1371 " />
+<path d="M99.4436 338.1371 L99.4436 337.9942 " />
+<path d="M99.4436 337.9942 L99.5150 337.8514 " />
+<path d="M99.5150 337.8514 L99.5864 337.7800 " />
+<path d="M99.5864 337.7800 L99.7293 337.7085 " />
+<path d="M99.7293 337.7085 L100.0864 337.7085 " />
+<path d="M100.0864 337.7085 L100.3007 337.7800 " />
+<path d="M101.8007 339.0657 L101.7293 339.1371 " />
+<path d="M101.7293 339.1371 L101.5150 339.2085 " />
+<path d="M101.5150 339.2085 L101.3721 339.2085 " />
+<path d="M101.3721 339.2085 L101.1579 339.1371 " />
+<path d="M101.1579 339.1371 L101.0150 338.9942 " />
+<path d="M101.0150 338.9942 L100.9436 338.8514 " />
+<path d="M100.9436 338.8514 L100.8721 338.5657 " />
+<path d="M100.8721 338.5657 L100.8721 338.3514 " />
+<path d="M100.8721 338.3514 L100.9436 338.0657 " />
+<path d="M100.9436 338.0657 L101.0150 337.9228 " />
+<path d="M101.0150 337.9228 L101.1579 337.7800 " />
+<path d="M101.1579 337.7800 L101.3721 337.7085 " />
+<path d="M101.3721 337.7085 L101.5150 337.7085 " />
+<path d="M101.5150 337.7085 L101.7293 337.7800 " />
+<path d="M101.7293 337.7800 L101.8007 337.8514 " />
+<path d="M103.3007 339.2085 L102.8007 338.4942 " />
+<path d="M102.4436 339.2085 L102.4436 337.7085 " />
+<path d="M102.4436 337.7085 L103.0150 337.7085 " />
+<path d="M103.0150 337.7085 L103.1579 337.7800 " />
+<path d="M103.1579 337.7800 L103.2293 337.8514 " />
+<path d="M103.2293 337.8514 L103.3007 337.9942 " />
+<path d="M103.3007 337.9942 L103.3007 338.2085 " />
+<path d="M103.3007 338.2085 L103.2293 338.3514 " />
+<path d="M103.2293 338.3514 L103.1579 338.4228 " />
+<path d="M103.1579 338.4228 L103.0150 338.4942 " />
+<path d="M103.0150 338.4942 L102.4436 338.4942 " />
+<path d="M103.9436 338.4228 L104.4436 338.4228 " />
+<path d="M104.6579 339.2085 L103.9436 339.2085 " />
+<path d="M103.9436 339.2085 L103.9436 337.7085 " />
+<path d="M103.9436 337.7085 L104.6579 337.7085 " />
+<path d="M105.3007 338.4228 L105.8007 338.4228 " />
+<path d="M106.0150 339.2085 L105.3007 339.2085 " />
+<path d="M105.3007 339.2085 L105.3007 337.7085 " />
+<path d="M105.3007 337.7085 L106.0150 337.7085 " />
+<path d="M106.6579 339.2085 L106.6579 337.7085 " />
+<path d="M106.6579 337.7085 L107.5150 339.2085 " />
+<path d="M107.5150 339.2085 L107.5150 337.7085 " />
+</g><text x="88.9750" y="323.3750" textLength="21.0143" font-size="2.0000" lengthAdjust="spacingAndGlyphs" text-anchor="middle" opacity="0" stroke-opacity="0">PI CONSOLE 3.3 V</text>
 <g class="stroked-text"><desc>PI CONSOLE 3.3 V</desc>
-<path d="M78.9750 324.0085 L78.9750 322.5085 " />
-<path d="M78.9750 322.5085 L79.5464 322.5085 " />
-<path d="M79.5464 322.5085 L79.6893 322.5800 " />
-<path d="M79.6893 322.5800 L79.7607 322.6514 " />
-<path d="M79.7607 322.6514 L79.8321 322.7942 " />
-<path d="M79.8321 322.7942 L79.8321 323.0085 " />
-<path d="M79.8321 323.0085 L79.7607 323.1514 " />
-<path d="M79.7607 323.1514 L79.6893 323.2228 " />
-<path d="M79.6893 323.2228 L79.5464 323.2942 " />
-<path d="M79.5464 323.2942 L78.9750 323.2942 " />
-<path d="M80.4750 324.0085 L80.4750 322.5085 " />
-<path d="M83.1893 323.8657 L83.1179 323.9371 " />
-<path d="M83.1179 323.9371 L82.9036 324.0085 " />
-<path d="M82.9036 324.0085 L82.7607 324.0085 " />
-<path d="M82.7607 324.0085 L82.5464 323.9371 " />
-<path d="M82.5464 323.9371 L82.4036 323.7942 " />
-<path d="M82.4036 323.7942 L82.3321 323.6514 " />
-<path d="M82.3321 323.6514 L82.2607 323.3657 " />
-<path d="M82.2607 323.3657 L82.2607 323.1514 " />
-<path d="M82.2607 323.1514 L82.3321 322.8657 " />
-<path d="M82.3321 322.8657 L82.4036 322.7228 " />
-<path d="M82.4036 322.7228 L82.5464 322.5800 " />
-<path d="M82.5464 322.5800 L82.7607 322.5085 " />
-<path d="M82.7607 322.5085 L82.9036 322.5085 " />
-<path d="M82.9036 322.5085 L83.1179 322.5800 " />
-<path d="M83.1179 322.5800 L83.1893 322.6514 " />
-<path d="M84.1179 322.5085 L84.4036 322.5085 " />
-<path d="M84.4036 322.5085 L84.5464 322.5800 " />
-<path d="M84.5464 322.5800 L84.6893 322.7228 " />
-<path d="M84.6893 322.7228 L84.7607 323.0085 " />
-<path d="M84.7607 323.0085 L84.7607 323.5085 " />
-<path d="M84.7607 323.5085 L84.6893 323.7942 " />
-<path d="M84.6893 323.7942 L84.5464 323.9371 " />
-<path d="M84.5464 323.9371 L84.4036 324.0085 " />
-<path d="M84.4036 324.0085 L84.1179 324.0085 " />
-<path d="M84.1179 324.0085 L83.9750 323.9371 " />
-<path d="M83.9750 323.9371 L83.8321 323.7942 " />
-<path d="M83.8321 323.7942 L83.7607 323.5085 " />
-<path d="M83.7607 323.5085 L83.7607 323.0085 " />
-<path d="M83.7607 323.0085 L83.8321 322.7228 " />
-<path d="M83.8321 322.7228 L83.9750 322.5800 " />
-<path d="M83.9750 322.5800 L84.1179 322.5085 " />
-<path d="M85.4036 324.0085 L85.4036 322.5085 " />
-<path d="M85.4036 322.5085 L86.2607 324.0085 " />
-<path d="M86.2607 324.0085 L86.2607 322.5085 " />
-<path d="M86.9036 323.9371 L87.1179 324.0085 " />
-<path d="M87.1179 324.0085 L87.4750 324.0085 " />
-<path d="M87.4750 324.0085 L87.6179 323.9371 " />
-<path d="M87.6179 323.9371 L87.6893 323.8657 " />
-<path d="M87.6893 323.8657 L87.7607 323.7228 " />
-<path d="M87.7607 323.7228 L87.7607 323.5800 " />
-<path d="M87.7607 323.5800 L87.6893 323.4371 " />
-<path d="M87.6893 323.4371 L87.6179 323.3657 " />
-<path d="M87.6179 323.3657 L87.4750 323.2942 " />
-<path d="M87.4750 323.2942 L87.1893 323.2228 " />
-<path d="M87.1893 323.2228 L87.0464 323.1514 " />
-<path d="M87.0464 323.1514 L86.9750 323.0800 " />
-<path d="M86.9750 323.0800 L86.9036 322.9371 " />
-<path d="M86.9036 322.9371 L86.9036 322.7942 " />
-<path d="M86.9036 322.7942 L86.9750 322.6514 " />
-<path d="M86.9750 322.6514 L87.0464 322.5800 " />
-<path d="M87.0464 322.5800 L87.1893 322.5085 " />
-<path d="M87.1893 322.5085 L87.5464 322.5085 " />
-<path d="M87.5464 322.5085 L87.7607 322.5800 " />
-<path d="M88.6893 322.5085 L88.9750 322.5085 " />
-<path d="M88.9750 322.5085 L89.1179 322.5800 " />
-<path d="M89.1179 322.5800 L89.2607 322.7228 " />
-<path d="M89.2607 322.7228 L89.3321 323.0085 " />
-<path d="M89.3321 323.0085 L89.3321 323.5085 " />
-<path d="M89.3321 323.5085 L89.2607 323.7942 " />
-<path d="M89.2607 323.7942 L89.1179 323.9371 " />
-<path d="M89.1179 323.9371 L88.9750 324.0085 " />
-<path d="M88.9750 324.0085 L88.6893 324.0085 " />
-<path d="M88.6893 324.0085 L88.5464 323.9371 " />
-<path d="M88.5464 323.9371 L88.4036 323.7942 " />
-<path d="M88.4036 323.7942 L88.3321 323.5085 " />
-<path d="M88.3321 323.5085 L88.3321 323.0085 " />
-<path d="M88.3321 323.0085 L88.4036 322.7228 " />
-<path d="M88.4036 322.7228 L88.5464 322.5800 " />
-<path d="M88.5464 322.5800 L88.6893 322.5085 " />
-<path d="M90.6893 324.0085 L89.9750 324.0085 " />
-<path d="M89.9750 324.0085 L89.9750 322.5085 " />
-<path d="M91.1893 323.2228 L91.6893 323.2228 " />
-<path d="M91.9036 324.0085 L91.1893 324.0085 " />
-<path d="M91.1893 324.0085 L91.1893 322.5085 " />
-<path d="M91.1893 322.5085 L91.9036 322.5085 " />
-<path d="M93.5464 322.5085 L94.4750 322.5085 " />
-<path d="M94.4750 322.5085 L93.9750 323.0800 " />
-<path d="M93.9750 323.0800 L94.1893 323.0800 " />
-<path d="M94.1893 323.0800 L94.3321 323.1514 " />
-<path d="M94.3321 323.1514 L94.4036 323.2228 " />
-<path d="M94.4036 323.2228 L94.4750 323.3657 " />
-<path d="M94.4750 323.3657 L94.4750 323.7228 " />
-<path d="M94.4750 323.7228 L94.4036 323.8657 " />
-<path d="M94.4036 323.8657 L94.3321 323.9371 " />
-<path d="M94.3321 323.9371 L94.1893 324.0085 " />
-<path d="M94.1893 324.0085 L93.7607 324.0085 " />
-<path d="M93.7607 324.0085 L93.6179 323.9371 " />
-<path d="M93.6179 323.9371 L93.5464 323.8657 " />
-<path d="M95.1179 323.8657 L95.1893 323.9371 " />
-<path d="M95.1893 323.9371 L95.1179 324.0085 " />
-<path d="M95.1179 324.0085 L95.0464 323.9371 " />
-<path d="M95.0464 323.9371 L95.1179 323.8657 " />
-<path d="M95.1179 323.8657 L95.1179 324.0085 " />
-<path d="M95.6893 322.5085 L96.6179 322.5085 " />
-<path d="M96.6179 322.5085 L96.1179 323.0800 " />
-<path d="M96.1179 323.0800 L96.3321 323.0800 " />
-<path d="M96.3321 323.0800 L96.4750 323.1514 " />
-<path d="M96.4750 323.1514 L96.5464 323.2228 " />
-<path d="M96.5464 323.2228 L96.6179 323.3657 " />
-<path d="M96.6179 323.3657 L96.6179 323.7228 " />
-<path d="M96.6179 323.7228 L96.5464 323.8657 " />
-<path d="M96.5464 323.8657 L96.4750 323.9371 " />
-<path d="M96.4750 323.9371 L96.3321 324.0085 " />
-<path d="M96.3321 324.0085 L95.9036 324.0085 " />
-<path d="M95.9036 324.0085 L95.7607 323.9371 " />
-<path d="M95.7607 323.9371 L95.6893 323.8657 " />
-<path d="M98.1893 322.5085 L98.6893 324.0085 " />
-<path d="M98.6893 324.0085 L99.1893 322.5085 " />
+<path d="M78.9750 323.3085 L78.9750 321.8085 " />
+<path d="M78.9750 321.8085 L79.5464 321.8085 " />
+<path d="M79.5464 321.8085 L79.6893 321.8800 " />
+<path d="M79.6893 321.8800 L79.7607 321.9514 " />
+<path d="M79.7607 321.9514 L79.8321 322.0942 " />
+<path d="M79.8321 322.0942 L79.8321 322.3085 " />
+<path d="M79.8321 322.3085 L79.7607 322.4514 " />
+<path d="M79.7607 322.4514 L79.6893 322.5228 " />
+<path d="M79.6893 322.5228 L79.5464 322.5942 " />
+<path d="M79.5464 322.5942 L78.9750 322.5942 " />
+<path d="M80.4750 323.3085 L80.4750 321.8085 " />
+<path d="M83.1893 323.1657 L83.1179 323.2371 " />
+<path d="M83.1179 323.2371 L82.9036 323.3085 " />
+<path d="M82.9036 323.3085 L82.7607 323.3085 " />
+<path d="M82.7607 323.3085 L82.5464 323.2371 " />
+<path d="M82.5464 323.2371 L82.4036 323.0942 " />
+<path d="M82.4036 323.0942 L82.3321 322.9514 " />
+<path d="M82.3321 322.9514 L82.2607 322.6657 " />
+<path d="M82.2607 322.6657 L82.2607 322.4514 " />
+<path d="M82.2607 322.4514 L82.3321 322.1657 " />
+<path d="M82.3321 322.1657 L82.4036 322.0228 " />
+<path d="M82.4036 322.0228 L82.5464 321.8800 " />
+<path d="M82.5464 321.8800 L82.7607 321.8085 " />
+<path d="M82.7607 321.8085 L82.9036 321.8085 " />
+<path d="M82.9036 321.8085 L83.1179 321.8800 " />
+<path d="M83.1179 321.8800 L83.1893 321.9514 " />
+<path d="M84.1179 321.8085 L84.4036 321.8085 " />
+<path d="M84.4036 321.8085 L84.5464 321.8800 " />
+<path d="M84.5464 321.8800 L84.6893 322.0228 " />
+<path d="M84.6893 322.0228 L84.7607 322.3085 " />
+<path d="M84.7607 322.3085 L84.7607 322.8085 " />
+<path d="M84.7607 322.8085 L84.6893 323.0942 " />
+<path d="M84.6893 323.0942 L84.5464 323.2371 " />
+<path d="M84.5464 323.2371 L84.4036 323.3085 " />
+<path d="M84.4036 323.3085 L84.1179 323.3085 " />
+<path d="M84.1179 323.3085 L83.9750 323.2371 " />
+<path d="M83.9750 323.2371 L83.8321 323.0942 " />
+<path d="M83.8321 323.0942 L83.7607 322.8085 " />
+<path d="M83.7607 322.8085 L83.7607 322.3085 " />
+<path d="M83.7607 322.3085 L83.8321 322.0228 " />
+<path d="M83.8321 322.0228 L83.9750 321.8800 " />
+<path d="M83.9750 321.8800 L84.1179 321.8085 " />
+<path d="M85.4036 323.3085 L85.4036 321.8085 " />
+<path d="M85.4036 321.8085 L86.2607 323.3085 " />
+<path d="M86.2607 323.3085 L86.2607 321.8085 " />
+<path d="M86.9036 323.2371 L87.1179 323.3085 " />
+<path d="M87.1179 323.3085 L87.4750 323.3085 " />
+<path d="M87.4750 323.3085 L87.6179 323.2371 " />
+<path d="M87.6179 323.2371 L87.6893 323.1657 " />
+<path d="M87.6893 323.1657 L87.7607 323.0228 " />
+<path d="M87.7607 323.0228 L87.7607 322.8800 " />
+<path d="M87.7607 322.8800 L87.6893 322.7371 " />
+<path d="M87.6893 322.7371 L87.6179 322.6657 " />
+<path d="M87.6179 322.6657 L87.4750 322.5942 " />
+<path d="M87.4750 322.5942 L87.1893 322.5228 " />
+<path d="M87.1893 322.5228 L87.0464 322.4514 " />
+<path d="M87.0464 322.4514 L86.9750 322.3800 " />
+<path d="M86.9750 322.3800 L86.9036 322.2371 " />
+<path d="M86.9036 322.2371 L86.9036 322.0942 " />
+<path d="M86.9036 322.0942 L86.9750 321.9514 " />
+<path d="M86.9750 321.9514 L87.0464 321.8800 " />
+<path d="M87.0464 321.8800 L87.1893 321.8085 " />
+<path d="M87.1893 321.8085 L87.5464 321.8085 " />
+<path d="M87.5464 321.8085 L87.7607 321.8800 " />
+<path d="M88.6893 321.8085 L88.9750 321.8085 " />
+<path d="M88.9750 321.8085 L89.1179 321.8800 " />
+<path d="M89.1179 321.8800 L89.2607 322.0228 " />
+<path d="M89.2607 322.0228 L89.3321 322.3085 " />
+<path d="M89.3321 322.3085 L89.3321 322.8085 " />
+<path d="M89.3321 322.8085 L89.2607 323.0942 " />
+<path d="M89.2607 323.0942 L89.1179 323.2371 " />
+<path d="M89.1179 323.2371 L88.9750 323.3085 " />
+<path d="M88.9750 323.3085 L88.6893 323.3085 " />
+<path d="M88.6893 323.3085 L88.5464 323.2371 " />
+<path d="M88.5464 323.2371 L88.4036 323.0942 " />
+<path d="M88.4036 323.0942 L88.3321 322.8085 " />
+<path d="M88.3321 322.8085 L88.3321 322.3085 " />
+<path d="M88.3321 322.3085 L88.4036 322.0228 " />
+<path d="M88.4036 322.0228 L88.5464 321.8800 " />
+<path d="M88.5464 321.8800 L88.6893 321.8085 " />
+<path d="M90.6893 323.3085 L89.9750 323.3085 " />
+<path d="M89.9750 323.3085 L89.9750 321.8085 " />
+<path d="M91.1893 322.5228 L91.6893 322.5228 " />
+<path d="M91.9036 323.3085 L91.1893 323.3085 " />
+<path d="M91.1893 323.3085 L91.1893 321.8085 " />
+<path d="M91.1893 321.8085 L91.9036 321.8085 " />
+<path d="M93.5464 321.8085 L94.4750 321.8085 " />
+<path d="M94.4750 321.8085 L93.9750 322.3800 " />
+<path d="M93.9750 322.3800 L94.1893 322.3800 " />
+<path d="M94.1893 322.3800 L94.3321 322.4514 " />
+<path d="M94.3321 322.4514 L94.4036 322.5228 " />
+<path d="M94.4036 322.5228 L94.4750 322.6657 " />
+<path d="M94.4750 322.6657 L94.4750 323.0228 " />
+<path d="M94.4750 323.0228 L94.4036 323.1657 " />
+<path d="M94.4036 323.1657 L94.3321 323.2371 " />
+<path d="M94.3321 323.2371 L94.1893 323.3085 " />
+<path d="M94.1893 323.3085 L93.7607 323.3085 " />
+<path d="M93.7607 323.3085 L93.6179 323.2371 " />
+<path d="M93.6179 323.2371 L93.5464 323.1657 " />
+<path d="M95.1179 323.1657 L95.1893 323.2371 " />
+<path d="M95.1893 323.2371 L95.1179 323.3085 " />
+<path d="M95.1179 323.3085 L95.0464 323.2371 " />
+<path d="M95.0464 323.2371 L95.1179 323.1657 " />
+<path d="M95.1179 323.1657 L95.1179 323.3085 " />
+<path d="M95.6893 321.8085 L96.6179 321.8085 " />
+<path d="M96.6179 321.8085 L96.1179 322.3800 " />
+<path d="M96.1179 322.3800 L96.3321 322.3800 " />
+<path d="M96.3321 322.3800 L96.4750 322.4514 " />
+<path d="M96.4750 322.4514 L96.5464 322.5228 " />
+<path d="M96.5464 322.5228 L96.6179 322.6657 " />
+<path d="M96.6179 322.6657 L96.6179 323.0228 " />
+<path d="M96.6179 323.0228 L96.5464 323.1657 " />
+<path d="M96.5464 323.1657 L96.4750 323.2371 " />
+<path d="M96.4750 323.2371 L96.3321 323.3085 " />
+<path d="M96.3321 323.3085 L95.9036 323.3085 " />
+<path d="M95.9036 323.3085 L95.7607 323.2371 " />
+<path d="M95.7607 323.2371 L95.6893 323.1657 " />
+<path d="M98.1893 321.8085 L98.6893 323.3085 " />
+<path d="M98.6893 323.3085 L99.1893 321.8085 " />
 </g><text x="37.0150" y="355.7750" textLength="16.5143" font-size="2.0000" lengthAdjust="spacingAndGlyphs" text-anchor="middle" opacity="0" stroke-opacity="0">RASPBERRY PI</text>
 <g class="stroked-text"><desc>RASPBERRY PI</desc>
 <path d="M30.1221 355.7085 L29.6221 354.9942 " />
@@ -3751,30 +4361,28 @@
 <path d="M248.5150 366.4798 L248.4198 366.6227 " />
 <path d="M248.4198 366.6227 L248.3245 366.7179 " />
 <path d="M248.3245 366.7179 L248.2293 366.7655 " />
-</g><g transform="rotate(90.000000 104.9150 367.2250)">
-<text x="104.9150" y="367.7250" textLength="1.9643" font-size="1.3333" lengthAdjust="spacingAndGlyphs" text-anchor="middle" opacity="0" stroke-opacity="0">J5</text>
-</g>
+</g><text x="106.1150" y="341.6150" textLength="1.9643" font-size="1.3333" lengthAdjust="spacingAndGlyphs" text-anchor="middle" opacity="0" stroke-opacity="0">J5</text>
 <g class="stroked-text"><desc>J5</desc>
-<path d="M105.4602 366.8917 L104.7459 366.8917 " />
-<path d="M104.7459 366.8917 L104.6030 366.8440 " />
-<path d="M104.6030 366.8440 L104.5078 366.7488 " />
-<path d="M104.5078 366.7488 L104.4602 366.6060 " />
-<path d="M104.4602 366.6060 L104.4602 366.5107 " />
-<path d="M105.4602 367.8440 L105.4602 367.3679 " />
-<path d="M105.4602 367.3679 L104.9840 367.3202 " />
-<path d="M104.9840 367.3202 L105.0316 367.3679 " />
-<path d="M105.0316 367.3679 L105.0792 367.4631 " />
-<path d="M105.0792 367.4631 L105.0792 367.7012 " />
-<path d="M105.0792 367.7012 L105.0316 367.7964 " />
-<path d="M105.0316 367.7964 L104.9840 367.8440 " />
-<path d="M104.9840 367.8440 L104.8888 367.8917 " />
-<path d="M104.8888 367.8917 L104.6507 367.8917 " />
-<path d="M104.6507 367.8917 L104.5554 367.8440 " />
-<path d="M104.5554 367.8440 L104.5078 367.7964 " />
-<path d="M104.5078 367.7964 L104.4602 367.7012 " />
-<path d="M104.4602 367.7012 L104.4602 367.4631 " />
-<path d="M104.4602 367.4631 L104.5078 367.3679 " />
-<path d="M104.5078 367.3679 L104.5554 367.3202 " />
+<path d="M105.7817 340.5698 L105.7817 341.2841 " />
+<path d="M105.7817 341.2841 L105.7340 341.4270 " />
+<path d="M105.7340 341.4270 L105.6388 341.5222 " />
+<path d="M105.6388 341.5222 L105.4960 341.5698 " />
+<path d="M105.4960 341.5698 L105.4007 341.5698 " />
+<path d="M106.7340 340.5698 L106.2579 340.5698 " />
+<path d="M106.2579 340.5698 L106.2102 341.0460 " />
+<path d="M106.2102 341.0460 L106.2579 340.9984 " />
+<path d="M106.2579 340.9984 L106.3531 340.9508 " />
+<path d="M106.3531 340.9508 L106.5912 340.9508 " />
+<path d="M106.5912 340.9508 L106.6864 340.9984 " />
+<path d="M106.6864 340.9984 L106.7340 341.0460 " />
+<path d="M106.7340 341.0460 L106.7817 341.1412 " />
+<path d="M106.7817 341.1412 L106.7817 341.3793 " />
+<path d="M106.7817 341.3793 L106.7340 341.4746 " />
+<path d="M106.7340 341.4746 L106.6864 341.5222 " />
+<path d="M106.6864 341.5222 L106.5912 341.5698 " />
+<path d="M106.5912 341.5698 L106.3531 341.5698 " />
+<path d="M106.3531 341.5698 L106.2579 341.5222 " />
+<path d="M106.2579 341.5222 L106.2102 341.4746 " />
 </g><text x="235.0150" y="391.5500" textLength="1.9643" font-size="1.3333" lengthAdjust="spacingAndGlyphs" text-anchor="middle" opacity="0" stroke-opacity="0">J6</text>
 <g class="stroked-text"><desc>J6</desc>
 <path d="M234.6817 390.5048 L234.6817 391.2191 " />
@@ -3873,9 +4481,27 @@
 <g style="fill:none;  stroke:#E8B2A7; stroke-width:0.1500; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
 <path d="M243.0150 372.5250 L243.0150 371.5250 " />
 <path d="M242.5150 372.0250 L243.5150 372.0250 " />
+<path d="M107.6300 342.0200 L107.6300 378.0300 " />
+<path d="M107.6300 378.0300 L102.8000 378.0300 " />
+<path d="M102.8000 342.0200 L107.6300 342.0200 " />
+<path d="M102.8000 342.3900 L102.8000 342.0200 " />
+<path d="M102.8000 344.9300 L102.8000 344.6400 " />
+<path d="M102.8000 347.4700 L102.8000 347.1800 " />
+<path d="M102.8000 350.0100 L102.8000 349.7200 " />
+<path d="M102.8000 352.5500 L102.8000 352.2600 " />
+<path d="M102.8000 355.0900 L102.8000 354.8000 " />
+<path d="M102.8000 357.6300 L102.8000 357.3400 " />
+<path d="M102.8000 360.1700 L102.8000 359.8800 " />
+<path d="M102.8000 362.7100 L102.8000 362.4200 " />
+<path d="M102.8000 365.2500 L102.8000 364.9600 " />
+<path d="M102.8000 367.7900 L102.8000 367.5000 " />
+<path d="M102.8000 370.3300 L102.8000 370.0400 " />
+<path d="M102.8000 372.8700 L102.8000 372.5800 " />
+<path d="M102.8000 375.4100 L102.8000 375.1200 " />
+<path d="M102.8000 378.0300 L102.8000 377.6600 " />
 </g>
 <g style="fill:#E8B2A7; fill-opacity:1.0000; stroke:none;">
-<circle cx="103.5150" cy="366.0250" r="0.2500" /> 
+<circle cx="103.3150" cy="342.0650" r="0.2500" /> 
 <circle cx="231.8150" cy="391.8500" r="0.2500" /> 
 </g>
 <g style="fill:none;  stroke:#E8B2A7; stroke-width:0.1500; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
@@ -3894,14 +4520,14 @@
 <g style="fill:none;  stroke:#D0D2CD; stroke-width:0.0500; stroke-opacity:1;  stroke-linecap:round; stroke-linejoin:round;">
 <path d="M320.0150 0.0250 L0.0150 0.0250 " />
 <path d="M320.0150 400.0250 L320.0150 0.0250 " />
-<path d="M206.0150 332.4250 A1.5000 1.5000 0.0 0 0 204.5150 330.9250" />
-<path d="M206.0150 387.6250 L206.0150 332.4250 " />
-<path d="M204.5150 330.9250 L120.5150 330.9250 " />
-<path d="M204.5150 389.1250 A1.5000 1.5000 0.0 0 0 206.0150 387.6250" />
-<path d="M120.5150 330.9250 A1.5000 1.5000 0.0 0 0 119.0150 332.4250" />
-<path d="M120.5150 389.1250 L204.5150 389.1250 " />
-<path d="M119.0150 332.4250 L119.0150 387.6250 " />
-<path d="M119.0150 387.6250 A1.5000 1.5000 0.0 0 0 120.5150 389.1250" />
+<path d="M211.0150 331.5250 A1.5000 1.5000 0.0 0 0 209.5150 330.0250" />
+<path d="M211.0150 388.5250 L211.0150 331.5250 " />
+<path d="M209.5150 330.0250 L110.5150 330.0250 " />
+<path d="M209.5150 390.0250 A1.5000 1.5000 0.0 0 0 211.0150 388.5250" />
+<path d="M110.5150 330.0250 A1.5000 1.5000 0.0 0 0 109.0150 331.5250" />
+<path d="M110.5150 390.0250 L209.5150 390.0250 " />
+<path d="M109.0150 331.5250 L109.0150 388.5250 " />
+<path d="M109.0150 388.5250 A1.5000 1.5000 0.0 0 0 110.5150 390.0250" />
 <path d="M94.0150 341.5250 A1.5000 1.5000 0.0 0 0 92.5150 340.0250" />
 <path d="M94.0150 393.5250 L94.0150 341.5250 " />
 <path d="M92.5150 340.0250 L70.5150 340.0250 " />
@@ -3921,6 +4547,9 @@
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="85.3150" cy="275.7500" r="0.1500" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="94.9150" cy="366.3750" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="221.8150" cy="222.4250" r="0.2000" /> 
@@ -3992,16 +4621,10 @@
 <circle cx="142.3650" cy="299.0750" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="108.8150" cy="346.5250" r="0.1500" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="222.3650" cy="19.0750" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="62.3650" cy="59.0750" r="0.2000" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="104.9150" cy="342.5250" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="85.3150" cy="37.0500" r="0.1500" /> 
@@ -4037,16 +4660,19 @@
 <circle cx="75.8150" cy="275.7500" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="21.8150" cy="302.4250" r="0.2000" /> 
+<circle cx="94.9150" cy="371.4550" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="111.0150" cy="367.8250" r="0.1500" /> 
+<circle cx="21.8150" cy="302.4250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="22.3650" cy="139.0750" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="85.3150" cy="117.0500" r="0.1500" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="94.9150" cy="351.1350" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="261.8150" cy="302.4250" r="0.2000" /> 
@@ -4067,10 +4693,10 @@
 <circle cx="222.3650" cy="219.0750" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="233.8150" cy="370.7250" r="0.1500" /> 
+<circle cx="85.3150" cy="35.7500" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="85.3150" cy="35.7500" r="0.1500" /> 
+<circle cx="107.3650" cy="369.3250" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="75.8150" cy="115.7500" r="0.1500" /> 
@@ -4115,9 +4741,6 @@
 <circle cx="302.3650" cy="99.0750" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="108.5150" cy="367.4250" r="0.1500" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="301.8150" cy="22.4250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
@@ -4146,9 +4769,6 @@
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="234.7150" cy="31.7250" r="0.2000" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="102.4150" cy="364.2750" r="0.1000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="141.8150" cy="62.4250" r="0.2000" /> 
@@ -4224,9 +4844,6 @@
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="62.3650" cy="259.0750" r="0.2000" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="108.8150" cy="349.0250" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="222.3650" cy="259.0750" r="0.2000" /> 
@@ -4307,6 +4924,9 @@
 <circle cx="142.3650" cy="139.0750" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="94.9150" cy="368.9150" r="0.1500" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="222.3650" cy="139.0750" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
@@ -4376,6 +4996,9 @@
 <circle cx="222.3650" cy="59.0750" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="107.3650" cy="374.4050" r="0.1500" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="142.3650" cy="19.0750" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
@@ -4412,13 +5035,22 @@
 <circle cx="101.8150" cy="62.4250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="105.4150" cy="339.6250" r="0.1500" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="140.0150" cy="320.0250" r="0.2000" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="232.3150" cy="374.2250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="70.0150" cy="308.5250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="50.0150" cy="360.5250" r="0.2000" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="250.9150" cy="373.7250" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="266.9150" cy="330.8250" r="0.1500" /> 
@@ -4428,9 +5060,6 @@
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="50.0150" cy="340.0250" r="0.2000" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="231.9150" cy="383.9250" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="160.0150" cy="320.0250" r="0.2000" /> 
@@ -4451,9 +5080,6 @@
 <circle cx="40.0150" cy="320.0250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="231.9150" cy="378.0750" r="0.1500" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="26.0150" cy="360.5250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
@@ -4466,16 +5092,22 @@
 <circle cx="230.0150" cy="320.0250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="233.0150" cy="378.0750" r="0.1500" /> 
+<circle cx="237.8150" cy="374.2250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="26.0150" cy="340.0250" r="0.2000" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="233.4150" cy="374.2250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="42.0150" cy="360.5250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="250.0150" cy="308.5250" r="0.2000" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="236.7150" cy="374.2250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="100.0150" cy="320.0250" r="0.2000" /> 
@@ -4496,19 +5128,22 @@
 <circle cx="50.0150" cy="308.5250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="234.2150" cy="383.9250" r="0.1500" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="130.0150" cy="308.5250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="230.8150" cy="378.0750" r="0.1500" /> 
+<circle cx="240.0150" cy="374.2250" r="0.2000" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="238.9150" cy="374.2250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="30.0150" cy="320.0250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="70.0150" cy="320.0250" r="0.2000" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="234.5150" cy="374.2250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="220.7650" cy="376.0250" r="0.1500" /> 
@@ -4526,9 +5161,6 @@
 <circle cx="120.0150" cy="320.0250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="233.0650" cy="383.9250" r="0.1500" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="220.0150" cy="308.5250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
@@ -4541,6 +5173,9 @@
 <circle cx="268.5150" cy="329.4250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="235.6150" cy="374.2250" r="0.2000" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="200.0150" cy="320.0250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
@@ -4548,42 +5183,6 @@
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="267.4150" cy="329.4250" r="0.2000" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="232.8150" cy="382.3250" r="0.1500" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="227.9150" cy="376.7750" r="0.1500" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="237.4150" cy="373.3750" r="0.1500" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="237.2150" cy="379.2750" r="0.1500" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="237.1650" cy="381.2250" r="0.1500" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="235.0150" cy="373.3750" r="0.1500" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="231.8150" cy="380.1950" r="0.1500" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="230.2150" cy="376.8750" r="0.1500" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="235.0150" cy="376.7750" r="0.1500" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="232.8150" cy="379.2750" r="0.1500" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="237.4150" cy="376.8750" r="0.1500" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="238.2150" cy="380.1950" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="48.8150" cy="211.0250" r="0.2000" /> 
@@ -4607,6 +5206,9 @@
 <circle cx="217.6650" cy="140.0250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="263.2150" cy="388.2250" r="0.1500" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="125.2150" cy="83.0250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
@@ -4619,6 +5221,9 @@
 <circle cx="258.2150" cy="222.4250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="94.9150" cy="361.2950" r="0.1500" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="224.2150" cy="389.0250" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
@@ -4626,9 +5231,6 @@
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="285.2150" cy="83.0250" r="0.2000" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="106.0150" cy="354.0250" r="0.1000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="258.2150" cy="182.4250" r="0.2000" /> 
@@ -4658,9 +5260,6 @@
 <circle cx="298.2150" cy="182.4250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="232.9150" cy="381.1250" r="0.1500" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="89.6150" cy="129.8750" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
@@ -4686,9 +5285,6 @@
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="18.2150" cy="22.4250" r="0.2000" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="238.6150" cy="370.7250" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="18.2150" cy="182.4250" r="0.2000" /> 
@@ -4724,9 +5320,6 @@
 <circle cx="177.6650" cy="260.0250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="227.5150" cy="383.1850" r="0.2000" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="168.8150" cy="211.0250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
@@ -4760,6 +5353,9 @@
 <circle cx="230.8150" cy="388.6250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="254.7150" cy="373.7250" r="0.1500" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="205.2150" cy="83.0250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
@@ -4784,7 +5380,10 @@
 <circle cx="85.3150" cy="197.0500" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="225.0150" cy="383.1850" r="0.2000" /> 
+<circle cx="213.5150" cy="326.0250" r="0.1500" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="227.6150" cy="377.7250" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="98.2150" cy="102.4250" r="0.2000" /> 
@@ -4844,9 +5443,6 @@
 <circle cx="124.4150" cy="244.1750" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="62.7150" cy="339.5250" r="0.1500" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="84.2150" cy="200.3000" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
@@ -4857,6 +5453,9 @@
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="165.2150" cy="243.0250" r="0.2000" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="106.4150" cy="358.8450" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="178.2150" cy="262.4250" r="0.2000" /> 
@@ -4898,7 +5497,7 @@
 <circle cx="18.2150" cy="142.4250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="230.2150" cy="375.1750" r="0.1500" /> 
+<circle cx="246.9150" cy="377.6250" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="57.6650" cy="60.0250" r="0.2000" /> 
@@ -4919,9 +5518,6 @@
 <circle cx="177.6650" cy="300.0250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="106.0150" cy="366.0250" r="0.1000" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="17.6650" cy="180.0250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
@@ -4931,7 +5527,7 @@
 <circle cx="85.2150" cy="163.0250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="230.0150" cy="383.1850" r="0.2000" /> 
+<circle cx="95.0150" cy="357.4850" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="249.6150" cy="129.8750" r="0.2000" /> 
@@ -4967,9 +5563,6 @@
 <circle cx="58.2150" cy="182.4250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="108.5150" cy="371.6250" r="0.1500" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="45.2150" cy="3.0250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
@@ -4985,6 +5578,9 @@
 <circle cx="97.6650" cy="100.0250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="239.0150" cy="369.3650" r="0.2000" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="268.5150" cy="334.1850" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
@@ -4998,6 +5594,9 @@
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="218.2150" cy="262.4250" r="0.2000" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="106.4150" cy="346.4850" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="297.6650" cy="20.0250" r="0.2000" /> 
@@ -5066,9 +5665,6 @@
 <circle cx="98.2150" cy="262.4250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="102.4150" cy="363.2750" r="0.1000" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="48.8150" cy="131.0250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
@@ -5088,6 +5684,12 @@
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="284.4150" cy="244.1750" r="0.2000" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="262.6650" cy="378.9250" r="0.1500" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="106.4150" cy="376.5250" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="58.2150" cy="302.4250" r="0.2000" /> 
@@ -5168,16 +5770,10 @@
 <circle cx="128.8150" cy="291.0250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="109.1150" cy="342.5250" r="0.1500" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="244.2150" cy="276.4000" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="290.8250" cy="327.9750" r="0.1500" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="232.6150" cy="375.2750" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="89.6150" cy="209.8750" r="0.2000" /> 
@@ -5187,6 +5783,9 @@
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="289.6150" cy="289.8750" r="0.2000" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="234.0150" cy="369.3650" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="244.2150" cy="40.3000" r="0.1500" /> 
@@ -5249,13 +5848,7 @@
 <circle cx="178.2150" cy="142.4250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="208.6150" cy="326.0250" r="0.1500" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="58.2150" cy="62.4250" r="0.2000" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="108.8150" cy="351.5250" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="289.5550" cy="333.3750" r="0.1500" /> 
@@ -5300,9 +5893,6 @@
 <circle cx="285.2150" cy="243.0250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="111.0150" cy="371.2250" r="0.1500" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="241.3150" cy="387.6000" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
@@ -5310,9 +5900,6 @@
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="169.6150" cy="129.8750" r="0.2000" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="240.0150" cy="383.0250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="178.2150" cy="302.4250" r="0.2000" /> 
@@ -5358,6 +5945,9 @@
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="88.8150" cy="51.0250" r="0.2000" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="260.7150" cy="388.2250" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="165.2150" cy="163.0250" r="0.2000" /> 
@@ -5420,6 +6010,9 @@
 <circle cx="164.4150" cy="244.1750" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="248.6150" cy="377.5250" r="0.1500" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="8.8150" cy="291.0250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
@@ -5444,9 +6037,6 @@
 <circle cx="204.4150" cy="4.1750" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="237.4150" cy="375.1750" r="0.1500" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="284.4150" cy="4.1750" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
@@ -5454,6 +6044,9 @@
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="169.6150" cy="49.8750" r="0.2000" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="236.5150" cy="369.3650" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="258.2150" cy="302.4250" r="0.2000" /> 
@@ -5498,6 +6091,9 @@
 <circle cx="229.6150" cy="388.6250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="249.5400" cy="379.1200" r="0.1500" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="217.6650" cy="20.0250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
@@ -5517,6 +6113,9 @@
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="4.4150" cy="84.1750" r="0.2000" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="252.8150" cy="373.8250" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="137.6650" cy="180.0250" r="0.2000" /> 
@@ -5541,9 +6140,6 @@
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="84.2150" cy="120.3000" r="0.1500" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="236.2150" cy="370.8250" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="258.2150" cy="62.4250" r="0.2000" /> 
@@ -5633,7 +6229,7 @@
 <circle cx="239.4150" cy="116.4000" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="95.4150" cy="351.5250" r="0.1500" /> 
+<circle cx="96.0150" cy="360.0250" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="53.5250" cy="381.5250" r="0.1500" /> 
@@ -5642,34 +6238,19 @@
 <circle cx="62.0150" cy="381.5250" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="104.6150" cy="351.5250" r="0.1500" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="95.4150" cy="363.7750" r="0.1000" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="62.0150" cy="338.8250" r="0.1500" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="39.5550" cy="380.3250" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="60.8150" cy="337.6250" r="0.1500" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="96.6150" cy="360.2750" r="0.1000" /> 
+<circle cx="97.2150" cy="347.3250" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="60.8150" cy="380.3250" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="98.4150" cy="352.4050" r="0.1500" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="59.6150" cy="379.1250" r="0.1500" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="59.6150" cy="336.4250" r="0.1500" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="97.8150" cy="361.2750" r="0.1000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="37.0150" cy="379.1250" r="0.1500" /> 
@@ -5678,43 +6259,31 @@
 <circle cx="60.2150" cy="379.7250" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="97.8150" cy="362.5650" r="0.1500" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="38.2850" cy="379.7250" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="60.2150" cy="337.0250" r="0.1500" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="97.2150" cy="361.7750" r="0.1000" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="102.4150" cy="362.2750" r="0.1000" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="59.0150" cy="335.8250" r="0.1500" /> 
+<circle cx="99.0150" cy="354.9450" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="59.0150" cy="378.5250" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="100.2150" cy="360.7750" r="0.1000" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="57.2150" cy="376.7250" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="57.2150" cy="334.0250" r="0.1500" /> 
+<circle cx="100.8150" cy="349.8650" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="28.1250" cy="376.7250" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="101.9150" cy="362.7750" r="0.1000" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="61.4150" cy="380.9250" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="61.4150" cy="338.2250" r="0.1500" /> 
+<circle cx="96.6150" cy="357.4850" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="5.2150" cy="51.0250" r="0.2000" /> 
@@ -6131,16 +6700,16 @@
 <circle cx="248.8150" cy="83.0250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="210.0150" cy="326.0250" r="0.1500" /> 
+<circle cx="215.0150" cy="326.0250" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="288.2850" cy="324.6250" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="284.4750" cy="324.6250" r="0.1500" /> 
+<circle cx="216.0150" cy="325.0250" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="211.0150" cy="325.0250" r="0.1500" /> 
+<circle cx="284.4750" cy="324.6250" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="274.3650" cy="327.0250" r="0.1500" /> 
@@ -6150,6 +6719,12 @@
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="262.7150" cy="334.1250" r="0.1500" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="253.7650" cy="384.6250" r="0.1500" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="253.7650" cy="377.6250" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="303.7150" cy="60.9750" r="0.2000" /> 
@@ -6344,16 +6919,25 @@
 <circle cx="75.8150" cy="279.6500" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="249.4150" cy="385.9250" r="0.1500" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="252.4150" cy="381.5250" r="0.1500" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="245.6150" cy="385.2250" r="0.1500" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="231.2650" cy="383.6250" r="0.1500" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="20.5050" cy="375.5250" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="101.4150" cy="357.2750" r="0.1000" /> 
+<circle cx="102.0150" cy="375.2650" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="56.0150" cy="375.5250" r="0.1500" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="56.0150" cy="332.8250" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="25.5850" cy="376.1250" r="0.1500" /> 
@@ -6362,25 +6946,10 @@
 <circle cx="56.6150" cy="376.1250" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="56.6150" cy="333.4250" r="0.1500" /> 
+<circle cx="101.4150" cy="370.1850" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="108.1650" cy="340.1250" r="0.1500" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="100.8150" cy="358.7750" r="0.1000" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="100.8150" cy="340.1250" r="0.1500" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="58.4150" cy="335.2250" r="0.1500" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="99.0150" cy="358.2750" r="0.1000" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="104.6150" cy="346.5250" r="0.1500" /> 
+<circle cx="105.1650" cy="378.9250" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="58.4150" cy="377.9250" r="0.1500" /> 
@@ -6389,7 +6958,13 @@
 <circle cx="31.9350" cy="377.9250" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="99.0150" cy="346.5250" r="0.1500" /> 
+<circle cx="99.6150" cy="365.1050" r="0.1500" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="107.5650" cy="378.9250" r="0.1500" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="105.1150" cy="366.3750" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="29.3950" cy="377.3250" r="0.1500" /> 
@@ -6398,16 +6973,7 @@
 <circle cx="57.8150" cy="377.3250" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="104.6150" cy="349.0250" r="0.1500" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="99.6150" cy="349.0250" r="0.1500" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="57.8150" cy="334.6250" r="0.1500" /> 
-</g>
-<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="99.6150" cy="357.7750" r="0.1000" /> 
+<circle cx="100.2150" cy="372.7250" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="82.2650" cy="325.0250" r="0.1500" /> 
@@ -6437,7 +7003,13 @@
 <circle cx="237.5150" cy="385.0250" r="0.2000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="251.9150" cy="391.2250" r="0.1500" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="239.4150" cy="387.4250" r="0.2000" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="282.4150" cy="391.2250" r="0.1500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="238.6150" cy="390.0250" r="0.2000" /> 
@@ -6503,7 +7075,7 @@
 <circle cx="120.0150" cy="200.0250" r="2.1000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
-<circle cx="102.0150" cy="375.0250" r="2.1000" /> 
+<circle cx="101.5150" cy="329.0250" r="2.1000" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="304.0150" cy="360.0250" r="2.1000" /> 
@@ -6540,6 +7112,48 @@
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="249.7650" cy="372.0250" r="0.4500" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="103.3150" cy="343.5150" r="0.5500" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="103.3150" cy="346.0550" r="0.5500" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="103.3150" cy="348.5950" r="0.5500" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="103.3150" cy="351.1350" r="0.5500" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="103.3150" cy="353.6750" r="0.5500" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="103.3150" cy="356.2150" r="0.5500" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="103.3150" cy="358.7550" r="0.5500" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="103.3150" cy="361.2950" r="0.5500" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="103.3150" cy="363.8350" r="0.5500" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="103.3150" cy="366.3750" r="0.5500" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="103.3150" cy="368.9150" r="0.5500" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="103.3150" cy="371.4550" r="0.5500" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="103.3150" cy="373.9950" r="0.5500" /> 
+</g>
+<g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
+<circle cx="103.3150" cy="376.5350" r="0.5500" /> 
 </g>
 <g style="fill:#FFFFFF; fill-opacity:1.0000; stroke:none;">
 <circle cx="232.1250" cy="394.0450" r="0.3000" /> 

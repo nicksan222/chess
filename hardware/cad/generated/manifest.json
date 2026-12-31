@@ -3,7 +3,7 @@
   "pcb_geometry_source": "chess-board.glb",
   "pcb_geometry_rebuilt": false,
   "pcb_model_report": "3d-models.json",
-  "native_board_tests": 111,
+  "native_board_tests": 117,
   "native_tests_reopened_artifact": "board-assembly.blend",
   "blender_runtime": {
     "version": "4.5.13 LTS",
@@ -12,7 +12,7 @@
     "python_version": "3.11.15"
   },
   "components": 16,
-  "pcb_components": 344,
+  "pcb_components": 374,
   "print_files": [
     {
       "name": "board-case.stl",
@@ -21,8 +21,8 @@
         426.0,
         30.0
       ],
-      "volume_mm3": 971488.36,
-      "triangles": 22480,
+      "volume_mm3": 974953.8,
+      "triangles": 21414,
       "shells": 1
     },
     {
@@ -32,8 +32,8 @@
         419.6,
         3.0
       ],
-      "volume_mm3": 369322.96,
-      "triangles": 16792,
+      "volume_mm3": 371496.57,
+      "triangles": 17664,
       "shells": 1
     },
     {
@@ -43,8 +43,8 @@
         419.6,
         2.6
       ],
-      "volume_mm3": 338492.37,
-      "triangles": 13404,
+      "volume_mm3": 340305.26,
+      "triangles": 14276,
       "shells": 1
     },
     {
@@ -54,7 +54,7 @@
         419.6,
         0.4
       ],
-      "volume_mm3": 30830.57,
+      "volume_mm3": 31191.29,
       "triangles": 6404,
       "shells": 65
     },
@@ -79,8 +79,8 @@
     }
   ],
   "assembly": {
-    "fit_checks": 651,
-    "largest_overlap_mm3": 6.162411026281767e-07,
+    "fit_checks": 743,
+    "largest_overlap_mm3": 1.0157355822571863e-06,
     "fit_noise_tolerance_mm3": 0.01,
     "interface_allowances": "solids of one bought product and joints that the parts declare"
   },
@@ -108,33 +108,33 @@
   ],
   "manufacturing_approved": false,
   "remaining": "Calibrated print, material shrinkage and physical clearance verification remain pending.",
-  "source_digest": "f557bbc4812226c4aff4d6e342cae78f851ed99ffc44fe0ae34220715d46fe43",
+  "source_digest": "dc8d403c6f5f710805d03acc8d5a0cbb99a81dda545d6b38c9a4dac38ad386d8",
   "artifact_sha256": {
-    "board-case.blend": "0f6fd82ee63e536bd9b5ca4a8996053b5f1476ac3ca77b2dc9d45aa98889a45f",
-    "tile-plate.blend": "462c6c80ef9b14e3f6be3f0f658773ec36926768e5c0bcc08f880e83fcbad8c3",
-    "hatch-cover.blend": "68bccb17a731d9f508b98fa12fbc0a6411f466963274054b094e84e2798657fb",
-    "board-case.stl": "96c38110e487c2b0b5468bb7014bd3ab76e5b69404e827da71fcf1d726d6dd53",
-    "tile-plate.stl": "895b2f196b729d099b978e5f8910259383e0a048a2369623f377b5c9b76e5cbb",
-    "tile-plate-dark.stl": "fb42f04647441f48eaf5fca8b519e6128ec68760b252f6490322cea4ffb8dc3c",
-    "tile-plate-light.stl": "7c8f0857b8fd2d92173f0e0d8b4b282904202ae644cb75973ea5d76b87da0e75",
+    "board-case.blend": "ffa179a08641da2b5711896138327141d602582de3880c0b876afe18ad2c4b7e",
+    "tile-plate.blend": "1cc3077e4d5190eece66faa844adcc5cd76aed710f7cf6e973d7859d1487131c",
+    "hatch-cover.blend": "fdcb1d7a44fb6477d081e51d31011f6770898cd90b2ea55b9567000b4a8236ba",
+    "board-case.stl": "2e60726fd678b4d14b46517e08e07f7bb8c4272b9949b7dec26cbe9e4ae9c8a6",
+    "tile-plate.stl": "f1c615cbfc67c3fab5e981214f018684532128e07176c4415e1ca5430331b193",
+    "tile-plate-dark.stl": "5233e7d7e469e57663f89c8c04af9c35d87ba2bdee4b25c94a4f0703cd9c32fb",
+    "tile-plate-light.stl": "41423104fde590c2db299f5f9dc779046cffe5f0392b51dd6d53bb30ae80cf32",
     "hatch-cover.stl": "ba1386ef66baa80417bd9b31303fc4f6983f03ba0f3532e476eaeb9750bc2efe",
-    "board-assembly.blend": "407bfa90efabc4173ae0b3117247fb8363daee12fd4c2d2b0a17c1a6e07ac5eb",
-    "board-assembly-finished.png": "cd0cf74111cc5e7599a7d874b59ef0ebef2ee95d4605c1de3af30d8e9090bf0c",
-    "board-assembly-open.png": "7e538b3da5f1b9682fd6ba0b102e427df3678d9a1ff4372bd2e2004371365ce4",
-    "board-assembly-below.png": "5a84d17aa39cff792ba03014c08d506e4015f2ebc5060f2b0edac03fe04feee2",
-    "board-case.png": "2885ae65101704dd2af292d4a65421eff1bcad81750959e77524793e7ba389d4",
-    "tile-plate.png": "755ce0136f863d5bf99ce5cc0dfb3263c66c0212d5bfb4502064fa2ec1b290f6",
-    "tile-plate-underside.png": "f698bb7d1e1770b66aea70544d0143f22decec8dae138054f0cc27601a20fc75",
-    "hatch-cover.png": "4edb715734ba1643d07f57aa7e4da64a9333bb32129660956c11f876c635dd39",
-    "pcb-components.json": "d2a12439d0d9a5bd8266b4622df5ba5430cd4012c022f8f4203b3b90b28b42e8",
-    "chess-board.glb": "7608f318d49ba416d3e5b09ba4ff117aacda1d68bbd94b3ab9b4f1cd097a2f1f",
-    "3d-models.json": "5418c284f8a9fd8149a90fb90668f628ecc3ee1844a71643e39ceb0f48e0e096",
+    "board-assembly.blend": "4841561389637fc5e7e6afa0085e60944cd84b773df32b3bf568b5e008703066",
+    "board-assembly-finished.png": "2f52e38fc26eddca987679fb8c295a68523189c74399d1d12a2e73b9ee4e18fa",
+    "board-assembly-open.png": "75d7ad7a2dac95f8a0aa6b0694fc2591808a4d19747862e83c355695caf923cd",
+    "board-assembly-below.png": "783da0172de27a5bf4efc018a1ff421c533de6e43f9e83d54e2236328eb050e6",
+    "board-case.png": "33d031ec458c149c66bdfb7edc143e412057ab414d0511ba127e756fed7f71c9",
+    "tile-plate.png": "815023b006d8d24f8c9fe34adbbbab2434ecf1e94b7abac413d7f35404a5f696",
+    "tile-plate-underside.png": "aa4067daabd940cf7c53b7461d8b8641a66ec683dba040767b8b197abf16785e",
+    "hatch-cover.png": "a065b3e06ccb77a1ba368fded0d2cba88f4355e4e6fb347a26ef37e8be7d20ac",
+    "pcb-components.json": "6cba0208ffcefb277070d79b781a3ae7161dce258af0cc70f2abfe7007ec165a",
+    "chess-board.glb": "ff01cc077aba8a6e78e7136b56351353da338223d9600c5ecd088485ab9226cc",
+    "3d-models.json": "a795a65608e36220f395846446c3e6453e85ad653c176727859990bd4b292af4",
     "README.md": "47684eafc6d460985a0ebc71854534549fc4c05d4b8497eaa3285b27f4ce09af"
   },
   "pcb_provenance": {
-    "source_digest": "2cf836ff7350de2dfee9cc55f67083d0be89be3b543062b1819582b77a49ad31",
-    "pcb_sha256": "9e2c644202cd36c7a7531294dd9629d29832af33f8a7d5297d2f278bfdafc125",
-    "glb_sha256": "7608f318d49ba416d3e5b09ba4ff117aacda1d68bbd94b3ab9b4f1cd097a2f1f",
-    "snapshot_sha256": "d2a12439d0d9a5bd8266b4622df5ba5430cd4012c022f8f4203b3b90b28b42e8"
+    "source_digest": "23c0526b6aaf8c91871f5e8d7147a4ded55f16894f7afcfefdedbbaa9b044806",
+    "pcb_sha256": "8c6022ab524e2052fc78692837d9a14ae8d15e3b08b833a287100311ea1b99c1",
+    "glb_sha256": "ff01cc077aba8a6e78e7136b56351353da338223d9600c5ecd088485ab9226cc",
+    "snapshot_sha256": "6cba0208ffcefb277070d79b781a3ae7161dce258af0cc70f2abfe7007ec165a"
   }
 }

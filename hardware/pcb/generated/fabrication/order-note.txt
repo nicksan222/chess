@@ -3,7 +3,7 @@ chess-board: order note
 Choose these settings on the order form. The note approves nothing: compare
 the maker's answers with it before you pay.
 
-Identity: CHESS BOARD REV A 2026-12-29
+Identity: CHESS BOARD REV A 2026-12-31
 Size: 320 x 400 mm
 Thickness: 1.6 mm on the form (this stack is 1.55 mm finished)
 Layers: 6, top to bottom F.Cu, In1.Cu, In2.Cu, In3.Cu, In4.Cu, B.Cu
@@ -31,7 +31,6 @@ The layer stack from top to bottom. Tell us before you press another one:
 - B.Cu: 0.035 mm, copper
 - B.Mask: 0.033 mm, Solder mask, Dk 3.8
 
-J5 (HC-FPC-05-09-18RLTAG): keep the solder mask between the contacts. The strips are 0.10 mm wide.
 J6 (TYPE-C-31-M-12): keep the solder mask between the contacts. The strips are 0.10 mm wide.
 U1 (TCA9554PWR): keep the solder mask between the contacts. The strips are 0.10 mm wide.
 U2 (TCA9554PWR): keep the solder mask between the contacts. The strips are 0.10 mm wide.
@@ -41,7 +40,6 @@ U70 (TCA9554PWR): keep the solder mask between the contacts. The strips are 0.10
 U71 (TCA9554PWR): keep the solder mask between the contacts. The strips are 0.10 mm wide.
 U72 (TCA9554PWR): keep the solder mask between the contacts. The strips are 0.10 mm wide.
 U73 (TCA9554PWR): keep the solder mask between the contacts. The strips are 0.10 mm wide.
-U74 (TPS259470ARPWR): keep the solder mask between the contacts. The strips are 0.10 mm wide.
 
 Edge rails: on the two 400 mm sides, left and right seen from above
 Please add the rails yourself, and remove them after assembly: the board does not
@@ -49,7 +47,7 @@ fit into its case with them.
 J6 (TYPE-C-31-M-12) reaches 0.3 mm past the lower side. That is intended: do not move it.
 
 Assembly: both sides
-Through-hole parts on the underside: C1 (16ZLH470MEFC8X11.5), C140 (16ZLH470MEFC8X11.5), J1 (2.54-2*20), J7 (B2B-XH-A(LF)(SN))
+Through-hole parts on the underside: C1 (16ZLH470MEFC8X11.5), C140 (16ZLH470MEFC8X11.5), J1 (2.54-2*20), J5 (TSW-114-08-T-S-RA), J7 (B2B-XH-A(LF)(SN))
 Surface parts on the underside with legs in holes: J6 (TYPE-C-31-M-12)
 The assembly files are not in this archive: assembly-bom.csv, positions.csv,
 assembly-top.pdf and assembly-bottom.pdf.
