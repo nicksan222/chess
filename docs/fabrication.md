@@ -148,8 +148,8 @@ decides everything: PCBWay's pages disagree about the largest board it can solde
 > four screens and one ribbon as a sample. Several factories build this screen, so please compare it
 > with these values:
 >
-> - The names beside its 14 pins, in this order: VCC, GND, LCD_CS, LCD_RST, LCD_RS, SDI, SCK, LED,
->   SDO, CTP_SCL, CTP_RST, CTP_SDA, CTP_INT, SD_CS.
+> - The names beside its 14 pins, in this order: VCC, GND, LCD_CS, LCD_RST, LCD_RS, SDI (MOSI),
+>   SCK, LED, SDO (MISO), CTP_SCL, CTP_RST, CTP_SDA, CTP_INT, SD_CS.
 > - The four holes: 92.0 x 49.5 mm from middle to middle. The glass: 85.0 x 55.5 mm. From the
 >   glass to the back of the circuit board, without the parts on it: 5.9 mm. Each within 0.2 mm.
 > - From the middle of the holes to the edge of the glass: 3.5 mm at both short ends, 3.0 mm at both
@@ -157,7 +157,8 @@ decides everything: PCBWay's pages disagree about the largest board it can solde
 > - At the end with the pins, on the glass side. Above the circuit board of the screen: solder
 >   joints at most 2.6 mm, cable of the touch panel at most 3.0 mm, cables of the display at most
 >   2.7 mm. Past the edge of the glass: cable of the touch panel at most 1.9 mm, cables of the
->   display at most 1.0 mm.
+>   display at most 1.0 mm. The cable of the touch panel is bent by hand: up to 2.3 mm is fine
+>   too, please go on and just tell me the value.
 > - The ribbon: each wire joins the two contacts of the same number, and no others. Each of its two
 >   housings is at most 14.5 mm deep, from the opening to the wires. About 14 mm is usual.
 >
@@ -176,7 +177,8 @@ decides everything: PCBWay's pages disagree about the largest board it can solde
 > - Please buy 64 LEDs for each board that you assemble, and about 100 spares. All of one lot, in
 >   the sealed dry bag. The spares go to me, sealed again.
 > - Please ask me before you use any substitute, unless the list says that it needs no question.
->   Some substitutes are listed with a condition.
+>   Some substitutes are listed with a condition. For the memory card, any genuine Class 10 card of
+>   32 GB or more needs no question.
 > - Please send photos of both sides of the first soldered board, and wait for my answer.
 >
 > **Test of every soldered board**, before the Raspberry Pi is fitted: steps 1 to 3 of the test
@@ -197,7 +199,8 @@ decides everything: PCBWay's pages disagree about the largest board it can solde
 > that no pin stays visible beside its plugs. The power supply needs the mains plug of the country
 > you ship to. Please pack the 32 magnets loose: they go into the chess pieces, which I get
 > myself. I send the file for the memory cards before the final test. With it, the screen shows a
-> menu that reacts to a finger.
+> menu that reacts to a finger, without a yellow line under the title Main Menu. If there is one,
+> please stop and send me a photo.
 >
 > Please quote the circuit boards, the soldering, the parts, the printing, the final assembly and
 > the shipping separately.

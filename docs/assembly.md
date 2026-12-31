@@ -176,8 +176,15 @@ the plate are made for the sizes in the maker's drawing, and nothing here can be
    socket, until it stops. There is only half a millimetre of room behind it.
 3. Fit the hatch cover with two M3 x 8 screws.
 
-Turn the board the right way up, plug in the USB-C supply and switch on. The screen shows a status
-bar and the main menu.
+Turn the board the right way up, plug in the USB-C supply and switch on. The screen shows the title
+Main Menu and five rows, and each row reacts to a finger.
+
+Go back to Main Menu. **No yellow line may stand under this title.** "Sensors not working", "Touch
+not working" or "Weak supply" there means a fault: stop and find it.
+
+Now try the plug the other way round. Choose Settings, then Shut Down, and wait until the screen is
+dark. Switch off, pull the USB-C plug, turn it over, plug it in and switch on: the board starts
+again. If it starts only one way round, R20 or R21 beside the USB-C socket has a bad joint.
 
 **If the screen is still dark after a minute, switch off at once.** A plug that sits wrong can send
 too much current into the Pi. Measure the ribbon again as in step 4.3. To get there, open the board
