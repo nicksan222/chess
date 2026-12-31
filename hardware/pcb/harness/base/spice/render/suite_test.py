@@ -1,6 +1,7 @@
 """Generation must execute pytest functions, including parameterized cases."""
 
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -43,6 +44,53 @@ class SuiteTest(unittest.TestCase):
             self.assertFalse(result["complete"])
             self.assertEqual(result["failed"], 1)
 
+    def test_the_files_run_at_once_and_write_one_report(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            tests = root / "tests"
+            tests.mkdir()
+            for name, other in (("a", "b"), ("b", "a")):
+                # Each one passes only while the other one runs as well.
+                (tests / f"{name}_test.py").write_text(
+                    "import time\nfrom pathlib import Path\n"
+                    f"def test_{name}():\n"
+                    f"    Path({str(root)!r}, {name!r}).touch()\n"
+                    "    end = time.monotonic() + 30\n"
+                    f"    while not Path({str(root)!r}, {other!r}).exists():\n"
+                    "        assert time.monotonic() < end\n"
+                )
+            with patch.object(os, "cpu_count", return_value=2):
+                result = run_suite(tests, root / "report")
+            log = (root / "report/tests.log").read_text()
+            report = (root / "report/junit.xml").read_text()
+        self.assertEqual(result["passed"], 2)
+        self.assertIs(result["complete"], True)
+        for name in "ab":
+            self.assertIn(f"::test_{name} PASSED", log)
+            self.assertIn(f'name="test_{name}"', report)
+
+    def test_a_failure_or_nothing_to_run_in_one_file_fails_the_suite(self) -> None:
+        for content in ("def test_bad():\n    assert False\n", ""):
+            with (
+                self.subTest(content=content),
+                tempfile.TemporaryDirectory() as temporary,
+                patch.object(os, "cpu_count", return_value=2),
+            ):
+                root = Path(temporary)
+                tests = root / "tests"
+                tests.mkdir()
+                (tests / "bad_test.py").write_text(content)
+                (tests / "good_test.py").write_text("def test_good():\n    pass\n")
+                with self.assertRaisesRegex(ValueError, "electrical tests failed"):
+                    run_suite(tests, root / "report")
+
+    def test_a_folder_without_test_files_is_refused(self) -> None:
+        with (
+            tempfile.TemporaryDirectory() as temporary,
+            self.assertRaisesRegex(ValueError, "no test files"),
+        ):
+            run_suite(Path(temporary), Path(temporary) / "report")
+
     def test_a_suite_that_takes_too_long_names_the_test_it_stopped_in(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -56,7 +104,7 @@ class SuiteTest(unittest.TestCase):
                 patch.object(suite, "LIMIT_SECONDS", 10),
                 self.assertRaisesRegex(
                     TimeoutError,
-                    r"longer than 10 s; .*tests\.log ends(?s:.*)test_endless",
+                    r"longer than 10 s; stopped in:\n.*test_endless$",
                 ),
             ):
                 run_suite(tests, root / "report")
