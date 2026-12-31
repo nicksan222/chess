@@ -29,10 +29,10 @@ class _FileRun:
     log: Path
     junit: Path
 
-    def passed(self, end: float) -> bool:
-        """Write each result to the log as it comes, so that a stopped run names its test.
+    def execute(self, end: float) -> bool:
+        """Whether the file has tests and all of them passed.
 
-        A file without tests does not pass: pytest says so with an exit code.
+        Each result goes to the log as it comes, so that a stopped run names its test.
         """
         command = (
             *(sys.executable, "-u", "-m", "pytest", str(self.tests), "-v", "-rA"),
@@ -47,7 +47,12 @@ class _FileRun:
                 check=False,
                 timeout=max(0.0, end - monotonic()),
             )
-        return result.returncode == 0
+        # A test that ends its process with 0 leaves no report.
+        return result.returncode == 0 and self.junit.exists()
+
+    def written(self) -> str:
+        """The log so far. It is empty before the process begins."""
+        return self.log.read_text() if self.log.exists() else ""
 
 
 def run_suite(tests: Path, directory: Path) -> dict[str, object]:
@@ -67,7 +72,7 @@ def run_suite(tests: Path, directory: Path) -> dict[str, object]:
         try:
             all_passed = _run_together(runs)
         finally:
-            log.write_text("".join(_logs(runs)))
+            log.write_text("".join(run.written() for run in runs))
         report = _joined_reports(runs)
     ET.ElementTree(report).write(directory / "junit.xml", "utf-8", xml_declaration=True)
     cases = _cases(report)
@@ -89,22 +94,28 @@ def run_suite(tests: Path, directory: Path) -> dict[str, object]:
 def _run_together(runs: Sequence[_FileRun]) -> bool:
     end = monotonic() + LIMIT_SECONDS
     with ThreadPoolExecutor(os.cpu_count()) as pool:
-        waiting = [pool.submit(run.passed, end) for run in runs]
+        waiting = [pool.submit(run.execute, end) for run in runs]
         try:
-            return all(run.result() for run in waiting)
+            return all(result.result() for result in waiting)
+        except KeyboardInterrupt:
+            pool.shutdown(cancel_futures=True)
+            raise
         except subprocess.TimeoutExpired as error:
             pool.shutdown(cancel_futures=True)
-            last_lines = [log.rstrip().rpartition("\n")[2] for log in _logs(runs)]
-            stopped = [line for line in last_lines if line and not line.startswith("=")]
             raise TimeoutError(
                 f"electrical tests took longer than {LIMIT_SECONDS} s; stopped in:\n"
-                + "\n".join(stopped)
+                + "\n".join(_stopped(runs))
             ) from error
 
 
-def _logs(runs: Iterable[_FileRun]) -> list[str]:
-    """What every process wrote that has begun."""
-    return [run.log.read_text() for run in runs if run.log.exists()]
+def _stopped(runs: Iterable[_FileRun]) -> list[str]:
+    """The last line of every log that has begun and does not end with pytest's summary."""
+    last_lines = [(run, run.written().rstrip().rpartition("\n")[2]) for run in runs]
+    return [
+        f"{run.tests.name}: {line}"
+        for run, line in last_lines
+        if line and not line.startswith("=")
+    ]
 
 
 def _joined_reports(runs: Iterable[_FileRun]) -> ET.Element:

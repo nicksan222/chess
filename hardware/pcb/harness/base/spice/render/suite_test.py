@@ -2,7 +2,9 @@
 
 import json
 import os
+import subprocess
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from typing import cast
@@ -69,8 +71,13 @@ class SuiteTest(unittest.TestCase):
             self.assertIn(f"::test_{name} PASSED", log)
             self.assertIn(f'name="test_{name}"', report)
 
-    def test_a_failure_or_nothing_to_run_in_one_file_fails_the_suite(self) -> None:
-        for content in ("def test_bad():\n    assert False\n", ""):
+    def test_a_file_that_does_not_pass_fails_the_suite(self) -> None:
+        for content in (
+            "def test_bad():\n    assert False\n",
+            "",
+            # It ends its process as if all was well, and leaves no report.
+            "import os\ndef test_lost():\n    os._exit(0)\n",
+        ):
             with (
                 self.subTest(content=content),
                 tempfile.TemporaryDirectory() as temporary,
@@ -83,6 +90,26 @@ class SuiteTest(unittest.TestCase):
                 (tests / "good_test.py").write_text("def test_good():\n    pass\n")
                 with self.assertRaisesRegex(ValueError, "electrical tests failed"):
                     run_suite(tests, root / "report")
+
+    def test_an_interrupt_leaves_out_the_files_that_wait(self) -> None:
+        started: list[int] = []
+
+        def interrupted(*_arguments: object, **_options: object) -> None:
+            started.append(len(started))
+            if len(started) == 1:
+                raise KeyboardInterrupt
+            time.sleep(1)
+
+        with (
+            tempfile.TemporaryDirectory() as temporary,
+            patch.object(os, "cpu_count", return_value=1),
+            patch.object(subprocess, "run", side_effect=interrupted),
+        ):
+            for number in range(6):
+                Path(temporary, f"test_{number}.py").touch()
+            with self.assertRaises(KeyboardInterrupt):
+                run_suite(Path(temporary), Path(temporary) / "report")
+        self.assertLess(len(started), 6)
 
     def test_a_folder_without_test_files_is_refused(self) -> None:
         with (
@@ -104,7 +131,7 @@ class SuiteTest(unittest.TestCase):
                 patch.object(suite, "LIMIT_SECONDS", 10),
                 self.assertRaisesRegex(
                     TimeoutError,
-                    r"longer than 10 s; stopped in:\n.*test_endless$",
+                    r"longer than 10 s; stopped in:\nexample_test.py: .*test_endless$",
                 ),
             ):
                 run_suite(tests, root / "report")
