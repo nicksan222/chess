@@ -13,7 +13,7 @@ use super::{HEIGHT, WIDTH};
 
 const COLUMNS: usize = WIDTH as usize;
 const ROWS: usize = HEIGHT as usize;
-/// Rows of one refresh: a tenth of the picture, sent in about 20 ms.
+/// Rows of one refresh: a tenth of the picture, sent in about 27 ms.
 const REFRESHED_ROWS: usize = ROWS / 10;
 
 /// A full picture. Drawing changes `drawn`; `shown` remembers what the panel
