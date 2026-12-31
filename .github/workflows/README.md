@@ -20,7 +20,8 @@ it branched (a three-dot diff from the merge base, so commits that later land on
 the base branch never count). Documentation-only changes skip every job
 including the container prebuild, with two exceptions. The track plan of the board, a CSV file
 in `docs/superpowers/specs/`, counts like `hardware/shared`, because tests read it. `power.md`,
-`bring-up.md` and `host.md` run the PCB review, whose tests compare them with the calculations
+`bring-up.md`, `host.md`, `assembly.md`, `fabrication.md`, `pcb-assumptions.md` and
+`images/pins-from-above.svg` run the PCB review, whose tests compare them with the calculations
 and the circuit. `apps/`, `crates/`, Cargo files, `clippy.toml`
 and `deny.toml` run Quality and Firmware checks without Hardware. The picture of the
 main menu also runs CAD, which shows it on the glass, and the files that say how the

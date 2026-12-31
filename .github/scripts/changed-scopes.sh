@@ -32,7 +32,8 @@ while IFS= read -r -d '' file; do
         cad=true
         ;;
     # Tests of the PCB compare these pages with the calculations and the circuit.
-    docs/power.md | docs/bring-up.md | docs/host.md)
+    docs/power.md | docs/bring-up.md | docs/host.md | docs/assembly.md | \
+        docs/fabrication.md | docs/pcb-assumptions.md | docs/images/pins-from-above.svg)
         pcb=true
         ;;
     # Inert: prose and repository metadata that decide no result.

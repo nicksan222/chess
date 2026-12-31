@@ -33,8 +33,8 @@ cases=$((cases + 1))
 
 check_scope docs/example.md $'pcb=false\ncad=false\nhardware=false\nrust=false\nquality=false'
 check_scope docs/superpowers/specs/tracks.csv $'pcb=true\ncad=true\nhardware=true\nrust=false\nquality=false'
-for page in power bring-up host; do
-    check_scope "docs/$page.md" $'pcb=true\ncad=false\nhardware=true\nrust=false\nquality=false'
+for page in {power,bring-up,host,assembly,fabrication,pcb-assumptions}.md images/pins-from-above.svg; do
+    check_scope "docs/$page" $'pcb=true\ncad=false\nhardware=true\nrust=false\nquality=false'
 done
 for source in src/hardware/{pins,linux_gpio,leds/chain,display/st7796}.rs src/devices.rs \
     tests/led_frame.txt yocto/kas/firmware.yml; do
