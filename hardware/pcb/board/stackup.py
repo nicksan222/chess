@@ -74,7 +74,7 @@ STACKUP = Stackup(
         StackLayer("B.Mask", StackKind.SOLDER_MASK, *_MASK),
     ),
     finish="ENIG",
-    # Black or white would break off between the pins of the two finest connectors.
+    # Black or white would break off between the contacts of J6 and of the expanders.
     mask_color="Green",
 )
 COPPER_LAYERS = STACKUP.copper_count()

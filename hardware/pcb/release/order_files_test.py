@@ -183,6 +183,13 @@ class OrderFilesTest(SmallExportCase):
             self._findings(), (f"{ORDER_NOTE}: says 'Surface finish: not declared'",)
         )
 
+    def test_a_part_that_needs_no_question_must_say_so(self) -> None:
+        self.edit("loose-parts.csv", "Needs no question: Kingston", "Kingston")
+        self.assertIn(
+            "loose-parts.csv: MICRO_SD: the notes do not say 'Needs no question: '",
+            self._findings(),
+        )
+
     def test_loose_parts_must_match_the_kit(self) -> None:
         self.edit("loose-parts.csv", "THREADED_INSERT,38,", "THREADED_INSERT,30,")
         (finding,) = self._findings()

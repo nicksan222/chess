@@ -3,6 +3,9 @@
 The design rests on these points, and nobody has shown yet that they are true. Each row
 says what the point rests on and what would disprove it. **No measurement has been made.**
 
+On 1 January 2027 the owner accepted these points as risks, for two or three prototypes. That is a
+decision and no proof. Ask again before a larger order.
+
 The last column names the record that settles a point. [Bring-up](bring-up.md) has the
 steps. A record is a file in `hardware/pcb/board/evidence`; the folder appears with the
 first one. A dash means that no record is asked for: look at the point when the prototype

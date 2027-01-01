@@ -157,7 +157,7 @@ def test_the_mask_is_ordered_in_the_colour_of_that_limit() -> None:
 
 
 def test_the_finish_is_flat_enough_for_the_finest_contacts() -> None:
-    """Tin from a hot bath stands in drops, which bridge or miss the contacts of J5 and J6."""
+    """Drops from a hot tin bath bridge or miss the contacts of J6 and of the expanders."""
     assert STACKUP.finish == "ENIG"
 
 

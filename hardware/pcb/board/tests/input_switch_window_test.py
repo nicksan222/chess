@@ -108,10 +108,7 @@ def test_a_substitute_that_does_not_pass_every_normal_supply_has_that_condition(
     # It stands in the files of both parts, before the colon, so the buyer reads it too.
     limit = f"at most {MEASURED_SUPPLY.volts} V"
     assert f"without load {limit}" in BRING_UP.partition("### supply-voltage")[2]
-    condition = (
-        f"only after the supply measured {limit} without load "
-        "(docs/bring-up.md, supply-voltage)"
-    )
+    condition = f"only after the supply measured {limit} without load"
     found = {
         text.partition(" (")[0]: condition in text.partition(":")[0]
         for product in (DUAL_COMPARATOR, SHUNT_REFERENCE)

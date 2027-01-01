@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import cast
 from zipfile import ZipFile
 
-from pcb.harness.base.pcbnew.render.bom import loose_part_rows
+from pcb.harness.base.pcbnew.render.bom import NEEDS_NO_QUESTION, loose_part_rows
 from pcb.harness.base.pcbnew.render.fabrication import (
     DO_NOT_ORDER,
     NOT_DECLARED,
@@ -179,7 +179,13 @@ def _wanted_notes(spec: ComponentSpec) -> Iterator[str]:
     for source in spec.sourcing.sources:
         yield f"{source.distributor} {source.order_code}"
     texts = spec.sourcing.substitutes
-    if not all(text.startswith("never ") for text in texts):
+    allowed = [text for text in texts if not text.startswith("never ")]
+    free = [
+        text for text in allowed if text.startswith(NEEDS_NO_QUESTION.get(spec.key, ()))
+    ]
+    if free:
+        yield "Needs no question: "
+    if free != allowed:
         yield "Substitutes, ask us first: "
     for text in texts:
         words = text.partition(":")[0]  # Reasons follow, which no buyer needs.

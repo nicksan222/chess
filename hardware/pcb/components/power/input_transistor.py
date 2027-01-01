@@ -1,7 +1,7 @@
 """Diodes DMP4015SSS: the switch between the USB input and ``+5V``.
 
-It conducts while its gate lies some volts below its sources. A 20 V supply leaves it closed
-because its gate stands 25 V and its drain 40 V.
+It conducts while its gate lies some volts below its sources. A 20 V source that is plugged in
+does not harm it: its gate stands 25 V and its drain 40 V, and the comparators keep it open.
 """
 
 from pcb.components.approved_product import approved_product

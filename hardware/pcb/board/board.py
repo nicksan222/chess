@@ -56,9 +56,8 @@ SUPPLIED_THROUGH_A_DIODE = (BoardNet.COMPARATOR_SUPPLY,)
 class Board(Circuit[BoardNet]):
     """The composed board: real component instances and their one pin map."""
 
-    fabrication_pending = (
-        "Review the engineering assumptions in docs/pcb-assumptions.md.",
-    )
+    # Work that must end before an order. The order note repeats it for the shop.
+    fabrication_pending: tuple[str, ...] = ()
 
     # host.py
     host_header: HostGpioSocket40Pin

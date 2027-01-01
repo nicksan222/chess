@@ -64,9 +64,10 @@ ignores.
 
 Two gates need more than a new generation:
 
-- **Declared work** names the review of the [engineering assumptions](pcb-assumptions.md). When it
-  is done, remove the entry from `fabrication_pending` in
-  [`board.py`](../hardware/pcb/board/board.py).
+- **Declared work** names what `fabrication_pending` in
+  [`board.py`](../hardware/pcb/board/board.py) lists. Finish it, then remove the entry. The
+  [engineering assumptions](pcb-assumptions.md) no longer stand there: the owner accepted them for
+  two or three prototypes.
 - **Sourcing** needs a shop or the maker to say that a part is still made. For some parts, such as
   the LED, no page says so. Ask the shop, choose another part, or let the owner
   [accept the risk](#parts-that-no-page-calls-active).
@@ -75,7 +76,8 @@ Two gates need more than a new generation:
 
 Only the owner can accept such a part, and nobody else writes an entry in their name. It goes into
 `ACCEPTED_PARTS` in [`accepted_parts.py`](../hardware/pcb/release/accepted_parts.py), with their
-reason and the date of the decision. The list stays empty until they decide.
+reason and the date of the decision. The seven parts in it are accepted for two or three
+prototypes: ask the owner again before a larger order.
 
 - The gate prints every accepted part with its reason, also when it is met.
 - Stock, the substitute and the age of the shop pages still count for an accepted part.

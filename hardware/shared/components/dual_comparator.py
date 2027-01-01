@@ -35,14 +35,14 @@ DUAL_COMPARATOR = part(
         (
             "ST LM393ADT (C136033): the same pins and offset, 39,835 at LCSC",
             (
-                "onsemi LM393DR2G (C7955), only after the supply measured at most 5.3 V without load "
-                "(docs/bring-up.md, supply-voltage): one at the top of its tolerance, or a short at "
-                "the LEDs, may restart the board, because of 9 mV of offset"
+                "onsemi LM393DR2G (C7955), only after the supply measured at most 5.3 V "
+                "without load: one at the top of its tolerance, or a short at the LEDs, may restart "
+                "the board, because of 9 mV of offset (docs/bring-up.md, supply-voltage)"
             ),
             (
-                "ST LM393DT (C32901), only after the supply measured at most 5.3 V without load "
-                "(docs/bring-up.md, supply-voltage): one at the top of its tolerance, or a short at "
-                "the LEDs, may restart the board, because of 9 mV of offset"
+                "ST LM393DT (C32901), only after the supply measured at most 5.3 V "
+                "without load: one at the top of its tolerance, or a short at the LEDs, may restart "
+                "the board, because of 9 mV of offset (docs/bring-up.md, supply-voltage)"
             ),
         ),
     ),

@@ -13,6 +13,7 @@ from typing import cast
 from shared.components import (
     COMPONENTS,
     DISPLAY_RIBBON,
+    MICRO_SD,
     PIECE_MAGNET,
     POWER_SUPPLY,
     RASPBERRY_PI,
@@ -41,6 +42,7 @@ BOM_COLUMNS = (
 # Every other one needs an answer from us.
 NEEDS_NO_QUESTION = {
     RASPBERRY_PI.key: ("Raspberry Pi 4 Model B",),
+    MICRO_SD.key: ("Kingston", "Samsung", "SanDisk"),
     POWER_SUPPLY.key: (
         "Raspberry Pi SC0218",
         "the same supply with another mains plug",
@@ -52,6 +54,7 @@ NOTES = {
     RASPBERRY_PI.key: (
         "We want the 4 Model B: please ask about another model only if nobody can deliver it."
     ),
+    MICRO_SD.key: "Any other genuine Class 10 card of 32 GB or more needs no question either.",
     POWER_SUPPLY.key: "With the mains plug of the country of delivery.",
     TOUCHSCREEN.key: (
         "Elecrow DLS30035B is called DLS30035B1 in its specification. "

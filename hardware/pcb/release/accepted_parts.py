@@ -27,9 +27,24 @@ class Acceptance:
             raise ValueError("an accepted part needs the owner's reason")
 
 
-# By the key of the part. An entry has the form
-# `"SK9822": Acceptance("the reason in the owner's words", date(2027, 1, 31))`.
-ACCEPTED_PARTS: Mapping[str, Acceptance] = MappingProxyType({})
+# The owner was asked about these seven parts by name, for two or three prototypes.
+_FOR_THE_PROTOTYPES = Acceptance("Accept risks & parts", date(2027, 1, 1))
+
+# By the key of the part.
+ACCEPTED_PARTS: Mapping[str, Acceptance] = MappingProxyType(
+    dict.fromkeys(
+        (
+            "PI_SOCKET",
+            "PIECE_MAGNET",
+            "RES_18K_PRECISION",
+            "RES_5K1_PRECISION",
+            "SK9822",
+            "THREADED_INSERT",
+            "TOUCHSCREEN",
+        ),
+        _FOR_THE_PROTOTYPES,
+    )
+)
 
 
 def acceptance_findings(
