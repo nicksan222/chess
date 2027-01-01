@@ -4364,7 +4364,7 @@
       "golden_test.py": "5cbc27fae925fd018719a64350b964d6acf8c3c3bb227b276a9e361c41190d35",
       "host_test.py": "4a4dca1069b8cb935e35ae1cc4e9f87d659e91c195c86ab2f9f438cd24b8a5f0",
       "input_damping_test.py": "97c646374d3986f6defb2b67b38e8fa91a0db669e8a89e610c591c3dbce4981d",
-      "input_switch_window_test.py": "a5142f95b7a398ac3ba99692af5ab907114b56fa1386ea5b4b030dbf5eab8a4c",
+      "input_switch_window_test.py": "4a47a3b0a6c2dfa708bea6f63713ff7b43d9a918acdcfe34cb464b5302e32b4d",
       "layout_test.py": "935238921cadb1b4abcf38b689287dbbf9eb09796eec685ff1f088e16275546a",
       "led_chain_test.py": "1116e2546103e2069613f53001c012ef4ff83a0512aa9bf2b76ec2d893148865",
       "led_current_test.py": "ccbe1ec5ebe503e0c332678d3e87cb2139c8d034836376a1cbb8718e12250553",
@@ -4374,7 +4374,7 @@
       "led_startup_test.py": "89133ebde60b6e201a8883eb79423cbc3232c7d2c75d8a523c3c0d50412ecc4f",
       "led_supply_test.py": "30167e1e85767a165680c6a296a7c063550c97e85b33a7fc7b65a4128ca943a2",
       "markings_test.py": "bcd2a198f832321a8bc38828651105e02af1944821fa579081c7ffab9e579e45",
-      "mask_and_print_test.py": "b71eab5f4ba6e2bf5f63e2280649507f7c048d08af31cbcb332ce7c88156f220",
+      "mask_and_print_test.py": "c0eae42866f959dfb4183627e0ccd2e41daa27b2119a61ff0644d901c6b941e6",
       "nets_test.py": "564335560eb1a5b4eeb954b0d989cd3a392beac54e3501977083b2bd171e13a2",
       "outer_track_test.py": "59a2813b7f76ff904cc1b3da483540fa76eb41d04f4863502d24617d67bdb1c9",
       "part_counts_test.py": "2b67e0c25d43e6e9d95eb770af163d539c2d7d13d0d3c5e12258e3a37ac6db15",
@@ -4441,8 +4441,6 @@
   "erc_findings": 374,
   "drc_findings": 0,
   "unrouted_connections": 0,
-  "remaining": [
-    "Review the engineering assumptions in docs/pcb-assumptions.md."
-  ],
+  "remaining": [],
   "fabrication_archive": "chess-board-fabrication.zip"
 }

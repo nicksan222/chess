@@ -57,6 +57,3 @@ send photos of both sides of the first board before you solder the others.
 
 Gerber files are RS-274X, drill files Excellon with separate plated and
 unplated holes. All use millimetres and one origin.
-
-Do not order yet:
-- Review the engineering assumptions in docs/pcb-assumptions.md.

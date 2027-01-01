@@ -1,12 +1,12 @@
 {
-  "source_digest": "23c0526b6aaf8c91871f5e8d7147a4ded55f16894f7afcfefdedbbaa9b044806",
+  "source_digest": "50b9619d13b73bcba1af54e58f69413b04150158e9d57150ac1f92abd60368d1",
   "toolchain": {
     "cadquery": "2.6.1",
     "cadquery-ocp": "7.8.1.1.post1",
     "kicad": "9.0.9"
   },
   "pcb_sha256": "8c6022ab524e2052fc78692837d9a14ae8d15e3b08b833a287100311ea1b99c1",
-  "glb_sha256": "ff01cc077aba8a6e78e7136b56351353da338223d9600c5ecd088485ab9226cc",
+  "glb_sha256": "374c29196260ebe919f852adaf3247ef00fcd14651defec0ad195580ac5520ac",
   "snapshot_sha256": "6cba0208ffcefb277070d79b781a3ae7161dce258af0cc70f2abfe7007ec165a",
   "components": {
     "C1": {
